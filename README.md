@@ -17,6 +17,7 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 AnatomAR/
 ├── README.md
 ├── AGENTS.md
+├── index.html
 ├── docs/
 │   ├── project-proposal.md
 │   ├── screen-list.md
@@ -31,7 +32,13 @@ AnatomAR/
 ├── pages/
 │   ├── login.html
 │   ├── register.html
-│   └── forgot-password.html
+│   ├── forgot-password.html
+│   ├── about.html
+│   ├── profile.html
+│   ├── settings.html
+│   ├── notifications.html
+│   ├── 403.html
+│   └── 404.html
 ├── assets/
 │   ├── images/
 │   ├── icons/
@@ -58,20 +65,20 @@ AnatomAR/
 | Tên tệp, mã màn hình, người phụ trách | [Bảng kiểm kê gốc](design/screen-list.md). `docs/screen-list.md` dẫn về cùng bảng. |
 | Bố cục, trạng thái và luồng | `design/` và các tài liệu tham chiếu của [skill AnatomAR](.agents/skills/anatomar-design/SKILL.md). |
 | Trang HTML và kiểu hiển thị | `pages/` chứa trang. `css/style.css` dành cho kiểu dùng chung và `css/responsive.css` dành cho bố cục theo kích thước màn hình. |
-| Tương tác và dữ liệu | `js/main.js` là điểm khởi tạo dự kiến. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock dự kiến từ `db.json`. |
+| Tương tác và dữ liệu | `js/modules/site-shell.js` dựng Header/Footer dùng chung và kiểm tra phiên. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock từ `db.json`. |
 | Tài nguyên | `assets/` chứa tài nguyên của AnatomAR theo loại. `assets/data/` dành cho dữ liệu phụ trợ. `third-part/` giữ hai demo tham khảo riêng. |
 
 Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
 
-## Chạy bản demo xác thực
+## Chạy bản demo
 
-Các trang xác thực cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
+Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Sau đó mở `http://localhost:8000/pages/login.html`. Tài khoản demo dùng chung mật khẩu `AnatomAR123!`:
+Sau đó mở `http://localhost:8000/` để vào Landing page hoặc `http://localhost:8000/pages/login.html` để đăng nhập. Tài khoản demo dùng chung mật khẩu `AnatomAR123!`:
 
 | Vai trò | Email |
 | --- | --- |

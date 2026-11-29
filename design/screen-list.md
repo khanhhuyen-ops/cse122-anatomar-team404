@@ -18,6 +18,12 @@ CRUD dùng C (Tạo), R (Đọc), U (Sửa), D (Hủy/lưu trữ/vô hiệu hóa
 | X08 | Hồi phục khi thiếu quyền | Không có quyền · `403.html` | R · Thiếu quyền, hết phiên có lối đăng nhập lại | F04 | SV1 |
 | X09 | Hồi phục khi đường dẫn thiếu hoặc nội dung đã ẩn | Không tìm thấy · `404.html` | R · Không tồn tại, có đường về danh sách | F01, F04, F10 | SV1 |
 
+## Dùng chung bổ sung
+
+| Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
+| --- | --- | --- | --- | --- | --- |
+| X10 | Giải thích mục tiêu, cách học và phạm vi nguyên mẫu AnatomAR | Giới thiệu · `about.html` | R · Nội dung công khai, điều hướng về X01 hoặc X03 | F14 | SV1 |
+
 ## Khách
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |

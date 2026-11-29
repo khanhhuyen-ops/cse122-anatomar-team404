@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f8fa">
+    <meta name="description" content="AnatomAR giúp bạn khám phá và ghi nhớ giải phẫu theo hệ cơ quan.">
+    <title>AnatomAR · Học giải phẫu trực quan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script type="module" src="js/modules/site-shell.js"></script>
+  </head>
+  <body class="site-page home-page" data-page="home">
+    <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
+    <header data-site-header></header>
+    <main id="main-content">
+      <section class="home-hero">
+        <div class="home-hero__copy">
+          <p class="eyebrow">ANATOMAR · HỌC PHẦN CSE122</p>
+          <h1>Hiểu cơ thể người, <span>từng hệ cơ quan</span></h1>
+          <p>Khám phá giải phẫu qua mô hình trực quan, học liệu có cấu trúc và các hoạt động ôn tập dễ tiếp cận.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#body-systems">Khám phá hệ cơ quan</a>
+            <a class="button button-secondary" href="pages/about.html">Giới thiệu AnatomAR</a>
+          </div>
+          <p class="hero-note">Dự án học tập đang được phát triển. Học liệu được bổ sung sau khi kiểm duyệt.</p>
+        </div>
+        <aside class="atlas-preview" aria-label="Thông tin trình xem giải phẫu">
+          <div class="atlas-preview__top">
+            <span class="atlas-preview__label">ATLAS GIẢI PHẪU</span>
+            <span class="status-pill status-pill--info">Đang hoàn thiện</span>
+          </div>
+          <div class="atlas-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 280 250" focusable="false">
+              <circle cx="140" cy="48" r="22"></circle>
+              <path d="M140 76v73m-49-42 49 18 49-18m-49 42-35 63m35-63 35 63"></path>
+              <path d="M119 92h42m-34 61h26"></path>
+              <circle cx="140" cy="112" r="42"></circle>
+            </svg>
+          </div>
+          <div class="atlas-preview__caption">
+            <strong>Mô hình toàn thân</strong>
+            <span>Trình xem 3D sẽ được kết nối khi tài nguyên đã kiểm duyệt sẵn sàng.</span>
+          </div>
+          <a class="atlas-preview__link" href="#body-systems">Xem các hệ cơ quan <span aria-hidden="true">→</span></a>
+        </aside>
+      </section>
+
+      <section class="home-section systems-section" id="body-systems" aria-labelledby="systems-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BẮT ĐẦU TỪ TỔNG QUAN</p>
+            <h2 id="systems-heading">Khám phá các hệ cơ quan</h2>
+          </div>
+          <p>Các nhóm nội dung giải phẫu dự kiến trong AnatomAR. Học liệu sẽ hiển thị khi được xuất bản.</p>
+        </div>
+        <div class="system-grid">
+          <article class="system-card system-card--circulatory">
+            <span class="system-card__number">01</span>
+            <h3>Hệ tuần hoàn</h3>
+            <p>Tim và các mạch máu trong cơ thể.</p>
+            <span class="status-pill">Đang xây dựng</span>
+          </article>
+          <article class="system-card system-card--respiratory">
+            <span class="system-card__number">02</span>
+            <h3>Hệ hô hấp</h3>
+            <p>Các cơ quan tham gia hô hấp.</p>
+            <span class="status-pill">Đang xây dựng</span>
+          </article>
+          <article class="system-card system-card--nervous">
+            <span class="system-card__number">03</span>
+            <h3>Hệ thần kinh</h3>
+            <p>Các thành phần của hệ thần kinh.</p>
+            <span class="status-pill">Đang xây dựng</span>
+          </article>
+          <article class="system-card system-card--skeletal">
+            <span class="system-card__number">04</span>
+            <h3>Hệ xương khớp</h3>
+            <p>Cấu trúc nâng đỡ và vận động.</p>
+            <span class="status-pill">Đang xây dựng</span>
+          </article>
+          <article class="system-card system-card--digestive">
+            <span class="system-card__number">05</span>
+            <h3>Hệ tiêu hóa</h3>
+            <p>Các cơ quan trong quá trình tiêu hóa.</p>
+            <span class="status-pill">Đang xây dựng</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="home-section learning-section" aria-labelledby="learning-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">HỌC THEO NHIỀU CÁCH</p>
+            <h2 id="learning-heading">Quan sát, kết nối, ghi nhớ</h2>
+          </div>
+          <a class="text-link" href="pages/about.html">Tìm hiểu cách học</a>
+        </div>
+        <div class="learning-grid">
+          <article><span aria-hidden="true">01</span><h3>Quan sát trực quan</h3><p>Mô hình 3D và sơ đồ SVG giúp định vị cấu trúc theo ID thống nhất.</p></article>
+          <article><span aria-hidden="true">02</span><h3>Đọc nội dung có nguồn</h3><p>Mô tả, vị trí và chức năng được trình bày bằng tiếng Việt.</p></article>
+          <article><span aria-hidden="true">03</span><h3>Ôn tập chủ động</h3><p>Thẻ ghi nhớ và trắc nghiệm hỗ trợ tự đánh giá kiến thức.</p></article>
+        </div>
+      </section>
+
+      <section class="home-cta" aria-labelledby="cta-heading">
+        <div>
+          <p class="eyebrow">DÀNH CHO NGƯỜI HỌC</p>
+          <h2 id="cta-heading">Sẵn sàng bắt đầu?</h2>
+          <p>Tạo tài khoản sinh viên để trải nghiệm các luồng học tập demo.</p>
+        </div>
+        <a class="button button-primary" href="pages/register.html">Tạo tài khoản miễn phí</a>
+      </section>
+    </main>
+    <footer data-site-footer></footer>
+  </body>
+</html>
