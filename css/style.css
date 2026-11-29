@@ -1,1 +1,487 @@
-/* Kiểu dùng chung cho các trang AnatomAR. */
+:root {
+  color-scheme: light;
+  --page: #f3f8fa;
+  --surface: #ffffff;
+  --surface-muted: #e8f1f4;
+  --ink: #18313d;
+  --ink-muted: #455d6a;
+  --divider: #cfdfe6;
+  --control-border: #718896;
+  --primary: #086458;
+  --primary-hover: #074d44;
+  --on-primary: #ffffff;
+  --link: #005bb2;
+  --focus: #005fcc;
+  --danger: #a12d3b;
+  --error-bg: #fbe7ea;
+  --error-ink: #8c2f3d;
+  --success-bg: #e4f3eb;
+  --success-ink: #175941;
+  --selected: #d9f1e8;
+  --info-bg: #e5f0fb;
+  --info-ink: #194d7b;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --shadow-overlay: 0 10px 28px rgba(16, 31, 42, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.auth-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(217, 241, 232, 0.55), transparent 34rem),
+    var(--page);
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  transform: translateY(-160%);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.auth-header {
+  display: flex;
+  width: min(100% - 3rem, 1280px);
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+}
+
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-mark {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--primary);
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 2px;
+  background: var(--on-primary);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.brand-mark::before {
+  width: 16px;
+  height: 4px;
+}
+
+.brand-mark::after {
+  width: 4px;
+  height: 16px;
+}
+
+.header-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.auth-main {
+  display: grid;
+  min-height: calc(100vh - 76px);
+  align-content: center;
+  justify-items: center;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.auth-card {
+  width: min(100%, 448px);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.auth-intro {
+  margin-bottom: 1.65rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+}
+
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
+}
+
+.auth-intro h1 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: clamp(1.75rem, 6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.auth-intro > p:last-child {
+  margin: 0.65rem 0 0;
+  color: var(--ink-muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field > label,
+.field-label-row label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.field-label-row {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.text-link {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field input::placeholder {
+  color: #647985;
+  opacity: 1;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.password-control {
+  position: relative;
+}
+
+.password-control input {
+  padding-right: 5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  min-width: 52px;
+  min-height: 40px;
+  padding: 0.35rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.field-hint,
+.field-error {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.field-hint {
+  color: var(--ink-muted);
+}
+
+.field-error {
+  color: var(--error-ink);
+}
+
+.button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.button-secondary {
+  border-color: var(--control-border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.button-full {
+  width: 100%;
+}
+
+.form-status {
+  margin: 0 0 1.15rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-control);
+}
+
+.form-status[data-kind="error"] {
+  background: var(--error-bg);
+  color: var(--error-ink);
+}
+
+.form-status[data-kind="success"] {
+  background: var(--success-bg);
+  color: var(--success-ink);
+}
+
+.form-status[data-kind="info"] {
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+
+.demo-accounts {
+  margin-top: 1.35rem;
+  border-top: 1px solid var(--divider);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.demo-accounts summary {
+  min-height: 48px;
+  padding: 0.7rem 0;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.demo-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.25rem;
+}
+
+.demo-list p {
+  margin: 0;
+}
+
+.demo-list span,
+.demo-list code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.demo-warning {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.auth-switch {
+  margin: 1.35rem 0 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.privacy-note,
+.form-note {
+  margin: 1rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.signed-in-card {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.success-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.signed-in-card h2 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 1.4rem;
+}
+
+.signed-in-card p {
+  margin: 0;
+}
+
+.role-badge {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.signed-in-card .button {
+  margin-top: 0.5rem;
+}
+
+.reset-code-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+
+.reset-code-panel .field-hint {
+  margin-bottom: 0.2rem;
+}
+
+.reset-code {
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.reset-form {
+  margin-top: 1.2rem;
+}
+
+.text-button {
+  min-height: 44px;
+  justify-self: center;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.auth-footer {
+  margin: 1rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}

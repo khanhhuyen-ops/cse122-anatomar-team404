@@ -1,6 +1,6 @@
 # AnatomAR
 
-Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Dự án đang ở giai đoạn thiết kế và chuẩn bị cấu trúc triển khai. Các mục trong bảng kiểm kê là màn hình dự kiến.
+Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Dự án đang triển khai theo các màn hình và luồng trong bảng kiểm kê.
 
 - [Đề xuất dự án](docs/project-proposal.md)
 - [Thiết kế AnatomAR trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1)
@@ -29,6 +29,9 @@ AnatomAR/
 │   ├── user-flow.md
 │   └── mockups/
 ├── pages/
+│   ├── login.html
+│   ├── register.html
+│   └── forgot-password.html
 ├── assets/
 │   ├── images/
 │   ├── icons/
@@ -58,4 +61,22 @@ AnatomAR/
 | Tương tác và dữ liệu | `js/main.js` là điểm khởi tạo dự kiến. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock dự kiến từ `db.json`. |
 | Tài nguyên | `assets/` chứa tài nguyên của AnatomAR theo loại. `assets/data/` dành cho dữ liệu phụ trợ. `third-part/` giữ hai demo tham khảo riêng. |
 
-Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Các tệp CSS và JS hiện mới có chú thích về trách nhiệm để nhóm có điểm bắt đầu khi triển khai. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
+Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
+
+## Chạy bản demo xác thực
+
+Các trang xác thực cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
+
+```powershell
+python -m http.server 8000
+```
+
+Sau đó mở `http://localhost:8000/pages/login.html`. Tài khoản demo dùng chung mật khẩu `AnatomAR123!`:
+
+| Vai trò | Email |
+| --- | --- |
+| Sinh viên | `sinhvien@anatomar.vn` |
+| Giảng viên | `giangvien@anatomar.vn` |
+| Quản trị viên | `admin@anatomar.vn` |
+
+Đăng ký mới và đổi mật khẩu được lưu cục bộ trong trình duyệt. Đây là dữ liệu và phiên mô phỏng phía client, không dùng cho tài khoản hoặc dữ liệu thật.
