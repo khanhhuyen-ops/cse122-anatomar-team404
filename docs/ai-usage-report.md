@@ -10,8 +10,6 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp số thành viên và yêu cầu bảo toàn cấu trúc hiện có. Chưa ghi nhận chỉnh sửa thủ công của nhóm sau đầu ra AI. Phân công dùng mã `SV1` và `SV2` để nhóm đối chiếu.
 - **Cách kiểm chứng**. Đối chiếu mục §20, kiểm tra đường dẫn Markdown, dữ liệu JSON, cú pháp hai tệp JS và phân công 16 màn hình mỗi người. Thử tải bảy tệp qua HTTP cục bộ. So sánh mã băm bốn tệp có sẵn và trạng thái Git của hai demo. Lần kiểm tra bảng đầu tiên gặp lỗi mã hóa dấu gạch trong khoảng mã màn hình. Đã chỉnh phép kiểm tra và chạy lại thành công. Phép thử HTTP chỉ kiểm tra các tệp tĩnh ở giai đoạn chuẩn bị triển khai.
 - **Điều học được**. Một bảng kiểm kê duy nhất giúp đối chiếu mã màn hình, người phụ trách, tệp và minh chứng. Khi sắp xếp cấu trúc, kiểm tra đường dẫn và dữ liệu riêng với hành vi ứng dụng để biết phần nào đã được xác minh.
-<<<<<<< Updated upstream
-=======
 
 ## 2026-11-27 · Hoàn thiện thiết kế Figma và đối chiếu CSE122
 
@@ -84,4 +82,22 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu, thiết kế và phân công. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần ghép và kiểm thử các màn hình dùng chung, thư viện và hàng đợi duyệt, bổ sung tài nguyên khóa học đã xác minh và chuẩn bị video OBS.
 - **Cách kiểm chứng**. Duyệt 14 tuyến trong Edge, rà bố cục ở 320 px, 390 px và desktop. Chạy các ca tạo và lưu trữ lớp, thêm/gỡ, sao chép và tham gia bằng mã, chặn truy cập chéo, soạn và gửi duyệt, nối đề xuất, tiếp tục ôn thẻ, làm quiz và xem kết quả. Kiểm tra độc lập bằng Node.js cho phiên bản bị từ chối, phiên bản mới được duyệt, thu hồi quyền theo lớp, nộp lặp và URL. Tải hai GLB thật, thử raycasting, cô lập, đổi mẫu và lớp, zoom, xem mô hình tim và chuyển sang SVG khi mạng tải GLB lỗi. Máy chủ PDF mẫu trả HTTP 200 với kiểu application/pdf. Figma MCP đạt hạn mức Starter nên kiểm giao diện bằng khung học liệu lấy được và bản xuất đã lưu. Luồng duyệt trong kiểm thử đi qua API mock.
 - **Điều học được**. Phiên bản xuất bản, quyền lớp và khả năng tải tệp cần được kiểm ở mỗi lối vào học liệu. Lượt làm giữ thứ tự và đáp án theo bản đã mở, còn học liệu riêng của lớp cần kiểm lại thành viên trước khi cho tiếp tục.
->>>>>>> Stashed changes
+
+## 2026-11-30 · Quan sát vị trí bộ phận trên Atlas 3D
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Microsoft Edge và Playwright. Tham chiếu demo và mã nguồn Open Anatomy 3D.
+- **Prompt chính**. Bỏ danh mục giải phẫu khỏi mô hình toàn thân. Dùng 3D để tương tác và quan sát vị trí bộ phận. Dùng cách phân chia bộ phận từ Open Anatomy 3D.
+- **Phần AI sinh**. Tách Atlas toàn thân khỏi luồng học liệu. Thêm bộ chọn làm nổi một nhóm trong hình thể toàn thân, chọn trực tiếp bộ phận, nhãn tiếng Việt và ghi nguồn. Mở danh mục, bài và đề xuất qua Sơ đồ SVG. Khôi phục JSON mẫu bằng cách gỡ các dòng dấu xung đột Git. Cập nhật đặc tả S02, luồng F02, F03, F05 và hướng dẫn hiển thị.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi Atlas và cung cấp nguồn. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần duyệt thuật ngữ tiếng Việt và kiểm tra cảm ứng trên thiết bị thật.
+- **Cách kiểm chứng**. Đối chiếu 147 khóa và metadata với hai GLB ở commit `c050aa7`. Mẫu Nam có 128 mesh và 12 điểm khớp. Mẫu Nữ có 133 mesh và 12 điểm khớp. Trong Edge, tải hai mẫu và thử chọn hình học ở cả bảy nhóm, kéo, xoay, zoom, đổi mẫu, giữ nhóm, mở học liệu Tim qua SVG và chuyển sang SVG khi GLB lỗi. Rà bố cục ở 320 px, 390 px và desktop. So sánh JSON đã khôi phục với toàn bộ phần dữ liệu mẫu trong Git.
+- **Kiểm tra cảm ứng mô phỏng**. Chạm vào Tim để chọn và dùng «Bỏ chọn» trong Edge ở chế độ mobile.
+- **Điều học được**. Three.js có thể đổi tên node trùng, ví dụ nhóm Da và mesh Da. Đối chiếu theo tên gốc của node GLB để áp dụng đúng màu, độ trong và hành vi chọn.
+
+## 2026-11-30 · Tổng quan bộ phận khi chọn trên Atlas 3D
+
+- **Công cụ**. Codex, PowerShell, Node.js, Edge, Playwright và OpenStax Anatomy and Physiology 2e.
+- **Prompt chính**. Bổ sung một số thông tin tổng quan khi chọn từng bộ phận trên mô hình toàn thân.
+- **Phần AI sinh**. Thêm ô vị trí và vai trò chính dưới vùng xem cùng liên kết nguồn. Soạn 100 mô tả tiếng Việt bao phủ 147 mục theo khóa của Open Anatomy 3D. Các mục theo cặp dùng cùng mô tả với bên trái hoặc phải tương ứng. Ô tổng quan đổi theo lựa chọn và ẩn khi bỏ chọn hoặc khi đang chuyển mẫu.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu bổ sung tổng quan. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần rà thuật ngữ và trải nghiệm đọc trên thiết bị thật.
+- **Cách kiểm chứng**. Kiểm đủ 147 mục có vị trí, vai trò và mã nguồn. Dùng Edge để chọn bộ phận ở cả bảy nhóm, kiểm mô tả Tim và Phổi phải, liên kết nguồn, đổi mẫu, bỏ chọn và mở bài Tim qua SVG. Rà chiều rộng desktop, 320 px và 390 px. Chạm chọn Tim và bỏ chọn trong chế độ giả lập mobile.
+- **Điều học được**. Giữ khóa bộ phận tách khỏi nội dung giải thích, dùng chung mô tả cho cặp trái và phải, rồi điền bên cơ thể theo khóa khi hiển thị.

@@ -4,15 +4,6 @@ import { button, esc, feedback } from './role-ui.js';
 const base = 'https://esm.sh/three@0.180.0';
 const source = 'https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/';
 const atlasCredit = 'BodyParts3D © DBCLS · Nội tạng nữ: HuBMAP Human Reference Atlas · Cơ thể nữ: MakeHuman (CC0) · Điều chỉnh bởi Open Anatomy 3D';
-const organByMesh = {
-  heart: 'organ.heart', lung_l: 'organ.lung-left', lung_r: 'organ.lung-right',
-  brain: 'organ.brain', brainstem: 'structure.brainstem', liver: 'organ.liver',
-  stomach: 'organ.stomach', kidney_l: 'organ.kidney-left', kidney_r: 'organ.kidney-right', aorta: 'vessel.aorta'
-};
-const atlasLayers = [
-  ['skin', 'Da'], ['muscles', 'Cơ vân và gân'], ['skeleton', 'Xương và sụn'], ['joints', 'Khớp'],
-  ['organs', 'Nội tạng'], ['vessels', 'Mạch máu'], ['nerves', 'Cấu trúc thần kinh']
-];
 const layerColors = { skin: '#6796a8', skeleton: '#e5d7be', muscles: '#b5463d', organs: '#c96f5d', vessels: '#b74952', nerves: '#eec671', joints: '#ff9a3c' };
 const organColors = { heart: '#aa413b', lung_l: '#bd8176', lung_r: '#bd8176', brain: '#cc8f81',
   liver: '#884038', kidney_l: '#a35649', kidney_r: '#a35649', stomach: '#bc8a6d' };
@@ -154,77 +145,143 @@ function cameraActions(container, viewer, extra = '') {
   container.querySelector('[data-reset]').onclick = () => viewer.controls.reset();
 }
 
-function atlasSettings() {
-  try {
-    return { sex: 'male', layers: ['skeleton', 'organs'], cameras: {}, ...JSON.parse(sessionStorage.getItem('anatomar.atlas.v1') || '{}') };
-  } catch {
-    return { sex: 'male', layers: ['skeleton', 'organs'], cameras: {} };
+const atlasGroups = {
+  all: 'Toàn thân', skin: 'Da', skeleton: 'Xương', joints: 'Khớp', muscles: 'Cơ',
+  organs: 'Cơ quan', vessels: 'Mạch máu', nerves: 'Thần kinh'
+};
+const atlasCategories = {
+  Cardiovascular: 'Tuần hoàn', Respiratory: 'Hô hấp', Digestive: 'Tiêu hóa',
+  Endocrine: 'Nội tiết', 'Renal / Urinary': 'Tiết niệu', Musculoskeletal: 'Cơ xương khớp',
+  Neurological: 'Thần kinh', 'Eye / Sensory': 'Mắt và giác quan', Reproductive: 'Sinh dục',
+  'Oral / ENT': 'Miệng, tai mũi họng', 'Immune / Lymphatic': 'Miễn dịch và bạch huyết', Skin: 'Da'
+};
+const atlasOpacity = { skin: .14, skeleton: .46, joints: .65, muscles: .22, organs: 1, vessels: .74, nerves: .8 };
+let catalogRequest;
+
+function atlasCatalog() {
+  if (!catalogRequest) {
+    catalogRequest = fetch(new URL('../../assets/data/open-anatomy-catalog.json', import.meta.url))
+      .then((response) => {
+        if (!response.ok) throw new Error('Không tải được danh mục mô hình.');
+        return response.json();
+      }).catch((error) => {
+        catalogRequest = undefined;
+        throw error;
+      });
   }
+  return catalogRequest;
 }
 
-export function mountAtlas(root, data, onSelect) {
+function atlasSettings() {
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem('anatomar.atlas.v1') || 'null');
+  } catch {
+    saved = null;
+  }
+  return {
+    sex: saved?.sex === 'female' ? 'female' : 'male',
+    group: Object.hasOwn(atlasGroups, saved?.group) ? saved.group : 'all',
+    cameras: saved?.cameras || {}
+  };
+}
+
+function placeTooltip(tooltip, part, x, y, rect) {
+  tooltip.hidden = !part;
+  if (!part) return;
+  tooltip.textContent = part.labelVi;
+  const width = tooltip.offsetWidth;
+  const height = tooltip.offsetHeight;
+  tooltip.style.left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12) + 'px';
+  tooltip.style.top = Math.max(4, y - height - 10) + 'px';
+}
+
+export function mountAtlas(root) {
   const stage = root.querySelector('[data-atlas-stage]');
   const actions = root.querySelector('[data-atlas-controls]');
+  const group = root.querySelector('[data-atlas-group]');
+  const selection = root.querySelector('[data-atlas-selection]');
+  const clear = root.querySelector('[data-atlas-clear]');
+  const overview = root.querySelector('[data-atlas-overview]');
+  const position = overview.querySelector('[data-atlas-position]');
+  const role = overview.querySelector('[data-atlas-role]');
+  const overviewSource = overview.querySelector('[data-atlas-overview-source]');
   const settings = atlasSettings();
   const store = () => sessionStorage.setItem('anatomar.atlas.v1', JSON.stringify(settings));
-  const layers = new Set(settings.layers);
-  const mapped = new Map(data.organs.map((organ) => [organ.id, organ]));
-  const layerForm = document.createElement('fieldset');
-  layerForm.className = 'atlas-layers';
-  layerForm.innerHTML = '<legend>Lớp hiển thị</legend>' + atlasLayers.map(([id, label]) =>
-    '<label class="check"><input type="checkbox" value="' + id + '"' + (layers.has(id) ? ' checked' : '') + '> ' + esc(label) + '</label>').join('');
-  stage.before(layerForm);
-  root.querySelector('[data-detail]').after(Object.assign(document.createElement('p'), { className: 'media-credit',
-    innerHTML: esc(atlasCredit) + ' · <a href="https://github.com/MervinR07/open-anatomy-3d/blob/c050aa7b1bc56ceed668199b01ea017341928d7b/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">CC BY 4.0 / Nguồn</a>' }));
+  const attribution = document.createElement('p');
+  attribution.className = 'media-credit';
+  stage.closest('.viewer').after(attribution);
+  group.innerHTML = Object.entries(atlasGroups).map(([key, label]) =>
+    '<option value="' + key + '">' + esc(label) + '</option>').join('');
+  group.value = settings.group;
+
   let viewer;
-  let requested = 0;
-  let selected;
-  let hover;
-  let isolate = false;
   let surfaces = [];
+  let selected;
+  let hovered;
+  let requested = 0;
+  let hideHover = () => {};
 
   function appearance() {
-    surfaces.forEach((entry) => {
-      const id = organByMesh[entry.name];
-      entry.visible = layers.has(entry.userData.layer) && (!isolate || id === selected);
-      entry.material.color.set(id && (id === hover || id === selected) ? '#79e4c8' : entry.userData.color);
-    });
+    const highlight = hovered || selected;
+    for (const mesh of surfaces) {
+      const { part, color } = mesh.userData;
+      const emphasized = settings.group === part.system;
+      const fullBody = settings.group === 'all';
+      const active = part.key === highlight?.key;
+      const opacity = active ? .96 : emphasized ? (part.system === 'skin' ? .45 : 1) :
+        fullBody ? atlasOpacity[part.system] : part.system === 'skin' ? .10 : .055;
+      mesh.material.color.set(active ? '#79e4c8' : fullBody || emphasized ? color : '#7695a4');
+      const isTransparent = opacity < 1;
+      if (mesh.material.transparent !== isTransparent) {
+        mesh.material.transparent = isTransparent;
+        mesh.material.needsUpdate = true;
+      }
+      mesh.material.opacity = opacity;
+      mesh.material.depthWrite = !isTransparent || active;
+    }
     viewer?.render();
   }
 
-  function selectOrgan(id, ensureLayer = true) {
-    selected = id;
-    isolate = false;
-    const match = surfaces.find((entry) => organByMesh[entry.name] === id);
-    if (match && ensureLayer) {
-      layers.add(match.userData.layer);
-      const checkbox = layerForm.querySelector('input[value="' + match.userData.layer + '"]');
-      if (checkbox) checkbox.checked = true;
-      settings.layers = [...layers];
-      store();
-    }
-    const control = actions.querySelector('[data-isolate]');
-    if (control) {
-      control.disabled = !match;
-      control.setAttribute('aria-pressed', 'false');
-    }
+  function selectPart(part) {
+    selected = part;
+    selection.textContent = part
+      ? part.labelVi + ' · ' + (atlasCategories[part.category] || atlasGroups[part.system])
+      : 'Chọn một bộ phận trên mô hình.';
+    clear.hidden = !part;
+    const info = part?.overview;
+    overview.hidden = !info;
+    position.textContent = info?.position || '';
+    role.textContent = info?.role || '';
+    overviewSource.hidden = !info?.source;
+    if (info?.source) overviewSource.href = info.source;
+    else overviewSource.removeAttribute('href');
     appearance();
   }
 
-  layerForm.onchange = (event) => {
-    const { value, checked } = event.target;
-    if (checked) layers.add(value);
-    else layers.delete(value);
-    settings.layers = [...layers];
+  clear.onclick = () => {
+    hideHover();
+    selectPart(undefined);
+    viewer?.canvas.focus();
+  };
+  group.onchange = () => {
+    settings.group = group.value;
     store();
-    appearance();
+    hideHover();
+    if (selected && settings.group !== 'all' && selected.system !== settings.group) selectPart(undefined);
+    else appearance();
   };
 
   async function load(sex) {
     const request = ++requested;
+    hideHover();
     viewer?.dispose();
     viewer = null;
     surfaces = [];
+    group.disabled = true;
+    clear.disabled = true;
+    overview.hidden = true;
+    if (selected) selection.textContent = 'Đang chuyển mẫu cơ thể…';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     status.textContent = 'Đang tải mô hình…';
@@ -236,28 +293,56 @@ export function mountAtlas(root, data, onSelect) {
     settings.sex = sex;
     store();
     try {
-      const joints = fetch(source + 'catalog.json').then((response) => response.ok ? response.json() : [])
-        .catch(() => []);
+      const catalog = await atlasCatalog();
+      if (request !== requested || !stage.isConnected) return;
+      attribution.innerHTML = esc(atlasCredit) + ' · ' +
+        '<a href="' + esc(catalog.attribution) + '" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép CC BY 4.0</a>';
+      const bodyParts = catalog.structures.filter((part) => !part.sex || part.sex === sex).map((part) => {
+        const side = part.key.match(/_([lr])$/)?.[1];
+        const info = catalog.overviews?.[part.key.replace(/_[lr]$/, '')];
+        return info ? { ...part, overview: {
+          position: info.position.replace('{side}', side === 'l' ? 'trái' : 'phải'),
+          role: info.role,
+          source: catalog.overviewSources?.[info.source]
+        } } : part;
+      });
+      const byKey = new Map(bodyParts.map((part) => [part.key, part]));
+      const loadedSurfaces = [];
       const result = await viewport(stage, source + 'models/anatomy-' + sex + '.glb',
         (T) => ({ target: new T.Vector3(0, .91, 0), distance: 3.55 }), (T, model) => {
-          model.traverse((mesh) => {
-            if (!mesh.isMesh) return;
-            const layer = mesh.parent.name.toLowerCase();
-            const color = organColors[mesh.name] || layerColors[layer] || '#cd8c74';
-            const opacity = layer === 'skin' ? .24 : 1;
-            mesh.userData.layer = layer;
+          function register(mesh, part) {
+            const color = organColors[part.key] || (part.system === 'organs' ? part.color : layerColors[part.system]);
+            mesh.userData.part = part;
             mesh.userData.color = color;
-            mesh.material = new T.MeshStandardMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, roughness: .7 });
+            mesh.material = new T.MeshStandardMaterial({ color, roughness: .7, transparent: true, opacity: atlasOpacity[part.system], depthWrite: false });
+            loadedSurfaces.push(mesh);
+          }
+          model.traverse((mesh) => {
+            const part = byKey.get(mesh.userData.name || mesh.name);
+            if (mesh.isMesh && part) register(mesh, part);
           });
+          const jointGeometry = new T.SphereGeometry(.015, 12, 8);
+          for (const part of bodyParts.filter((entry) => entry.system === 'joints')) {
+            const anchor = sex === 'female' ? part.anchorFemale : part.anchor;
+            if (!anchor) continue;
+            const joint = new T.Mesh(jointGeometry);
+            joint.name = part.key;
+            joint.position.fromArray(anchor);
+            register(joint, part);
+            model.add(joint);
+          }
         });
       if (request !== requested || !result) {
         result?.dispose();
         return;
       }
+
       viewer = result;
+      surfaces = loadedSurfaces;
       status.remove();
-      const { T, gltf, camera, controls, canvas, host } = viewer;
-      gltf.scene.traverse((mesh) => { if (mesh.isMesh) surfaces.push(mesh); });
+      group.disabled = false;
+      clear.disabled = false;
+      const { T, camera, controls, canvas, host } = viewer;
       const saved = settings.cameras[sex];
       if (saved) {
         camera.position.fromArray(saved.position);
@@ -267,95 +352,110 @@ export function mountAtlas(root, data, onSelect) {
       controls.addEventListener('change', () => {
         settings.cameras[sex] = { position: camera.position.toArray(), target: controls.target.toArray() };
         store();
+        hideHover();
       });
-      cameraActions(actions, viewer, button('Cô lập', 'data-isolate aria-pressed="false"'));
-      const solo = actions.querySelector('[data-isolate]');
-      solo.onclick = () => {
-        isolate = !isolate;
-        solo.setAttribute('aria-pressed', String(isolate));
-        solo.textContent = isolate ? 'Hiện các lớp' : 'Cô lập';
-        appearance();
-      };
-      selectOrgan(selected, false);
+      cameraActions(actions, viewer);
+      selectPart(selected && surfaces.some((mesh) => mesh.userData.part.key === selected.key) ? byKey.get(selected.key) : undefined);
+
       const tooltip = document.createElement('div');
       tooltip.className = 'atlas-tooltip';
       tooltip.hidden = true;
       tooltip.setAttribute('aria-hidden', 'true');
-      host.append(tooltip);
+      const reticle = document.createElement('span');
+      reticle.className = 'atlas-reticle';
+      reticle.setAttribute('aria-hidden', 'true');
+      host.append(tooltip, reticle);
+      canvas.tabIndex = 0;
+      canvas.setAttribute('aria-label', 'Mô hình cơ thể. Dùng phím mũi tên để dịch và Enter để chọn ở tâm.');
+      controls.listenToKeyEvents(canvas);
+      canvas.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
+      }, { capture: true, passive: true });
+
       const raycaster = new T.Raycaster();
       const pointer = new T.Vector2();
-      let origin;
-      function pick(event) {
-        const rect = canvas.getBoundingClientRect();
-        pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+      const pressed = new Set();
+      let press;
+      let lastHover = -Infinity;
+
+      function pick(x, y, rect) {
+        if (!rect.width || !rect.height || x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+        pointer.set(x / rect.width * 2 - 1, 1 - y / rect.height * 2);
         raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects(surfaces.filter((mesh) => mesh.visible && mesh.userData.layer !== 'skin'), false)[0];
-        const id = organByMesh[hit?.object.name];
-        return { id, hit, x: Math.min(event.clientX - rect.left, rect.width - 136), y: Math.max(event.clientY - rect.top - 36, 6) };
+        const candidates = settings.group === 'all' ? surfaces :
+          surfaces.filter((mesh) => mesh.userData.part.system === settings.group);
+        const hits = raycaster.intersectObjects(candidates, false);
+        // The translucent outline gives spatial context. In the overview, prioritize solid organs under it.
+        const hit = settings.group === 'all'
+          ? hits.find(({ object }) => object.userData.part.system === 'organs') ||
+            hits.find(({ object }) => object.userData.part.system !== 'skin') || hits[0]
+          : hits[0];
+        return hit?.object.userData.part;
       }
+
+      hideHover = () => {
+        tooltip.hidden = true;
+        if (!hovered) return;
+        hovered = undefined;
+        appearance();
+      };
       canvas.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse' || event.buttons) return;
-        const { id, hit, x, y } = pick(event);
-        if (id !== hover) {
-          hover = id;
+        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) press = undefined;
+        if (event.pointerType !== 'mouse' || event.buttons || event.timeStamp - lastHover < 25) return;
+        lastHover = event.timeStamp;
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const part = pick(x, y, rect);
+        if (part !== hovered) {
+          hovered = part;
           appearance();
         }
-        tooltip.hidden = !id && !hit?.object.userData.jointLabel;
-        const organ = mapped.get(id);
-        const lesson = data.lessons.find((entry) => entry.organId === id);
-        tooltip.replaceChildren();
-        if (organ) {
-          const system = data.systems.find((entry) => entry.id === organ.systemId);
-          const name = document.createElement('strong');
-          name.textContent = organ.nameVi;
-          tooltip.append(name);
-          for (const label of [system?.nameVi, lesson?.location, lesson?.function].filter(Boolean)) {
-            tooltip.append(Object.assign(document.createElement('small'), { textContent: label }));
-          }
-        } else tooltip.textContent = hit?.object.userData.jointLabel || '';
-        tooltip.style.left = Math.max(4, x) + 'px';
-        tooltip.style.top = y + 'px';
+        placeTooltip(tooltip, part, x, y, rect);
       });
-      canvas.addEventListener('pointerleave', () => {
-        tooltip.hidden = true;
-        hover = undefined;
-        appearance();
+      canvas.addEventListener('pointerleave', () => hideHover());
+      canvas.addEventListener('pointerdown', (event) => {
+        hideHover();
+        pressed.add(event.pointerId);
+        press = event.button === 0 && pressed.size === 1 ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
       });
-      canvas.addEventListener('pointerdown', (event) => { origin = [event.clientX, event.clientY]; });
+      canvas.addEventListener('pointercancel', (event) => {
+        pressed.delete(event.pointerId);
+        press = undefined;
+      });
       canvas.addEventListener('pointerup', (event) => {
-        if (!origin || Math.hypot(event.clientX - origin[0], event.clientY - origin[1]) > 5) return;
-        const { id } = pick(event);
-        if (mapped.has(id)) {
-          selectOrgan(id);
-          onSelect(id);
+        pressed.delete(event.pointerId);
+        const click = press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 5;
+        press = undefined;
+        if (!click) return;
+        const rect = canvas.getBoundingClientRect();
+        const part = pick(event.clientX - rect.left, event.clientY - rect.top, rect);
+        if (part) selectPart(part);
+      });
+      canvas.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          hideHover();
+          selectPart(undefined);
         }
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const part = pick(rect.width / 2, rect.height / 2, rect);
+        if (part) selectPart(part);
       });
-      const jointRows = await joints;
-      if (request !== requested || !stage.isConnected) return;
-      const jointNames = { ankle: 'Cổ chân', elbow: 'Khuỷu tay', hip: 'Háng', knee: 'Gối', shoulder: 'Vai', wrist: 'Cổ tay' };
-      jointRows.filter((entry) => entry.system === 'joints').forEach((entry) => {
-        const anchor = sex === 'female' ? entry.anchorFemale : entry.anchor;
-        if (!anchor) return;
-        const joint = new T.Mesh(new T.SphereGeometry(.019, 12, 8), new T.MeshStandardMaterial({ color: layerColors.joints }));
-        joint.position.fromArray(anchor);
-        joint.userData = { layer: 'joints', color: layerColors.joints,
-          jointLabel: 'Khớp ' + jointNames[entry.key.split('_')[0]] + (entry.key.endsWith('_l') ? ' trái' : ' phải') };
-        gltf.scene.add(joint);
-        surfaces.push(joint);
-      });
-      appearance();
     } catch {
-      if (request !== requested) return;
-      status.textContent = 'Không tải được Atlas 3D. Sơ đồ SVG và danh mục vẫn khả dụng.';
+      if (request !== requested || !stage.isConnected) return;
+      selection.textContent = 'Mô hình chưa sẵn sàng.';
+      status.textContent = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.';
       actions.innerHTML = button('Thử tải lại', 'data-retry-atlas', 'selected');
       actions.querySelector('[data-retry-atlas]').onclick = () => load(sex);
     }
   }
+
   root.querySelectorAll('[data-model]').forEach((control) => {
     control.onclick = () => { if (settings.sex !== control.dataset.model) load(control.dataset.model); };
   });
   load(settings.sex);
-  return { select: selectOrgan };
 }
 
 export async function mountOrganModel(root, entry) {

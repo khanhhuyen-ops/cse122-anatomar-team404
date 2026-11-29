@@ -141,15 +141,15 @@ async function dashboard(root, user, paint) {
   root.querySelector('[data-request]').onclick = () => requestDialog(data, 'circulatory', 'organ.heart', 'theory', paint);
 }
 
-function detailCard(data, system, organ, view = 'svg') {
-  if (!organ) return article('Thông tin cấu trúc', empty('Chọn cấu trúc trên mô hình hoặc trong danh mục.'));
+function detailCard(data, system, organ) {
+  if (!organ) return article('Thông tin cấu trúc', empty('Chọn một cơ quan trên sơ đồ hoặc trong danh mục.'));
   const lesson = data.lessons.find((entry) => entry.organId === organ.id);
   return '<section class="panel structure-card"><small>' + esc(systemName(data, system)) + '</small><h2 class="literary">' +
     esc(organ.nameVi) + '</h2>' +
     (lesson ? '<dl class="facts"><div><dt>Vị trí</dt><dd>' + esc(lesson.location) + '</dd></div><div><dt>Chức năng</dt><dd>' +
       esc(lesson.function) + '</dd></div></dl>' : '<p class="muted">Chưa có bài cơ quan bạn có thể mở.</p>') +
-    '<div class="actions">' + (lesson ? organLink(lesson, system, 'Mở học liệu', { view }) +
-      (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model', view }) : '') :
+    '<div class="actions">' + (lesson ? organLink(lesson, system) +
+      (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
       button('Gửi đề xuất học liệu', 'data-request', 'primary')) + '</div></section>';
 }
 
@@ -161,90 +161,82 @@ function svgDiagram(visual, system, selected) {
       'href="' + esc(href(viewPage, { system, organ: pin.organId, view: 'svg' })) + '">' + (index + 1) + '</a>').join('') + '</div>';
 }
 
+function systemTabs(mode, system, organ) {
+  return '<nav class="segmented" aria-label="Chế độ xem">' +
+    [['atlas', 'Atlas 3D'], ['svg', 'Sơ đồ SVG']].map(([view, label]) =>
+      '<a class="button ' + (view === mode ? 'selected' : 'secondary') + '"' +
+      (view === mode ? ' aria-current="page"' : '') + ' href="' + esc(href(viewPage, { view, system, organ })) + '">' +
+      label + '</a>').join('') + '</nav>';
+}
+
+async function atlas(root, system, organ) {
+  root.innerHTML = heading('Atlas 3D toàn thân', 'Xoay cơ thể và chọn bộ phận để quan sát vị trí.',
+    systemTabs('atlas', system, organ), 'literary') +
+    '<section class="viewer atlas-viewer" aria-label="Mô hình 3D toàn thân">' +
+    '<div class="viewer-heading"><div role="group" aria-label="Mẫu cơ thể" class="segmented">' +
+    button('Nam', 'data-model="male"') + button('Nữ', 'data-model="female"') + '</div>' +
+    '<div class="atlas-group"><label for="atlas-group">Nhóm quan sát</label>' +
+    '<select id="atlas-group" data-atlas-group disabled>' + option('all', 'Toàn thân') + '</select></div></div>' +
+    '<div class="viewer-stage" data-atlas-stage><p role="status">Đang tải mô hình…</p></div>' +
+    '<div class="viewer-controls" data-atlas-controls></div>' +
+    '<div class="atlas-selection"><p data-atlas-selection role="status">Chọn một bộ phận trên mô hình.</p>' +
+    button('Bỏ chọn', 'data-atlas-clear hidden') + '</div>' +
+    '<div class="atlas-overview" data-atlas-overview hidden>' +
+    '<dl aria-label="Tổng quan bộ phận"><div><dt>Vị trí</dt><dd data-atlas-position></dd></div>' +
+    '<div><dt>Vai trò chính</dt><dd data-atlas-role></dd></div></dl>' +
+    '<a data-atlas-overview-source target="_blank" rel="noopener noreferrer" hidden>Nguồn tổng quan ↗</a></div>' +
+    '<p class="atlas-hint">Kéo để xoay. Chụm hoặc giữ Ctrl/⌘ khi cuộn để thu phóng.</p></section>';
+  try {
+    const { mountAtlas } = await import('./role-viewer.js');
+    mountAtlas(root);
+  } catch {
+    root.querySelector('[data-atlas-stage]').innerHTML =
+      '<p role="status">Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.</p>';
+  }
+}
+
 async function systems(root, user, paint) {
-  const data = await studentCatalog();
-  const mode = params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   const system = params.get('system') || 'circulatory';
   const selectedId = params.get('organ');
+  const mode = params.get('view') || (params.has('system') ? 'svg' : 'atlas');
+  if (mode === 'atlas') {
+    await atlas(root, system, selectedId);
+    return;
+  }
+  const data = await studentCatalog();
   const selected = data.organs.find((entry) => entry.id === selectedId && belongs(entry, system));
   check(data.systems.some((entry) => entry.id === system) && (!selectedId || selected), 404, 'Không tìm thấy hệ hoặc cơ quan.');
-  const isAtlas = mode === 'atlas';
   const visual = data.visuals.find((entry) => entry.systemId === system);
-  root.innerHTML = heading(isAtlas ? 'Atlas 3D toàn thân' : 'Sơ đồ hệ cơ quan',
-    isAtlas ? 'Tìm theo hệ, chọn cấu trúc trên mô hình hoặc trong danh mục.' : 'Chọn một hệ và cơ quan để mở học liệu.',
-    '<nav class="segmented" aria-label="Chế độ học" data-view-links>' +
-    link(viewPage, 'Atlas 3D', { view: 'atlas', system, organ: selectedId }, isAtlas ? 'selected' : 'secondary') +
-    link(viewPage, 'Sơ đồ SVG', { view: 'svg', system, organ: selectedId }, isAtlas ? 'secondary' : 'selected') + '</nav>', 'literary') +
+  root.innerHTML = heading('Sơ đồ hệ cơ quan', 'Chọn một hệ và cơ quan để mở học liệu.',
+    systemTabs('svg', system, selectedId), 'literary') +
     '<div class="atlas-grid"><div class="stack">' +
-    (isAtlas ? '<section class="viewer" aria-label="Atlas giải phẫu"><div class="viewer-heading"><strong>Cơ thể toàn thân</strong>' +
-      '<div class="segmented"><button type="button" data-model="male">Nam</button><button type="button" data-model="female">Nữ</button></div></div>' +
-      '<div class="viewer-stage" data-atlas-stage><p role="status">Đang tải mô hình…</p></div><div class="viewer-controls" data-atlas-controls></div></section>' :
-      article(systemName(data, system), visual ? svgDiagram(visual, system, selectedId) +
+    article(systemName(data, system), visual ? svgDiagram(visual, system, selectedId) +
         '<p class="media-credit">' + esc(visual.svg.author) + ' · ' + esc(visual.svg.license) + '</p>' :
         '<div class="diagram-fallback">' + ui.icon('layers') + empty('Chưa có sơ đồ cho hệ này. Chọn cơ quan trong danh mục.') +
-        button('Đề xuất sơ đồ', 'data-svg-request') + '</div>')) +
-    '<div data-detail>' + detailCard(data, system, selected, mode) + '</div></div>' +
+        button('Đề xuất sơ đồ', 'data-svg-request') + '</div>') +
+    detailCard(data, system, selected) + '</div>' +
     '<section class="panel anatomy-tree"><h2>Cấu trúc giải phẫu</h2>' +
     field('Tìm cơ quan', 'search', '', 'search', 'placeholder="Tìm cấu trúc, ví dụ: tim…"') +
-    (!isAtlas ? select('Hệ cơ quan', 'system', options(data.systems, system)) : '') +
+    select('Hệ cơ quan', 'system', options(data.systems, system)) +
     '<div data-organ-list></div></section></div>';
-  const detail = root.querySelector('[data-detail]');
   const search = root.querySelector('[name=search]');
   const list = root.querySelector('[data-organ-list]');
-  const modeLinks = [...root.querySelectorAll('[data-view-links] a')];
-  modeLinks[isAtlas ? 0 : 1].setAttribute('aria-current', 'page');
-  let viewer;
-  let activeOrgan = selected;
-  let activeSystem = system;
-  function details(id, systemId, syncViewer = true) {
-    const organ = data.organs.find((entry) => entry.id === id);
-    if (!organ) return;
-    activeOrgan = organ;
-    activeSystem = systemId || organ.systemId;
-    detail.innerHTML = detailCard(data, activeSystem, organ, mode);
-    detail.querySelector('[data-request]')?.addEventListener('click', () => requestDialog(data, activeSystem, organ.id, 'theory', paint));
-    list.querySelectorAll('[data-organ-link]').forEach((entry) => {
-      if (entry.dataset.organLink === id) entry.setAttribute('aria-current', 'true');
-      else entry.removeAttribute('aria-current');
-    });
-    if (syncViewer) viewer?.select(id);
-    if (isAtlas) {
-      params.set('system', activeSystem);
-      params.set('organ', organ.id);
-      params.set('view', 'atlas');
-      const context = { system: activeSystem, organ: organ.id };
-      history.replaceState(null, '', href(viewPage, { ...context, view: 'atlas' }));
-      modeLinks.forEach((entry, index) => { entry.href = href(viewPage, { ...context, view: index ? 'svg' : 'atlas' }); });
-    }
-  }
   function renderRows() {
     const needle = filterText(search.value);
-    const rows = (systemId) => data.organs.filter((entry) => belongs(entry, systemId) &&
+    const rows = data.organs.filter((entry) => belongs(entry, system) &&
       (!needle || filterText(entry.nameVi + ' ' + (entry.ta2?.latin || '')).includes(needle)));
-    const anchors = (items, systemId) => items.map((entry) => {
+    const anchors = rows.map((entry) => {
       const hasLesson = data.lessons.some((lesson) => lesson.organId === entry.id);
-      return '<a data-organ-link="' + esc(entry.id) + '" data-system="' + esc(systemId) +
-        '" href="' + esc(href(viewPage, { system: systemId, organ: entry.id, view: mode })) + '"' +
-        (entry.id === activeOrgan?.id ? ' aria-current="true"' : '') + '>' + esc(entry.nameVi) +
-        (!isAtlas ? small(hasLesson ? 'Có học liệu' : 'Chưa có bài') : '') + '</a>';
+      return '<a href="' + esc(href(viewPage, { system, organ: entry.id, view: 'svg' })) + '"' +
+        (entry.id === selectedId ? ' aria-current="true"' : '') + '>' + esc(entry.nameVi) +
+        small(hasLesson ? 'Có học liệu' : 'Chưa có bài') + '</a>';
     }).join('');
-    list.innerHTML = isAtlas ? data.systems.map((entry) => {
-      const found = rows(entry.id);
-      if (!found.length && needle) return '';
-      return '<details' + (needle || entry.id === activeSystem && activeOrgan ? ' open' : '') + '><summary>' +
-        esc(entry.nameVi) + '</summary><div class="organ-links">' + (anchors(found, entry.id) || empty('Chưa có cấu trúc.')) + '</div></details>';
-    }).join('') || empty('Không có cấu trúc khớp tìm kiếm.') : '<div class="organ-links">' +
-      (anchors(rows(system), system) || empty('Không có cấu trúc khớp tìm kiếm.')) + '</div>';
+    list.innerHTML = '<div class="organ-links">' + (anchors || empty('Không có cấu trúc khớp tìm kiếm.')) + '</div>';
   }
   search.oninput = renderRows;
   renderRows();
-  list.onclick = (event) => {
-    const anchor = event.target.closest('[data-organ-link]');
-    if (!isAtlas || !anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    details(anchor.dataset.organLink, anchor.dataset.system);
-  };
-  if (selected) details(selected.id, system, false);
+  if (selected) root.querySelector('[data-request]')?.addEventListener('click', () =>
+    requestDialog(data, system, selected.id, 'theory', paint));
   const diagram = root.querySelector('.diagram img');
   if (diagram) {
     const fallback = () => {
@@ -259,15 +251,6 @@ async function systems(root, user, paint) {
   root.querySelector('[name=system]')?.addEventListener('change', (event) => {
     location.assign(href(viewPage, { system: event.target.value, view: 'svg' }));
   });
-  if (isAtlas) {
-    try {
-      const { mountAtlas } = await import('./role-viewer.js');
-      viewer = mountAtlas(root, data, (organId) => details(organId, undefined, false));
-      if (activeOrgan) viewer.select(activeOrgan.id);
-    } catch {
-      root.querySelector('[data-atlas-stage]').innerHTML = empty('Không tải được Atlas 3D. Sơ đồ và danh mục vẫn khả dụng.');
-    }
-  }
 }
 
 function resourceCredit(entry) {

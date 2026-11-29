@@ -36,7 +36,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Cách | Màn hình | Cách thể hiện |
 | --- | --- | --- |
 | Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
-| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Kéo trực tiếp để xoay tự do 360° quanh cơ thể, nghiêng góc nhìn, thu phóng và bật nhiều lớp cùng lúc. Mỗi lần chỉ chọn một bộ phận để học. |
+| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Xoay 360°, nghiêng góc nhìn và thu phóng. Atlas S02 cho chọn trực tiếp một bộ phận để quan sát vị trí. Bộ chọn nhóm dùng phân chia của Open Anatomy 3D và giữ hình thể xung quanh làm mốc. |
 | Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to, chọn một cấu trúc và chủ động phát hoạt ảnh có sẵn. Danh sách và chi tiết bằng văn bản vẫn dùng khi 3D gặp lỗi. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
@@ -46,7 +46,8 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Mẫu | Công việc chính | Nội dung luôn có |
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
-| Atlas | Chọn cơ quan và bắt đầu học | Chọn hệ hoặc lớp, nhấn cơ quan trong vùng xem hoặc chọn từ danh sách. Thẻ cơ quan hiện «Xem mô hình» khi có học liệu hoặc «Gửi đề xuất học liệu» khi chưa có. |
+| Atlas S02 | Quan sát vị trí các bộ phận trên toàn thân | Chọn mẫu Nam/Nữ, xoay, dịch, zoom và chọn bộ phận trong vùng xem. Hiện tên khi rê. Khi chọn, hiện tên, nhóm, vị trí và vai trò chính dưới vùng xem. Bộ chọn «Nhóm quan sát» làm nổi một nhóm. |
+| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Chọn hệ và cơ quan bằng điểm trên sơ đồ hoặc danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |
 | Dashboard | Xem tiến độ và việc cần xử lý | Số liệu có mẫu số hoặc kỳ thống kê, liên kết đến danh sách liên quan. |
@@ -66,7 +67,7 @@ Các mẫu và wireframe desktop/mobile nằm trong [bố cục](../.agents/skil
 
 Tệp Figma chứa tổng quan và thành phần, thiết kế desktop và thiết kế mobile. Tên frame dùng mã trong bảng kiểm kê. Hình tim được tạo bằng ImageGen cho bản mô phỏng giao diện, chờ đối chiếu giải phẫu trước khi dùng làm học liệu. [Thiết kế trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1).
 
-Prototype X01 và S02 dùng ảnh kết xuất để minh họa các lớp giải phẫu. Kéo chuyển qua ba góc nhìn dựng sẵn. Nút thu phóng có hai mức, nút đặt lại về mặt trước và giữ lớp đã chọn. Hover chỉ hiện tên và làm nổi cấu trúc theo đặc tả. Click hoặc chạm ngắn thay lựa chọn hiện tại bằng ID mới, dùng cùng bản ghi với danh sách. Luồng xem mô hình chỉ dùng 3D. Trong prototype S02, chọn từ bảng «Cơ quan» để duyệt hai nhánh. Tim dẫn đến mô hình cơ quan, Phổi trái minh họa nhánh chưa có học liệu và gửi đề xuất. Kiểm tra raycast, che khuất, camera liên tục và hoạt ảnh thực hiện khi có viewer Three.js. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Quy tắc Object Picking](../.agents/skills/anatomar-design/references/viewer-3d.md#object-picking-và-tooltip-động).
+Prototype Figma X01 và S02 dùng ảnh kết xuất cùng các góc nhìn dựng sẵn. S02 trên web dùng hai GLB và danh mục bộ phận của Open Anatomy 3D. Phiên bản web chuyển luồng Tim mở bài và Phổi trái gửi đề xuất sang tab Sơ đồ SVG. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Demo Open Anatomy 3D](https://mervinr07.github.io/open-anatomy-3d/).
 
 <details>
 <summary>Nguồn hình minh họa tim</summary>
