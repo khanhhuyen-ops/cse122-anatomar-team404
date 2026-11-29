@@ -10,3 +10,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp số thành viên và yêu cầu bảo toàn cấu trúc hiện có. Chưa ghi nhận chỉnh sửa thủ công của nhóm sau đầu ra AI. Phân công dùng mã `SV1` và `SV2` để nhóm đối chiếu.
 - **Cách kiểm chứng**. Đối chiếu mục §20, kiểm tra đường dẫn Markdown, dữ liệu JSON, cú pháp hai tệp JS và phân công 16 màn hình mỗi người. Thử tải bảy tệp qua HTTP cục bộ. So sánh mã băm bốn tệp có sẵn và trạng thái Git của hai demo. Lần kiểm tra bảng đầu tiên gặp lỗi mã hóa dấu gạch trong khoảng mã màn hình. Đã chỉnh phép kiểm tra và chạy lại thành công. Phép thử HTTP chỉ kiểm tra các tệp tĩnh ở giai đoạn chuẩn bị triển khai.
 - **Điều học được**. Một bảng kiểm kê duy nhất giúp đối chiếu mã màn hình, người phụ trách, tệp và minh chứng. Khi sắp xếp cấu trúc, kiểm tra đường dẫn và dữ liệu riêng với hành vi ứng dụng để biết phần nào đã được xác minh.
+
+## 2026-11-29 · Triển khai đăng nhập, đăng ký và đặt lại mật khẩu
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và trình duyệt tích hợp.
+- **Prompt chính**. Đọc `AGENTS.md`, `README.md`, `db.json`, cấu trúc `pages/`, `css/`, `js/`; dựa trên Figma và quy chuẩn dự án để triển khai chức năng đăng nhập/đăng ký và các trang liên quan.
+- **Phần AI sinh**. Tạo giao diện X02–X04; mock API đọc tài khoản từ `db.json`, đăng ký và cập nhật mật khẩu vào lưu trữ cục bộ; tạo phiên demo, kiểm tra tài khoản vô hiệu hóa và thêm tài khoản mẫu. Cập nhật README và kiểu dùng chung.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công của nhóm. Dashboard theo vai trò chưa có trong repository; sau đăng nhập demo hiển thị rõ trạng thái phiên thay vì điều hướng tới trang chưa tồn tại.
+- **Cách kiểm chứng**. Đã đọc yêu cầu F04, đặc tả, kiểm kê và luồng; kiểm tra Figma nhưng quyền hiện tại chỉ cho xem board tổng quan, không cho đọc chính xác nội dung các frame xác thực. Chạy ứng dụng qua HTTP cục bộ và kiểm thử bằng trình duyệt: đăng nhập thành công, đăng ký rồi đăng nhập, đặt lại mật khẩu rồi đăng nhập bằng mật khẩu mới, từ chối tài khoản vô hiệu hóa, email trùng, mật khẩu sai, xác nhận mật khẩu lệch và mã reset sai. Kiểm tra reflow ở 320 px trên cả ba trang; `git diff --check` và kiểm tra JSON được thực hiện sau khi sửa.
+- **Điều học được**. Trong bản demo client-side, cần nói rõ ranh giới giữa phiên mô phỏng và xác thực production; tránh điều hướng thành công tới dashboard chưa được triển khai.
+- **Còn chờ nhóm**. Đối chiếu pixel với frame xác thực trên Figma; xác nhận luồng chuyển dashboard khi các trang theo vai trò được triển khai; thay mock client-side bằng backend xác thực trước khi dùng dữ liệu thật.

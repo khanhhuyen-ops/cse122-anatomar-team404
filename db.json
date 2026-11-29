@@ -1,1 +1,44 @@
-{}
+{
+  "users": [
+    {
+      "id": "user-student-demo",
+      "name": "Nguyễn Minh Anh",
+      "email": "sinhvien@anatomar.vn",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "fe59cf4b65a1bf4258be07d6243a7aee21218f1ffecfd893a17775c781c0f7d7",
+      "createdAt": "2026-11-29T00:00:00.000Z",
+      "updatedAt": "2026-11-29T00:00:00.000Z"
+    },
+    {
+      "id": "user-teacher-demo",
+      "name": "ThS. Trần Minh Khoa",
+      "email": "giangvien@anatomar.vn",
+      "role": "teacher",
+      "isActive": true,
+      "passwordHash": "fe59cf4b65a1bf4258be07d6243a7aee21218f1ffecfd893a17775c781c0f7d7",
+      "createdAt": "2026-11-29T00:00:00.000Z",
+      "updatedAt": "2026-11-29T00:00:00.000Z"
+    },
+    {
+      "id": "user-admin-demo",
+      "name": "Quản trị AnatomAR",
+      "email": "admin@anatomar.vn",
+      "role": "admin",
+      "isActive": true,
+      "passwordHash": "fe59cf4b65a1bf4258be07d6243a7aee21218f1ffecfd893a17775c781c0f7d7",
+      "createdAt": "2026-11-29T00:00:00.000Z",
+      "updatedAt": "2026-11-29T00:00:00.000Z"
+    },
+    {
+      "id": "user-disabled-demo",
+      "name": "Tài khoản tạm khóa",
+      "email": "tamkhoa@anatomar.vn",
+      "role": "student",
+      "isActive": false,
+      "passwordHash": "fe59cf4b65a1bf4258be07d6243a7aee21218f1ffecfd893a17775c781c0f7d7",
+      "createdAt": "2026-11-29T00:00:00.000Z",
+      "updatedAt": "2026-11-29T00:00:00.000Z"
+    }
+  ]
+}

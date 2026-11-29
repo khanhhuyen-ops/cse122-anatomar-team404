@@ -1,0 +1,300 @@
+import {
+  clearSession,
+  getCurrentSession,
+  getUsers,
+  registerStudent,
+  saveAuthNotice,
+  saveRegisteredEmail,
+  saveSession,
+  signIn,
+  takeAuthNotice,
+  takeRegisteredEmail,
+  updatePassword,
+} from "../api.js";
+
+const roleLabels = {
+  student: "Sinh viên",
+  teacher: "Giảng viên",
+  admin: "Quản trị viên",
+};
+
+const formStatus = document.querySelector("[data-form-status]");
+const setStatus = (message, kind = "info") => {
+  if (!formStatus) return;
+  formStatus.textContent = message;
+  formStatus.dataset.kind = kind;
+  formStatus.setAttribute("role", kind === "error" ? "alert" : "status");
+  formStatus.setAttribute("aria-live", kind === "error" ? "assertive" : "polite");
+  formStatus.hidden = !message;
+};
+
+function clearFieldErrors(form) {
+  form.querySelectorAll("[data-field-error]").forEach((message) => {
+    message.textContent = "";
+  });
+  form.querySelectorAll("[aria-invalid='true']").forEach((field) => {
+    field.removeAttribute("aria-invalid");
+  });
+}
+
+function setFieldError(form, fieldName, message) {
+  const field = form.elements.namedItem(fieldName);
+  const error = form.querySelector(`[data-error-for="${fieldName}"]`);
+  if (field) field.setAttribute("aria-invalid", "true");
+  if (error) error.textContent = message;
+}
+
+function setBusy(button, busy, label) {
+  if (!button) return;
+  if (busy) {
+    button.dataset.originalLabel = button.textContent;
+    button.textContent = label;
+    button.disabled = true;
+  } else {
+    button.textContent = button.dataset.originalLabel || button.textContent;
+    button.disabled = false;
+  }
+}
+
+function initializePasswordToggles() {
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    if (!input) return;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const visible = input.type === "text";
+      input.type = visible ? "password" : "text";
+      button.setAttribute("aria-label", visible ? "Hiện mật khẩu" : "Ẩn mật khẩu");
+      button.textContent = visible ? "Hiện" : "Ẩn";
+      input.focus();
+    });
+  });
+}
+
+function showSignedIn(user) {
+  const form = document.querySelector("[data-login-form]");
+  const demo = document.querySelector("[data-demo-accounts]");
+  const success = document.querySelector("[data-login-success]");
+  const name = success.querySelector("[data-user-name]");
+  const role = success.querySelector("[data-user-role]");
+  form.hidden = true;
+  if (demo) demo.hidden = true;
+  name.textContent = user.name;
+  role.textContent = roleLabels[user.role] || "Người dùng";
+  success.hidden = false;
+
+  success.querySelector("[data-logout]").addEventListener("click", () => {
+    clearSession();
+    window.location.reload();
+  }, { once: true });
+}
+
+async function initializeLogin() {
+  const form = document.querySelector("[data-login-form]");
+  const submitButton = form.querySelector("[type='submit']");
+  const emailInput = form.elements.namedItem("email");
+  const registeredEmail = takeRegisteredEmail();
+  if (registeredEmail) {
+    emailInput.value = registeredEmail;
+    setStatus("Tài khoản đã được tạo. Đăng nhập bằng email và mật khẩu vừa chọn.", "success");
+  } else {
+    const notice = takeAuthNotice();
+    if (notice) setStatus(notice, "success");
+  }
+
+  try {
+    const currentUser = await getCurrentSession();
+    if (currentUser) showSignedIn(currentUser);
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearFieldErrors(form);
+    setStatus("");
+    if (!form.reportValidity()) return;
+
+    setBusy(submitButton, true, "Đang đăng nhập…");
+    try {
+      const user = await signIn(emailInput.value, form.elements.namedItem("password").value);
+      saveSession(user);
+      showSignedIn(user);
+    } catch (error) {
+      setStatus(error.message, "error");
+      if (error.message.startsWith("Email hoặc mật khẩu")) {
+        setFieldError(form, "email", "Kiểm tra lại email và mật khẩu.");
+        emailInput.focus();
+      }
+    } finally {
+      setBusy(submitButton, false);
+    }
+  });
+}
+
+function initializeRegister() {
+  const form = document.querySelector("[data-register-form]");
+  const submitButton = form.querySelector("[type='submit']");
+  const password = form.elements.namedItem("password");
+  const confirmation = form.elements.namedItem("confirmPassword");
+
+  const validateConfirmation = () => {
+    confirmation.setCustomValidity(
+      confirmation.value && confirmation.value !== password.value
+        ? "Mật khẩu xác nhận chưa trùng khớp."
+        : "",
+    );
+  };
+  password.addEventListener("input", validateConfirmation);
+  confirmation.addEventListener("input", validateConfirmation);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearFieldErrors(form);
+    setStatus("");
+    validateConfirmation();
+    if (!form.reportValidity()) {
+      if (confirmation.validity.customError) {
+        setFieldError(form, "confirmPassword", confirmation.validationMessage);
+      }
+      return;
+    }
+
+    setBusy(submitButton, true, "Đang tạo tài khoản…");
+    try {
+      const user = await registerStudent({
+        name: form.elements.namedItem("name").value,
+        email: form.elements.namedItem("email").value,
+        password: password.value,
+      });
+      saveRegisteredEmail(user.email);
+      window.location.assign("login.html");
+    } catch (error) {
+      setStatus(error.message, "error");
+      if (error.message.startsWith("Email này")) {
+        setFieldError(form, "email", error.message);
+        form.elements.namedItem("email").focus();
+      }
+    } finally {
+      setBusy(submitButton, false);
+    }
+  });
+}
+
+function initializeForgotPassword() {
+  const requestForm = document.querySelector("[data-reset-request]");
+  const resetForm = document.querySelector("[data-reset-form]");
+  const resetEmail = requestForm.elements.namedItem("email");
+  const codeOutput = document.querySelector("[data-reset-code]");
+  let activeCode = "";
+  let expiresAt = 0;
+
+  async function createCode() {
+    clearFieldErrors(requestForm);
+    setStatus("");
+    if (!requestForm.reportValidity()) return;
+
+    const users = await getUsers();
+    const user = users.find(
+      (item) => item.email.toLowerCase() === resetEmail.value.trim().toLowerCase(),
+    );
+    if (!user) {
+      setStatus("Email này chưa có tài khoản. Hãy kiểm tra lại hoặc đăng ký tài khoản mới.", "error");
+      setFieldError(requestForm, "email", "Chưa tìm thấy email trong dữ liệu demo.");
+      resetEmail.focus();
+      return;
+    }
+
+    activeCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    expiresAt = Date.now() + 10 * 60 * 1000;
+    codeOutput.textContent = activeCode;
+    document.querySelector("[data-reset-code-panel]").hidden = false;
+    resetForm.hidden = false;
+    resetForm.elements.namedItem("code").focus();
+    setStatus("Mã demo đã được tạo. Mã có hiệu lực trong 10 phút và chỉ dùng một lần.", "success");
+  }
+
+  requestForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await createCode();
+    } catch (error) {
+      setStatus(error.message, "error");
+    }
+  });
+
+  document.querySelector("[data-new-reset-code]").addEventListener("click", async () => {
+    try {
+      await createCode();
+    } catch (error) {
+      setStatus(error.message, "error");
+    }
+  });
+
+  document.querySelector("[data-copy-reset-code]").addEventListener("click", async (event) => {
+    try {
+      await navigator.clipboard.writeText(codeOutput.textContent);
+      event.currentTarget.textContent = "Đã sao chép";
+    } catch {
+      setStatus("Không sao chép được mã. Hãy chọn và sao chép mã thủ công.", "error");
+    }
+  });
+
+  const password = resetForm.elements.namedItem("password");
+  const confirmation = resetForm.elements.namedItem("confirmPassword");
+  const validateConfirmation = () => {
+    confirmation.setCustomValidity(
+      confirmation.value && confirmation.value !== password.value
+        ? "Mật khẩu xác nhận chưa trùng khớp."
+        : "",
+    );
+  };
+  password.addEventListener("input", validateConfirmation);
+  confirmation.addEventListener("input", validateConfirmation);
+
+  resetForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearFieldErrors(resetForm);
+    setStatus("");
+    validateConfirmation();
+    if (!resetForm.reportValidity()) {
+      if (confirmation.validity.customError) {
+        setFieldError(resetForm, "confirmPassword", confirmation.validationMessage);
+      }
+      return;
+    }
+
+    const submittedCode = resetForm.elements.namedItem("code").value.trim();
+    if (!activeCode || Date.now() > expiresAt) {
+      activeCode = "";
+      setFieldError(resetForm, "code", "Mã đã hết hạn. Hãy tạo mã mới.");
+      setStatus("Mã đặt lại đã hết hạn. Tạo mã mới để tiếp tục.", "error");
+      return;
+    }
+    if (submittedCode !== activeCode) {
+      setFieldError(resetForm, "code", "Mã xác nhận chưa chính xác.");
+      setStatus("Mã xác nhận chưa chính xác. Hãy kiểm tra lại mã demo.", "error");
+      resetForm.elements.namedItem("code").focus();
+      return;
+    }
+
+    const submitButton = resetForm.querySelector("[type='submit']");
+    setBusy(submitButton, true, "Đang cập nhật…");
+    try {
+      await updatePassword(resetEmail.value, password.value);
+      activeCode = "";
+      saveAuthNotice("Mật khẩu đã được cập nhật. Hãy đăng nhập bằng mật khẩu mới.");
+      window.location.assign("login.html");
+    } catch (error) {
+      setStatus(error.message, "error");
+    } finally {
+      setBusy(submitButton, false);
+    }
+  });
+}
+
+initializePasswordToggles();
+const page = document.body.dataset.page;
+if (page === "login") void initializeLogin();
+if (page === "register") initializeRegister();
+if (page === "forgot-password") initializeForgotPassword();
