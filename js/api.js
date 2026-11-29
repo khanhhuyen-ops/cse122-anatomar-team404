@@ -3,6 +3,8 @@ const USERS_STORAGE_KEY = "anatomar.users.v1";
 const SESSION_STORAGE_KEY = "anatomar.session.v1";
 const REGISTERED_EMAIL_KEY = "anatomar.registeredEmail.v1";
 const NOTICE_KEY = "anatomar.authNotice.v1";
+const SETTINGS_STORAGE_KEY = "anatomar.settings.v1";
+const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 
 async function hashPassword(password) {
   if (!globalThis.crypto || !globalThis.crypto.subtle) {
@@ -31,14 +33,40 @@ function writeStoredUsers(users) {
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
 }
 
-export async function getUsers() {
+function readStoredObject(key) {
+  const stored = localStorage.getItem(key);
+  if (stored === null) return {};
+
+  const value = JSON.parse(stored);
+  if (!value || Array.isArray(value) || typeof value !== "object") {
+    throw new Error("Dữ liệu tùy chọn đã lưu không hợp lệ. Hãy xóa dữ liệu demo và thử lại.");
+  }
+  return value;
+}
+
+function writeUser(user) {
+  const storedUsers = readStoredUsers();
+  const nextUsers = storedUsers.filter((item) => item.id !== user.id);
+  nextUsers.push(user);
+  writeStoredUsers(nextUsers);
+}
+
+async function getDatabase() {
   const response = await fetch(DATABASE_URL, { cache: "no-store" });
   if (!response.ok) {
-    throw new Error("Không tải được dữ liệu tài khoản. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
+    throw new Error("Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
   }
 
   const database = await response.json();
-  if (!database || !Array.isArray(database.users)) {
+  if (!database || typeof database !== "object") {
+    throw new Error("Dữ liệu db.json không hợp lệ.");
+  }
+  return database;
+}
+
+export async function getUsers() {
+  const database = await getDatabase();
+  if (!Array.isArray(database.users)) {
     throw new Error("Dữ liệu db.json thiếu danh sách users hợp lệ.");
   }
 
@@ -94,10 +122,79 @@ export async function updatePassword(email, password) {
     passwordHash: await hashPassword(password),
     updatedAt: new Date().toISOString(),
   };
-  const storedUsers = readStoredUsers();
-  const nextUsers = storedUsers.filter((item) => item.id !== user.id);
-  nextUsers.push(updatedUser);
-  writeStoredUsers(nextUsers);
+  writeUser(updatedUser);
+}
+
+export async function updateUserProfile(userId, { name }) {
+  const normalizedName = name.trim();
+  if (normalizedName.length < 2) {
+    throw new Error("Họ và tên cần có ít nhất 2 ký tự.");
+  }
+
+  const user = (await getUsers()).find((item) => item.id === userId);
+  if (!user || !user.isActive) {
+    clearSession();
+    throw new Error("Tài khoản không còn hoạt động. Hãy đăng nhập lại.");
+  }
+
+  const updatedUser = {
+    ...user,
+    name: normalizedName,
+    updatedAt: new Date().toISOString(),
+  };
+  writeUser(updatedUser);
+  return updatedUser;
+}
+
+export function getUserSettings(userId) {
+  const settings = readStoredObject(SETTINGS_STORAGE_KEY);
+  return settings[userId] || null;
+}
+
+export function saveUserSettings(userId, { reduceMotion }) {
+  const settings = readStoredObject(SETTINGS_STORAGE_KEY);
+  settings[userId] = { reduceMotion: Boolean(reduceMotion) };
+  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+  return settings[userId];
+}
+
+export async function getNotifications(userId) {
+  const database = await getDatabase();
+  if (!Array.isArray(database.notifications)) {
+    throw new Error("Dữ liệu db.json thiếu danh sách notifications hợp lệ.");
+  }
+
+  const notificationState = readStoredObject(NOTIFICATIONS_STORAGE_KEY);
+  const readIds = new Set(notificationState[userId] || []);
+  return database.notifications
+    .filter((notification) => notification.userId === userId)
+    .map((notification) => ({
+      ...notification,
+      isRead: notification.isRead || readIds.has(notification.id),
+    }))
+    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+}
+
+export async function markNotificationRead(userId, notificationId) {
+  const notifications = await getNotifications(userId);
+  if (!notifications.some((notification) => notification.id === notificationId)) {
+    throw new Error("Không tìm thấy thông báo trong tài khoản này.");
+  }
+
+  const notificationState = readStoredObject(NOTIFICATIONS_STORAGE_KEY);
+  const readIds = new Set(notificationState[userId] || []);
+  readIds.add(notificationId);
+  notificationState[userId] = Array.from(readIds);
+  localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notificationState));
+}
+
+export async function markAllNotificationsRead(userId) {
+  const notifications = await getNotifications(userId);
+  const notificationState = readStoredObject(NOTIFICATIONS_STORAGE_KEY);
+  const readIds = new Set(notificationState[userId] || []);
+  notifications.forEach((notification) => readIds.add(notification.id));
+  notificationState[userId] = Array.from(readIds);
+  localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notificationState));
 }
 
 export function saveSession(user) {

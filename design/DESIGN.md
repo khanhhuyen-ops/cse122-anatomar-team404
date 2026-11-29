@@ -7,6 +7,7 @@ AnatomAR hỗ trợ dạy và học giải phẫu cơ thể người trong học
 [Tài liệu yêu cầu dự án](../.agents/skills/AnatomAR-project-requirements.md) là căn cứ về chức năng, tên tệp, phạm vi vai trò và minh chứng. Brief thiết kế bổ sung yêu cầu hoạt ảnh cơ quan 3D, giao diện tiếng Việt và ưu tiên HTML, CSS, JavaScript thuần, SVG, Three.js, API JSON mô phỏng.
 
 - **Cốt lõi** gồm 16 tệp nền tảng, 9 trang dùng chung và các màn hình bổ sung cần để hoàn thành luồng. [Bảng kiểm kê](screen-list.md) ghi CRUD, trạng thái, luồng và phụ trách theo yêu cầu §§08–09, 15.
+- X10 · Giới thiệu là trang công khai bổ sung cho X01, mô tả phạm vi nguyên mẫu và các cách học; Header/Footer dùng chung điều hướng về X01, X10 và các trang tài khoản phù hợp.
 - **Cách vận hành đề xuất** gồm phạm vi tài khoản và lớp, phân công duyệt học liệu và đề xuất chủ đề, cách tính tiến độ, chấm điểm, cách giả lập phiên và lưu dữ liệu. Các quyết định này cụ thể hóa luồng để nhóm triển khai và có thể điều chỉnh khi duyệt.
 - **Mở rộng** gồm ba ý tưởng AI ở §12, đặc tả ở cuối [luồng người dùng](user-flow.md). Chế độ tối toàn trang, PWA và cá nhân hóa lộ trình ở ngoài phạm vi MVP. Vùng 3D có nền tối cố định như một phần định hướng hình ảnh.
 

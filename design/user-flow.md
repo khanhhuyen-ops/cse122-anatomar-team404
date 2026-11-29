@@ -115,3 +115,7 @@ Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi cò
 | AI-3 · Giải thích cấu trúc | S03 | Chọn cấu trúc → xem giải thích và nguồn kiểm chứng nếu có → dùng hoặc bỏ qua. | Thẻ mô tả giải phẫu đã xuất bản |
 
 Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tích…», «Chưa đủ dữ liệu», kết quả có giải thích, chưa chắc chắn và lỗi. Cung cấp «Thử lại», «Dùng cách thủ công» và đường báo cáo phản hồi sai. Cho phép chấp nhận, sửa hoặc từ chối trước khi lưu gợi ý phù hợp. Bản gợi ý giữ nhãn và nằm ngoài nội dung đã duyệt cho tới khi được kiểm chứng.
+
+## F14 · Tìm hiểu AnatomAR
+
+**Khách · X01/X10 → X01 hoặc X03.** Từ liên kết «Giới thiệu» ở Header/Footer, đọc mục tiêu của nguyên mẫu, các cách học dự kiến và trạng thái triển khai. «Quay về trang chủ» trở lại X01; «Tạo tài khoản» bắt đầu luồng X03. Nội dung giới thiệu chỉ mô tả phạm vi dự án, không thay thế học liệu giải phẫu đã duyệt.

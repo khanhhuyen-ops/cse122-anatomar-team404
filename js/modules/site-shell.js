@@ -1,0 +1,163 @@
+import { clearSession, getCurrentSession, getNotifications } from "../api.js";
+
+const page = document.body.dataset.page;
+const pagePath = window.location.pathname.toLowerCase();
+const inPagesDirectory = pagePath.includes("/pages/");
+const prefix = inPagesDirectory ? "" : "pages/";
+const homeHref = inPagesDirectory ? "../index.html" : "index.html";
+const isAuthPage = ["login", "register", "forgot-password"].includes(page);
+const isProtectedPage = document.body.hasAttribute("data-protected");
+const roleLabels = {
+  student: "Sinh viên",
+  teacher: "Giảng viên",
+  admin: "Quản trị viên",
+};
+
+function showShellError(message) {
+  let status = document.querySelector("[data-shell-status]");
+  if (!status) {
+    status = document.createElement("div");
+    status.className = "form-status";
+    status.setAttribute("role", "alert");
+    status.setAttribute("aria-live", "assertive");
+    document.querySelector("main")?.prepend(status);
+  }
+  status.textContent = message;
+  status.dataset.kind = "error";
+  status.setAttribute("role", "alert");
+  status.setAttribute("aria-live", "assertive");
+  status.hidden = false;
+}
+
+function renderHeader(user) {
+  const header = document.querySelector("[data-site-header]");
+  if (!header) return;
+
+  const authAction = page === "login"
+    ? `<a class="header-link" href="${prefix}register.html">Tạo tài khoản</a>`
+    : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
+  const nav = isAuthPage
+    ? ""
+    : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>Menu</button>
+       <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
+         <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
+         <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
+         <a data-nav-page="systems" href="${homeHref}#body-systems">Hệ cơ quan</a>
+         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a>`}
+       </nav>`;
+
+  header.className = `site-header${isAuthPage ? " site-header--auth" : ""}`;
+  header.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${homeHref}" aria-label="AnatomAR — Trang chủ">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AnatomAR</span>
+      </a>
+      ${nav}
+      ${isAuthPage ? authAction : user
+        ? `<div class="account-chip"><span data-account-name></span><span class="account-role">${roleLabels[user.role] || "Người dùng"}</span><button class="text-button" type="button" data-logout>Đăng xuất</button></div>`
+        : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
+    </div>`;
+
+  if (user) {
+    const name = header.querySelector("[data-account-name]");
+    name.textContent = user.name;
+  }
+
+  const activePage = ["home", "about", "profile", "settings", "notifications", "login"].includes(page)
+    ? page
+    : null;
+  if (activePage) {
+    header.querySelector(`[data-nav-page="${activePage}"]`)?.setAttribute("aria-current", "page");
+  }
+
+  const toggle = header.querySelector("[data-menu-toggle]");
+  const menu = header.querySelector("#primary-navigation");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      const open = menu.dataset.open !== "true";
+      menu.dataset.open = String(open);
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    header.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.dataset.open === "true") {
+        menu.dataset.open = "false";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  header.querySelector("[data-logout]")?.addEventListener("click", () => {
+    clearSession();
+    window.location.assign(homeHref);
+  });
+}
+
+function renderFooter() {
+  const footer = document.querySelector("[data-site-footer]");
+  if (!footer) return;
+  footer.classList.add("site-footer");
+  if (isAuthPage) footer.classList.add("site-footer--auth");
+  footer.innerHTML = `
+    <div class="site-footer__inner">
+      <a class="footer-brand" href="${homeHref}">AnatomAR</a>
+      <nav aria-label="Điều hướng cuối trang">
+        <a href="${homeHref}">Trang chủ</a>
+        <a href="${prefix}about.html">Giới thiệu</a>
+        <a href="${prefix}login.html">Đăng nhập</a>
+      </nav>
+      <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>
+    </div>`;
+}
+
+async function initializeShell() {
+  renderFooter();
+  let user = null;
+  if (!isAuthPage) {
+    try {
+      user = await getCurrentSession();
+    } catch (error) {
+      showShellError(error.message);
+    }
+  }
+
+  renderHeader(user);
+  if (user) {
+    try {
+      const notifications = await getNotifications(user.id);
+      updateUnreadNotificationCount(
+        notifications.filter((notification) => !notification.isRead).length,
+      );
+    } catch (error) {
+      showShellError(error.message);
+    }
+  }
+
+  if (isProtectedPage && !user) {
+    if (!document.querySelector("[data-shell-status]:not([hidden])")) {
+      window.location.replace(`${prefix}403.html?reason=expired`);
+    }
+    return null;
+  }
+  return user;
+}
+
+const shellReady = initializeShell();
+
+export async function requireUser() {
+  return shellReady;
+}
+
+export function updateAccountName(name) {
+  const accountName = document.querySelector("[data-account-name]");
+  if (accountName) accountName.textContent = name;
+}
+
+export function updateUnreadNotificationCount(count) {
+  const badge = document.querySelector("[data-unread-count]");
+  if (!badge) return;
+  badge.textContent = String(count);
+  badge.setAttribute("aria-label", `${count} thông báo chưa đọc`);
+  badge.hidden = count === 0;
+}

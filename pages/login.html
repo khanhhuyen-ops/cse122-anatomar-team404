@@ -7,17 +7,12 @@
     <title>Đăng nhập · AnatomAR</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
+    <script type="module" src="../js/modules/site-shell.js"></script>
     <script type="module" src="../js/modules/auth.js"></script>
   </head>
   <body class="auth-page" data-page="login">
     <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
-    <header class="auth-header">
-      <span class="brand" aria-label="AnatomAR">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>AnatomAR</span>
-      </span>
-      <a class="header-link" href="register.html">Tạo tài khoản</a>
-    </header>
+    <header data-site-header></header>
 
     <main id="main-content" class="auth-main">
       <section class="auth-card" aria-labelledby="page-title">
@@ -78,7 +73,7 @@
 
         <p class="auth-switch">Chưa có tài khoản? <a class="text-link" href="register.html">Đăng ký miễn phí</a></p>
       </section>
-      <p class="auth-footer">Học tập trực quan · AnatomAR</p>
+      <footer data-site-footer></footer>
     </main>
   </body>
 </html>

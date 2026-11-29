@@ -40,5 +40,34 @@
       "createdAt": "2026-11-29T00:00:00.000Z",
       "updatedAt": "2026-11-29T00:00:00.000Z"
     }
+  ],
+  "notifications": [
+    {
+      "id": "notification-student-welcome",
+      "userId": "user-student-demo",
+      "title": "Chào mừng bạn đến với AnatomAR",
+      "message": "Hoàn thiện tên hiển thị trong hồ sơ để bắt đầu hành trình học giải phẫu.",
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "isRead": false,
+      "href": "profile.html"
+    },
+    {
+      "id": "notification-student-settings",
+      "userId": "user-student-demo",
+      "title": "Tùy chỉnh trải nghiệm học",
+      "message": "Bạn có thể bật giảm chuyển động trong phần Cài đặt.",
+      "createdAt": "2026-11-28T08:00:00.000Z",
+      "isRead": true,
+      "href": "settings.html"
+    },
+    {
+      "id": "notification-teacher-profile",
+      "userId": "user-teacher-demo",
+      "title": "Chào mừng giảng viên",
+      "message": "Cập nhật hồ sơ cá nhân để sinh viên dễ nhận biết giảng viên phụ trách.",
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "isRead": false,
+      "href": "profile.html"
+    }
   ]
 }
