@@ -1,6 +1,6 @@
 # AnatomAR
 
-Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Dự án đang triển khai theo các màn hình và luồng trong bảng kiểm kê.
+Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Bản mô phỏng gồm các trang dùng chung và các màn hình S01–S06, T01–T08 theo bảng kiểm kê.
 
 - [Đề xuất dự án](docs/project-proposal.md)
 - [Thiết kế AnatomAR trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1)
@@ -68,7 +68,7 @@ AnatomAR/
 | Tương tác và dữ liệu | `js/modules/site-shell.js` dựng Header/Footer dùng chung và kiểm tra phiên. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock từ `db.json`. |
 | Tài nguyên | `assets/` chứa tài nguyên của AnatomAR theo loại. `assets/data/` dành cho dữ liệu phụ trợ. `third-part/` giữ hai demo tham khảo riêng. |
 
-Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
+Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Màn hình Sinh viên và Giảng viên dùng `css/role-pages.css` và `js/modules/role-entry.js`. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
 
 ## Chạy bản demo
 
@@ -78,7 +78,7 @@ Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại t
 python -m http.server 8000
 ```
 
-Sau đó mở `http://localhost:8000/` để vào Landing page hoặc `http://localhost:8000/pages/login.html` để đăng nhập. Tài khoản demo dùng chung mật khẩu `AnatomAR123!`:
+Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localhost:8000/pages/login.html). Tài khoản demo trong bảng dùng mật khẩu `AnatomAR123!`.
 
 | Vai trò | Email |
 | --- | --- |
@@ -86,4 +86,15 @@ Sau đó mở `http://localhost:8000/` để vào Landing page hoặc `http://lo
 | Giảng viên | `giangvien@anatomar.vn` |
 | Quản trị viên | `admin@anatomar.vn` |
 
-Đăng ký mới và đổi mật khẩu được lưu cục bộ trong trình duyệt. Đây là dữ liệu và phiên mô phỏng phía client, không dùng cho tài khoản hoặc dữ liệu thật.
+- [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
+- Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
+- Atlas và trình xem GLB tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
+- Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
+
+## Điểm ghép với các màn hình khác
+
+- X02 và các trang vai trò dùng chung tài khoản và phiên trong `js/api.js`. Trang đăng nhập xác định liên kết tiếp tục theo vai trò và trang đích `next` được phép. Các trang vai trò nối tới hồ sơ, cài đặt, thông báo và trang lỗi dùng chung.
+- A04 đăng ký tài nguyên sẵn sàng trong `organModels`. T06 và T05 chọn ID từ thư viện hoặc khai báo URL HTTPS có tác giả, nguồn và điều kiện sử dụng. Mỗi tài nguyên có phạm vi riêng. Phạm vi lớp cần ít nhất một lớp đang mở của giảng viên. Khi nhập URL ngoài, đơn vị lưu trữ chịu trách nhiệm cấp quyền truy cập tệp.
+- A05 dùng `moderationQueue()`, `decideContent(requestId, approve, reason, confirmedOrganId?)`, `archivePublished(type, id)` và `confirmPublishedSuggestion(id)` từ `js/modules/role-content.js`. T01 chỉ xử lý đề xuất đang được giao. Đề xuất chưa có giảng viên phụ trách hệ thuộc hàng đợi A05.
+- X07 ghép thông báo mẫu với thông báo nghiệp vụ theo tài khoản, rồi kiểm tra lại quyền ở trang đích. Kết quả quiz dùng `attempt`. Bài cơ quan dùng `system`, `organ` và tùy chọn `resource`. Atlas và sơ đồ dùng chung ID danh mục.
+- Kho mock dùng `anatomar.mock.v1` trong `localStorage` và `anatomar.session.v1` trong `sessionStorage`. Nghiệm thu dữ liệu mô phỏng dùng một tab ghi tại một thời điểm. Khi triển khai thật, cần kiểm tra phiên và quyền tải tài nguyên ở máy chủ.

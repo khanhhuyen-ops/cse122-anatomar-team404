@@ -11,6 +11,7 @@ import {
   takeRegisteredEmail,
   updatePassword,
 } from "../api.js";
+import { routes } from "./role-ui.js";
 
 const roleLabels = {
   student: "Sinh viên",
@@ -77,10 +78,19 @@ function showSignedIn(user) {
   const success = document.querySelector("[data-login-success]");
   const name = success.querySelector("[data-user-name]");
   const role = success.querySelector("[data-user-role]");
+  const continueLink = success.querySelector("[data-login-continue]");
   form.hidden = true;
   if (demo) demo.hidden = true;
   name.textContent = user.name;
   role.textContent = roleLabels[user.role] || "Người dùng";
+  if (user.role === "student" || user.role === "teacher") {
+    const next = new URLSearchParams(location.search).get("next") || "";
+    const pages = routes[user.role].map(([page]) => `${page}.html`);
+    if (user.role === "student") pages.push("student-organ-model.html", "student-quiz-result.html");
+    else pages.push("teacher-organ-editor.html");
+    continueLink.href = pages.includes(next.split("?")[0]) ? next : pages[0];
+    continueLink.hidden = false;
+  }
   success.hidden = false;
 
   success.querySelector("[data-logout]").addEventListener("click", () => {
