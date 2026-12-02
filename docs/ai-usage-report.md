@@ -101,3 +101,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm yêu cầu bổ sung tổng quan. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần rà thuật ngữ và trải nghiệm đọc trên thiết bị thật.
 - **Cách kiểm chứng**. Kiểm đủ 147 mục có vị trí, vai trò và mã nguồn. Dùng Edge để chọn bộ phận ở cả bảy nhóm, kiểm mô tả Tim và Phổi phải, liên kết nguồn, đổi mẫu, bỏ chọn và mở bài Tim qua SVG. Rà chiều rộng desktop, 320 px và 390 px. Chạm chọn Tim và bỏ chọn trong chế độ giả lập mobile.
 - **Điều học được**. Giữ khóa bộ phận tách khỏi nội dung giải thích, dùng chung mô tả cho cặp trái và phải, rồi điền bên cơ thể theo khóa khi hiển thị.
+
+## 2026-12-02 · Bật và tắt lớp hiển thị trên Atlas 3D
+
+- **Công cụ**. Codex, Figma MCP, bản xuất Figma mobile đã lưu, PowerShell, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Thay menu «Nhóm quan sát» trên Atlas bằng điều khiển ẩn/hiện từng lớp như trong thiết kế.
+- **Phần AI sinh**. Thêm bảng bảy ô chọn cạnh mô hình và hộp thoại «Lớp hiển thị» trên mobile. Mặc định hiện Xương và sụn cùng Nội tạng. Thay đổi lớp giữ góc nhìn và mẫu Nam/Nữ. Hình học của lớp ẩn không nhận tương tác. Bộ phận đang đọc giữ phần tổng quan và có nút «Hiện lớp» khi lớp đó bị ẩn. Cập nhật đặc tả và luồng S02.
+- **Phần nhóm tự sửa**. Nhóm cung cấp ảnh menu cần thay và yêu cầu theo thiết kế. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần kiểm tra trên điện thoại thật.
+- **Cách kiểm chứng**. Đối chiếu khung desktop trong Figma MCP và bản xuất mobile sau khi MCP đạt hạn mức. Chạy Edge với GLB Nam/Nữ thật, thử chọn hình học ở cả bảy lớp, giữ camera và lớp khi đổi mẫu, ẩn rồi hiện lại lớp của bộ phận đang đọc. Ở 320 px và 390 px, thử chạm ô chọn, áp dụng, đóng, trả focus, tải lại và chuyển sang Sơ đồ SVG khi chặn tải GLB. Kiểm cú pháp JavaScript và `git diff --check`.
+- **Điều học được**. Ẩn lớp cần cập nhật cả lệnh vẽ và tập mesh dùng để dò giao điểm. Hộp thoại có thể giữ lựa chọn tạm cho đến lúc áp dụng mà vẫn dùng chung trạng thái lớp với bảng desktop.

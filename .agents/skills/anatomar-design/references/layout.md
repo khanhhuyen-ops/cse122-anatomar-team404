@@ -27,13 +27,13 @@ X01 desktop                   X01 mobile / X02–X04
 
 ## Atlas và mô hình
 
-Atlas S02 dùng vùng xem toàn thân rộng, chọn mẫu và nhóm ở trên, điều khiển góc nhìn và tổng quan bộ phận đã chọn ở dưới. Các điều khiển xuống dòng và hai mục tổng quan xếp dọc trên mobile. Danh mục và thẻ học liệu nằm ở tab Sơ đồ SVG. P02 và S03 mở mô hình cơ quan, có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển và thông tin cơ quan bố trí cạnh vùng xem hoặc xếp bên dưới trên mobile.
+Atlas S02 đặt bảng lớp bên trái mô hình trên desktop. Trên mobile, nút «Lớp hiển thị» mở hộp thoại có «Áp dụng» và «Đóng». Điều khiển góc nhìn và tổng quan bộ phận đã chọn nằm dưới mô hình. Các điều khiển xuống dòng và hai mục tổng quan xếp dọc trên mobile. Danh mục và thẻ học liệu nằm ở tab Sơ đồ SVG. P02 và S03 mở mô hình cơ quan, có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển và thông tin cơ quan bố trí cạnh vùng xem hoặc xếp bên dưới trên mobile.
 
 ```text
 S02 Atlas desktop và mobile
 [Atlas 3D / Sơ đồ SVG]
-[Mẫu Nam / Nữ] [Nhóm quan sát]
-[Mô hình toàn thân]
+[Mẫu Nam / Nữ] [Nút Lớp hiển thị trên mobile]
+[Bảng lớp trên desktop] [Mô hình toàn thân]
 [Điều khiển góc nhìn]
 [Tên bộ phận và nhóm]
 [Vị trí / Vai trò chính]

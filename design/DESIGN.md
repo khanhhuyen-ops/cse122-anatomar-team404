@@ -36,7 +36,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Cách | Màn hình | Cách thể hiện |
 | --- | --- | --- |
 | Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
-| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Xoay 360°, nghiêng góc nhìn và thu phóng. Atlas S02 cho chọn trực tiếp một bộ phận để quan sát vị trí. Bộ chọn nhóm dùng phân chia của Open Anatomy 3D và giữ hình thể xung quanh làm mốc. |
+| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Xoay 360°, nghiêng góc nhìn và thu phóng. Atlas S02 cho bật/tắt từng lớp theo phân chia của Open Anatomy 3D và chọn trực tiếp một bộ phận đang hiện để quan sát vị trí. |
 | Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to, chọn một cấu trúc và chủ động phát hoạt ảnh có sẵn. Danh sách và chi tiết bằng văn bản vẫn dùng khi 3D gặp lỗi. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
@@ -46,7 +46,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Mẫu | Công việc chính | Nội dung luôn có |
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
-| Atlas S02 | Quan sát vị trí các bộ phận trên toàn thân | Chọn mẫu Nam/Nữ, xoay, dịch, zoom và chọn bộ phận trong vùng xem. Hiện tên khi rê. Khi chọn, hiện tên, nhóm, vị trí và vai trò chính dưới vùng xem. Bộ chọn «Nhóm quan sát» làm nổi một nhóm. |
+| Atlas S02 | Quan sát vị trí các bộ phận trên toàn thân | Chọn mẫu Nam/Nữ, xoay, dịch, zoom và chọn bộ phận trong vùng xem. Hiện tên khi rê. Khi chọn, hiện tên, nhóm, vị trí và vai trò chính dưới vùng xem. Bảng «Lớp hiển thị» nằm cạnh mô hình trên desktop và mở bằng một nút trên mobile. |
 | Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Chọn hệ và cơ quan bằng điểm trên sơ đồ hoặc danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |

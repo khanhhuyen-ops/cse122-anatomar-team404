@@ -14,7 +14,7 @@ Người học kéo để xoay tự do quanh cơ thể. Trên desktop, rê trên
 
 ## F02 · Định vị cơ quan và khám phá mô hình
 
-**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tab Atlas S02 dùng để quan sát vị trí trên mẫu Nam/Nữ. Người xem xoay, dịch và thu phóng toàn thân. «Nhóm quan sát» làm nổi các bộ phận theo cách phân chia của Open Anatomy 3D. Rê chuột hiện tên bộ phận. Click hoặc chạm ngắn hiển thị tên, nhóm, vị trí và vai trò chính. «Bỏ chọn» thu gọn phần tổng quan. Tải lỗi hiện nút thử lại và tab Sơ đồ SVG vẫn mở được.
+**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tab Atlas S02 dùng để quan sát vị trí trên mẫu Nam/Nữ. Người xem xoay, dịch, thu phóng và bật/tắt từng lớp của Open Anatomy 3D. Trên mobile, mở «Lớp hiển thị», chọn các lớp rồi bấm «Áp dụng». Rê chuột hiện tên bộ phận đang hiển thị. Click hoặc chạm ngắn hiển thị tên, nhóm, vị trí và vai trò chính. Khi ẩn lớp của bộ phận đang chọn, phần tổng quan có nút «Hiện lớp». «Bỏ chọn» thu gọn phần tổng quan. Tải lỗi hiện nút thử lại và tab Sơ đồ SVG vẫn mở được.
 
 Tab Sơ đồ SVG dùng danh mục hệ và cơ quan của AnatomAR. Điểm trên sơ đồ và mục tương ứng trong danh mục cùng chọn một `organId`.
 

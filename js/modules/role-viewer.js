@@ -145,9 +145,9 @@ function cameraActions(container, viewer, extra = '') {
   container.querySelector('[data-reset]').onclick = () => viewer.controls.reset();
 }
 
-const atlasGroups = {
-  all: 'Toàn thân', skin: 'Da', skeleton: 'Xương', joints: 'Khớp', muscles: 'Cơ',
-  organs: 'Cơ quan', vessels: 'Mạch máu', nerves: 'Thần kinh'
+const atlasLayers = {
+  skin: 'Da', muscles: 'Cơ vân và gân', skeleton: 'Xương và sụn', joints: 'Khớp',
+  organs: 'Nội tạng', vessels: 'Mạch máu', nerves: 'Cấu trúc thần kinh'
 };
 const atlasCategories = {
   Cardiovascular: 'Tuần hoàn', Respiratory: 'Hô hấp', Digestive: 'Tiêu hóa',
@@ -155,7 +155,6 @@ const atlasCategories = {
   Neurological: 'Thần kinh', 'Eye / Sensory': 'Mắt và giác quan', Reproductive: 'Sinh dục',
   'Oral / ENT': 'Miệng, tai mũi họng', 'Immune / Lymphatic': 'Miễn dịch và bạch huyết', Skin: 'Da'
 };
-const atlasOpacity = { skin: .14, skeleton: .46, joints: .65, muscles: .22, organs: 1, vessels: .74, nerves: .8 };
 let catalogRequest;
 
 function atlasCatalog() {
@@ -181,7 +180,9 @@ function atlasSettings() {
   }
   return {
     sex: saved?.sex === 'female' ? 'female' : 'male',
-    group: Object.hasOwn(atlasGroups, saved?.group) ? saved.group : 'all',
+    layers: Array.isArray(saved?.layers)
+      ? Object.keys(atlasLayers).filter((layer) => saved.layers.includes(layer))
+      : ['skeleton', 'organs'],
     cameras: saved?.cameras || {}
   };
 }
@@ -199,21 +200,35 @@ function placeTooltip(tooltip, part, x, y, rect) {
 export function mountAtlas(root) {
   const stage = root.querySelector('[data-atlas-stage]');
   const actions = root.querySelector('[data-atlas-controls]');
-  const group = root.querySelector('[data-atlas-group]');
+  const layerPanel = root.querySelector('[data-atlas-layers]');
+  const openLayers = root.querySelector('[data-atlas-open-layers]');
+  const layerDialog = root.querySelector('[data-atlas-layer-dialog]');
+  const layerOptions = layerDialog.querySelector('[data-atlas-layer-options]');
   const selection = root.querySelector('[data-atlas-selection]');
   const clear = root.querySelector('[data-atlas-clear]');
   const overview = root.querySelector('[data-atlas-overview]');
   const position = overview.querySelector('[data-atlas-position]');
   const role = overview.querySelector('[data-atlas-role]');
   const overviewSource = overview.querySelector('[data-atlas-overview-source]');
+  const hiddenLayer = overview.querySelector('[data-atlas-hidden-layer]');
+  const showLayer = hiddenLayer.querySelector('[data-atlas-show-layer]');
   const settings = atlasSettings();
   const store = () => sessionStorage.setItem('anatomar.atlas.v1', JSON.stringify(settings));
   const attribution = document.createElement('p');
   attribution.className = 'media-credit';
   stage.closest('.viewer').after(attribution);
-  group.innerHTML = Object.entries(atlasGroups).map(([key, label]) =>
-    '<option value="' + key + '">' + esc(label) + '</option>').join('');
-  group.value = settings.group;
+  const layerChecks = Object.entries(atlasLayers).map(([key, label]) =>
+    '<label class="check"><input type="checkbox" name="layer" value="' + key + '"> ' +
+    esc(label) + '</label>').join('');
+  layerPanel.insertAdjacentHTML('beforeend', layerChecks);
+  layerOptions.innerHTML = layerChecks;
+
+  function syncLayerChecks(container) {
+    for (const input of container.querySelectorAll('input')) {
+      input.checked = settings.layers.includes(input.value);
+    }
+  }
+  syncLayerChecks(layerPanel);
 
   let viewer;
   let surfaces = [];
@@ -226,31 +241,29 @@ export function mountAtlas(root) {
     const highlight = hovered || selected;
     for (const mesh of surfaces) {
       const { part, color } = mesh.userData;
-      const emphasized = settings.group === part.system;
-      const fullBody = settings.group === 'all';
+      mesh.visible = settings.layers.includes(part.system);
+      if (!mesh.visible) continue;
       const active = part.key === highlight?.key;
-      const opacity = active ? .96 : emphasized ? (part.system === 'skin' ? .45 : 1) :
-        fullBody ? atlasOpacity[part.system] : part.system === 'skin' ? .10 : .055;
-      mesh.material.color.set(active ? '#79e4c8' : fullBody || emphasized ? color : '#7695a4');
-      const isTransparent = opacity < 1;
+      const isTransparent = part.system === 'skin' && settings.layers.length > 1;
+      mesh.material.color.set(active ? '#79e4c8' : color);
       if (mesh.material.transparent !== isTransparent) {
         mesh.material.transparent = isTransparent;
         mesh.material.needsUpdate = true;
       }
-      mesh.material.opacity = opacity;
-      mesh.material.depthWrite = !isTransparent || active;
+      mesh.material.opacity = isTransparent ? .18 : 1;
+      mesh.material.depthWrite = !isTransparent;
     }
     viewer?.render();
   }
 
   function selectPart(part) {
     selected = part;
-    selection.textContent = part
-      ? part.labelVi + ' · ' + (atlasCategories[part.category] || atlasGroups[part.system])
-      : 'Chọn một bộ phận trên mô hình.';
+    if (part) selection.textContent = part.labelVi + ' · ' + (atlasCategories[part.category] || atlasLayers[part.system]);
+    else selection.textContent = settings.layers.length ? 'Chọn một bộ phận trên mô hình.' : 'Bật một lớp để xem mô hình.';
     clear.hidden = !part;
     const info = part?.overview;
     overview.hidden = !info;
+    hiddenLayer.hidden = !part || settings.layers.includes(part.system);
     position.textContent = info?.position || '';
     role.textContent = info?.role || '';
     overviewSource.hidden = !info?.source;
@@ -264,12 +277,30 @@ export function mountAtlas(root) {
     selectPart(undefined);
     viewer?.canvas.focus();
   };
-  group.onchange = () => {
-    settings.group = group.value;
+  function setLayers(layers) {
+    settings.layers = layers;
     store();
+    syncLayerChecks(layerPanel);
     hideHover();
-    if (selected && settings.group !== 'all' && selected.system !== settings.group) selectPart(undefined);
-    else appearance();
+    selectPart(selected);
+  }
+
+  const checkedLayers = (container) => Array.from(container.querySelectorAll('input:checked'), (input) => input.value);
+  layerPanel.onchange = () => setLayers(checkedLayers(layerPanel));
+  openLayers.onclick = () => {
+    syncLayerChecks(layerOptions);
+    layerDialog.showModal();
+  };
+  layerDialog.querySelector('[data-atlas-close-layers]').onclick = () => layerDialog.close();
+  layerDialog.querySelector('form').onsubmit = (event) => {
+    event.preventDefault();
+    setLayers(checkedLayers(layerOptions));
+    layerDialog.close();
+  };
+  showLayer.onclick = () => {
+    if (!selected) return;
+    setLayers([...settings.layers, selected.system]);
+    viewer?.canvas.focus();
   };
 
   async function load(sex) {
@@ -278,7 +309,8 @@ export function mountAtlas(root) {
     viewer?.dispose();
     viewer = null;
     surfaces = [];
-    group.disabled = true;
+    layerPanel.disabled = true;
+    openLayers.disabled = true;
     clear.disabled = true;
     overview.hidden = true;
     if (selected) selection.textContent = 'Đang chuyển mẫu cơ thể…';
@@ -314,7 +346,8 @@ export function mountAtlas(root) {
             const color = organColors[part.key] || (part.system === 'organs' ? part.color : layerColors[part.system]);
             mesh.userData.part = part;
             mesh.userData.color = color;
-            mesh.material = new T.MeshStandardMaterial({ color, roughness: .7, transparent: true, opacity: atlasOpacity[part.system], depthWrite: false });
+            mesh.visible = settings.layers.includes(part.system);
+            mesh.material = new T.MeshStandardMaterial({ color, roughness: .7 });
             loadedSurfaces.push(mesh);
           }
           model.traverse((mesh) => {
@@ -340,7 +373,8 @@ export function mountAtlas(root) {
       viewer = result;
       surfaces = loadedSurfaces;
       status.remove();
-      group.disabled = false;
+      layerPanel.disabled = false;
+      openLayers.disabled = false;
       clear.disabled = false;
       const { T, camera, controls, canvas, host } = viewer;
       const saved = settings.cameras[sex];
@@ -382,14 +416,10 @@ export function mountAtlas(root) {
         if (!rect.width || !rect.height || x < 0 || y < 0 || x > rect.width || y > rect.height) return;
         pointer.set(x / rect.width * 2 - 1, 1 - y / rect.height * 2);
         raycaster.setFromCamera(pointer, camera);
-        const candidates = settings.group === 'all' ? surfaces :
-          surfaces.filter((mesh) => mesh.userData.part.system === settings.group);
+        const candidates = surfaces.filter((mesh) => mesh.visible);
         const hits = raycaster.intersectObjects(candidates, false);
-        // The translucent outline gives spatial context. In the overview, prioritize solid organs under it.
-        const hit = settings.group === 'all'
-          ? hits.find(({ object }) => object.userData.part.system === 'organs') ||
-            hits.find(({ object }) => object.userData.part.system !== 'skin') || hits[0]
-          : hits[0];
+        // Prefer solid structures seen through the translucent skin outline.
+        const hit = hits.find(({ object }) => !object.material.transparent) || hits[0];
         return hit?.object.userData.part;
       }
 

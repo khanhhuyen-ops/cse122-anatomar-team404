@@ -5,7 +5,8 @@ X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ q
 ## Atlas toàn thân S02
 
 - Atlas dùng hai GLB Open Anatomy 3D và danh mục đã dịch tên tiếng Việt, ghi nguồn và giấy phép CC BY 4.0. Tên node khớp khóa bộ phận của nguồn. Khớp dùng tọa độ trong danh mục cho từng mẫu. [Nguồn Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b) · [Danh mục của trình xem](../../../../assets/data/open-anatomy-catalog.json).
-- Chọn mẫu Nam/Nữ, xoay, dịch và thu phóng. Chọn một nhóm để làm nổi các bộ phận của nhóm trong hình thể toàn thân. Rê hiển thị tên. Click hoặc chạm ngắn làm nổi một bộ phận và hiện tên, nhóm, vị trí, vai trò chính cùng nguồn tổng quan dưới vùng xem. Nút «Bỏ chọn» xóa lựa chọn và ẩn tổng quan. Dùng phím mũi tên để dịch vùng xem và Enter để chọn ở tâm khi canvas có focus.
+- Bật/tắt riêng từng lớp Da, Cơ vân và gân, Xương và sụn, Khớp, Nội tạng, Mạch máu và Cấu trúc thần kinh. Mặc định hiện Xương và sụn cùng Nội tạng. Đổi mẫu Nam/Nữ giữ các lớp đang hiện. Bật/tắt lớp giữ góc nhìn.
+- Xoay, dịch và thu phóng. Rê hiển thị tên bộ phận đang hiện. Click hoặc chạm ngắn làm nổi bộ phận và hiện tên, nhóm, vị trí, vai trò chính cùng nguồn tổng quan dưới vùng xem. «Bỏ chọn» xóa lựa chọn và ẩn tổng quan. Dùng phím mũi tên để dịch vùng xem và Enter để chọn ở tâm khi canvas có focus.
 - Luồng tìm cơ quan, xem bài và đề xuất học liệu đi qua tab Sơ đồ SVG. Lỗi tải mô hình giữ đường chuyển tab.
 
 ## Lớp giải phẫu toàn thân X01

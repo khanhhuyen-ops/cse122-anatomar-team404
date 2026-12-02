@@ -175,17 +175,25 @@ async function atlas(root, system, organ) {
     '<section class="viewer atlas-viewer" aria-label="Mô hình 3D toàn thân">' +
     '<div class="viewer-heading"><div role="group" aria-label="Mẫu cơ thể" class="segmented">' +
     button('Nam', 'data-model="male"') + button('Nữ', 'data-model="female"') + '</div>' +
-    '<div class="atlas-group"><label for="atlas-group">Nhóm quan sát</label>' +
-    '<select id="atlas-group" data-atlas-group disabled>' + option('all', 'Toàn thân') + '</select></div></div>' +
-    '<div class="viewer-stage" data-atlas-stage><p role="status">Đang tải mô hình…</p></div>' +
+    button('Lớp hiển thị', 'data-atlas-open-layers aria-haspopup="dialog" disabled', 'selected') + '</div>' +
+    '<div class="atlas-scene"><fieldset class="atlas-layer-panel" data-atlas-layers aria-labelledby="atlas-layers-title" disabled>' +
+    '<h3 id="atlas-layers-title">Lớp hiển thị</h3></fieldset>' +
+    '<div class="viewer-stage" data-atlas-stage><p role="status">Đang tải mô hình…</p></div></div>' +
     '<div class="viewer-controls" data-atlas-controls></div>' +
     '<div class="atlas-selection"><p data-atlas-selection role="status">Chọn một bộ phận trên mô hình.</p>' +
     button('Bỏ chọn', 'data-atlas-clear hidden') + '</div>' +
     '<div class="atlas-overview" data-atlas-overview hidden>' +
+    '<div class="atlas-hidden-layer" data-atlas-hidden-layer hidden><p>Cấu trúc nằm trong lớp đang ẩn.</p>' +
+    button('Hiện lớp', 'data-atlas-show-layer') + '</div>' +
     '<dl aria-label="Tổng quan bộ phận"><div><dt>Vị trí</dt><dd data-atlas-position></dd></div>' +
     '<div><dt>Vai trò chính</dt><dd data-atlas-role></dd></div></dl>' +
     '<a data-atlas-overview-source target="_blank" rel="noopener noreferrer" hidden>Nguồn tổng quan ↗</a></div>' +
-    '<p class="atlas-hint">Kéo để xoay. Chụm hoặc giữ Ctrl/⌘ khi cuộn để thu phóng.</p></section>';
+    '<p class="atlas-hint">Kéo để xoay. Chụm hoặc giữ Ctrl/⌘ khi cuộn để thu phóng.</p>' +
+    '<dialog class="atlas-layer-dialog" data-atlas-layer-dialog aria-labelledby="atlas-layer-dialog-title">' +
+    '<form><h2 class="literary" id="atlas-layer-dialog-title">Lớp hiển thị</h2>' +
+    '<p>Chọn lớp muốn hiển thị trên mô hình.</p><div data-atlas-layer-options></div>' +
+    '<div class="actions"><button class="primary" type="submit">Áp dụng</button>' +
+    button('Đóng', 'data-atlas-close-layers') + '</div></form></dialog></section>';
   try {
     const { mountAtlas } = await import('./role-viewer.js');
     mountAtlas(root);

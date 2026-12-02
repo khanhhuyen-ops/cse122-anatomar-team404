@@ -438,16 +438,33 @@ body.role-pages {
 .role-pages .viewer-canvas canvas { width: 100%; height: 100%; display: block; }
 .role-pages .compact-viewer .viewer-canvas, .role-pages .compact-viewer .viewer-stage { min-height: 15rem; height: 17rem; }
 .role-pages .viewer-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; }
-.role-pages .atlas-viewer .viewer-heading { align-items: center; }
-.role-pages .atlas-group { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem; }
-.role-pages .atlas-viewer .viewer-heading select {
-  width: auto;
-  min-width: 9rem;
+.role-pages .atlas-viewer .viewer-heading { align-items: center; justify-content: flex-end; }
+.role-pages .atlas-scene { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .75rem; }
+.role-pages .atlas-layer-panel {
+  align-self: start;
+  padding: .5rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: 12px;
   background: var(--atlas-panel);
-  color: var(--atlas-ink);
-  border-color: var(--atlas-border);
 }
-.role-pages .atlas-viewer .viewer-canvas { height: clamp(24rem, 55vh, 40rem); }
+.role-pages .atlas-layer-panel h3 { padding: .1rem .2rem; font-size: .875rem; }
+.role-pages .atlas-layer-panel .check, .role-pages .atlas-layer-dialog .check {
+  padding: .4rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.role-pages .atlas-layer-panel .check { font-size: .8rem; font-weight: 400; }
+.role-pages .atlas-layer-panel input { color-scheme: dark; accent-color: var(--atlas-selection); }
+.role-pages .atlas-layer-panel:disabled { opacity: .65; }
+.role-pages .atlas-layer-panel:disabled .check { cursor: default; }
+.role-pages .atlas-viewer [data-atlas-open-layers] { display: none; }
+.role-pages .atlas-layer-dialog { width: min(26rem, calc(100% - 1.5rem)); background: var(--page); }
+.role-pages .atlas-layer-dialog p { color: var(--ink-muted); font-size: .875rem; }
+.role-pages .atlas-layer-dialog .check:has(input:checked) { background: var(--selected); color: var(--primary); }
+.role-pages .atlas-layer-dialog .actions { justify-content: space-between; }
+.role-pages .atlas-layer-dialog .primary { flex: 1; }
+.role-pages .atlas-viewer .viewer-stage { grid-template-columns: minmax(0, 1fr); }
+.role-pages .atlas-viewer .viewer-canvas { height: clamp(24rem, 55vh, 40rem); overflow: hidden; }
 .role-pages .atlas-viewer canvas { cursor: grab; }
 .role-pages .atlas-viewer canvas:active { cursor: grabbing; }
 .role-pages .atlas-viewer .viewer-canvas:has(canvas:focus-visible) { outline: 3px solid #86dcf2; outline-offset: 2px; }
@@ -489,6 +506,8 @@ body.role-pages {
 .role-pages .atlas-overview dt { font-size: .82rem; font-weight: 600; color: var(--atlas-selection); }
 .role-pages .atlas-overview dd { margin: .18rem 0 0; font-size: .92rem; }
 .role-pages .atlas-overview a { display: inline-flex; align-items: center; min-height: 44px; color: #bed3da; font-size: .8rem; }
+.role-pages .atlas-hidden-layer { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; margin-bottom: .65rem; }
+.role-pages .atlas-hidden-layer p { color: #bed3da; font-size: .875rem; }
 .role-pages .atlas-hint { margin: 0 auto; color: #bed3da; font-size: .8rem; text-align: center; }
 .role-pages .atlas-tooltip {
   position: absolute;
@@ -542,6 +561,10 @@ body.role-pages {
   .role-pages .dashboard-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 @media (max-width: 850px) {
+  .role-pages .atlas-viewer .viewer-heading { justify-content: space-between; }
+  .role-pages .atlas-scene { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .atlas-layer-panel { display: none; }
+  .role-pages .atlas-viewer [data-atlas-open-layers] { display: inline-flex; }
   body.role-pages { --header: 3.75rem; }
   .role-pages .role-sidebar { display: none; }
   .role-pages .menu-open .role-sidebar { display: flex; inset: var(--header) auto 0 0; width: min(18rem, 88vw); box-shadow: 8px 0 20px #101f2a25; }
