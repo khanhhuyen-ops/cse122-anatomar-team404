@@ -130,3 +130,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp ảnh menu cần thay và yêu cầu theo thiết kế. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần kiểm tra trên điện thoại thật.
 - **Cách kiểm chứng**. Đối chiếu khung desktop trong Figma MCP và bản xuất mobile sau khi MCP đạt hạn mức. Chạy Edge với GLB Nam/Nữ thật, thử chọn hình học ở cả bảy lớp, giữ camera và lớp khi đổi mẫu, ẩn rồi hiện lại lớp của bộ phận đang đọc. Ở 320 px và 390 px, thử chạm ô chọn, áp dụng, đóng, trả focus, tải lại và chuyển sang Sơ đồ SVG khi chặn tải GLB. Kiểm cú pháp JavaScript và `git diff --check`.
 - **Điều học được**. Ẩn lớp cần cập nhật cả lệnh vẽ và tập mesh dùng để dò giao điểm. Hộp thoại có thể giữ lựa chọn tạm cho đến lúc áp dụng mà vẫn dùng chung trạng thái lớp với bảng desktop.
+
+## 2026-12-02 · Đồng bộ giao diện và Atlas 3D của AnatomAR
+
+- **Công cụ**. Codex, Figma MCP, bản xuất Figma đã lưu, PowerShell, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Đồng bộ thiết kế cho toàn bộ dự án, ưu tiên Atlas 3D.
+- **Phần AI sinh**. Dùng một trình xem Open Anatomy 3D trên trang chủ và tab Atlas của Sinh viên. Thống nhất bảng lớp, hộp thoại ở vùng hẹp, điều khiển xoay và dịch, thẻ thông tin và nguồn. Mẫu Nam/Nữ, lớp và camera của từng mẫu dùng chung trạng thái trong một tab. Dùng chung kiểu trình xem cho học liệu 3D và xem trước của Giảng viên. Đưa token màu, phông chữ và kiểu nhãn hệ về CSS dùng chung, đồng bộ dấu hiệu nhận diện và cập nhật đặc tả.
+- **Phần nhóm tự sửa**. Nhóm cung cấp thiết kế và xác định Atlas là ưu tiên. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Các màn hình P01–P03 và A01–A06 còn ở giai đoạn đặc tả. Nhóm còn cần rà trên thiết bị thật.
+- **Cách kiểm chứng**. Figma MCP đạt hạn mức Starter nên đối chiếu bản xuất Atlas desktop/mobile và đặc tả trong repo. Dùng Edge kiểm tra 24 trang web hiện có ở 320 px và desktop. Thử hai GLB thật, giữ lớp khi đổi mẫu và chuyển trang, lớp ẩn, thẻ tổng quan, thao tác dịch, tải lỗi, lối sang SVG, mô hình Tim và hộp xem trước của Giảng viên. Mô phỏng sự kiện quay lại trang để kiểm tra việc đọc trạng thái mới. Kiểm tra cú pháp JavaScript, hai tệp JSON và `git diff --check`.
+- **Điều học được**. Dùng chiều rộng vùng xem để quyết định hiện bảng lớp hay hộp thoại. Logo, token và điều khiển dùng chung giảm sai lệch giữa các vai trò, còn định danh bộ phận vẫn thuộc danh mục của mô hình.

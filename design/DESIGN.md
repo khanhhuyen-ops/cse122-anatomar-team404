@@ -37,7 +37,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Cách | Màn hình | Cách thể hiện |
 | --- | --- | --- |
 | Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
-| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Xoay 360°, nghiêng góc nhìn và thu phóng. Atlas S02 cho bật/tắt từng lớp theo phân chia của Open Anatomy 3D và chọn trực tiếp một bộ phận đang hiện để quan sát vị trí. |
+| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Dùng chung trình xem Open Anatomy 3D. Đổi mẫu Nam/Nữ, bật/tắt từng lớp, xoay, dịch, thu phóng và chọn bộ phận đang hiện để xem vị trí và vai trò chính. |
 | Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to, chọn một cấu trúc và chủ động phát hoạt ảnh có sẵn. Danh sách và chi tiết bằng văn bản vẫn dùng khi 3D gặp lỗi. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
@@ -47,7 +47,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | Mẫu | Công việc chính | Nội dung luôn có |
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
-| Atlas S02 | Quan sát vị trí các bộ phận trên toàn thân | Chọn mẫu Nam/Nữ, xoay, dịch, zoom và chọn bộ phận trong vùng xem. Hiện tên khi rê. Khi chọn, hiện tên, nhóm, vị trí và vai trò chính dưới vùng xem. Bảng «Lớp hiển thị» nằm cạnh mô hình trên desktop và mở bằng một nút trên mobile. |
+| Atlas X01 / S02 | Quan sát vị trí các bộ phận trên toàn thân | Vùng xem tối với điều khiển camera phía dưới. Thẻ sáng «Thông tin cấu trúc» nằm bên dưới, hiện tên, nhóm, vị trí và vai trò chính của bộ phận đã chọn. Khi vùng xem đủ rộng, bảng «Lớp hiển thị» nằm cạnh mô hình. Vùng hẹp có nút mở hộp thoại. |
 | Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Chọn hệ và cơ quan bằng điểm trên sơ đồ hoặc danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |
@@ -68,7 +68,7 @@ Các mẫu và wireframe desktop/mobile nằm trong [bố cục](../.agents/skil
 
 Tệp Figma chứa tổng quan và thành phần, thiết kế desktop và thiết kế mobile. Tên frame dùng mã trong bảng kiểm kê. Hình tim được tạo bằng ImageGen cho bản mô phỏng giao diện, chờ đối chiếu giải phẫu trước khi dùng làm học liệu. [Thiết kế trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1).
 
-Prototype Figma X01 và S02 dùng ảnh kết xuất cùng các góc nhìn dựng sẵn. S02 trên web dùng hai GLB và danh mục bộ phận của Open Anatomy 3D. Phiên bản web chuyển luồng Tim mở bài và Phổi trái gửi đề xuất sang tab Sơ đồ SVG. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Demo Open Anatomy 3D](https://mervinr07.github.io/open-anatomy-3d/).
+Prototype Figma X01 và S02 dùng ảnh kết xuất cùng các góc nhìn dựng sẵn. Trên web, hai màn hình dùng chung trình xem, hai GLB và danh mục bộ phận của Open Anatomy 3D. Tab Sơ đồ SVG của S02 dẫn tới bài Tim và biểu mẫu đề xuất học liệu cho Phổi trái. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Demo Open Anatomy 3D](https://mervinr07.github.io/open-anatomy-3d/).
 
 <details>
 <summary>Nguồn hình minh họa tim</summary>

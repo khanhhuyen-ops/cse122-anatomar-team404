@@ -1,35 +1,8 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap');
+@import url("./viewer.css");
 
 body.role-pages {
-  --page: #f3f8fa;
-  --surface: #fff;
-  --surface-muted: #e8f1f4;
-  --ink: #18313d;
-  --ink-muted: #455d6a;
-  --divider: #cfdfe6;
-  --control-border: #718896;
-  --primary: #086458;
-  --primary-hover: #074d44;
-  --selected: #d9f1e8;
-  --link: #005bb2;
-  --focus: #005fcc;
-  --danger: #a12d3b;
-  --info-bg: #e5f0fb;
-  --info-ink: #194d7b;
-  --warning-bg: #fff0d3;
-  --warning-ink: #714600;
-  --error-bg: #fbe7ea;
-  --error-ink: #8c2f3d;
-  --atlas-stage: #101f2a;
-  --atlas-panel: #1a303d;
-  --atlas-ink: #f3f8fa;
-  --atlas-border: #72909e;
-  --atlas-selection: #79e4c8;
   --sidebar: 14.25rem;
   --header: 4.25rem;
-  --font-reading: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-display: "Literata", Georgia, serif;
   margin: 0;
   background: var(--page);
   color: var(--ink);
@@ -96,7 +69,7 @@ body.role-pages {
 .role-pages .primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .role-pages .primary:hover { background: var(--primary-hover); color: #fff; }
 .role-pages .selected { background: var(--selected); color: var(--primary); border-color: var(--selected); }
-.role-pages .selected:hover { background: #c9eadd; }
+.role-pages .selected:hover { background: var(--selected-hover); }
 .role-pages .danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 .role-pages .danger:hover { background: #852333; }
 .role-pages .danger-outline { color: var(--danger); border-color: var(--danger); }
@@ -289,7 +262,7 @@ body.role-pages {
 .role-pages .info, .role-pages .blue { background: var(--info-bg); color: var(--info-ink); }
 .role-pages .warn, .role-pages .sand { background: var(--warning-bg); color: var(--warning-ink); }
 .role-pages .bad, .role-pages .rose { background: var(--error-bg); color: var(--error-ink); }
-.role-pages .violet { background: #f0eafb; color: #5a4791; }
+.role-pages .violet { background: var(--violet-bg); color: var(--violet-ink); }
 .role-pages .muted, .role-pages .empty { color: var(--ink-muted); }
 .role-pages .empty { padding: .45rem 0; }
 .role-pages .loading, .role-pages .notice { padding: .75rem 1rem; border-radius: 8px; background: var(--info-bg); color: var(--info-ink); }
@@ -351,11 +324,10 @@ body.role-pages {
 .role-pages progress::-moz-progress-bar { border-radius: 10px; background: currentColor; }
 .role-pages .progress-row.rose progress { color: var(--error-ink); }
 .role-pages .progress-row.blue progress { color: var(--info-ink); }
-.role-pages .progress-row.violet progress { color: #5a4791; }
+.role-pages .progress-row.violet progress { color: var(--violet-ink); }
 .role-pages .progress-row.sand progress { color: var(--warning-ink); }
 .role-pages .continue { background: var(--selected); border-color: var(--selected); }
 .role-pages .continue .button, .role-pages .dashboard-grid .stack .panel .button { margin-top: .7rem; }
-.role-pages .system-label { display: flex; align-items: center; gap: .65rem; padding: .7rem; border-radius: 8px; }
 .role-pages .card-metadata { margin-bottom: .65rem; color: var(--ink-muted); font-size: .88rem; }
 .role-pages .editor-row, .role-pages .preview-item { padding: .85rem; border: 1px solid var(--divider); border-radius: 9px; margin-bottom: .85rem; }
 .role-pages .editor-row legend { padding: 0 .35rem; }
@@ -416,112 +388,6 @@ body.role-pages {
 .role-pages .lesson-image { display: block; width: 100%; height: auto; border: 1px solid var(--divider); border-radius: 8px; }
 .role-pages .lesson-video { width: 100%; border-radius: 8px; background: var(--atlas-stage); }
 
-.role-pages .viewer {
-  position: relative;
-  min-width: 0;
-  padding: 1rem;
-  border-radius: 16px;
-  background: var(--atlas-stage);
-  color: var(--atlas-ink);
-}
-.role-pages .viewer-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .5rem; position: relative; z-index: 1; }
-.role-pages .viewer-heading button, .role-pages .viewer-controls button {
-  border-color: var(--atlas-border);
-  background: var(--atlas-panel);
-  color: var(--atlas-ink);
-}
-.role-pages .viewer button[aria-pressed=true], .role-pages .viewer .selected { background: var(--selected); color: var(--primary); }
-.role-pages .viewer :focus-visible { outline-color: #86dcf2; }
-.role-pages .viewer-stage { min-height: 23rem; display: grid; align-items: center; justify-items: center; text-align: center; }
-.role-pages .viewer-stage p { padding: 1rem; }
-.role-pages .viewer-canvas { position: relative; width: 100%; height: clamp(23rem, 32vw, 28rem); }
-.role-pages .viewer-canvas canvas { width: 100%; height: 100%; display: block; }
-.role-pages .compact-viewer .viewer-canvas, .role-pages .compact-viewer .viewer-stage { min-height: 15rem; height: 17rem; }
-.role-pages .viewer-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; }
-.role-pages .atlas-viewer .viewer-heading { align-items: center; justify-content: flex-end; }
-.role-pages .atlas-scene { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .75rem; }
-.role-pages .atlas-layer-panel {
-  align-self: start;
-  padding: .5rem;
-  border: 1px solid var(--atlas-border);
-  border-radius: 12px;
-  background: var(--atlas-panel);
-}
-.role-pages .atlas-layer-panel h3 { padding: .1rem .2rem; font-size: .875rem; }
-.role-pages .atlas-layer-panel .check, .role-pages .atlas-layer-dialog .check {
-  padding: .4rem;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.role-pages .atlas-layer-panel .check { font-size: .8rem; font-weight: 400; }
-.role-pages .atlas-layer-panel input { color-scheme: dark; accent-color: var(--atlas-selection); }
-.role-pages .atlas-layer-panel:disabled { opacity: .65; }
-.role-pages .atlas-layer-panel:disabled .check { cursor: default; }
-.role-pages .atlas-viewer [data-atlas-open-layers] { display: none; }
-.role-pages .atlas-layer-dialog { width: min(26rem, calc(100% - 1.5rem)); background: var(--page); }
-.role-pages .atlas-layer-dialog p { color: var(--ink-muted); font-size: .875rem; }
-.role-pages .atlas-layer-dialog .check:has(input:checked) { background: var(--selected); color: var(--primary); }
-.role-pages .atlas-layer-dialog .actions { justify-content: space-between; }
-.role-pages .atlas-layer-dialog .primary { flex: 1; }
-.role-pages .atlas-viewer .viewer-stage { grid-template-columns: minmax(0, 1fr); }
-.role-pages .atlas-viewer .viewer-canvas { height: clamp(24rem, 55vh, 40rem); overflow: hidden; }
-.role-pages .atlas-viewer canvas { cursor: grab; }
-.role-pages .atlas-viewer canvas:active { cursor: grabbing; }
-.role-pages .atlas-viewer .viewer-canvas:has(canvas:focus-visible) { outline: 3px solid #86dcf2; outline-offset: 2px; }
-.role-pages .atlas-reticle {
-  display: none;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: .8rem;
-  height: .8rem;
-  border: 2px solid #86dcf2;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.role-pages .atlas-viewer canvas:focus-visible ~ .atlas-reticle { display: block; }
-.role-pages .atlas-selection {
-  display: flex;
-  min-height: 3.15rem;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .5rem .85rem;
-  margin-top: .65rem;
-  color: var(--atlas-ink);
-  font-weight: 600;
-  text-align: center;
-}
-.role-pages .atlas-selection button { background: var(--atlas-panel); color: var(--atlas-ink); border-color: var(--atlas-border); }
-.role-pages .atlas-overview {
-  max-width: 56rem;
-  margin: .35rem auto .75rem;
-  padding: .8rem 1rem;
-  background: var(--atlas-panel);
-  border: 1px solid var(--atlas-border);
-  border-radius: 8px;
-}
-.role-pages .atlas-overview dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .65rem 1.2rem; margin: 0; }
-.role-pages .atlas-overview dt { font-size: .82rem; font-weight: 600; color: var(--atlas-selection); }
-.role-pages .atlas-overview dd { margin: .18rem 0 0; font-size: .92rem; }
-.role-pages .atlas-overview a { display: inline-flex; align-items: center; min-height: 44px; color: #bed3da; font-size: .8rem; }
-.role-pages .atlas-hidden-layer { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; margin-bottom: .65rem; }
-.role-pages .atlas-hidden-layer p { color: #bed3da; font-size: .875rem; }
-.role-pages .atlas-hint { margin: 0 auto; color: #bed3da; font-size: .8rem; text-align: center; }
-.role-pages .atlas-tooltip {
-  position: absolute;
-  z-index: 1;
-  max-width: 10rem;
-  pointer-events: none;
-  padding: .25rem .5rem;
-  border-radius: 6px;
-  background: var(--atlas-selection);
-  color: var(--atlas-stage);
-  font-size: .8rem;
-  text-align: start;
-  box-shadow: 0 3px 10px #0005;
-}
 .role-pages .study { display: grid; min-width: 0; width: min(100%, 53rem); margin: 0 auto; gap: 1rem; }
 .role-pages .study > .button { justify-self: start; }
 .role-pages .study-list-card { display: grid; align-content: start; justify-items: start; gap: .5rem; }
@@ -561,10 +427,6 @@ body.role-pages {
   .role-pages .dashboard-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 @media (max-width: 850px) {
-  .role-pages .atlas-viewer .viewer-heading { justify-content: space-between; }
-  .role-pages .atlas-scene { grid-template-columns: minmax(0, 1fr); }
-  .role-pages .atlas-layer-panel { display: none; }
-  .role-pages .atlas-viewer [data-atlas-open-layers] { display: inline-flex; }
   body.role-pages { --header: 3.75rem; }
   .role-pages .role-sidebar { display: none; }
   .role-pages .menu-open .role-sidebar { display: flex; inset: var(--header) auto 0 0; width: min(18rem, 88vw); box-shadow: 8px 0 20px #101f2a25; }
@@ -582,10 +444,6 @@ body.role-pages {
   .role-pages .record > :last-child:not(:first-child) { grid-column: auto; }
   .role-pages .filters label { width: 100%; }
   .role-pages .heading { align-items: start; }
-  .role-pages .viewer-stage, .role-pages .viewer-canvas { min-height: 17rem; height: 19rem; }
-  .role-pages .atlas-viewer .viewer-canvas { height: clamp(18rem, 54vh, 26rem); }
-  .role-pages .atlas-viewer .viewer-stage:has(canvas) { height: auto; }
-  .role-pages .viewer-stage:has(p:only-child) { height: auto; }
   .role-pages .heading .join-summary { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 340px) {

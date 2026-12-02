@@ -1,4 +1,5 @@
 import { clearSession, getCurrentSession, getNotifications } from "../api.js";
+import { icon } from "./role-ui.js";
 
 const page = document.body.dataset.page;
 const pagePath = window.location.pathname.toLowerCase();
@@ -12,6 +13,7 @@ const roleLabels = {
   teacher: "Giảng viên",
   admin: "Quản trị viên",
 };
+const roleHome = { student: 'student-dashboard.html', teacher: 'teacher-dashboard.html' };
 
 function showShellError(message) {
   let status = document.querySelector("[data-shell-status]");
@@ -33,6 +35,7 @@ function renderHeader(user) {
   const header = document.querySelector("[data-site-header]");
   if (!header) return;
 
+  const dashboard = user && Object.hasOwn(roleHome, user.role) ? roleHome[user.role] : '';
   const authAction = page === "login"
     ? `<a class="header-link" href="${prefix}register.html">Tạo tài khoản</a>`
     : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
@@ -43,19 +46,19 @@ function renderHeader(user) {
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
          <a data-nav-page="systems" href="${homeHref}#body-systems">Hệ cơ quan</a>
-         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a>`}
+         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
        </nav>`;
 
   header.className = `site-header${isAuthPage ? " site-header--auth" : ""}`;
   header.innerHTML = `
     <div class="site-header__inner">
       <a class="brand" href="${homeHref}" aria-label="AnatomAR — Trang chủ">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark">${icon('pulse')}</span>
         <span>AnatomAR</span>
       </a>
       ${nav}
       ${isAuthPage ? authAction : user
-        ? `<div class="account-chip"><span data-account-name></span><span class="account-role">${roleLabels[user.role] || "Người dùng"}</span><button class="text-button" type="button" data-logout>Đăng xuất</button></div>`
+        ? `<div class="account-chip"><span data-account-name></span><span class="account-role">${roleLabels[user.role] || "Người dùng"}</span>${dashboard ? `<a class="text-link" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div>`
         : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
     </div>`;
 

@@ -4,11 +4,13 @@
 
 CRUD dùng C (Tạo), R (Đọc), U (Sửa), D (Hủy/lưu trữ/vô hiệu hóa theo ngữ cảnh). Trang lấy dữ liệu có «Đang tải», rỗng và lỗi có thể thử lại. Biểu mẫu có kiểm tra hợp lệ, đang lưu, thành công và lỗi giữ lại đầu vào. Bảng ghi thêm các trạng thái nghiệp vụ. [Bố cục](../.agents/skills/anatomar-design/references/layout.md) · [Thành phần](../.agents/skills/anatomar-design/references/components.md).
 
+Bản web hiện có X01–X10, S01–S06 và T01–T08. Các màn hình P01–P03 và A01–A06 còn ở giai đoạn đặc tả.
+
 ## Dùng chung
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| X01 | Hiểu khóa học, khám phá cơ thể 3D toàn thân | Trang chủ · `index.html` | R · Công khai, bật/tắt lớp giải phẫu, tooltip theo hình học, có «Khu vực của tôi» sau đăng nhập | F01, F04 | SV1 |
+| X01 | Hiểu khóa học, khám phá cơ thể 3D toàn thân | Trang chủ · `index.html` | R · Atlas công khai dùng chung với S02, đổi mẫu, bật/tắt lớp, tổng quan khi chọn bộ phận, thử tải lại, có «Khu vực của tôi» với phiên Sinh viên hoặc Giảng viên | F01, F04 | SV1 |
 | X02 | Tiếp tục theo vai trò hoặc quay lại đích hợp lệ | Đăng nhập · `login.html` | C phiên · Sai thông tin, vô hiệu hóa, hết phiên | F04 | SV1 |
 | X03 | Bắt đầu học bằng tài khoản mẫu | Đăng ký · `register.html` | C · Email trùng, tạo thành công | F01, F04 | SV1 |
 | X04 | Lấy lại quyền vào tài khoản mẫu | Quên mật khẩu · `forgot-password.html` | C/U mô phỏng · Yêu cầu, mã hết hạn, mật khẩu đã đổi | F04 | SV1 |

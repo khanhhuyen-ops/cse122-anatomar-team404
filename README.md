@@ -88,7 +88,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 - [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
 - Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
-- Atlas và trình xem GLB tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
+- Atlas công khai ở Trang chủ và tab Atlas của Sinh viên dùng chung mô hình Nam/Nữ, lớp hiển thị và camera theo từng mẫu trong cùng tab. Atlas và trình xem cơ quan tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
 - Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
 
 ## Điểm ghép với các màn hình khác

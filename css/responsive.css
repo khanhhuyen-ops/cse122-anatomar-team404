@@ -74,6 +74,9 @@
     padding: 0 0.35rem;
   }
 
+  .site-header .header-cta { display: none; }
+  .site-nav .mobile-nav-cta { display: inline-flex; }
+
   .header-cta {
     min-height: 44px;
     padding: 0.4rem 0.65rem;
@@ -90,16 +93,13 @@
   .home-hero {
     width: calc(100% - 2rem);
     grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 3rem 0;
+    gap: 1.15rem;
+    padding: 1.75rem 0;
   }
 
   .home-hero__copy {
     max-width: 720px;
-  }
-
-  .atlas-preview {
-    width: min(100%, 620px);
+    padding-top: 0;
   }
 
   .system-grid {
@@ -152,10 +152,6 @@
   .learning-grid,
   .about-grid {
     grid-template-columns: 1fr;
-  }
-
-  .system-card {
-    min-height: 180px;
   }
 
   .notification-card {
