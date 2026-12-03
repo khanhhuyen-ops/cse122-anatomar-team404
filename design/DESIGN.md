@@ -48,7 +48,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
 | Atlas X01 / S02 | Quan sát vị trí các bộ phận trên toàn thân | Vùng xem tối với điều khiển camera phía dưới. Thẻ sáng «Thông tin cấu trúc» nằm bên dưới, hiện tên, nhóm, vị trí và vai trò chính của bộ phận đã chọn. Khi vùng xem đủ rộng, bảng «Lớp hiển thị» nằm cạnh mô hình. Vùng hẹp có nút mở hộp thoại. |
-| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Chọn hệ và cơ quan bằng điểm trên sơ đồ hoặc danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
+| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Sơ đồ toàn thân có ô bật/tắt từng hệ. Chọn hình đã gắn với cơ quan hoặc chọn trong danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. Sơ đồ học liệu của hệ mở trong mục riêng nếu có. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |
 | Dashboard | Xem tiến độ và việc cần xử lý | Số liệu có mẫu số hoặc kỳ thống kê, liên kết đến danh sách liên quan. |
@@ -62,6 +62,7 @@ Các mẫu và wireframe desktop/mobile nằm trong [bố cục](../.agents/skil
 - Dùng HTML ngữ nghĩa, CSS custom properties và JavaScript dạng module theo nhiệm vụ. SVG và Three.js dùng ID ổn định để nối hình minh họa với dữ liệu học. Giữ điều khiển là phần tử HTML.
 - Dữ liệu xuất phát từ `db.json`. Khi triển khai, để một module dữ liệu đọc JSON và áp dụng các thao tác ghi mô phỏng. Dùng tài khoản, mật khẩu và thông tin giả lập. [Mô hình dữ liệu](../.agents/skills/anatomar-design/references/mock-data.md).
 - Thiết kế mô hình, chú thích và điều khiển theo [đặc tả trình xem](../.agents/skills/anatomar-design/references/viewer-3d.md). Ghi nguồn và giấy phép riêng của mỗi tài nguyên khi chọn dữ liệu cho sản phẩm.
+- S02 dùng [body_atlas.svg](../assets/organ-svg/body_atlas.svg) do người dùng cung cấp. Tác giả và giấy phép của tệp đang chờ nhóm xác nhận.
 - Dùng WCAG 2.2 AA làm mục tiêu thiết kế. Kiểm tra bàn phím, trình đọc màn hình, zoom, giảm chuyển động và khả năng đọc chi tiết khi WebGL lỗi. [Đặc tả tiếp cận](../.agents/skills/anatomar-design/references/accessibility.md).
 
 ## Duyệt và bàn giao

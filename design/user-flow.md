@@ -16,7 +16,7 @@ Người học kéo để xoay tự do quanh cơ thể. Trên desktop, rê trên
 
 **Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tab Atlas S02 dùng để quan sát vị trí trên mẫu Nam/Nữ. Người xem xoay, dịch, thu phóng và bật/tắt từng lớp của Open Anatomy 3D. Trên mobile, mở «Lớp hiển thị», chọn các lớp rồi bấm «Áp dụng». Rê chuột hiện tên bộ phận đang hiển thị. Click hoặc chạm ngắn hiển thị tên, nhóm, vị trí và vai trò chính. Khi ẩn lớp của bộ phận đang chọn, phần tổng quan có nút «Hiện lớp». «Bỏ chọn» thu gọn phần tổng quan. Tải lỗi hiện nút thử lại và tab Sơ đồ SVG vẫn mở được.
 
-Tab Sơ đồ SVG dùng danh mục hệ và cơ quan của AnatomAR. Điểm trên sơ đồ và mục tương ứng trong danh mục cùng chọn một `organId`.
+Tab Sơ đồ SVG dùng sơ đồ toàn thân và danh mục hệ, cơ quan của AnatomAR. Lần mở đầu hiện lớp Da và hệ đang xem nếu tệp có lớp tương ứng. Người học bật hoặc tắt từng hệ tại «Hệ hiển thị», lựa chọn được giữ trong tab trình duyệt. Hình đã ánh xạ trên sơ đồ và cơ quan tương ứng trong danh mục cùng mở một `organId`. Mục sơ đồ học liệu riêng của hệ vẫn mở được khi có quyền xem.
 
 - **Có học liệu đã xuất bản và được phép xem.** «Mở học liệu» chuyển sang S03 đúng hệ và cơ quan. Khi có GLB riêng, «Xem mô hình 3D» mở phương tiện tại S03.
 - **Chưa có học liệu.** «Gửi đề xuất học liệu» mở biểu mẫu tại S02 với tên cơ quan và hệ đã chọn. Xem F03 để gửi và theo dõi phản hồi.

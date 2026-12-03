@@ -1,5 +1,6 @@
 
 import * as ui from './role-ui.js';
+import { mountBodyAtlas } from './body-atlas.js';
 import { belongs, mediaTypes, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
@@ -195,17 +196,19 @@ async function systems(root, user, paint) {
   const selected = data.organs.find((entry) => entry.id === selectedId && belongs(entry, system));
   check(data.systems.some((entry) => entry.id === system) && (!selectedId || selected), 404, 'Không tìm thấy hệ hoặc cơ quan.');
   const visual = data.visuals.find((entry) => entry.systemId === system);
-  root.innerHTML = heading('Sơ đồ hệ cơ quan', 'Chọn một hệ và cơ quan để mở học liệu.',
+  root.innerHTML = heading('Sơ đồ hệ cơ quan', 'Bật các hệ cần quan sát và chọn cơ quan để mở học liệu.',
     systemTabs('svg', system, selectedId), 'literary') +
     '<div class="atlas-grid"><div class="stack">' +
-    article(systemName(data, system), visual ? svgDiagram(visual, system, selectedId) +
-        '<p class="media-credit">' + esc(visual.svg.author) + ' · ' + esc(visual.svg.license) + '</p>' :
-        '<div class="diagram-fallback">' + ui.icon('layers') + empty('Chưa có sơ đồ cho hệ này. Chọn cơ quan trong danh mục.') +
-        button('Đề xuất sơ đồ', 'data-svg-request') + '</div>') +
-    detailCard(data, system, selected) + '</div>' +
+    article('Sơ đồ toàn thân', '<div class="body-atlas" data-svg-atlas>' +
+      '<fieldset hidden><legend>Hệ hiển thị</legend></fieldset>' +
+      '<div class="body-atlas-canvas" data-svg-atlas-canvas><p role="status" data-svg-atlas-status>Đang tải sơ đồ…</p></div></div>') +
+    detailCard(data, system, selected) +
+    (visual ? '<details class="panel"><summary>' + esc(visual.title) + '</summary>' + svgDiagram(visual, system, selectedId) +
+      '<p class="media-credit">' + esc(visual.svg.author) + ' · ' + esc(visual.svg.license) + '</p></details>' :
+      '<div>' + button('Đề xuất sơ đồ cho hệ', 'data-svg-request') + '</div>') + '</div>' +
     '<section class="panel anatomy-tree"><h2>Cấu trúc giải phẫu</h2>' +
     field('Tìm cơ quan', 'search', '', 'search', 'placeholder="Tìm cấu trúc, ví dụ: tim…"') +
-    select('Hệ cơ quan', 'system', options(data.systems, system)) +
+    select('Lọc danh mục theo hệ', 'system', options(data.systems, system)) +
     '<div data-organ-list></div></section></div>';
   const search = root.querySelector('[name=search]');
   const list = root.querySelector('[data-organ-list]');
@@ -239,6 +242,8 @@ async function systems(root, user, paint) {
   root.querySelector('[name=system]')?.addEventListener('change', (event) => {
     location.assign(href(viewPage, { system: event.target.value, view: 'svg' }));
   });
+  await mountBodyAtlas(root.querySelector('[data-svg-atlas]'), data, system, selectedId,
+    (system, organ) => href(viewPage, { system, organ, view: 'svg' }));
 }
 
 function resourceCredit(entry) {
