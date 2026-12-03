@@ -18,12 +18,6 @@ CRUD dùng C (Tạo), R (Đọc), U (Sửa), D (Hủy/lưu trữ/vô hiệu hóa
 | X08 | Hồi phục khi thiếu quyền | Không có quyền · `403.html` | R · Thiếu quyền, hết phiên có lối đăng nhập lại | F04 | SV1 |
 | X09 | Hồi phục khi đường dẫn thiếu hoặc nội dung đã ẩn | Không tìm thấy · `404.html` | R · Không tồn tại, có đường về danh sách | F01, F04, F10 | SV1 |
 
-## Dùng chung bổ sung
-
-| Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
-| --- | --- | --- | --- | --- | --- |
-| X10 | Giải thích mục tiêu, cách học và phạm vi nguyên mẫu AnatomAR | Giới thiệu · `about.html` | R · Nội dung công khai, điều hướng về X01 hoặc X03 | F14 | SV1 |
-
 ## Khách
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
@@ -37,7 +31,7 @@ CRUD dùng C (Tạo), R (Đọc), U (Sửa), D (Hủy/lưu trữ/vô hiệu hóa
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
 | S01 | Xem mức ghi nhớ theo hệ và tiếp tục học | Bảng điều khiển · `student-dashboard.html` | R · Chưa học, đang học, hoàn thành, lần ôn gần nhất | F04, F05, F06, F07 | SV1 |
-| S02 | Quan sát vị trí và xem tổng quan bộ phận trên Atlas 3D. Chọn hệ, mở bài hoặc đề xuất học liệu từ tab Sơ đồ SVG | Học theo hệ · `student-system-view.html` | R/C · 3D có hover, tổng quan khi chọn bộ phận, bật/tắt lớp, đổi mẫu và thử tải lại. SVG có danh mục, trạng thái học liệu và đề xuất | F02, F03, F05, F07 | SV1 |
+| S02 | Chọn hệ và học một bộ phận theo ID từ 3D hoặc danh sách, mở mô hình hoặc đề xuất học liệu | Học theo hệ · `student-system-view.html` | R/C · Hover tạm, chọn một, lớp đang ẩn, có học liệu, chưa có học liệu, đang gửi, đã gửi, lỗi gửi | F02, F03, F05, F07 | SV1 |
 | S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Thiếu hoạt ảnh, chi tiết dạng văn bản, đã thuộc/bỏ đánh dấu | F02, F05, F06 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành | F07 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt | F06 | SV1 |

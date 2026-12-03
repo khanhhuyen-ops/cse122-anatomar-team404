@@ -1,6 +1,6 @@
 # AnatomAR
 
-Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Bản mô phỏng gồm các trang dùng chung và màn hình P01–P03, S01–S06, T01–T08, A01–A06 theo bảng kiểm kê.
+Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Dự án đang ở giai đoạn thiết kế và chuẩn bị cấu trúc triển khai. Các mục trong bảng kiểm kê là màn hình dự kiến.
 
 - [Đề xuất dự án](docs/project-proposal.md)
 - [Thiết kế AnatomAR trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1)
@@ -17,7 +17,6 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 AnatomAR/
 ├── README.md
 ├── AGENTS.md
-├── index.html
 ├── docs/
 │   ├── project-proposal.md
 │   ├── screen-list.md
@@ -30,24 +29,6 @@ AnatomAR/
 │   ├── user-flow.md
 │   └── mockups/
 ├── pages/
-│   ├── login.html
-│   ├── register.html
-│   ├── forgot-password.html
-│   ├── about.html
-│   ├── profile.html
-│   ├── settings.html
-│   ├── notifications.html
-│   ├── 403.html
-│   ├── 404.html
-│   ├── visitor-systems-overview.html
-│   ├── visitor-organ-preview.html
-│   ├── visitor-topic-suggestion.html
-│   ├── admin-dashboard.html
-│   ├── admin-user-management.html
-│   ├── admin-body-system-config.html
-│   ├── admin-model-library.html
-│   ├── admin-review-queue.html
-│   └── admin-system-settings.html
 ├── assets/
 │   ├── images/
 │   ├── icons/
@@ -58,17 +39,10 @@ AnatomAR/
 ├── css/
 │   ├── style.css
 │   └── responsive.css
-│   ├── role-pages.css
-│   └── visitor-pages.css
 ├── js/
 │   ├── main.js
 │   ├── api.js
 │   └── modules/
-│       ├── site-shell.js
-│       ├── role-entry.js
-│       ├── visitor-entry.js
-│       ├── admin-pages.js
-│       └── admin-data.js
 ├── db.json
 ├── third-part/
 └── .agents/
@@ -81,43 +55,7 @@ AnatomAR/
 | Tên tệp, mã màn hình, người phụ trách | [Bảng kiểm kê gốc](design/screen-list.md). `docs/screen-list.md` dẫn về cùng bảng. |
 | Bố cục, trạng thái và luồng | `design/` và các tài liệu tham chiếu của [skill AnatomAR](.agents/skills/anatomar-design/SKILL.md). |
 | Trang HTML và kiểu hiển thị | `pages/` chứa trang. `css/style.css` dành cho kiểu dùng chung và `css/responsive.css` dành cho bố cục theo kích thước màn hình. |
-| Tương tác và dữ liệu | `js/modules/site-shell.js` dựng Header/Footer dùng chung và kiểm tra phiên. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock từ `db.json`. |
+| Tương tác và dữ liệu | `js/main.js` là điểm khởi tạo dự kiến. `js/modules/` chứa logic theo nghiệp vụ. `js/api.js` là điểm truy cập mock dự kiến từ `db.json`. |
 | Tài nguyên | `assets/` chứa tài nguyên của AnatomAR theo loại. `assets/data/` dành cho dữ liệu phụ trợ. `third-part/` giữ hai demo tham khảo riêng. |
 
-Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Màn hình Sinh viên và Giảng viên dùng `css/role-pages.css` và `js/modules/role-entry.js`. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
-
-## Chạy bản demo
-
-Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
-
-```powershell
-python -m http.server 8000
-```
-
-Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localhost:8000/pages/login.html). Tài khoản demo trong bảng dùng mật khẩu `AnatomAR123!`.
-
-| Vai trò | Email |
-| --- | --- |
-| Sinh viên | `sinhvien@anatomar.vn` |
-| Giảng viên | `giangvien@anatomar.vn` |
-| Quản trị viên | `admin@anatomar.vn` |
-
-- [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
-- Quản trị viên đăng nhập bằng `admin@anatomar.vn` / `AnatomAR123!` hoặc `admin@anatomar.test` / `AnatomAR-demo`; trang đăng nhập chuyển đến dashboard theo vai trò.
-- Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
-- Atlas và trình xem GLB tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
-- Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
-
-### Khách và Quản trị viên
-
-- Khách khám phá [hệ cơ quan](http://localhost:8000/pages/visitor-systems-overview.html), xem [mô hình mẫu](http://localhost:8000/pages/visitor-organ-preview.html) và gửi/tra cứu [đề xuất chủ đề](http://localhost:8000/pages/visitor-topic-suggestion.html).
-- Quản trị viên có thể mở [dashboard](http://localhost:8000/pages/admin-dashboard.html), quản lý tài khoản và danh mục, thư viện tài nguyên, hàng đợi duyệt, cùng cấu hình nội dung công khai. Các thao tác ghi dùng mock `anatomar.mock.v1` trong `localStorage`; tài khoản mẫu quản trị chỉ đọc.
-- Đề xuất của Khách nhận mã tra cứu. Trạng thái và phản hồi được đọc từ cùng dữ liệu mock sau khi Quản trị viên tiếp nhận hoặc từ chối.
-
-## Điểm ghép với các màn hình khác
-
-- X02 và các trang vai trò dùng chung tài khoản và phiên trong `js/api.js`. Trang đăng nhập xác định liên kết tiếp tục theo vai trò và trang đích `next` được phép. Các trang vai trò nối tới hồ sơ, cài đặt, thông báo và trang lỗi dùng chung.
-- A04 đăng ký tài nguyên sẵn sàng trong `organModels`. T06 và T05 chọn ID từ thư viện hoặc khai báo URL HTTPS có tác giả, nguồn và điều kiện sử dụng. Mỗi tài nguyên có phạm vi riêng. Phạm vi lớp cần ít nhất một lớp đang mở của giảng viên. Khi nhập URL ngoài, đơn vị lưu trữ chịu trách nhiệm cấp quyền truy cập tệp.
-- A05 dùng `moderationQueue()`, `decideContent(requestId, approve, reason, confirmedOrganId?)`, `archivePublished(type, id)` và `confirmPublishedSuggestion(id)` từ `js/modules/role-content.js`. T01 chỉ xử lý đề xuất đang được giao. Đề xuất chưa có giảng viên phụ trách hệ thuộc hàng đợi A05.
-- X07 ghép thông báo mẫu với thông báo nghiệp vụ theo tài khoản, rồi kiểm tra lại quyền ở trang đích. Kết quả quiz dùng `attempt`. Bài cơ quan dùng `system`, `organ` và tùy chọn `resource`. Atlas và sơ đồ dùng chung ID danh mục.
-- Kho mock dùng `anatomar.mock.v1` trong `localStorage` và `anatomar.session.v1` trong `sessionStorage`. Nghiệm thu dữ liệu mô phỏng dùng một tab ghi tại một thời điểm. Khi triển khai thật, cần kiểm tra phiên và quyền tải tài nguyên ở máy chủ.
+Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Các tệp CSS và JS hiện mới có chú thích về trách nhiệm để nhóm có điểm bắt đầu khi triển khai. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.

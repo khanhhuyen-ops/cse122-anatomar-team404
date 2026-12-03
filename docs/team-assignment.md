@@ -4,7 +4,7 @@ Nhóm dùng mã `SV1` và `SV2` để phân công trong lúc chưa ghi tên thà
 
 | Thành viên | Màn hình phụ trách | Trách nhiệm tích hợp |
 | --- | --- | --- |
-| SV1 | X01–X04, X08–X10, P01–P03, S01–S02, S05, A01, A03–A04, A06 | Điều hướng dùng chung, atlas 3D, responsive và dữ liệu danh mục hệ, cơ quan, mô hình. |
+| SV1 | X01–X04, X08–X09, P01–P03, S01–S02, S05, A01, A03–A04, A06 | Điều hướng dùng chung, atlas 3D, responsive và dữ liệu danh mục hệ, cơ quan, mô hình. |
 | SV2 | X05–X07, S03–S04, S06, T01–T08, A02, A05 | Biên tập và duyệt học liệu, tài khoản, mock API và dữ liệu ôn tập. |
 
 Hai thành viên thống nhất ID và hợp đồng dữ liệu trước khi ghép các phần. SV1 và SV2 review chéo các thay đổi ảnh hưởng tới luồng giữa vai trò. Khi đổi người phụ trách, cập nhật bảng kiểm kê và mục phân công ở đây.
