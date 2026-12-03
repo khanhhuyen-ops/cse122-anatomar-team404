@@ -42,7 +42,9 @@ function renderHeader(user) {
        <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
-         <a data-nav-page="systems" href="${homeHref}#body-systems">Hệ cơ quan</a>
+         <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
+         <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html">Mô hình mẫu</a>
+         <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html">Đề xuất chủ đề</a>
          ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a>`}
        </nav>`;
 
@@ -66,7 +68,9 @@ function renderHeader(user) {
 
   const activePage = ["home", "about", "profile", "settings", "notifications", "login"].includes(page)
     ? page
-    : null;
+    : page === "visitor-systems-overview" ? "systems"
+      : page === "visitor-organ-preview" ? "preview"
+        : page === "visitor-topic-suggestion" ? "suggestion" : null;
   if (activePage) {
     header.querySelector(`[data-nav-page="${activePage}"]`)?.setAttribute("aria-current", "page");
   }
@@ -105,6 +109,7 @@ function renderFooter() {
       <nav aria-label="Điều hướng cuối trang">
         <a href="${homeHref}">Trang chủ</a>
         <a href="${prefix}about.html">Giới thiệu</a>
+        <a href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
         <a href="${prefix}login.html">Đăng nhập</a>
       </nav>
       <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>

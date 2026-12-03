@@ -83,11 +83,11 @@ function showSignedIn(user) {
   if (demo) demo.hidden = true;
   name.textContent = user.name;
   role.textContent = roleLabels[user.role] || "Người dùng";
-  if (user.role === "student" || user.role === "teacher") {
+  if (user.role === "student" || user.role === "teacher" || user.role === "admin") {
     const next = new URLSearchParams(location.search).get("next") || "";
     const pages = routes[user.role].map(([page]) => `${page}.html`);
     if (user.role === "student") pages.push("student-organ-model.html", "student-quiz-result.html");
-    else pages.push("teacher-organ-editor.html");
+    if (user.role === "teacher") pages.push("teacher-organ-editor.html");
     continueLink.href = pages.includes(next.split("?")[0]) ? next : pages[0];
     continueLink.hidden = false;
   }

@@ -93,6 +93,171 @@ export async function getUsers() {
   return mergeRecords((await getDatabase()).users, readStoredUsers());
 }
 
+export async function createManagedUser({ name, email, role, password }) {
+  const normalizedEmail = email.trim().toLowerCase();
+  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+  check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail), 422, "Email không hợp lệ.");
+  check(["student", "teacher"].includes(role), 422, "Chỉ có thể tạo tài khoản Sinh viên hoặc Giảng viên.");
+  check(password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
+  const users = await getUsers();
+  check(!users.some((user) => user.email.toLowerCase() === normalizedEmail), 409, "Email này đã được sử dụng.");
+
+  const timestamp = now();
+  const user = {
+    id: `user-${crypto.randomUUID()}`,
+    name: name.trim(),
+    email: normalizedEmail,
+    role,
+    isActive: true,
+    passwordHash: await hashPassword(password),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+  writeStoredUsers([...readStoredUsers(), user]);
+  return user;
+}
+
+export async function updateManagedUser(userId, { name, role, isActive }) {
+  const users = await getUsers();
+  const user = users.find((entry) => entry.id === userId);
+  check(user && user.role !== "admin", 404, "Không thể chỉnh sửa tài khoản quản trị mẫu.");
+  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+  check(["student", "teacher"].includes(role), 422, "Vai trò không hợp lệ.");
+
+  const stored = readStoredObject(ROLE_DATABASE_KEY);
+  const database = await getDatabase();
+  const classes = mergeRecords(database.classes || [], stored.classes || []);
+  const changingTeacher = user.role === "teacher" && (role !== "teacher" || !isActive);
+  check(!changingTeacher || !classes.some((entry) =>
+    entry.teacherId === user.id && entry.status === "open"),
+  409, "Hãy bàn giao hoặc lưu trữ các lớp đang mở do giảng viên phụ trách trước.");
+
+  const updatedUser = {
+    ...user,
+    name: name.trim(),
+    role,
+    isActive: Boolean(isActive),
+    updatedAt: now(),
+  };
+  writeUser(updatedUser);
+  return updatedUser;
+}
+
+function publicDatabase() {
+  return getDatabase().then((seed) => {
+    const saved = readStoredObject(ROLE_DATABASE_KEY);
+    return {
+      ...seed,
+      ...saved,
+      bodySystems: mergeRecords(seed.bodySystems || [], saved.bodySystems || []),
+      systemSubdivisions: mergeRecords(seed.systemSubdivisions || [], saved.systemSubdivisions || []),
+      organs: mergeRecords(seed.organs || [], saved.organs || []),
+      organModels: mergeRecords(seed.organModels || [], saved.organModels || []),
+      topicSuggestions: mergeRecords(seed.topicSuggestions || [], saved.topicSuggestions || []),
+      contentVersions: mergeRecords(seed.contentVersions || [], saved.contentVersions || []),
+      organLessons: mergeRecords(seed.organLessons || [], saved.organLessons || []),
+    };
+  });
+}
+
+export async function getPublicCatalog() {
+  const db = await publicDatabase();
+  const settings = db.publicSettings || {
+    featuredSystemIds: db.bodySystems.map((entry) => entry.id),
+    featuredOrganIds: ["organ.heart", "bone.cranium"],
+    featuredAssetIds: ["asset.heart-model"],
+  };
+  const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
+    ? settings.featuredSystemIds : db.bodySystems.map((entry) => entry.id);
+  const systems = db.bodySystems
+    .filter((entry) => !entry.archivedAt && entry.isPublic !== false &&
+      featuredSystemIds.includes(entry.id))
+    .sort((left, right) => {
+      const leftOrder = featuredSystemIds.indexOf(left.id);
+      const rightOrder = featuredSystemIds.indexOf(right.id);
+      return leftOrder - rightOrder || (left.order || 0) - (right.order || 0);
+    });
+  const systemIds = new Set(systems.map((entry) => entry.id));
+  const organs = db.organs.filter((entry) => !entry.archivedAt &&
+    (entry.systemIds || [entry.systemId]).some((id) => systemIds.has(id)));
+  const featuredOrganIds = (settings.featuredOrganIds || [])
+    .filter((id) => organs.some((entry) => entry.id === id));
+  const featuredAssetIds = settings.featuredAssetIds || [];
+  const featuredAssets = db.organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
+    entry.status === "ready" && entry.publicUseAllowed);
+  const publicAssets = db.organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
+  const publishedLessons = db.organLessons
+    .filter((entry) => entry.publishedVersionId && !entry.archivedAt)
+    .map((entry) => ({
+      ...entry,
+      version: db.contentVersions.find((version) => version.id === entry.publishedVersionId),
+    }))
+    .filter((entry) => entry.version?.visibility === "public");
+  return {
+    systems,
+    organs,
+    subdivisions: db.systemSubdivisions.filter((entry) => systemIds.has(entry.systemId)),
+    featuredSystemIds: (settings.featuredSystemIds || []).filter((id) => systemIds.has(id)),
+    featuredOrganIds,
+    featuredAssetIds,
+    assets: publicAssets,
+    featuredAssets,
+    publishedLessons,
+  };
+}
+
+export async function submitPublicSuggestion({ topicType, systemId, organId, requestedName, note }) {
+  const db = await publicDatabase();
+  check(["system", "organ"].includes(topicType), 422, "Chọn loại chủ đề đề xuất.");
+  const system = db.bodySystems.find((entry) => entry.id === systemId && !entry.archivedAt);
+  const publicSystems = db.publicSettings?.featuredSystemIds;
+  check(system && system.isPublic !== false &&
+    (!Array.isArray(publicSystems) || publicSystems.includes(systemId)),
+  422, "Chọn một hệ cơ quan đang được công khai.");
+  const organ = organId && db.organs.find((entry) => entry.id === organId && !entry.archivedAt);
+  check(topicType !== "organ" || (organ && (organ.systemIds || [organ.systemId]).includes(systemId)),
+    422, "Chọn cơ quan thuộc hệ đã chọn.");
+  const name = String(requestedName || (topicType === "system" ? system.nameVi : organ?.nameVi) || "").trim();
+  const detail = String(note || "").trim();
+  check(name.length >= 2, 422, "Tên chủ đề cần có ít nhất 2 ký tự.");
+  check(detail.length >= 10, 422, "Lý do đề xuất cần có ít nhất 10 ký tự.");
+
+  const saved = readStoredObject(ROLE_DATABASE_KEY);
+  let trackingCode;
+  do {
+    trackingCode = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  } while (db.topicSuggestions.some((entry) => entry.trackingCode === trackingCode));
+  const suggestion = record({
+    source: "visitor",
+    topicType,
+    requesterId: null,
+    trackingCode,
+    status: "pending",
+    systemId,
+    organId: topicType === "organ" ? organId : null,
+    requestedName: name,
+    note: detail,
+    responseVi: "",
+  });
+  saved.topicSuggestions = [...(saved.topicSuggestions || []), suggestion];
+  localStorage.setItem(ROLE_DATABASE_KEY, JSON.stringify(saved));
+  return { id: suggestion.id, trackingCode, status: suggestion.status };
+}
+
+export async function getPublicSuggestion(trackingCode) {
+  const normalized = String(trackingCode || "").trim().toUpperCase();
+  check(normalized, 422, "Nhập mã tra cứu.");
+  const db = await publicDatabase();
+  const suggestion = db.topicSuggestions.find((entry) => entry.trackingCode === normalized);
+  check(suggestion, 404, "Không tìm thấy đề xuất. Kiểm tra lại mã tra cứu.");
+  return {
+    requestedName: suggestion.requestedName,
+    status: suggestion.status,
+    responseVi: suggestion.responseVi || "",
+    createdAt: suggestion.createdAt,
+  };
+}
+
 export async function signIn(email, password) {
   const normalizedEmail = email.trim().toLowerCase();
   const user = (await getUsers()).find(

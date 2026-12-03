@@ -7259,6 +7259,23 @@
   "quizAttempts": [],
   "flashcardReviews": [],
   "moderationRequests": [],
+  "publicSettings": {
+    "featuredSystemIds": [
+      "circulatory",
+      "skeletal",
+      "respiratory",
+      "nervous",
+      "digestive"
+    ],
+    "featuredOrganIds": [
+      "organ.heart",
+      "bone.cranium"
+    ],
+    "featuredAssetIds": [
+      "asset.heart-model",
+      "asset.heart-image"
+    ]
+  },
   "notifications": [
     {
       "id": "notification-student-welcome",
