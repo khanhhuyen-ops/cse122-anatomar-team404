@@ -10,3 +10,133 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp số thành viên và yêu cầu bảo toàn cấu trúc hiện có. Chưa ghi nhận chỉnh sửa thủ công của nhóm sau đầu ra AI. Phân công dùng mã `SV1` và `SV2` để nhóm đối chiếu.
 - **Cách kiểm chứng**. Đối chiếu mục §20, kiểm tra đường dẫn Markdown, dữ liệu JSON, cú pháp hai tệp JS và phân công 16 màn hình mỗi người. Thử tải bảy tệp qua HTTP cục bộ. So sánh mã băm bốn tệp có sẵn và trạng thái Git của hai demo. Lần kiểm tra bảng đầu tiên gặp lỗi mã hóa dấu gạch trong khoảng mã màn hình. Đã chỉnh phép kiểm tra và chạy lại thành công. Phép thử HTTP chỉ kiểm tra các tệp tĩnh ở giai đoạn chuẩn bị triển khai.
 - **Điều học được**. Một bảng kiểm kê duy nhất giúp đối chiếu mã màn hình, người phụ trách, tệp và minh chứng. Khi sắp xếp cấu trúc, kiểm tra đường dẫn và dữ liệu riêng với hành vi ứng dụng để biết phần nào đã được xác minh.
+
+## 2026-11-27 · Hoàn thiện thiết kế Figma và đối chiếu CSE122
+
+- **Công cụ**. Codex, Figma MCP, Figma Desktop với plugin phát triển cục bộ, Edge, PowerShell, Python và Git.
+- **Prompt chính**. Rà soát và chỉnh trực tiếp thiết kế AnatomAR trên Desktop và Mobile. Bổ sung SVG tương tác, hoàn thiện nghiệp vụ bốn vai trò, các trạng thái và tài liệu bàn giao theo đề CSE122. Phạm vi thiết kế UI/UX và đặc tả nghiệp vụ.
+- **Phần AI sinh**. Thêm chế độ SVG và các vùng chọn Tim/Phổi trái, bổ sung trình soạn trắc nghiệm A–D, chú thích SVG, hộp thoại CRUD, đề xuất, duyệt và phản hồi. Nối điều hướng theo vai trò và cập nhật Design System, sitemap, user flow, kiểm kê và hợp đồng Mock API.
+- **Phần nhóm tự sửa**. Nhóm cung cấp thiết kế, đề bài và yêu cầu hiệu chỉnh. Chưa ghi nhận sửa thủ công sau lần cập nhật này. Nhóm cần duyệt nội dung giải phẫu, xác nhận nguồn tài nguyên, hoàn thiện minh chứng và tự giải thích luồng trước khi nộp.
+- **Cách kiểm chứng**. Figma MCP hết hạn mức Starter. Bản cập nhật được thực hiện trong Figma Desktop rồi mở lại từ liên kết prototype trong Edge. Kiểm tra cấu trúc 64 màn hình nền và đích liên kết trên hai trang. Bấm thử nhánh SVG → Phổi trái → gửi đề xuất trên Mobile, tooltip và chọn Tim trên Desktop, từ chối trắc nghiệm → lý do → phản hồi → mở lại trình soạn. Kiểm tra ảnh xuất trước và sau khi chỉnh chồng chữ.
+- **Điều học được**. Điểm chọn di chuyển theo tư thế dựng sẵn giúp kiểm tra tương tác trong Figma. Picking theo hình học, quy tắc che khuất và clip GLB cần kiểm bằng viewer thật. Gói Starter giới hạn thao tác kết hợp nên các kết quả duyệt dùng những frame phản hồi đã nối. Đồng bộ xuyên màn hình và phiên, form nhập tự do, phân quyền, chấm điểm và thiết bị cảm ứng còn chờ nhóm kiểm chứng khi triển khai.
+
+## 2026-11-27 · Phân lại tương tác Atlas 3D và Sơ đồ SVG
+
+- **Công cụ**. Codex, Figma MCP, Figma Desktop với plugin phát triển cục bộ, Edge, PowerShell, Python, OpenCV và trình kết xuất của mô hình tham chiếu.
+- **Prompt chính**. Giữ thiết kế hiện có. Dùng Atlas 3D để quan sát và xem thông tin nhanh. Dùng Sơ đồ SVG để chọn hệ, mở học liệu hoặc gửi đề xuất và theo dõi phản hồi. Đồng bộ Desktop, Mobile, prototype và tài liệu.
+- **Phần AI sinh**. Trích vùng bề mặt Tim và Phổi trái từ các hình chiếu của GLB hiện có. Cập nhật tooltip và variant hover/tap cho X01 và S02. Neo hotspot theo vùng hình của từng hệ, chuyển form và xác nhận đề xuất cũ sang SVG, thêm trạng thái đang chờ và lối về thông báo. Đồng bộ các tài liệu thiết kế.
+- **Phần nhóm tự sửa**. Nhóm cung cấp cơ chế tương tác và phạm vi. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần duyệt nguồn học liệu, kiểm mặt che khuất và thao tác trên thiết bị thật khi triển khai.
+- **Cách kiểm chứng**. Figma MCP còn hết hạn mức Starter. Chỉnh trực tiếp trong Figma Desktop, kiểm tra cấu trúc 24 variant camera trên cả hai trang và sáu variant hotspot trên mỗi trang. Mở lại prototype trong Edge và thử hover, tap mô phỏng, zoom, xoay, reset, tắt/bật Nội tạng, nhánh Tim mở S03 và nhánh Phổi trái gửi đề xuất đến Thông báo. Ví dụ chuyển Quản trị viên đi đến xác nhận.
+- **Điều học được**. Một variant hover cho mỗi góc tránh hai tooltip chồng nhau. Đặt vùng tương tác vào variant Nội tạng đang hiện giúp ẩn tương tác cùng mô hình. Figma thể hiện các hình chiếu và dữ liệu mẫu. Kiểm depth theo mọi tổ hợp lớp, hiệu năng, cử chỉ thật và định tuyến người nhận theo dữ liệu cần thực hiện khi triển khai.
+
+## 2026-11-27 · Rà soát giải phẫu và chuẩn hóa 11 hệ cơ quan
+
+- **Công cụ**. Codex, OpenStax, FIPAT TA2, Figma Desktop, PowerShell, Python và Git.
+- **Prompt chính**. Rà đủ 11 hệ cơ quan. Chuẩn hóa tên, quan hệ và phân nhóm trong dữ liệu AnatomAR, Atlas, sơ đồ SVG và mô hình 3D. Giữ thiết kế giao diện, tài nguyên và các luồng khác. Đánh dấu thông tin thiếu căn cứ.
+- **Phần AI sinh**. Thêm danh mục 11 hệ, 45 phân nhóm, 209 mục và 21 quan hệ có nguồn trong `db.json`. Lập bảng đối chiếu từng node của 13 GLB và 408 mục mô tả cấu trúc cho demo tham chiếu. Bổ sung năm thẻ hệ còn thiếu vào P01 Desktop và Mobile, đồng bộ tên Hệ xương, nhánh thần kinh và các nhãn lớp Atlas. Ghi các ngoại lệ trong [báo cáo rà soát giải phẫu](anatomy-audit.md).
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi và hai nguồn chuẩn. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần duyệt các tên Việt, kiểm hình học và bên của 123 node được đánh dấu, chuẩn bị tài nguyên cho các hệ còn thiếu và đối chiếu tọa độ hotspot trên SVG thực.
+- **Cách kiểm chứng**. Kiểm tra ID, cây cha–con, quan hệ nhiều hệ, mã TA2, liên kết nội bộ và 37 trang OpenStax. So sánh mã băm của 13 GLB, đối chiếu 2.229 node và liên kết của 408 mục JSON. Mở lại Figma Desktop, xuất hai khung P01 để kiểm đủ thẻ và bố cục, kiểm nhãn tại bốn khung Atlas, đối chiếu Tim/Phổi trái trên các trạng thái SVG và kiểm tra các đích liên kết sẵn có của P01.
+- **Điều học được**. Tách hệ cơ quan, nhánh giải phẫu và công tắc hiển thị giúp phát hiện sai nhóm do dùng tên lớp làm hệ. Mã TA2 và tên node hỗ trợ kiểm tra thuật ngữ. Xác nhận hình dạng, phạm vi và bên của một mesh cần thêm bằng chứng hình học.
+
+## 2026-11-28 · Tạo lớp và tham gia bằng mã
+
+- **Công cụ**. Codex, Figma MCP, Figma Desktop, plugin phát triển cục bộ, PowerShell và Git.
+- **Prompt chính**. Cho giảng viên tạo lớp có mã riêng và sinh viên nhập mã do giảng viên cung cấp để tham gia.
+- **Phần AI sinh**. Cập nhật T07 để hiển thị và sao chép mã lớp. Thêm mục «Lớp của tôi» và form nhập mã ở S01 trên Desktop/Mobile. Nối các trạng thái tạo lớp, nhập mã, xác nhận, tham gia lại và bổ sung đặc tả F08, sitemap, bảng màn hình, hợp đồng dữ liệu.
+- **Phần nhóm tự sửa**. Nhóm nêu rõ quy trình chia sẻ mã qua giảng viên. Chưa ghi nhận thay đổi thủ công sau lượt này. Nhóm cần triển khai sinh mã duy nhất, sao chép thật, kiểm quyền, lưu thành viên và kiểm thử đồng bộ S01/T07/T04.
+- **Cách kiểm chứng**. Kiểm tra các đích prototype F08 trên hai trang, đối chiếu mã lớp mẫu, xuất khung T07, S01 và các hộp thoại. Phát hiện và sửa nền thẻ tiến độ trên Mobile để nội dung nằm đúng trong thẻ. Bản Figma dùng mã và trạng thái mẫu.
+- **Điều học được**. Mã tham gia thuộc bản ghi lớp. Danh sách sinh viên ở T07 và báo cáo T04 cần đọc cùng dữ liệu thành viên với thao tác tham gia ở S01. Gửi lại cùng mã cần trả trạng thái đã tham gia và giữ một mục thành viên.
+
+## 2026-11-28 · Đồng bộ đặc tả trước khi triển khai MVP
+
+- **Công cụ**. Codex, PowerShell, Python và Git.
+- **Prompt chính**. Đối chiếu bộ đặc tả và đề CSE122. Thống nhất điều hướng, quyền, lớp, duyệt học liệu, ID, phương tiện, đề xuất và dữ liệu mock. Giữ các trang đã duyệt và hoãn AI tùy chọn. Phạm vi cập nhật tài liệu hiện có.
+- **Phần AI sinh**. Chốt quyền theo vai trò và bản ghi, tạo lớp và tham gia theo mã, phiên bản học liệu, bộ quiz và nhóm thẻ, tiến độ theo cơ quan, điều kiện xuất bản và hoàn tất đề xuất kèm thông báo. Cập nhật điều hướng, thành phần dùng chung, hợp đồng mock và các trường hợp nghiệm thu.
+- **Phần nhóm tự sửa**. Nhóm cung cấp đề gốc và yêu cầu thiết kế. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm cần xác nhận phương án hai thành viên, chuẩn bị học liệu và dữ liệu mẫu, đối chiếu các trạng thái mới trong Figma, triển khai và kiểm thử.
+- **Cách kiểm chứng**. So sánh mã màn hình, tên tệp và phân công của 32 dòng với bản trước. Kiểm đủ 16 tên tệp nền tảng, 9 trang dùng chung, 4 vai trò, 13 mã luồng, 11 hệ và 8 tập dữ liệu tối thiểu. Kiểm liên kết Markdown nội bộ, `git diff --check` và xác nhận đề gốc cùng `db.json` giữ nội dung hiện có. Đây là rà soát tài liệu.
+- **Điều học được**. Định danh giải phẫu, phiên bản đã xuất bản và khả năng tải tài nguyên là ba điều kiện khác nhau. Dùng chung phép tính tiến độ và ghi xuất bản cùng kết quả đề xuất để các vai trò đọc trạng thái nhất quán.
+
+## 2026-11-28 · Atlas Open Anatomy 3D và học liệu cơ quan trên Figma
+
+- **Công cụ**. Codex, Figma Desktop với plugin phát triển cục bộ, Figma MCP, Edge, PowerShell, Python và Three.js để kết xuất tệp GLB dùng trong Figma.
+- **Prompt chính**. Cập nhật dự án Figma AnatomAR hiện có. Dùng Giaiphau3D để tham chiếu tổ chức và điều hướng. Dựa vào demo `third-part/open-anatomy-3d` cho nguồn GLB và thao tác. Thiết kế Atlas 11 hệ, trang học liệu theo loại, yêu cầu của sinh viên, biên tập và quyền theo tài nguyên của giảng viên. Phạm vi là thiết kế Figma.
+- **Phần AI sinh**. Cập nhật Atlas công khai và Atlas sinh viên trên Desktop/Mobile. Dùng hai GLB Open Anatomy 3D tại commit `c050aa7`, ghi nguồn và giấy phép, giữ bảy lớp hiển thị và cây tra cứu 11 hệ. Nối trạng thái chọn, cô lập, camera, tìm kiếm và lỗi với trang cơ quan. Thêm mẫu lý thuyết có hình OpenStax, PDF, 3D, video, ôn tập, yêu cầu học liệu và trình biên tập theo từng tài nguyên. Thể hiện lưu nháp, xuất bản theo lớp, đổi sang công khai và gỡ xuất bản. [Atlas](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Học liệu và quyền](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=206-23024).
+- **Phần nhóm tự sửa**. Nhóm chọn demo tham chiếu và ưu tiên Tim, Phổi, Não. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm cần cung cấp GLB chi tiết, học liệu và video thật, duyệt hình học của từng mesh, bổ sung ánh xạ các cấu trúc còn thiếu và kiểm thử viewer cùng mock API trên thiết bị thật.
+- **Cách kiểm chứng**. Đọc cấu trúc hai GLB, đối chiếu danh mục 147 khóa và kiểm tra nguồn, giấy phép. Figma MCP chạm hạn mức Starter. Bản cập nhật được lưu qua Figma Desktop. Hoàn thành 67 kiểm tra cấu trúc và liên kết Desktop/Mobile, gồm 11 hệ và đường truy cập công khai. Xuất và rà bố cục, sau đó mở prototype trong Edge để thử rê Tim, chọn và mở học liệu Tim. Kiểm chứng này áp dụng cho bản thiết kế và dữ liệu mẫu.
+- **Điều học được**. Lớp hiển thị điều khiển hình học của mô hình. Hệ cơ quan tổ chức nội dung theo giải phẫu. Tên node như `lung_l` dùng để ánh xạ và cần kiểm hình học trước khi đưa vào học liệu. Tệp GLB toàn thân và mô hình cơ quan chi tiết có vòng đời tải riêng. Quyền xem thuộc từng tài nguyên và cần kiểm cả ở tìm kiếm, xem trước và tải xuống khi triển khai.
+
+## 2026-11-28 · Giữ mẫu nữ khi bật lớp Cơ vân và gân
+
+- **Công cụ**. Codex, Figma Desktop, Edge và Three.js để kết xuất ảnh từ GLB gốc.
+- **Prompt chính**. Sửa lỗi bật «Cơ vân và gân» ở mẫu nữ làm Atlas nhảy sang mẫu nam.
+- **Phần AI sinh**. Thêm trạng thái mẫu nữ hiện lớp cơ từ `anatomy-female.glb`, nối lại công tắc và nút «Áp dụng» trên Atlas sinh viên và công khai. Nút đổi mẫu giữ trạng thái của lớp cơ.
+- **Phần nhóm tự sửa**. Nhóm phát hiện lỗi và mô tả cách tái hiện. Chưa ghi nhận thay đổi thủ công sau lượt này. Nhóm còn cần kiểm tra quy tắc giữ mẫu và lớp trong viewer WebGL khi triển khai.
+- **Cách kiểm chứng**. Kiểm 22 điều kiện về đích liên kết, ảnh và trạng thái chọn. Mở prototype trong Edge rồi bật và tắt lớp cơ ở mẫu nữ trên Desktop và Mobile.
+- **Điều học được**. Mẫu cơ thể và lớp hiển thị là hai trạng thái độc lập. Hộp chọn lớp trên Mobile cần áp dụng vào đúng mẫu đã mở hộp.
+
+## 2026-11-29 · Triển khai khu vực Giảng viên và Sinh viên
+
+- **Công cụ**. Codex, Figma MCP, bản xuất Figma Desktop/Mobile, PowerShell, Git, Node.js, Microsoft Edge và Playwright.
+- **Prompt chính**. Rà soát mã nguồn và thiết kế. Triển khai màn hình Giảng viên và Sinh viên gồm quản lý lớp, học liệu theo quyền, thẻ, trắc nghiệm, đề xuất và tiến độ. Kiểm thử luồng thực tế với dữ liệu mock và chuẩn bị điểm ghép cho phần dùng chung do thành viên khác phụ trách.
+- **Phần AI sinh**. Triển khai T01–T08 và S01–S06 bằng HTML, CSS và JavaScript thuần. Thêm phiên mẫu, danh mục học liệu có phiên bản, quyền ở cấp bài và tài nguyên, báo cáo lớp lưu trữ, thẻ và lượt quiz giữ phiên bản. Thêm SVG lồng ngực, tài nguyên minh họa OpenStax và trình xem GLB dùng mô hình Open Anatomy 3D với ghi nguồn. Giảng viên gửi bản duyệt. Quyết định xuất bản dùng API mock của Quản trị viên. README ghi lệnh chạy và hợp đồng ghép X02, X07, A04 và A05.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu, thiết kế và phân công. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần ghép và kiểm thử các màn hình dùng chung, thư viện và hàng đợi duyệt, bổ sung tài nguyên khóa học đã xác minh và chuẩn bị video OBS.
+- **Cách kiểm chứng**. Duyệt 14 tuyến trong Edge, rà bố cục ở 320 px, 390 px và desktop. Chạy các ca tạo và lưu trữ lớp, thêm/gỡ, sao chép và tham gia bằng mã, chặn truy cập chéo, soạn và gửi duyệt, nối đề xuất, tiếp tục ôn thẻ, làm quiz và xem kết quả. Kiểm tra độc lập bằng Node.js cho phiên bản bị từ chối, phiên bản mới được duyệt, thu hồi quyền theo lớp, nộp lặp và URL. Tải hai GLB thật, thử raycasting, cô lập, đổi mẫu và lớp, zoom, xem mô hình tim và chuyển sang SVG khi mạng tải GLB lỗi. Máy chủ PDF mẫu trả HTTP 200 với kiểu application/pdf. Figma MCP đạt hạn mức Starter nên kiểm giao diện bằng khung học liệu lấy được và bản xuất đã lưu. Luồng duyệt trong kiểm thử đi qua API mock.
+- **Điều học được**. Phiên bản xuất bản, quyền lớp và khả năng tải tệp cần được kiểm ở mỗi lối vào học liệu. Lượt làm giữ thứ tự và đáp án theo bản đã mở, còn học liệu riêng của lớp cần kiểm lại thành viên trước khi cho tiếp tục.
+
+## 2026-11-29 · Triển khai đăng nhập, đăng ký và đặt lại mật khẩu
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và trình duyệt tích hợp.
+- **Prompt chính**. Đọc `AGENTS.md`, `README.md`, `db.json`, cấu trúc `pages/`, `css/`, `js/`; dựa trên Figma và quy chuẩn dự án để triển khai chức năng đăng nhập/đăng ký và các trang liên quan.
+- **Phần AI sinh**. Tạo giao diện X02–X04; mock API đọc tài khoản từ `db.json`, đăng ký và cập nhật mật khẩu vào lưu trữ cục bộ; tạo phiên demo, kiểm tra tài khoản vô hiệu hóa và thêm tài khoản mẫu. Cập nhật README và kiểu dùng chung.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công của nhóm. Dashboard theo vai trò chưa có trong repository; sau đăng nhập demo hiển thị rõ trạng thái phiên thay vì điều hướng tới trang chưa tồn tại.
+- **Cách kiểm chứng**. Đã đọc yêu cầu F04, đặc tả, kiểm kê và luồng; kiểm tra Figma nhưng quyền hiện tại chỉ cho xem board tổng quan, không cho đọc chính xác nội dung các frame xác thực. Chạy ứng dụng qua HTTP cục bộ và kiểm thử bằng trình duyệt: đăng nhập thành công, đăng ký rồi đăng nhập, đặt lại mật khẩu rồi đăng nhập bằng mật khẩu mới, từ chối tài khoản vô hiệu hóa, email trùng, mật khẩu sai, xác nhận mật khẩu lệch và mã reset sai. Kiểm tra reflow ở 320 px trên cả ba trang; `git diff --check` và kiểm tra JSON được thực hiện sau khi sửa.
+- **Điều học được**. Trong bản demo client-side, cần nói rõ ranh giới giữa phiên mô phỏng và xác thực production; tránh điều hướng thành công tới dashboard chưa được triển khai.
+- **Còn chờ nhóm**. Đối chiếu pixel với frame xác thực trên Figma; xác nhận luồng chuyển dashboard khi các trang theo vai trò được triển khai; thay mock client-side bằng backend xác thực trước khi dùng dữ liệu thật.
+
+## 2026-11-30 · Quan sát vị trí bộ phận trên Atlas 3D
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Microsoft Edge và Playwright. Tham chiếu demo và mã nguồn Open Anatomy 3D.
+- **Prompt chính**. Bỏ danh mục giải phẫu khỏi mô hình toàn thân. Dùng 3D để tương tác và quan sát vị trí bộ phận. Dùng cách phân chia bộ phận từ Open Anatomy 3D.
+- **Phần AI sinh**. Tách Atlas toàn thân khỏi luồng học liệu. Thêm bộ chọn làm nổi một nhóm trong hình thể toàn thân, chọn trực tiếp bộ phận, nhãn tiếng Việt và ghi nguồn. Mở danh mục, bài và đề xuất qua Sơ đồ SVG. Khôi phục JSON mẫu bằng cách gỡ các dòng dấu xung đột Git. Cập nhật đặc tả S02, luồng F02, F03, F05 và hướng dẫn hiển thị.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi Atlas và cung cấp nguồn. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần duyệt thuật ngữ tiếng Việt và kiểm tra cảm ứng trên thiết bị thật.
+- **Cách kiểm chứng**. Đối chiếu 147 khóa và metadata với hai GLB ở commit `c050aa7`. Mẫu Nam có 128 mesh và 12 điểm khớp. Mẫu Nữ có 133 mesh và 12 điểm khớp. Trong Edge, tải hai mẫu và thử chọn hình học ở cả bảy nhóm, kéo, xoay, zoom, đổi mẫu, giữ nhóm, mở học liệu Tim qua SVG và chuyển sang SVG khi GLB lỗi. Rà bố cục ở 320 px, 390 px và desktop. So sánh JSON đã khôi phục với toàn bộ phần dữ liệu mẫu trong Git.
+- **Kiểm tra cảm ứng mô phỏng**. Chạm vào Tim để chọn và dùng «Bỏ chọn» trong Edge ở chế độ mobile.
+- **Điều học được**. Three.js có thể đổi tên node trùng, ví dụ nhóm Da và mesh Da. Đối chiếu theo tên gốc của node GLB để áp dụng đúng màu, độ trong và hành vi chọn.
+
+## 2026-11-30 · Tổng quan bộ phận khi chọn trên Atlas 3D
+
+- **Công cụ**. Codex, PowerShell, Node.js, Edge, Playwright và OpenStax Anatomy and Physiology 2e.
+- **Prompt chính**. Bổ sung một số thông tin tổng quan khi chọn từng bộ phận trên mô hình toàn thân.
+- **Phần AI sinh**. Thêm ô vị trí và vai trò chính dưới vùng xem cùng liên kết nguồn. Soạn 100 mô tả tiếng Việt bao phủ 147 mục theo khóa của Open Anatomy 3D. Các mục theo cặp dùng cùng mô tả với bên trái hoặc phải tương ứng. Ô tổng quan đổi theo lựa chọn và ẩn khi bỏ chọn hoặc khi đang chuyển mẫu.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu bổ sung tổng quan. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần rà thuật ngữ và trải nghiệm đọc trên thiết bị thật.
+- **Cách kiểm chứng**. Kiểm đủ 147 mục có vị trí, vai trò và mã nguồn. Dùng Edge để chọn bộ phận ở cả bảy nhóm, kiểm mô tả Tim và Phổi phải, liên kết nguồn, đổi mẫu, bỏ chọn và mở bài Tim qua SVG. Rà chiều rộng desktop, 320 px và 390 px. Chạm chọn Tim và bỏ chọn trong chế độ giả lập mobile.
+- **Điều học được**. Giữ khóa bộ phận tách khỏi nội dung giải thích, dùng chung mô tả cho cặp trái và phải, rồi điền bên cơ thể theo khóa khi hiển thị.
+
+## 2026-11-30 · Hoàn thiện các màn hình dùng chung
+
+- **Công cụ**. Copilot SDK trong VS Code, trình duyệt tích hợp, PowerShell và Git.
+- **Prompt chính**. Xem thiết kế Figma AnatomAR cùng tài liệu `design/`, `docs/`, `css/`, `js/`, `pages/`; xác định và triển khai các màn hình dùng chung còn thiếu theo quy chuẩn dự án.
+- **Phần AI sinh**. Tạo Landing page (X01), Giới thiệu (X10/F14), Hồ sơ (X05), Cài đặt (X06), Thông báo (X07), 403 (X08), 404 (X09) và Header/Footer dùng chung. Bổ sung mock thao tác hồ sơ, cài đặt giảm chuyển động, trạng thái thông báo và huy hiệu chưa đọc; đồng bộ trang xác thực đang có. Cập nhật đặc tả, kiểm kê, luồng người dùng, phân công nhóm và README.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công của nhóm trong các thay đổi này.
+- **Cách kiểm chứng**. Figma chỉ xem được board tổng quan; không đọc được nội dung frame đủ rõ để đối chiếu pixel. Chạy ứng dụng qua HTTP cục bộ và kiểm tra trên trình duyệt: các trang hiển thị và reflow ở 320 px; cập nhật hồ sơ và initials; lưu cài đặt; lọc/đánh dấu thông báo và cập nhật badge; menu mobile/Escape; đăng xuất; chuyển trang được bảo vệ sang 403; About và 404. Thử đăng xuất xác nhận URL đích là `/index.html`. `db.json` parse thành công bằng PowerShell `ConvertFrom-Json`; `git diff --check` không báo lỗi. Repository không có build/test runner được cấu hình.
+- **Điều học được**. Các trạng thái dùng chung (phiên khách/đăng nhập, chưa đọc, lỗi và chuyển động) cần được kiểm tra cùng lúc với từng trang, không chỉ đối chiếu bố cục tĩnh.
+- **Còn chờ nhóm**. Đối chiếu chi tiết với frame Figma khi có quyền truy cập; duyệt nội dung và giao diện; thay mock client-side/lưu trữ cục bộ bằng API và xác thực production trước khi dùng dữ liệu thật.
+
+## 2026-12-02 · Bật và tắt lớp hiển thị trên Atlas 3D
+
+- **Công cụ**. Codex, Figma MCP, bản xuất Figma mobile đã lưu, PowerShell, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Thay menu «Nhóm quan sát» trên Atlas bằng điều khiển ẩn/hiện từng lớp như trong thiết kế.
+- **Phần AI sinh**. Thêm bảng bảy ô chọn cạnh mô hình và hộp thoại «Lớp hiển thị» trên mobile. Mặc định hiện Xương và sụn cùng Nội tạng. Thay đổi lớp giữ góc nhìn và mẫu Nam/Nữ. Hình học của lớp ẩn không nhận tương tác. Bộ phận đang đọc giữ phần tổng quan và có nút «Hiện lớp» khi lớp đó bị ẩn. Cập nhật đặc tả và luồng S02.
+- **Phần nhóm tự sửa**. Nhóm cung cấp ảnh menu cần thay và yêu cầu theo thiết kế. Chưa ghi nhận chỉnh sửa thủ công sau lượt này. Nhóm còn cần kiểm tra trên điện thoại thật.
+- **Cách kiểm chứng**. Đối chiếu khung desktop trong Figma MCP và bản xuất mobile sau khi MCP đạt hạn mức. Chạy Edge với GLB Nam/Nữ thật, thử chọn hình học ở cả bảy lớp, giữ camera và lớp khi đổi mẫu, ẩn rồi hiện lại lớp của bộ phận đang đọc. Ở 320 px và 390 px, thử chạm ô chọn, áp dụng, đóng, trả focus, tải lại và chuyển sang Sơ đồ SVG khi chặn tải GLB. Kiểm cú pháp JavaScript và `git diff --check`.
+- **Điều học được**. Ẩn lớp cần cập nhật cả lệnh vẽ và tập mesh dùng để dò giao điểm. Hộp thoại có thể giữ lựa chọn tạm cho đến lúc áp dụng mà vẫn dùng chung trạng thái lớp với bảng desktop.
+
+## 2026-12-03 · Triển khai màn hình Khách và Quản trị viên
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell, trình duyệt tích hợp với Playwright và Git.
+- **Prompt chính**. Đọc bảng màn hình, luồng người dùng, yêu cầu dự án, `AGENTS.md`, `db.json` và mã HTML/CSS/JS hiện có; triển khai các màn hình và chức năng còn thiếu của Khách và Quản trị viên, nối shell/mock API, cập nhật tài liệu và báo cáo AI.
+- **Phần AI sinh**. Tạo P01–P03 và A01–A06, bổ sung điều hướng công khai và Admin theo vai trò, quản lý tài khoản/hệ/đề mục/thư viện, cấu hình nội dung công khai, duyệt học liệu và tra cứu đề xuất bằng mã. Thêm dữ liệu cấu hình công khai mặc định, quy tắc kiểm tra tham chiếu trước khi lưu trữ, CSS responsive và cập nhật README.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công của nhóm trong lượt này. Nhóm còn cần duyệt giao diện/nội dung, thử trên điện thoại thật và kiểm tra nguồn, giấy phép của tài nguyên trước khi dùng làm học liệu.
+- **Cách kiểm chứng**. `db.json` được đọc lại bằng `ConvertFrom-Json`; `git diff --check` không báo lỗi. Mở ứng dụng qua máy chủ HTTP PowerShell và thử trực tiếp trên trình duyệt: P01 lọc không kết quả/xóa lọc; P02 xem Tim, Sọ và trạng thái xem thử dạng văn bản khi chưa có tài nguyên phù hợp; P03 gửi đề xuất, nhận mã, tra cứu trạng thái chờ rồi tiếp nhận ở A05. Mở đủ sáu tuyến Admin, kiểm điều hướng/quyền và không có lỗi JavaScript; thử lọc tài khoản quản trị chỉ đọc, chặn email trùng, chặn lưu trữ hệ/tài nguyên còn tham chiếu, mở form thêm hệ, xem bốn tài nguyên mẫu và lưu cấu hình công khai. Thử reflow P02 ở viewport 320 px. Repository không có build/test runner; Node.js/Python không chạy được trong môi trường này nên xác minh cú pháp và hành vi bằng trình duyệt.
+- **Điều học được**. Cấu hình công khai phải là nguồn quyết định danh mục Khách nhìn thấy; thứ tự cần được giữ khi lưu và đọc lại. Tài khoản, hệ và tài nguyên đang được nội dung khác tham chiếu cần có thông báo chặn lưu trữ thay vì xóa dữ liệu.
+- **Còn chờ nhóm**. Thử lại các luồng với dữ liệu trình duyệt sạch; kiểm tra responsive/bàn phím trên thiết bị thật; xác nhận yêu cầu giấy phép và nội dung mẫu Sọ; thay lưu trữ client-side bằng API có xác thực/phân quyền phía máy chủ trước khi dùng dữ liệu thật.

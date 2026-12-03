@@ -1,0 +1,536 @@
+
+import { button, esc, feedback } from './role-ui.js';
+
+const base = 'https://esm.sh/three@0.180.0';
+const source = 'https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/';
+const atlasCredit = 'BodyParts3D © DBCLS · Nội tạng nữ: HuBMAP Human Reference Atlas · Cơ thể nữ: MakeHuman (CC0) · Điều chỉnh bởi Open Anatomy 3D';
+const layerColors = { skin: '#6796a8', skeleton: '#e5d7be', muscles: '#b5463d', organs: '#c96f5d', vessels: '#b74952', nerves: '#eec671', joints: '#ff9a3c' };
+const organColors = { heart: '#aa413b', lung_l: '#bd8176', lung_r: '#bd8176', brain: '#cc8f81',
+  liver: '#884038', kidney_l: '#a35649', kidney_r: '#a35649', stomach: '#bc8a6d' };
+
+let dependencies;
+function loadDependencies() {
+  if (!dependencies) {
+    dependencies = Promise.all([
+      import(base), import(base + '/examples/jsm/loaders/GLTFLoader.js'),
+      import(base + '/examples/jsm/controls/OrbitControls.js'),
+      import(base + '/examples/jsm/libs/meshopt_decoder.module.js')
+    ]).catch((error) => {
+      dependencies = undefined;
+      throw error;
+    });
+  }
+  return dependencies;
+}
+
+async function viewport(stage, url, configure, prepare = () => {}) {
+  const [T, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await loadDependencies();
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+  if (!stage.isConnected) return null;
+  const host = document.createElement('div');
+  host.className = 'viewer-canvas';
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+  renderer.domElement.setAttribute('aria-label', 'Mô hình giải phẫu 3D. Dùng các nút bên dưới để xoay và thu phóng.');
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(35, 1, .001, 1000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = false;
+  controls.enablePan = true;
+  const light = new T.DirectionalLight('#ffffff', 2.3);
+  light.position.set(2, 4, 3);
+  const fill = new T.DirectionalLight('#ffffff', 1.1);
+  fill.position.set(-3, 2, -2);
+  scene.add(gltf.scene, new T.HemisphereLight('#ffffff', '#a58b79', 1.8), light, fill);
+  let observer;
+  let mutations;
+  let frame = 0;
+  const materials = new Set();
+  const geometries = new Set();
+  const dispose = () => {
+    observer?.disconnect();
+    mutations?.disconnect();
+    cancelAnimationFrame(frame);
+    controls.dispose();
+    scene.traverse((part) => {
+      if (part.geometry) geometries.add(part.geometry);
+      if (part.material) (Array.isArray(part.material) ? part.material : [part.material]).forEach((material) => materials.add(material));
+    });
+    const textures = new Set();
+    materials.forEach((material) => {
+      Object.values(material).filter((value) => value?.isTexture).forEach((texture) => textures.add(texture));
+      material.dispose();
+    });
+    geometries.forEach((entry) => entry.dispose());
+    textures.forEach((entry) => entry.dispose());
+    renderer.dispose();
+    renderer.forceContextLoss();
+    host.remove();
+  };
+  const render = () => renderer.render(scene, camera);
+  try {
+    prepare(T, gltf.scene);
+    const bounds = new T.Box3().setFromObject(gltf.scene);
+    const { target, distance } = configure(T, gltf, bounds);
+    controls.target.copy(target);
+    camera.position.copy(target);
+    camera.position.z += distance;
+    controls.minDistance = distance / 12;
+    controls.maxDistance = distance * 6;
+    controls.update();
+    controls.saveState();
+    controls.addEventListener('change', render);
+    host.append(renderer.domElement);
+    stage.append(host);
+    const size = () => {
+      if (!host.clientWidth || !host.clientHeight) return;
+      renderer.setSize(host.clientWidth, host.clientHeight, false);
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      render();
+    };
+    size();
+    observer = new ResizeObserver(size);
+    observer.observe(host);
+    mutations = new MutationObserver(() => { if (!stage.isConnected) dispose(); });
+    mutations.observe(document.querySelector('#role-main'), { childList: true });
+    mutations.observe(document.body, { childList: true });
+    renderer.domElement.addEventListener('webglcontextlost', (event) => {
+      if (!host.isConnected) return;
+      event.preventDefault();
+      stage.insertAdjacentHTML('afterbegin', '<p role="status">Đã mất kết nối WebGL. Hãy tải lại trang để mở mô hình.</p>');
+    });
+    function animate(clip) {
+      const mixer = new T.AnimationMixer(gltf.scene);
+      const action = mixer.clipAction(clip);
+      let last = performance.now();
+      const tick = (time) => {
+        mixer.update((time - last) / 1000);
+        last = time;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+      action.reset().play();
+      frame = requestAnimationFrame(tick);
+      return () => {
+        cancelAnimationFrame(frame);
+        action.stop();
+        render();
+      };
+    }
+    return { T, gltf, host, canvas: renderer.domElement, camera, controls, render, dispose, animate };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+
+function cameraActions(container, viewer, extra = '') {
+  container.innerHTML = button('Xoay góc', 'data-orbit') + button('Thu nhỏ', 'data-out') +
+    button('Phóng to', 'data-in') + button('Đặt lại', 'data-reset') + extra;
+  container.querySelector('[data-orbit]').onclick = () => {
+    const { T, camera, controls } = viewer;
+    camera.position.sub(controls.target).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 5).add(controls.target);
+    controls.update();
+  };
+  for (const [attribute, scale] of [['in', .8], ['out', 1.25]]) {
+    container.querySelector('[data-' + attribute + ']').onclick = () => {
+      const { camera, controls } = viewer;
+      const delta = camera.position.clone().sub(controls.target);
+      const distance = Math.min(controls.maxDistance, Math.max(controls.minDistance, delta.length() * scale));
+      camera.position.copy(controls.target).add(delta.setLength(distance));
+      controls.update();
+    };
+  }
+  container.querySelector('[data-reset]').onclick = () => viewer.controls.reset();
+}
+
+const atlasLayers = {
+  skin: 'Da', muscles: 'Cơ vân và gân', skeleton: 'Xương và sụn', joints: 'Khớp',
+  organs: 'Nội tạng', vessels: 'Mạch máu', nerves: 'Cấu trúc thần kinh'
+};
+const atlasCategories = {
+  Cardiovascular: 'Tuần hoàn', Respiratory: 'Hô hấp', Digestive: 'Tiêu hóa',
+  Endocrine: 'Nội tiết', 'Renal / Urinary': 'Tiết niệu', Musculoskeletal: 'Cơ xương khớp',
+  Neurological: 'Thần kinh', 'Eye / Sensory': 'Mắt và giác quan', Reproductive: 'Sinh dục',
+  'Oral / ENT': 'Miệng, tai mũi họng', 'Immune / Lymphatic': 'Miễn dịch và bạch huyết', Skin: 'Da'
+};
+let catalogRequest;
+
+function atlasCatalog() {
+  if (!catalogRequest) {
+    catalogRequest = fetch(new URL('../../assets/data/open-anatomy-catalog.json', import.meta.url))
+      .then((response) => {
+        if (!response.ok) throw new Error('Không tải được danh mục mô hình.');
+        return response.json();
+      }).catch((error) => {
+        catalogRequest = undefined;
+        throw error;
+      });
+  }
+  return catalogRequest;
+}
+
+function atlasSettings() {
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem('anatomar.atlas.v1') || 'null');
+  } catch {
+    saved = null;
+  }
+  return {
+    sex: saved?.sex === 'female' ? 'female' : 'male',
+    layers: Array.isArray(saved?.layers)
+      ? Object.keys(atlasLayers).filter((layer) => saved.layers.includes(layer))
+      : ['skeleton', 'organs'],
+    cameras: saved?.cameras || {}
+  };
+}
+
+function placeTooltip(tooltip, part, x, y, rect) {
+  tooltip.hidden = !part;
+  if (!part) return;
+  tooltip.textContent = part.labelVi;
+  const width = tooltip.offsetWidth;
+  const height = tooltip.offsetHeight;
+  tooltip.style.left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12) + 'px';
+  tooltip.style.top = Math.max(4, y - height - 10) + 'px';
+}
+
+export function mountAtlas(root) {
+  const stage = root.querySelector('[data-atlas-stage]');
+  const actions = root.querySelector('[data-atlas-controls]');
+  const layerPanel = root.querySelector('[data-atlas-layers]');
+  const openLayers = root.querySelector('[data-atlas-open-layers]');
+  const layerDialog = root.querySelector('[data-atlas-layer-dialog]');
+  const layerOptions = layerDialog.querySelector('[data-atlas-layer-options]');
+  const selection = root.querySelector('[data-atlas-selection]');
+  const clear = root.querySelector('[data-atlas-clear]');
+  const overview = root.querySelector('[data-atlas-overview]');
+  const position = overview.querySelector('[data-atlas-position]');
+  const role = overview.querySelector('[data-atlas-role]');
+  const overviewSource = overview.querySelector('[data-atlas-overview-source]');
+  const hiddenLayer = overview.querySelector('[data-atlas-hidden-layer]');
+  const showLayer = hiddenLayer.querySelector('[data-atlas-show-layer]');
+  const settings = atlasSettings();
+  const store = () => sessionStorage.setItem('anatomar.atlas.v1', JSON.stringify(settings));
+  const attribution = document.createElement('p');
+  attribution.className = 'media-credit';
+  stage.closest('.viewer').after(attribution);
+  const layerChecks = Object.entries(atlasLayers).map(([key, label]) =>
+    '<label class="check"><input type="checkbox" name="layer" value="' + key + '"> ' +
+    esc(label) + '</label>').join('');
+  layerPanel.insertAdjacentHTML('beforeend', layerChecks);
+  layerOptions.innerHTML = layerChecks;
+
+  function syncLayerChecks(container) {
+    for (const input of container.querySelectorAll('input')) {
+      input.checked = settings.layers.includes(input.value);
+    }
+  }
+  syncLayerChecks(layerPanel);
+
+  let viewer;
+  let surfaces = [];
+  let selected;
+  let hovered;
+  let requested = 0;
+  let hideHover = () => {};
+
+  function appearance() {
+    const highlight = hovered || selected;
+    for (const mesh of surfaces) {
+      const { part, color } = mesh.userData;
+      mesh.visible = settings.layers.includes(part.system);
+      if (!mesh.visible) continue;
+      const active = part.key === highlight?.key;
+      const isTransparent = part.system === 'skin' && settings.layers.length > 1;
+      mesh.material.color.set(active ? '#79e4c8' : color);
+      if (mesh.material.transparent !== isTransparent) {
+        mesh.material.transparent = isTransparent;
+        mesh.material.needsUpdate = true;
+      }
+      mesh.material.opacity = isTransparent ? .18 : 1;
+      mesh.material.depthWrite = !isTransparent;
+    }
+    viewer?.render();
+  }
+
+  function selectPart(part) {
+    selected = part;
+    if (part) selection.textContent = part.labelVi + ' · ' + (atlasCategories[part.category] || atlasLayers[part.system]);
+    else selection.textContent = settings.layers.length ? 'Chọn một bộ phận trên mô hình.' : 'Bật một lớp để xem mô hình.';
+    clear.hidden = !part;
+    const info = part?.overview;
+    overview.hidden = !info;
+    hiddenLayer.hidden = !part || settings.layers.includes(part.system);
+    position.textContent = info?.position || '';
+    role.textContent = info?.role || '';
+    overviewSource.hidden = !info?.source;
+    if (info?.source) overviewSource.href = info.source;
+    else overviewSource.removeAttribute('href');
+    appearance();
+  }
+
+  clear.onclick = () => {
+    hideHover();
+    selectPart(undefined);
+    viewer?.canvas.focus();
+  };
+  function setLayers(layers) {
+    settings.layers = layers;
+    store();
+    syncLayerChecks(layerPanel);
+    hideHover();
+    selectPart(selected);
+  }
+
+  const checkedLayers = (container) => Array.from(container.querySelectorAll('input:checked'), (input) => input.value);
+  layerPanel.onchange = () => setLayers(checkedLayers(layerPanel));
+  openLayers.onclick = () => {
+    syncLayerChecks(layerOptions);
+    layerDialog.showModal();
+  };
+  layerDialog.querySelector('[data-atlas-close-layers]').onclick = () => layerDialog.close();
+  layerDialog.querySelector('form').onsubmit = (event) => {
+    event.preventDefault();
+    setLayers(checkedLayers(layerOptions));
+    layerDialog.close();
+  };
+  showLayer.onclick = () => {
+    if (!selected) return;
+    setLayers([...settings.layers, selected.system]);
+    viewer?.canvas.focus();
+  };
+
+  async function load(sex) {
+    const request = ++requested;
+    hideHover();
+    viewer?.dispose();
+    viewer = null;
+    surfaces = [];
+    layerPanel.disabled = true;
+    openLayers.disabled = true;
+    clear.disabled = true;
+    overview.hidden = true;
+    if (selected) selection.textContent = 'Đang chuyển mẫu cơ thể…';
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = 'Đang tải mô hình…';
+    stage.replaceChildren(status);
+    actions.replaceChildren();
+    root.querySelectorAll('[data-model]').forEach((control) => {
+      control.setAttribute('aria-pressed', String(control.dataset.model === sex));
+    });
+    settings.sex = sex;
+    store();
+    try {
+      const catalog = await atlasCatalog();
+      if (request !== requested || !stage.isConnected) return;
+      attribution.innerHTML = esc(atlasCredit) + ' · ' +
+        '<a href="' + esc(catalog.attribution) + '" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép CC BY 4.0</a>';
+      const bodyParts = catalog.structures.filter((part) => !part.sex || part.sex === sex).map((part) => {
+        const side = part.key.match(/_([lr])$/)?.[1];
+        const info = catalog.overviews?.[part.key.replace(/_[lr]$/, '')];
+        return info ? { ...part, overview: {
+          position: info.position.replace('{side}', side === 'l' ? 'trái' : 'phải'),
+          role: info.role,
+          source: catalog.overviewSources?.[info.source]
+        } } : part;
+      });
+      const byKey = new Map(bodyParts.map((part) => [part.key, part]));
+      const loadedSurfaces = [];
+      const result = await viewport(stage, source + 'models/anatomy-' + sex + '.glb',
+        (T) => ({ target: new T.Vector3(0, .91, 0), distance: 3.55 }), (T, model) => {
+          function register(mesh, part) {
+            const color = organColors[part.key] || (part.system === 'organs' ? part.color : layerColors[part.system]);
+            mesh.userData.part = part;
+            mesh.userData.color = color;
+            mesh.visible = settings.layers.includes(part.system);
+            mesh.material = new T.MeshStandardMaterial({ color, roughness: .7 });
+            loadedSurfaces.push(mesh);
+          }
+          model.traverse((mesh) => {
+            const part = byKey.get(mesh.userData.name || mesh.name);
+            if (mesh.isMesh && part) register(mesh, part);
+          });
+          const jointGeometry = new T.SphereGeometry(.015, 12, 8);
+          for (const part of bodyParts.filter((entry) => entry.system === 'joints')) {
+            const anchor = sex === 'female' ? part.anchorFemale : part.anchor;
+            if (!anchor) continue;
+            const joint = new T.Mesh(jointGeometry);
+            joint.name = part.key;
+            joint.position.fromArray(anchor);
+            register(joint, part);
+            model.add(joint);
+          }
+        });
+      if (request !== requested || !result) {
+        result?.dispose();
+        return;
+      }
+
+      viewer = result;
+      surfaces = loadedSurfaces;
+      status.remove();
+      layerPanel.disabled = false;
+      openLayers.disabled = false;
+      clear.disabled = false;
+      const { T, camera, controls, canvas, host } = viewer;
+      const saved = settings.cameras[sex];
+      if (saved) {
+        camera.position.fromArray(saved.position);
+        controls.target.fromArray(saved.target);
+        controls.update();
+      }
+      controls.addEventListener('change', () => {
+        settings.cameras[sex] = { position: camera.position.toArray(), target: controls.target.toArray() };
+        store();
+        hideHover();
+      });
+      cameraActions(actions, viewer);
+      selectPart(selected && surfaces.some((mesh) => mesh.userData.part.key === selected.key) ? byKey.get(selected.key) : undefined);
+
+      const tooltip = document.createElement('div');
+      tooltip.className = 'atlas-tooltip';
+      tooltip.hidden = true;
+      tooltip.setAttribute('aria-hidden', 'true');
+      const reticle = document.createElement('span');
+      reticle.className = 'atlas-reticle';
+      reticle.setAttribute('aria-hidden', 'true');
+      host.append(tooltip, reticle);
+      canvas.tabIndex = 0;
+      canvas.setAttribute('aria-label', 'Mô hình cơ thể. Dùng phím mũi tên để dịch và Enter để chọn ở tâm.');
+      controls.listenToKeyEvents(canvas);
+      canvas.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
+      }, { capture: true, passive: true });
+
+      const raycaster = new T.Raycaster();
+      const pointer = new T.Vector2();
+      const pressed = new Set();
+      let press;
+      let lastHover = -Infinity;
+
+      function pick(x, y, rect) {
+        if (!rect.width || !rect.height || x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+        pointer.set(x / rect.width * 2 - 1, 1 - y / rect.height * 2);
+        raycaster.setFromCamera(pointer, camera);
+        const candidates = surfaces.filter((mesh) => mesh.visible);
+        const hits = raycaster.intersectObjects(candidates, false);
+        // Prefer solid structures seen through the translucent skin outline.
+        const hit = hits.find(({ object }) => !object.material.transparent) || hits[0];
+        return hit?.object.userData.part;
+      }
+
+      hideHover = () => {
+        tooltip.hidden = true;
+        if (!hovered) return;
+        hovered = undefined;
+        appearance();
+      };
+      canvas.addEventListener('pointermove', (event) => {
+        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) press = undefined;
+        if (event.pointerType !== 'mouse' || event.buttons || event.timeStamp - lastHover < 25) return;
+        lastHover = event.timeStamp;
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const part = pick(x, y, rect);
+        if (part !== hovered) {
+          hovered = part;
+          appearance();
+        }
+        placeTooltip(tooltip, part, x, y, rect);
+      });
+      canvas.addEventListener('pointerleave', () => hideHover());
+      canvas.addEventListener('pointerdown', (event) => {
+        hideHover();
+        pressed.add(event.pointerId);
+        press = event.button === 0 && pressed.size === 1 ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
+      });
+      canvas.addEventListener('pointercancel', (event) => {
+        pressed.delete(event.pointerId);
+        press = undefined;
+      });
+      canvas.addEventListener('pointerup', (event) => {
+        pressed.delete(event.pointerId);
+        const click = press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 5;
+        press = undefined;
+        if (!click) return;
+        const rect = canvas.getBoundingClientRect();
+        const part = pick(event.clientX - rect.left, event.clientY - rect.top, rect);
+        if (part) selectPart(part);
+      });
+      canvas.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          hideHover();
+          selectPart(undefined);
+        }
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const part = pick(rect.width / 2, rect.height / 2, rect);
+        if (part) selectPart(part);
+      });
+    } catch {
+      if (request !== requested || !stage.isConnected) return;
+      selection.textContent = 'Mô hình chưa sẵn sàng.';
+      status.textContent = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.';
+      actions.innerHTML = button('Thử tải lại', 'data-retry-atlas', 'selected');
+      actions.querySelector('[data-retry-atlas]').onclick = () => load(sex);
+    }
+  }
+
+  root.querySelectorAll('[data-model]').forEach((control) => {
+    control.onclick = () => { if (settings.sex !== control.dataset.model) load(control.dataset.model); };
+  });
+  load(settings.sex);
+}
+
+export async function mountOrganModel(root, entry) {
+  const stage = root.querySelector('[data-organ-stage]');
+  const controls = root.querySelector('[data-organ-controls]');
+  stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
+  try {
+    const viewer = await viewport(stage, entry.url, (T, gltf, fit) => {
+      if (entry.meshName) {
+        const selected = gltf.scene.getObjectByName(entry.meshName);
+        if (!selected) throw new Error('Mesh missing');
+        const members = new Set();
+        selected.traverse((part) => members.add(part.id));
+        gltf.scene.traverse((mesh) => { if (mesh.isMesh) mesh.visible = members.has(mesh.id); });
+        fit = new T.Box3().setFromObject(selected);
+      }
+      const size = fit.getSize(new T.Vector3());
+      const distance = Math.max(size.x, size.y, size.z) * 2.7 || 1;
+      return { target: fit.getCenter(new T.Vector3()), distance };
+    }, (T, model) => {
+      if (!entry.url.startsWith(source)) return;
+      model.traverse((mesh) => {
+        if (mesh.isMesh && organColors[mesh.name]) {
+          mesh.material = new T.MeshStandardMaterial({ color: organColors[mesh.name], roughness: .7 });
+        }
+      });
+    });
+    if (!viewer) return;
+    stage.querySelector('p').remove();
+    const clips = viewer.gltf.animations;
+    cameraActions(controls, viewer, clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
+    if (clips.length) {
+      let stop;
+      const play = controls.querySelector('[data-play]');
+      play.onclick = () => {
+        if (stop) {
+          stop();
+          stop = undefined;
+        } else stop = viewer.animate(clips[0]);
+        play.setAttribute('aria-pressed', String(Boolean(stop)));
+        play.textContent = stop ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
+      };
+    }
+  } catch {
+    stage.innerHTML = '<p role="status">Không tải được mô hình 3D. Bạn vẫn có thể đọc lý thuyết.</p>';
+    feedback('Có thể thử tải lại mô hình hoặc quay về lý thuyết.', true);
+  }
+}

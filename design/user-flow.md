@@ -14,12 +14,12 @@ Người học kéo để xoay tự do quanh cơ thể. Trên desktop, rê trên
 
 ## F02 · Định vị cơ quan và khám phá mô hình
 
-**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tại S02, sinh viên chọn hệ hoặc bật lớp giải phẫu. Rê chuột hiện một tooltip tên và viền nhẹ trên cơ quan hợp lệ gần nhất đang thấy. Khi rời cơ quan hoặc bắt đầu cử chỉ camera, tooltip và viền hover biến mất. Click hoặc chạm ngắn thay ID đang chọn bằng ID của hit mới nhất. Thẻ hiển thị tên, hệ, mô tả và tình trạng học liệu của bộ phận đang học. Chọn bằng danh sách mở cùng thẻ. Trên mobile, chi tiết nằm dưới vùng xem và chạm không giữ tooltip.
+**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tab Atlas S02 dùng để quan sát vị trí trên mẫu Nam/Nữ. Người xem xoay, dịch, thu phóng và bật/tắt từng lớp của Open Anatomy 3D. Trên mobile, mở «Lớp hiển thị», chọn các lớp rồi bấm «Áp dụng». Rê chuột hiện tên bộ phận đang hiển thị. Click hoặc chạm ngắn hiển thị tên, nhóm, vị trí và vai trò chính. Khi ẩn lớp của bộ phận đang chọn, phần tổng quan có nút «Hiện lớp». «Bỏ chọn» thu gọn phần tổng quan. Tải lỗi hiện nút thử lại và tab Sơ đồ SVG vẫn mở được.
 
-- **Có mô hình 3D đã xuất bản và được phép xem.** «Xem mô hình» mở S03 đúng cơ quan. Quay lại atlas khôi phục góc nhìn, lớp đang hiện, hệ và cơ quan đã chọn.
-- **Chưa có học liệu.** Thẻ hiện «Chưa có học liệu» và nút «Gửi đề xuất học liệu». Nút mở biểu mẫu tại S02 với tên cơ quan, hệ và người nhận được điền sẵn. Xem F03 để gửi và theo dõi phản hồi.
+Tab Sơ đồ SVG dùng danh mục hệ và cơ quan của AnatomAR. Điểm trên sơ đồ và mục tương ứng trong danh mục cùng chọn một `organId`.
 
-Atlas mở trực tiếp ở 3D để xoay 360°, thu phóng và bật/tắt từng lớp. Nếu đang kiểm tra học liệu, hiện «Đang kiểm tra học liệu…». Khi kiểm tra lỗi, cho thử lại và giữ lựa chọn.
+- **Có học liệu đã xuất bản và được phép xem.** «Mở học liệu» chuyển sang S03 đúng hệ và cơ quan. Khi có GLB riêng, «Xem mô hình 3D» mở phương tiện tại S03.
+- **Chưa có học liệu.** «Gửi đề xuất học liệu» mở biểu mẫu tại S02 với tên cơ quan và hệ đã chọn. Xem F03 để gửi và theo dõi phản hồi.
 
 Ở P02/S03, người dùng chọn một cấu trúc từ danh sách hoặc hình học đã ánh xạ. Sau xoay, dịch, zoom, reset hoặc thay lớp, hover tính theo hình đang thấy. Khi phát hoạt ảnh, hover được kiểm tra theo pose hiện tại ngay cả khi con trỏ đứng yên. Khi lớp chứa ID đang chọn bị ẩn, thẻ chi tiết giữ ID và cho «Hiện lớp». Khi WebGL hoặc GLB lỗi, danh sách và chi tiết bằng văn bản giữ bộ phận đang học. [Điều khiển và trạng thái 3D](../.agents/skills/anatomar-design/references/viewer-3d.md).
 
@@ -27,7 +27,7 @@ Atlas mở trực tiếp ở 3D để xoay 360°, thu phóng và bật/tắt t�
 
 **Khách · P01 → P03.** Chọn «Đề xuất chủ đề». Chọn loại «Hệ cơ quan» hoặc «Cơ quan», nhập tên chủ đề và lý do. Kiểm tra các trường rồi «Gửi đề xuất». Thành công hiển thị mã tra cứu và trạng thái «Đang chờ». Khách dùng mã ở phần «Tra cứu đề xuất» để đọc trạng thái và phản hồi hiển thị công khai cho chính đề xuất đó.
 
-**Sinh viên · S02 → X07.** Từ cơ quan chưa có học liệu, mở biểu mẫu, xem người nhận, nhập nội dung rồi xác nhận gửi. Theo cách phân công đề xuất, hệ thống ưu tiên giảng viên phụ trách trong phạm vi lớp hoặc hệ. Nếu không xác định được giảng viên phụ trách, đề xuất đến hàng đợi quản trị viên. Sau khi gửi, S02 hiện «Đã gửi đề xuất» và «Đang chờ phản hồi». Sinh viên xem phản hồi trong Thông báo. Nếu đã có đề xuất đang chờ cho cơ quan này của cùng sinh viên, hiển thị trạng thái hiện tại và giữ lựa chọn trên atlas.
+**Sinh viên · S02 → X07.** Từ cơ quan chưa có học liệu trong tab Sơ đồ SVG, mở biểu mẫu, xem người nhận, nhập nội dung rồi xác nhận gửi. Theo cách phân công đề xuất, hệ thống ưu tiên giảng viên phụ trách trong phạm vi lớp hoặc hệ. Nếu không xác định được giảng viên phụ trách, đề xuất đến hàng đợi quản trị viên. Sau khi gửi, S02 hiện «Đã gửi đề xuất» và «Đang chờ phản hồi». Sinh viên xem phản hồi trong Thông báo. Nếu đã có đề xuất đang chờ cho cơ quan này của cùng sinh viên, hiển thị trạng thái hiện tại và giữ lựa chọn trong tab Sơ đồ SVG.
 
 Khi ghi lỗi, giữ nội dung rồi «Thử gửi lại». Chặn tạo bản ghi trùng nếu người dùng gửi lại cùng yêu cầu đang xử lý. Mã sai có hướng dẫn kiểm tra lại. Sau F13, P03 hiển thị «Đã chấp nhận» hoặc «Bị từ chối» cùng lý do phù hợp. Chấp nhận ghi nhận đề xuất cho danh mục cần bổ sung.
 
@@ -43,7 +43,7 @@ Khi ghi lỗi, giữ nội dung rồi «Thử gửi lại». Chặn tạo bản 
 
 ## F05 · Học theo hệ và cập nhật mức ghi nhớ
 
-**Sinh viên · S01 → S02 → S03 → S01.** Mở hệ cần học từ bảng điều khiển. Chọn cơ quan và đọc hoặc xem mô hình theo F02. Nút «Đánh dấu đã thuộc» tạo dấu ghi nhớ cho sinh viên và cơ quan hiện tại. Thành công đổi trạng thái thành «Đã thuộc», đồng thời cho phép «Bỏ đánh dấu» nếu chọn nhầm.
+**Sinh viên · S01 → S02 Sơ đồ SVG → S03 → S01.** Mở hệ cần học từ bảng điều khiển. Chọn cơ quan và đọc hoặc xem mô hình theo F02. Nút «Đánh dấu đã thuộc» tạo dấu ghi nhớ cho sinh viên và cơ quan hiện tại. Thành công đổi trạng thái thành «Đã thuộc», đồng thời cho phép «Bỏ đánh dấu» nếu chọn nhầm.
 
 Khi quay về S01, từng hệ hiện số cơ quan đã đánh dấu trên tổng cơ quan đang xuất bản của hệ. Hiển thị «Chưa học», «Đang học» hoặc «Hoàn thành» theo số đếm. Hệ chưa có cơ quan hiển thị «Chưa có học liệu». Khi ghi thất bại, giữ trạng thái đã xác nhận trước đó và cho phép thử lại. S01 và T04 dùng cùng cách tính.
 
@@ -115,3 +115,7 @@ Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi cò
 | AI-3 · Giải thích cấu trúc | S03 | Chọn cấu trúc → xem giải thích và nguồn kiểm chứng nếu có → dùng hoặc bỏ qua. | Thẻ mô tả giải phẫu đã xuất bản |
 
 Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tích…», «Chưa đủ dữ liệu», kết quả có giải thích, chưa chắc chắn và lỗi. Cung cấp «Thử lại», «Dùng cách thủ công» và đường báo cáo phản hồi sai. Cho phép chấp nhận, sửa hoặc từ chối trước khi lưu gợi ý phù hợp. Bản gợi ý giữ nhãn và nằm ngoài nội dung đã duyệt cho tới khi được kiểm chứng.
+
+## F14 · Tìm hiểu AnatomAR
+
+**Khách · X01/X10 → X01 hoặc X03.** Từ liên kết «Giới thiệu» ở Header/Footer, đọc mục tiêu của nguyên mẫu, các cách học dự kiến và trạng thái triển khai. «Quay về trang chủ» trở lại X01; «Tạo tài khoản» bắt đầu luồng X03. Nội dung giới thiệu chỉ mô tả phạm vi dự án, không thay thế học liệu giải phẫu đã duyệt.

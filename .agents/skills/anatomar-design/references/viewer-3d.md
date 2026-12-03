@@ -1,8 +1,15 @@
 # Trình xem 3D
 
-X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ quan với điều khiển HTML và diễn giải bằng văn bản. Mỗi trình xem có một lựa chọn đang học. Khi cần đọc mà chưa có 3D, dùng danh sách cấu trúc và chi tiết dạng văn bản. T06/A04 dùng cùng trình xem ở chế độ xem trước. T05 tiếp tục dùng SVG cho học liệu riêng. [Màn hình](../../../../design/screen-list.md).
+X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ quan với điều khiển HTML và diễn giải bằng văn bản. Mỗi trình xem có một lựa chọn. Khi cần đọc mà chưa có 3D, dùng danh sách cấu trúc và chi tiết dạng văn bản. T06/A04 dùng cùng trình xem ở chế độ xem trước. T05 tiếp tục dùng SVG cho học liệu riêng. [Màn hình](../../../../design/screen-list.md).
 
-## Lớp giải phẫu toàn thân
+## Atlas toàn thân S02
+
+- Atlas dùng hai GLB Open Anatomy 3D và danh mục đã dịch tên tiếng Việt, ghi nguồn và giấy phép CC BY 4.0. Tên node khớp khóa bộ phận của nguồn. Khớp dùng tọa độ trong danh mục cho từng mẫu. [Nguồn Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b) · [Danh mục của trình xem](../../../../assets/data/open-anatomy-catalog.json).
+- Bật/tắt riêng từng lớp Da, Cơ vân và gân, Xương và sụn, Khớp, Nội tạng, Mạch máu và Cấu trúc thần kinh. Mặc định hiện Xương và sụn cùng Nội tạng. Đổi mẫu Nam/Nữ giữ các lớp đang hiện. Bật/tắt lớp giữ góc nhìn.
+- Xoay, dịch và thu phóng. Rê hiển thị tên bộ phận đang hiện. Click hoặc chạm ngắn làm nổi bộ phận và hiện tên, nhóm, vị trí, vai trò chính cùng nguồn tổng quan dưới vùng xem. «Bỏ chọn» xóa lựa chọn và ẩn tổng quan. Dùng phím mũi tên để dịch vùng xem và Enter để chọn ở tâm khi canvas có focus.
+- Luồng tìm cơ quan, xem bài và đề xuất học liệu đi qua tab Sơ đồ SVG. Lỗi tải mô hình giữ đường chuyển tab.
+
+## Lớp giải phẫu toàn thân X01
 
 - Bảng lớp điều khiển Hệ xương khớp, Hệ cơ, Nội tạng, Động mạch, Tĩnh mạch, Hệ thần kinh và Da. Mỗi lớp có ô chọn riêng. Mặc định hiện Hệ xương khớp và Nội tạng.
 - Màn rộng đặt bảng lớp bên cạnh mô hình. Màn hẹp đặt bảng lớp dưới vùng xem. Bật hoặc tắt lớp giữ góc nhìn hiện tại. «Đặt lại góc nhìn» trả camera về mặt trước và giữ các lớp đang hiện.
@@ -17,7 +24,7 @@ X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ q
 4. Nếu cấu trúc nằm trong lớp vừa ẩn, giữ thẻ chi tiết và hiển thị «Cấu trúc nằm trong lớp đang ẩn» kèm «Hiện lớp». Nếu mô hình không ánh xạ được cấu trúc đó, giữ lựa chọn trong danh sách và giải thích phạm vi mô hình.
 5. Khi đổi cơ quan, dừng hoạt ảnh và về góc nhìn mặc định của cơ quan mới. «Đặt lại góc nhìn» đặt camera mặc định, giữ cơ quan, lựa chọn, lớp và trạng thái phát. «Xóa lựa chọn» chỉ bỏ cấu trúc đang chọn.
 
-Tại S02, nhấn mesh thuộc lớp đang hiện để chọn cơ quan theo ID và hiển thị thẻ học liệu. Đồng bộ vùng tô sáng, tên và hệ với lựa chọn trong danh sách. Khi có mô hình 3D đã xuất bản trong phạm vi người học, thẻ có nút «Xem mô hình». Khi đã xác nhận không có, hiện «Chưa có học liệu» và «Gửi đề xuất học liệu» để mở biểu mẫu với cơ quan và hệ hiện tại. Trạng thái đang kiểm tra hoặc lỗi vẫn giữ lựa chọn. Các thao tác kéo, cuộn và chụm không mở thẻ. [Luồng chọn cơ quan và gửi đề xuất](../../../../design/user-flow.md#f02--định-vị-cơ-quan-và-khám-phá-mô-hình).
+Quy tắc thẻ học liệu áp dụng cho lối học bằng danh mục hoặc SVG tại S02. Thẻ có «Mở học liệu» khi bài hiện hành thuộc phạm vi người học. Khi thiếu bài, dùng «Gửi đề xuất học liệu» với cơ quan và hệ hiện tại. [Luồng chọn cơ quan và gửi đề xuất](../../../../design/user-flow.md#f02--định-vị-cơ-quan-và-khám-phá-mô-hình).
 
 ## Object Picking và tooltip động
 
