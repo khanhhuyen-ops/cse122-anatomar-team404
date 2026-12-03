@@ -19,7 +19,14 @@ export const routes = {
     ['teacher-class-management', 'Lớp học', 'people'],
     ['teacher-student-progress', 'Tiến độ sinh viên', 'chart']
   ],
-  admin: [['admin-dashboard', 'Tổng quan', 'home']]
+  admin: [
+    ['admin-dashboard', 'Tổng quan', 'home'],
+    ['admin-user-management', 'Người dùng', 'people'],
+    ['admin-body-system-config', 'Hệ cơ quan', 'layers'],
+    ['admin-model-library', 'Thư viện mô hình', 'box'],
+    ['admin-review-queue', 'Hàng đợi duyệt', 'bell'],
+    ['admin-system-settings', 'Cấu hình hệ thống', 'settings']
+  ]
 };
 
 const paths = {
@@ -31,7 +38,8 @@ const paths = {
   people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-15a3 3 0 0 1 0 6m0 3a4 4 0 0 1 4 4v2"/>',
   chart: '<path d="M4 3v17h17M8 16l4-6 4 3 5-7"/>',
   pulse: '<path d="M3 12h4l3-6 4 12 3-6h4"/>',
-  bell: '<path d="M18 8a6 6 0 1 0-12 0v5l-2 4h16l-2-4zm-8 12a2 2 0 0 0 4 0"/>'
+  bell: '<path d="M18 8a6 6 0 1 0-12 0v5l-2 4h16l-2-4zm-8 12a2 2 0 0 0 4 0"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.5 7.5 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a7.5 7.5 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7.5 7.5 0 0 1 0-1.7l-1.4-1.1 1.4-2.4 1.7.7a7.5 7.5 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a7.5 7.5 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7.5 7.5 0 0 1 0 1.7z"/>'
 };
 export const icon = (name) => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + '</svg>';
 const escapeChars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -148,7 +156,7 @@ export async function shared(page, values, fallback) {
 function recovery(role, error, paint) {
   const root = document.querySelector('#role-main');
   document.querySelector('#role-shell').hidden = true;
-  const label = role === 'teacher' ? 'Giảng viên' : 'Sinh viên';
+  const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[role];
   if (error.status === 401) {
     root.innerHTML = '<div class="access panel"><div class="brand"><span>' + icon('pulse') + '</span> AnatomAR</div>' +
       heading('Đăng nhập để tiếp tục', 'Khu vực ' + label.toLocaleLowerCase('vi') + ' yêu cầu phiên hợp lệ.') +
@@ -186,9 +194,10 @@ function recovery(role, error, paint) {
 function shell(user, page) {
   const root = document.querySelector('#role-shell');
   const teacher = user.role === 'teacher';
+  const admin = user.role === 'admin';
   const selected = { 'student-organ-model': 'student-system-view', 'student-quiz-result': 'student-memory-quiz',
     'teacher-organ-editor': 'teacher-anatomy-manage' }[page] || page;
-  const label = teacher ? 'Giảng viên' : 'Sinh viên';
+  const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[user.role];
   const nav = routes[user.role].map(([route, name, symbol]) =>
     '<a href="' + href(route) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + esc(name) + '</a>').join('');
   root.hidden = false;
@@ -197,7 +206,7 @@ function shell(user, page) {
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
     '<header class="role-header"><button type="button" class="menu-toggle" aria-expanded="false">Menu</button><strong>Không gian ' +
-    (teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
+    (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
     '</summary><div class="account-menu"><strong>' + esc(user.displayName) + '</strong><button type="button" data-profile>Hồ sơ</button>' +
     '<button type="button" data-settings>Cài đặt</button><button type="button" data-logout>Đăng xuất</button></div></details></div></header>';

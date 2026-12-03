@@ -420,6 +420,34 @@ body.role-pages {
 .role-pages .flash-card h2 { margin: 0; max-width: 30ch; }
 .role-pages .score { display: grid; justify-items: center; background: var(--selected); text-align: center; }
 .role-pages .score-number { color: var(--primary); font-size: clamp(2.8rem, 7vw, 4.65rem); font-weight: 700; line-height: 1.15; }
+.role-pages .admin-config-item, .role-pages .admin-review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(8rem, auto));
+  align-items: center;
+  gap: .65rem 1rem;
+  padding: .85rem 0;
+  border-top: 1px solid var(--divider);
+}
+.role-pages .admin-config-item > div:first-child, .role-pages .admin-review-item > div:first-child {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+}
+.role-pages .admin-config-item small, .role-pages .admin-review-item p { color: var(--ink-muted); overflow-wrap: anywhere; }
+.role-pages .admin-config-item .actions, .role-pages .admin-review-item .actions { justify-content: flex-end; }
+.role-pages .admin-review-item { grid-template-columns: minmax(0, 1fr) auto; }
+.role-pages .admin-review-item h3, .role-pages .admin-review-item p { margin: .25rem 0; }
+.role-pages .admin-setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: center;
+  gap: .75rem;
+  padding: .45rem 0;
+  border-top: 1px solid var(--divider);
+}
+.role-pages .admin-setting-row > label:last-child { font-size: .75rem; }
+.role-pages .admin-user-row { grid-template-columns: minmax(10rem, 1fr) auto auto auto minmax(12rem, auto); }
+.role-pages .record.admin-user-row > .actions { grid-column: auto; }
 
 @media (max-width: 1050px) {
   body.role-pages { --sidebar: 11.7rem; }
@@ -444,6 +472,10 @@ body.role-pages {
   .role-pages .record > :last-child:not(:first-child) { grid-column: auto; }
   .role-pages .filters label { width: 100%; }
   .role-pages .heading { align-items: start; }
+  .role-pages .admin-config-item, .role-pages .admin-review-item { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .role-pages .admin-config-item .actions, .role-pages .admin-review-item .actions { justify-content: flex-start; }
+  .role-pages .admin-user-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .role-pages .record.admin-user-row > .actions { grid-column: 1 / -1; }
   .role-pages .heading .join-summary { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 340px) {
