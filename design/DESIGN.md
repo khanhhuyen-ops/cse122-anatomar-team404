@@ -38,7 +38,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | --- | --- | --- |
 | Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
 | Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Dùng chung trình xem Open Anatomy 3D. Đổi mẫu Nam/Nữ, bật/tắt từng lớp, xoay, dịch, thu phóng và chọn bộ phận đang hiện để xem vị trí và vai trò chính. |
-| Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to, chọn một cấu trúc và chủ động phát hoạt ảnh có sẵn. Danh sách và chi tiết bằng văn bản vẫn dùng khi 3D gặp lỗi. |
+| Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to và xem hoạt ảnh. Tim tự đập ở mức phân tách 0% nếu cài đặt cho phép chuyển động. Khi phân tách, rê hoặc chọn để hiện viền xanh nhạt, chọn để đọc vị trí và vai trò chính của bộ phận. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
 

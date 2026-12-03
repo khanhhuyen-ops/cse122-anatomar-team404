@@ -100,6 +100,8 @@ Hoạt ảnh minh họa một quá trình, ví dụ cơ quan chuyển động th
 - Mục tiêu thử nghiệm cho mẫu mobile là GLB ban đầu khoảng 2 MB trở xuống, có thể thay bằng bản nhẹ hơn. Đo dung lượng thực khi chọn tài nguyên. Dashboard không phụ thuộc vào WebGL.
 - Mỗi mô hình có đường dẫn, phiên bản, nguồn, giấy phép, văn bản thay thế, góc mặc định, lớp, ánh xạ cấu trúc và danh sách clip nếu có. T05 chỉnh vị trí trên SVG theo tọa độ chuẩn hóa, bằng click/kéo hoặc nhập số và nút dịch điểm. Chỉ dùng SVG mẫu đã đăng ký. [Hợp đồng dữ liệu](mock-data.md).
 
+- Tim tải `heart_full_animated.glb` trước và tải 13 GLB bộ phận khi người xem bắt đầu phân tách. Ở 0% clip gốc tự phát theo cài đặt chuyển động. Từ 1–100% dùng mesh tĩnh đã được tách. Thanh điều chỉnh dịch các bộ phận từ vị trí ban đầu, giữ góc xoay của camera và tự thu khung để thấy các phần. Rê hoặc chọn một bộ phận hiện viền theo màu nhấn của Atlas. Chọn trên mô hình hoặc trong danh sách cùng cập nhật thẻ vị trí và vai trò chính. Hoạt ảnh tự dừng khi tab ẩn hoặc khi đang xem các phần rời.
+
 ## Kiểm tra khi triển khai
 
 | Ca thử | Kết quả chấp nhận |

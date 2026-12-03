@@ -116,7 +116,8 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 ### Nguồn mô hình mặt cắt Tim
 
-- `assets/models/human-heart-cross-section-3d-model-glb-2k.glb` là bản GLB do AiZity phân phối từ mô hình của marxtrax. Metadata của tệp ghi bản phân phối đã căn giữa, đặt trên mặt phẳng, đổi tên và chuyển định dạng. AnatomAR dùng nguyên tệp và clip có sẵn. [Mô hình gốc trên Sketchfab](https://sketchfab.com/3d-models/human-heart-3d-model-5e442ad98b574fdf844432b246fcf323) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `assets/models/heart/heart_full_animated.glb` là bản GLB do AiZity phân phối từ mô hình của marxtrax. Metadata của tệp ghi bản phân phối đã căn giữa, đặt trên mặt phẳng, đổi tên và chuyển định dạng. AnatomAR phát clip gốc ở mức phân tách 0%. [Mô hình gốc trên Sketchfab](https://sketchfab.com/3d-models/human-heart-3d-model-5e442ad98b574fdf844432b246fcf323) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Thư mục `assets/models/heart/` còn có 13 GLB bộ phận tĩnh do người dùng cung cấp, dùng để quan sát mạch máu, buồng và van tim khi phân tách. Các tệp bộ phận chưa ghi tác giả hay giấy phép trong metadata. Nhóm cần xác nhận thông tin của bản tách trước khi phát hành.
 
 ## Điểm ghép với các màn hình khác
 

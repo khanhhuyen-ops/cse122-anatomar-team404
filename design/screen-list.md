@@ -31,7 +31,7 @@ Bản web hiện có X01–X10, S01–S06 và T01–T08. Các màn hình P01–P
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
 | P01 | Xem các hệ và số mô hình 3D công khai của từng hệ | Hệ cơ quan tổng quan · `visitor-systems-overview.html` | R · Hệ công khai, lọc/tìm rỗng có xóa bộ lọc | F01, F03, F12 | SV1 |
-| P02 | Khám phá các mẫu công khai của hệ đang xem | Mô hình mẫu · `visitor-organ-preview.html` | R · Sẵn sàng, thiếu hoạt ảnh, tải GLB lỗi, chi tiết dạng văn bản | F01, F02, F12 | SV1 |
+| P02 | Khám phá các mẫu công khai của hệ đang xem | Mô hình mẫu · `visitor-organ-preview.html` | R · Tim nguyên vẹn có hoạt ảnh và chế độ chọn bộ phận khi phân tách. Có trạng thái tải GLB lỗi và chi tiết dạng văn bản | F01, F02, F12 | SV1 |
 | P03 | Đề nghị bổ sung cơ quan hoặc hệ, tra cứu phản hồi | Đề xuất chủ đề · `visitor-topic-suggestion.html` | C/R · Đang chờ, đã chấp nhận, bị từ chối, mã không hợp lệ | F03, F13 | SV1 |
 
 ## Sinh viên
@@ -40,7 +40,7 @@ Bản web hiện có X01–X10, S01–S06 và T01–T08. Các màn hình P01–P
 | --- | --- | --- | --- | --- | --- |
 | S01 | Xem mức ghi nhớ theo hệ và tiếp tục học | Bảng điều khiển · `student-dashboard.html` | R · Chưa học, đang học, hoàn thành, lần ôn gần nhất | F04, F05, F06, F07 | SV1 |
 | S02 | Quan sát vị trí và xem tổng quan bộ phận trên Atlas 3D. Chọn hệ, mở bài hoặc đề xuất học liệu từ tab Sơ đồ SVG | Học theo hệ · `student-system-view.html` | R/C · 3D có hover, tổng quan khi chọn bộ phận, bật/tắt lớp, đổi mẫu và thử tải lại. SVG toàn thân cho bật/tắt từng hệ, chọn cơ quan và mở danh mục, học liệu hoặc đề xuất | F02, F03, F05, F07 | SV1 |
-| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Thiếu hoạt ảnh, chi tiết dạng văn bản, đã thuộc/bỏ đánh dấu | F02, F05, F06 | SV2 |
+| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tim có thanh phân tách và chọn bộ phận, chi tiết dạng văn bản, đã thuộc/bỏ đánh dấu | F02, F05, F06 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành | F07 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt | F06 | SV1 |
 | S06 | Xem điểm, từng câu và giải thích | Kết quả trắc nghiệm · `student-quiz-result.html` (bổ sung) | R · Câu đúng/sai/bỏ trống, làm lại hoặc ôn hệ | F07 | SV2 |

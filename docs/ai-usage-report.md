@@ -158,3 +158,23 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm cung cấp tệp SVG. Chưa có chỉnh sửa thủ công được ghi nhận sau lượt này.
 - **Cách kiểm chứng**. Dùng Edge bật và tắt cả 10 lớp, tắt hết, mở Tim và Phổi trái bằng bàn phím, mở sơ đồ học liệu Tim, kiểm tra lựa chọn sau khi tải lại và chặn tải SVG để thử danh mục. Rà bố cục desktop, 320 px và 390 px. Mô phỏng chạm để đổi lớp và chọn Tim. Chạy `node --check` và `git diff --check`.
 - **Điều học được**. ID nhóm SVG `cardiovascular` tương ứng với hệ `circulatory` trong danh mục. Các hình trái và phải có thể cùng dẫn đến một mục khi dữ liệu mô tả cấu trúc chung.
+
+## 2026-12-03 · Tương tác và phân tách mô hình tim 3D
+
+- **Công cụ**. Codex, PowerShell, Python, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Dùng các bộ phận tim trong `assets/models/heart/`, cho chọn tương tác như Atlas 3D, thêm thanh phân tách và phát hiệu ứng tim đập khi thanh ở 0%.
+- **Phần AI sinh**. Nối mô hình nguyên vẹn và 13 GLB bộ phận với trình xem dùng chung. Ở 0% dùng clip đập sẵn có. Khi kéo thanh, tải và dịch các phần tĩnh, tự điều chỉnh khung, hiện tên khi rê chuột và làm nổi phần được chọn bằng chuột, chạm hoặc danh sách. Cập nhật đường dẫn tài nguyên, giữ tương thích với dữ liệu trình duyệt cũ và thêm trạng thái thử lại khi tải phần rời lỗi.
+- **Phần nhóm tự sửa**. Nhóm cung cấp các GLB đã tách. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Đọc cấu trúc của 14 GLB và so mã băm tệp hoạt ảnh với tệp tim gốc. Thử trên Edge tại P02, S03 và xem trước của Giảng viên. Xác nhận canvas thay đổi khi tim đập, nhận diện cả 13 phần khi tách tối đa, chạm chọn động mạch chủ, giữ chế độ khi đặt lại camera, về 0%, tôn trọng giảm chuyển động, thử lại khi tải lỗi và quay về 0% trong lúc tải. Kiểm tra dữ liệu cache cũ và bố cục ở 320 px, 390 px và desktop.
+- **Điều học được**. Mô hình có hoạt ảnh dùng một mesh. Các GLB tĩnh giữ tọa độ lắp ráp, nên trình xem có thể dịch từng phần từ vị trí gốc và quay về đúng clip đập khi ghép lại.
+- **Còn chờ nhóm**. Rà tên từng phần theo hình học và xác nhận nguồn, giấy phép của các bản tách. Thử thao tác trên điện thoại thật.
+
+## 2026-12-03 · Viền tương tác và tổng quan từng bộ phận tim
+
+- **Công cụ**. Codex, PowerShell, Node.js, Python, Playwright, Microsoft Edge và OpenStax.
+- **Prompt chính**. Bỏ nút dừng hoạt ảnh của tim. Khi rê chuột, vẽ viền xanh nhạt như Atlas 3D. Khi chọn bộ phận trên mô hình hoặc trong danh sách, giữ viền và hiển thị tổng quan.
+- **Phần AI sinh**. Mô hình tim tự dùng clip gốc ở 0% theo cài đặt giảm chuyển động. Thêm viền xanh nhạt cho phần đang rê và phần đang chọn. Đồng bộ danh sách với thẻ vị trí và vai trò chính cho 13 bộ phận. Gắn nguồn diễn giải theo [OpenStax §19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) và [§20.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways).
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu và ảnh điều khiển «Bộ phận của tim». Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Mở trình xem Tim của Khách và Sinh viên trong Edge. So khung hình để kiểm tim đập khi thanh ở 0% và đứng yên khi giảm chuyển động. Kiểm đủ 13 thẻ và nguồn, chọn bằng danh sách, chuột và chạm mô phỏng. Đối chiếu màu viền trên ảnh chụp và rà bố cục ở 320 px. Chạy kiểm tra cú pháp và `git diff --check`.
+- **Điều học được**. Viền của phần đang rê và phần đang chọn có thể hiện đồng thời. Lựa chọn trong danh sách chỉ đổi một phần được chọn và một thẻ tổng quan.
+- **Còn chờ nhóm**. Thử trên thiết bị cảm ứng thật và rà nội dung tiếng Việt trước khi dùng trong bài học.

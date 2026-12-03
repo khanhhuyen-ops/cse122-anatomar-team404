@@ -93,6 +93,7 @@ function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
   // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
+  const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
   const cachedModel = saved.organModels?.find((entry) => entry.id === "asset.heart-model");
   const cachedLink = saved.contentVersions?.find((entry) => entry.id === "lesson.heart.v1")
     ?.resources?.find((entry) => entry.id === "asset.heart-model.link");
@@ -101,10 +102,12 @@ function readRoleDatabase(seed) {
 
   const { title, sourceUrl, author, license, altText, meshName } = model;
   const metadata = { title, sourceUrl, author, license, altText, meshName };
-  if (cachedModel?.path === previousUrl && cachedModel.meshName === "heart") {
+  if ((cachedModel?.path === previousUrl && cachedModel.meshName === "heart") ||
+      (cachedModel?.path === previousLocalPath && !cachedModel.meshName)) {
     Object.assign(cachedModel, metadata, { path: model.path, organId: model.organId });
   }
-  if (cachedLink?.url === previousUrl && cachedLink.meshName === "heart") {
+  if ((cachedLink?.url === previousUrl && cachedLink.meshName === "heart") ||
+      (cachedLink?.url === `../${previousLocalPath}` && !cachedLink.meshName)) {
     Object.assign(cachedLink, metadata, { url: `../${model.path}` });
   }
   return saved;

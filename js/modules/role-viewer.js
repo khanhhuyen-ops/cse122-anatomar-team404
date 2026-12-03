@@ -1,5 +1,6 @@
 
 import { button, esc, feedback } from './role-ui.js';
+import { isInteractiveHeart, mountHeartControls } from './heart-viewer.js';
 
 const base = 'https://esm.sh/three@0.180.0';
 const source = 'https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/';
@@ -23,10 +24,33 @@ function loadDependencies() {
   return dependencies;
 }
 
+function disposeModels(root) {
+  const materials = new Set();
+  const geometries = new Set();
+  const textures = new Set();
+  const skeletons = new Set();
+  root.traverse((part) => {
+    if (part.geometry) geometries.add(part.geometry);
+    if (part.skeleton) skeletons.add(part.skeleton);
+    if (part.material) [part.material].flat().forEach((material) => materials.add(material));
+  });
+  materials.forEach((material) => {
+    Object.values(material).filter((value) => value?.isTexture).forEach((texture) => textures.add(texture));
+    material.dispose();
+  });
+  textures.forEach((texture) => texture.dispose());
+  geometries.forEach((geometry) => geometry.dispose());
+  skeletons.forEach((skeleton) => skeleton.dispose());
+}
+
 async function viewport(stage, url, configure, prepare = () => {}) {
   const [T, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await loadDependencies();
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
-  if (!stage.isConnected) return null;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(url);
+  if (!stage.isConnected) {
+    disposeModels(gltf.scene);
+    return null;
+  }
   const host = document.createElement('div');
   host.className = 'viewer-canvas';
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -45,24 +69,15 @@ async function viewport(stage, url, configure, prepare = () => {}) {
   let observer;
   let mutations;
   let frame = 0;
-  const materials = new Set();
-  const geometries = new Set();
+  const lifetime = new AbortController();
   const dispose = () => {
+    if (lifetime.signal.aborted) return;
+    lifetime.abort();
     observer?.disconnect();
     mutations?.disconnect();
     cancelAnimationFrame(frame);
     controls.dispose();
-    scene.traverse((part) => {
-      if (part.geometry) geometries.add(part.geometry);
-      if (part.material) (Array.isArray(part.material) ? part.material : [part.material]).forEach((material) => materials.add(material));
-    });
-    const textures = new Set();
-    materials.forEach((material) => {
-      Object.values(material).filter((value) => value?.isTexture).forEach((texture) => textures.add(texture));
-      material.dispose();
-    });
-    geometries.forEach((entry) => entry.dispose());
-    textures.forEach((entry) => entry.dispose());
+    disposeModels(scene);
     renderer.dispose();
     renderer.forceContextLoss();
     host.remove();
@@ -119,7 +134,10 @@ async function viewport(stage, url, configure, prepare = () => {}) {
         render();
       };
     }
-    return { T, gltf, host, canvas: renderer.domElement, camera, controls, render, dispose, animate };
+    return {
+      T, gltf, scene, host, canvas: renderer.domElement, camera, controls, render, dispose, animate,
+      bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels
+    };
   } catch (error) {
     dispose();
     throw error;
@@ -561,6 +579,7 @@ export async function mountOrganModel(root, entry) {
   const controls = root.querySelector('[data-organ-controls]');
   stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
   try {
+    const interactiveHeart = isInteractiveHeart(entry.url);
     const viewer = await viewport(stage, entry.url, (T, gltf, fit) => {
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
@@ -584,7 +603,11 @@ export async function mountOrganModel(root, entry) {
     if (!viewer) return;
     stage.querySelector('p').remove();
     const clips = viewer.gltf.animations;
-    cameraActions(controls, viewer, clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
+    cameraActions(controls, viewer, !interactiveHeart && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
+    if (interactiveHeart) {
+      mountHeartControls(viewer, stage, controls, placeTooltip);
+      return;
+    }
     if (clips.length) {
       let stop;
       const play = controls.querySelector('[data-play]');
