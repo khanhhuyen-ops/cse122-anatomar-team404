@@ -6,10 +6,10 @@ Thiết kế từ viewport hẹp, giữ thứ tự DOM theo trình tự sử d�
 
 | Viewport | Lưới / lề ngoài / rãnh | Điều hướng | Atlas và dữ liệu |
 | --- | --- | --- | --- |
-| 320–639 px | 4 cột / 16 px / 12 px | Header gọn, nút «Menu». Dashboard có tên vai trò trong menu. | Một cột. Điều khiển Atlas xuống dòng. Danh mục và chi tiết SVG xếp dọc. |
-| 640–1023 px | 8 cột / 24 px / 16 px | Header ngang nếu đủ chỗ. Menu thu gọn ở trang nhiều mục. | Atlas dùng toàn chiều rộng nội dung. SVG có thể đặt danh mục cạnh vùng sơ đồ khi đủ chỗ. |
-| 1024–1279 px | 12 cột / 32 px / 24 px | Dashboard có sidebar 216 px, thu gọn nếu zoom. | Atlas có vùng xem toàn thân. SVG có danh mục cạnh sơ đồ. |
-| Từ 1280 px | 12 cột / 32–48 px / 24 px | Sidebar dashboard 232 px. | Giữ vùng xem Atlas rộng và đặt điều khiển camera dưới mô hình. |
+| 320–639 px | 4 cột / 16 px / 12 px | Header gọn, nút «Menu». Dashboard có tên vai trò trong menu. | Một cột; vùng xem, cấu trúc và thông tin theo chiều dọc. |
+| 640–1023 px | 8 cột / 24 px / 16 px | Header ngang nếu đủ chỗ. Menu thu gọn ở trang nhiều mục. | Atlas có thể đặt danh sách bên cạnh nếu vùng xem và thanh điều khiển còn đủ chỗ. |
+| 1024–1279 px | 12 cột / 32 px / 24 px | Dashboard có sidebar 216 px, thu gọn nếu zoom. | Atlas hai cột. Sidebar cấu trúc khoảng 280 px, vùng xem chiếm phần còn lại. |
+| Từ 1280 px | 12 cột / 32–48 px / 24 px | Sidebar dashboard 232 px. | Atlas tối đa ba vùng. Dành khoảng 240 px cho điều khiển và 288 px cho thông tin khi vùng xem còn ít nhất 520 px. |
 
 Khung thông thường rộng tối đa 1280 px. Atlas tối đa 1440 px. Auth rộng tối đa 448 px. Study rộng tối đa 720 px. Nội dung ưu tiên căn trái. Form có nhóm trường theo thứ tự thao tác. Sticky header và thanh hành động chừa khoảng cuộn, safe area và khoảng trống cho focus. Bật zoom trình duyệt và cho hàng điều khiển xuống dòng.
 
@@ -27,24 +27,16 @@ X01 desktop                   X01 mobile / X02–X04
 
 ## Atlas và mô hình
 
-Atlas S02 đặt bảng lớp bên trái mô hình trên desktop. Trên mobile, nút «Lớp hiển thị» mở hộp thoại có «Áp dụng» và «Đóng». Điều khiển góc nhìn và tổng quan bộ phận đã chọn nằm dưới mô hình. Các điều khiển xuống dòng và hai mục tổng quan xếp dọc trên mobile. Danh mục và thẻ học liệu nằm ở tab Sơ đồ SVG. P02 và S03 mở mô hình cơ quan, có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển và thông tin cơ quan bố trí cạnh vùng xem hoặc xếp bên dưới trên mobile.
+S02 mở mô hình 3D toàn thân. P02 và S03 mở mô hình cơ quan. Header có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển nằm ngay dưới hoặc bên cạnh vùng xem. Mobile đưa bảng lớp, danh sách và một thẻ chi tiết xuống dưới vùng xem. Desktop đặt thẻ cạnh vùng xem. Khi xóa lựa chọn hoặc hủy biểu mẫu, trả focus về mục tương ứng trong danh sách nếu còn khả dụng. Khi bật bàn phím ảo, trang vẫn có thể cuộn tới các nút và văn bản.
 
 ```text
-S02 Atlas desktop và mobile
-[Atlas 3D / Sơ đồ SVG]
-[Mẫu Nam / Nữ] [Nút Lớp hiển thị trên mobile]
-[Bảng lớp trên desktop] [Mô hình toàn thân]
-[Điều khiển góc nhìn]
-[Tên bộ phận và nhóm]
-[Vị trí / Vai trò chính]
-
-S03 desktop
+S02 / S03 desktop
 [Điều hướng / Hệ cơ quan / Tên cơ quan]
 [Hệ, lớp, tìm cấu trúc] [Mô hình 3D]                [Một cấu trúc]
 [Danh sách cấu trúc]   [Điều khiển và góc nhìn]    [Vị trí, chức năng, nguồn]
                        [Trạng thái tải hoặc lỗi]
 
-S03 mobile
+S02 / S03 mobile
 [Tên hệ hoặc cơ quan]
 [Chọn hệ]
 [Vùng xem: tỷ lệ 4:3, giữ kích thước khi tải]
