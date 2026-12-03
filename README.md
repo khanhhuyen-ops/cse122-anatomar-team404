@@ -105,7 +105,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
 - Quản trị viên đăng nhập bằng `admin@anatomar.vn` / `AnatomAR123!` hoặc `admin@anatomar.test` / `AnatomAR-demo`; trang đăng nhập chuyển đến dashboard theo vai trò.
 - Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
-- Atlas công khai ở Trang chủ và tab Atlas của Sinh viên dùng chung mô hình Nam/Nữ, lớp hiển thị và camera theo từng mẫu trong cùng tab. Atlas và trình xem cơ quan tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
+- Atlas công khai ở Trang chủ và tab Atlas của Sinh viên dùng chung mô hình Nam/Nữ, lớp hiển thị và camera theo từng mẫu trong cùng tab. Atlas và trình xem cơ quan tải Three.js phiên bản ghim 0.180.0. Atlas tải mô hình toàn thân từ nguồn HTTPS, còn mô hình mặt cắt Tim được phục vụ cùng website. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
 - Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
 
 ### Khách và Quản trị viên
@@ -113,6 +113,10 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - Khách khám phá [hệ cơ quan](http://localhost:8000/pages/visitor-systems-overview.html), xem [mô hình mẫu](http://localhost:8000/pages/visitor-organ-preview.html) và gửi/tra cứu [đề xuất chủ đề](http://localhost:8000/pages/visitor-topic-suggestion.html).
 - Quản trị viên có thể mở [dashboard](http://localhost:8000/pages/admin-dashboard.html), quản lý tài khoản và danh mục, thư viện tài nguyên, hàng đợi duyệt, cùng cấu hình nội dung công khai. Các thao tác ghi dùng mock `anatomar.mock.v1` trong `localStorage`; tài khoản mẫu quản trị chỉ đọc.
 - Đề xuất của Khách nhận mã tra cứu. Trạng thái và phản hồi được đọc từ cùng dữ liệu mock sau khi Quản trị viên tiếp nhận hoặc từ chối.
+
+### Nguồn mô hình mặt cắt Tim
+
+- `assets/models/human-heart-cross-section-3d-model-glb-2k.glb` là bản GLB do AiZity phân phối từ mô hình của marxtrax. Metadata của tệp ghi bản phân phối đã căn giữa, đặt trên mặt phẳng, đổi tên và chuyển định dạng. AnatomAR dùng nguyên tệp và clip có sẵn. [Mô hình gốc trên Sketchfab](https://sketchfab.com/3d-models/human-heart-3d-model-5e442ad98b574fdf844432b246fcf323) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Điểm ghép với các màn hình khác
 
