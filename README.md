@@ -1,6 +1,6 @@
 # AnatomAR
 
-Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Bản mô phỏng gồm các trang dùng chung và các màn hình S01–S06, T01–T08 theo bảng kiểm kê.
+Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Quản trị viên. Nhóm hiện có hai thành viên. Bản mô phỏng gồm các trang dùng chung và màn hình P01–P03, S01–S06, T01–T08, A01–A06 theo bảng kiểm kê.
 
 - [Đề xuất dự án](docs/project-proposal.md)
 - [Thiết kế AnatomAR trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1)
@@ -38,7 +38,16 @@ AnatomAR/
 │   ├── settings.html
 │   ├── notifications.html
 │   ├── 403.html
-│   └── 404.html
+│   ├── 404.html
+│   ├── visitor-systems-overview.html
+│   ├── visitor-organ-preview.html
+│   ├── visitor-topic-suggestion.html
+│   ├── admin-dashboard.html
+│   ├── admin-user-management.html
+│   ├── admin-body-system-config.html
+│   ├── admin-model-library.html
+│   ├── admin-review-queue.html
+│   └── admin-system-settings.html
 ├── assets/
 │   ├── images/
 │   ├── icons/
@@ -49,10 +58,17 @@ AnatomAR/
 ├── css/
 │   ├── style.css
 │   └── responsive.css
+│   ├── role-pages.css
+│   └── visitor-pages.css
 ├── js/
 │   ├── main.js
 │   ├── api.js
 │   └── modules/
+│       ├── site-shell.js
+│       ├── role-entry.js
+│       ├── visitor-entry.js
+│       ├── admin-pages.js
+│       └── admin-data.js
 ├── db.json
 ├── third-part/
 └── .agents/
@@ -87,9 +103,16 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 | Quản trị viên | `admin@anatomar.vn` |
 
 - [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
+- Quản trị viên đăng nhập bằng `admin@anatomar.vn` / `AnatomAR123!` hoặc `admin@anatomar.test` / `AnatomAR-demo`; trang đăng nhập chuyển đến dashboard theo vai trò.
 - Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
 - Atlas và trình xem GLB tải Three.js phiên bản ghim 0.180.0 và mô hình qua HTTPS. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
 - Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
+
+### Khách và Quản trị viên
+
+- Khách khám phá [hệ cơ quan](http://localhost:8000/pages/visitor-systems-overview.html), xem [mô hình mẫu](http://localhost:8000/pages/visitor-organ-preview.html) và gửi/tra cứu [đề xuất chủ đề](http://localhost:8000/pages/visitor-topic-suggestion.html).
+- Quản trị viên có thể mở [dashboard](http://localhost:8000/pages/admin-dashboard.html), quản lý tài khoản và danh mục, thư viện tài nguyên, hàng đợi duyệt, cùng cấu hình nội dung công khai. Các thao tác ghi dùng mock `anatomar.mock.v1` trong `localStorage`; tài khoản mẫu quản trị chỉ đọc.
+- Đề xuất của Khách nhận mã tra cứu. Trạng thái và phản hồi được đọc từ cùng dữ liệu mock sau khi Quản trị viên tiếp nhận hoặc từ chối.
 
 ## Điểm ghép với các màn hình khác
 
