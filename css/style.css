@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600&display=swap');
+
 :root {
   color-scheme: light;
   --page: #f3f8fa;
@@ -18,10 +20,27 @@
   --success-bg: #e4f3eb;
   --success-ink: #175941;
   --selected: #d9f1e8;
+  --selected-hover: #c9eadd;
   --info-bg: #e5f0fb;
   --info-ink: #194d7b;
+  --warning-bg: #fff0d3;
+  --warning-ink: #714600;
+  --violet-bg: #f0eafb;
+  --violet-ink: #5a4791;
+  --atlas-stage: #101f2a;
+  --atlas-panel: #1a303d;
+  --atlas-ink: #f3f8fa;
+  --atlas-muted: #bed3da;
+  --atlas-border: #72909e;
+  --atlas-focus: #86dcf2;
+  --atlas-selection: #79e4c8;
+  --atlas-on-selection: #0c221e;
+  --atlas-control-hover: #263d4b;
+  --font-reading: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Literata", Georgia, serif;
   --radius-control: 8px;
   --radius-panel: 12px;
+  --radius-viewer: 16px;
   --shadow-overlay: 0 10px 28px rgba(16, 31, 42, 0.1);
 }
 
@@ -37,7 +56,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-reading);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -114,32 +133,14 @@ summary:focus-visible {
 }
 
 .brand-mark {
-  position: relative;
+  display: grid;
+  flex: none;
   width: 30px;
   height: 30px;
+  place-items: center;
   border-radius: 9px;
   background: var(--primary);
-}
-
-.brand-mark::before,
-.brand-mark::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 2px;
-  background: var(--on-primary);
-  content: "";
-  transform: translate(-50%, -50%);
-}
-
-.brand-mark::before {
-  width: 16px;
-  height: 4px;
-}
-
-.brand-mark::after {
-  width: 4px;
-  height: 16px;
+  color: var(--on-primary);
 }
 
 .header-link {
@@ -186,7 +187,7 @@ p {
 
 .auth-intro h1 {
   margin: 0;
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(1.75rem, 6vw, 2rem);
   font-weight: 600;
   line-height: 1.25;
@@ -418,7 +419,7 @@ p {
 
 .signed-in-card h2 {
   margin: 0;
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: 1.4rem;
 }
 
@@ -547,6 +548,8 @@ p {
   flex: 0 0 auto;
 }
 
+.site-nav .mobile-nav-cta { display: none; }
+
 .site-header--auth .site-header__inner {
   min-height: 76px;
 }
@@ -654,7 +657,7 @@ p {
 .page-heading h1,
 .page-hero h1 {
   margin: 0;
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 600;
   line-height: 1.2;
@@ -670,31 +673,28 @@ p {
 .home-hero {
   display: grid;
   width: min(100% - 3rem, 1280px);
-  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
-  align-items: center;
-  gap: clamp(2rem, 6vw, 5.5rem);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(1rem, 3.5vw, 3.5rem);
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6rem) 0;
+  padding: clamp(2rem, 4.4vw, 4.5rem) 0;
 }
 
 .home-hero__copy {
   max-width: 660px;
+  padding-top: clamp(1rem, 5vw, 4.5rem);
 }
 
 .home-hero h1 {
-  max-width: 14ch;
+  max-width: 18ch;
   margin: 0;
-  font-family: Literata, Georgia, serif;
-  font-size: clamp(2.5rem, 5.8vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.5vw, 3.5rem);
   font-weight: 600;
   line-height: 1.12;
 }
 
-.home-hero h1 span {
-  color: var(--primary);
-}
-
-.home-hero__copy > p:not(.eyebrow, .hero-note) {
+.home-hero__copy > p {
   max-width: 58ch;
   margin: 1rem 0 0;
   color: var(--ink-muted);
@@ -708,80 +708,7 @@ p {
   margin-top: 1.5rem;
 }
 
-.hero-note {
-  margin: 1.15rem 0 0;
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-}
-
-.atlas-preview {
-  overflow: hidden;
-  padding: 1.25rem;
-  border: 1px solid #395361;
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(121, 228, 200, 0.12), transparent 55%),
-    #101f2a;
-  color: #f3f8fa;
-}
-
-.atlas-preview__top,
-.atlas-preview__caption {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.atlas-preview__label {
-  color: #bed3da;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.atlas-placeholder {
-  display: grid;
-  min-height: 245px;
-  place-items: center;
-}
-
-.atlas-placeholder svg {
-  width: min(100%, 260px);
-  height: 230px;
-  fill: none;
-  stroke: #79e4c8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3;
-  opacity: 0.85;
-}
-
-.atlas-placeholder circle:last-child {
-  stroke-dasharray: 4 9;
-  opacity: 0.45;
-}
-
-.atlas-preview__caption {
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.atlas-preview__caption span {
-  color: #bed3da;
-  font-size: 0.875rem;
-}
-
-.atlas-preview__link {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 0.8rem;
-  border-top: 1px solid #395361;
-  color: #86dcf2;
-  font-weight: 600;
-}
+.home-hero .button-primary { gap: .9rem; }
 
 .status-pill {
   display: inline-flex;
@@ -793,11 +720,6 @@ p {
   color: var(--ink-muted);
   font-size: 0.75rem;
   font-weight: 700;
-}
-
-.status-pill--info {
-  background: #e5f0fb;
-  color: #194d7b;
 }
 
 .home-section {
@@ -821,7 +743,7 @@ p {
 .content-section h2,
 .about-note h2 {
   margin: 0;
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(1.6rem, 3.2vw, 2.25rem);
   font-weight: 600;
   line-height: 1.25;
@@ -839,18 +761,14 @@ p {
   gap: 1rem;
 }
 
-.system-card {
-  display: flex;
-  min-height: 220px;
-  flex-direction: column;
-  align-items: flex-start;
+.system-grid .system-card {
   padding: 1.15rem;
   border: 1px solid var(--divider);
   border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
-.system-card h3,
+.system-grid .system-card h3,
 .learning-grid h3,
 .about-card h3 {
   margin: 0.4rem 0 0;
@@ -858,7 +776,7 @@ p {
   line-height: 1.35;
 }
 
-.system-card p,
+.system-grid .system-card p,
 .learning-grid p,
 .about-card p {
   margin: 0.45rem 0 1rem;
@@ -866,36 +784,14 @@ p {
   font-size: 0.9rem;
 }
 
-.system-card .status-pill {
-  margin-top: auto;
-}
-
-.system-card__number,
-.about-card__index {
-  color: var(--primary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.system-card--circulatory {
-  background: #fdf7f7;
-}
-
-.system-card--respiratory {
-  background: #f5f9fd;
-}
-
-.system-card--nervous {
-  background: #f9f7fd;
-}
-
-.system-card--skeletal {
-  background: #f4faf7;
-}
-
-.system-card--digestive {
-  background: #fdfaf2;
-}
+.system-grid .system-card h3 { margin: 0; }
+.system-grid .system-card p { margin: .6rem 0 0; }
+.system-label { display: flex; align-items: center; gap: .65rem; padding: .7rem; border-radius: var(--radius-control); }
+.system-label.rose { background: var(--error-bg); color: var(--error-ink); }
+.system-label.blue { background: var(--info-bg); color: var(--info-ink); }
+.system-label.mint { background: var(--selected); color: var(--primary); }
+.system-label.violet { background: var(--violet-bg); color: var(--violet-ink); }
+.system-label.sand { background: var(--warning-bg); color: var(--warning-ink); }
 
 .learning-grid,
 .about-grid {
@@ -910,11 +806,6 @@ p {
   border: 1px solid var(--divider);
   border-radius: var(--radius-panel);
   background: var(--surface);
-}
-
-.learning-grid article > span {
-  color: var(--primary);
-  font-weight: 700;
 }
 
 .home-cta {
@@ -1177,7 +1068,7 @@ p {
 .status-code {
   margin: 0;
   color: var(--primary);
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(4rem, 14vw, 7rem);
   font-weight: 600;
   line-height: 1;
@@ -1185,7 +1076,7 @@ p {
 
 .status-card h1 {
   margin: 0;
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(1.7rem, 5vw, 2.3rem);
   font-weight: 600;
   line-height: 1.25;

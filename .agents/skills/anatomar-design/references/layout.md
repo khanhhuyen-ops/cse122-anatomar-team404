@@ -20,14 +20,14 @@ X01 mở bằng tiêu đề, mô tả ngắn, nút «Khám phá các hệ cơ qu
 ```text
 X01 desktop                   X01 mobile / X02–X04
 [Trang chủ | Khám phá | …]     [AnatomAR    Menu]
-[Học giải phẫu] [Bản vẽ]       [Tiêu đề / mô tả]
+[Học giải phẫu] [Atlas 3D]    [Tiêu đề / mô tả]
 [Khám phá các hệ cơ quan]      [Hành động / Form xác thực]
 [Các hệ cơ quan]               [Sơ đồ / Lối về đăng nhập]
 ```
 
 ## Atlas và mô hình
 
-Atlas S02 đặt bảng lớp bên trái mô hình trên desktop. Trên mobile, nút «Lớp hiển thị» mở hộp thoại có «Áp dụng» và «Đóng». Điều khiển góc nhìn và tổng quan bộ phận đã chọn nằm dưới mô hình. Các điều khiển xuống dòng và hai mục tổng quan xếp dọc trên mobile. Danh mục và thẻ học liệu nằm ở tab Sơ đồ SVG. P02 và S03 mở mô hình cơ quan, có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển và thông tin cơ quan bố trí cạnh vùng xem hoặc xếp bên dưới trên mobile.
+Atlas X01 và S02 đặt bảng lớp bên trái khi vùng xem rộng hơn 35 rem. Ở vùng hẹp, nút «Lớp hiển thị» mở hộp thoại có «Áp dụng» và «Đóng». Điều khiển góc nhìn nằm trong vùng xem tối. Thẻ «Thông tin cấu trúc» nằm bên dưới trên nền sáng. Các điều khiển xuống dòng và hai mục tổng quan xếp dọc trên mobile. Danh mục và thẻ học liệu của S02 nằm ở tab Sơ đồ SVG. P02 và S03 mở mô hình cơ quan, có tên hệ/cơ quan và hành động học liên quan. Thanh điều khiển và thông tin cơ quan bố trí cạnh vùng xem hoặc xếp bên dưới trên mobile.
 
 ```text
 S02 Atlas desktop và mobile

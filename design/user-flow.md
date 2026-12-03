@@ -8,7 +8,7 @@ Các mã màn hình trỏ đến [bảng kiểm kê](screen-list.md). Phạm vi 
 
 Nếu lọc không có kết quả, «Xóa bộ lọc» khôi phục danh sách công khai. Nếu mẫu đang lưu trữ hoặc đã bị gỡ, trở về P01 qua X09. Nút quay về giữ bộ lọc còn hợp lệ.
 
-Tại X01, khách có thể khám phá mô hình 3D toàn thân ngay trên trang chủ. Mỗi lớp giải phẫu có điều khiển riêng để quan sát một lớp hoặc chồng nhiều lớp.
+Tại X01, khách dùng cùng trình xem toàn thân với tab Atlas S02. Khách chọn mẫu Nam/Nữ, bật một hoặc nhiều lớp và đọc vị trí, vai trò chính của bộ phận đang chọn. Trình xem hẹp mở lớp qua hộp thoại «Lớp hiển thị». Khi tải lỗi, «Thử tải lại» giữ lựa chọn mẫu và lớp. Nút «Khám phá các hệ cơ quan» dẫn tới thẻ tổng quan ngay trên trang chủ.
 
 Người học kéo để xoay tự do quanh cơ thể. Trên desktop, rê trên hình học hợp lệ để đọc tên, click để xem chi tiết và cuộn khi đang điều khiển để thu phóng. Trên mobile, chạm ngắn để chọn, kéo một ngón để xoay và chụm hai ngón để thu phóng. Các cử chỉ giữ lựa chọn đang đọc.
 

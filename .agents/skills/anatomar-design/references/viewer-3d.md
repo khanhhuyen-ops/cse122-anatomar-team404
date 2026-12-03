@@ -2,19 +2,14 @@
 
 X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ quan với điều khiển HTML và diễn giải bằng văn bản. Mỗi trình xem có một lựa chọn. Khi cần đọc mà chưa có 3D, dùng danh sách cấu trúc và chi tiết dạng văn bản. T06/A04 dùng cùng trình xem ở chế độ xem trước. T05 tiếp tục dùng SVG cho học liệu riêng. [Màn hình](../../../../design/screen-list.md).
 
-## Atlas toàn thân S02
+## Atlas toàn thân X01 và S02
 
 - Atlas dùng hai GLB Open Anatomy 3D và danh mục đã dịch tên tiếng Việt, ghi nguồn và giấy phép CC BY 4.0. Tên node khớp khóa bộ phận của nguồn. Khớp dùng tọa độ trong danh mục cho từng mẫu. [Nguồn Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b) · [Danh mục của trình xem](../../../../assets/data/open-anatomy-catalog.json).
 - Bật/tắt riêng từng lớp Da, Cơ vân và gân, Xương và sụn, Khớp, Nội tạng, Mạch máu và Cấu trúc thần kinh. Mặc định hiện Xương và sụn cùng Nội tạng. Đổi mẫu Nam/Nữ giữ các lớp đang hiện. Bật/tắt lớp giữ góc nhìn.
 - Xoay, dịch và thu phóng. Rê hiển thị tên bộ phận đang hiện. Click hoặc chạm ngắn làm nổi bộ phận và hiện tên, nhóm, vị trí, vai trò chính cùng nguồn tổng quan dưới vùng xem. «Bỏ chọn» xóa lựa chọn và ẩn tổng quan. Dùng phím mũi tên để dịch vùng xem và Enter để chọn ở tâm khi canvas có focus.
-- Luồng tìm cơ quan, xem bài và đề xuất học liệu đi qua tab Sơ đồ SVG. Lỗi tải mô hình giữ đường chuyển tab.
-
-## Lớp giải phẫu toàn thân X01
-
-- Bảng lớp điều khiển Hệ xương khớp, Hệ cơ, Nội tạng, Động mạch, Tĩnh mạch, Hệ thần kinh và Da. Mỗi lớp có ô chọn riêng. Mặc định hiện Hệ xương khớp và Nội tạng.
-- Màn rộng đặt bảng lớp bên cạnh mô hình. Màn hẹp đặt bảng lớp dưới vùng xem. Bật hoặc tắt lớp giữ góc nhìn hiện tại. «Đặt lại góc nhìn» trả camera về mặt trước và giữ các lớp đang hiện.
-- Kéo ngang trong vùng xem để quay đủ vòng 360° theo cả hai chiều. Kéo dọc để nghiêng góc nhìn, giới hạn gần hai cực để giữ hướng lên của cơ thể. Góc nhìn dừng tại vị trí người học thả tay. Ba nút «Thu nhỏ», «Phóng to» và «Đặt lại góc nhìn» đặt dưới mô hình. Cách kéo trực tiếp và nhóm nút riêng tham chiếu trình xem mô hình của Giaiphau3D. [Mẫu phổi trái](https://app.giaiphau3d.com/respiratory-system/left-lung).
-- Các hình minh họa trong Figma được kết xuất lại từ bản GLB giản lược của Human Anatomy 3D, dựa trên Z-Anatomy và BodyParts3D. Bản kết xuất của lớp Nội tạng bỏ mẫu thận có giấy phép khác. [Nguồn và giấy phép mô hình](https://github.com/SeemaBansal1/3d-human-body-anatomy#credits-and-licences).
+- Trình xem rộng đặt bảng lớp bên trái. Trình xem hẹp mở hộp thoại, lưu thay đổi khi bấm «Áp dụng». X01 và S02 khôi phục mẫu, lớp và camera của từng mẫu trong cùng tab trình duyệt.
+- «Di chuyển» đổi thao tác kéo một ngón hoặc chuột trái giữa dịch và xoay. «Đặt lại» trả camera về mặt trước và giữ các lớp đang hiện. Điều khiển camera dùng chung với mô hình cơ quan S03 và xem trước T06.
+- X01 công khai và dẫn tới thẻ hệ cơ quan trên trang. Luồng tìm cơ quan, xem bài và đề xuất học liệu của S02 đi qua tab Sơ đồ SVG. Lỗi tải mô hình giữ lối đi tương ứng và cho thử lại.
 
 ## Cấu tạo và chọn cấu trúc
 

@@ -92,9 +92,10 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     size();
     observer = new ResizeObserver(size);
     observer.observe(host);
-    mutations = new MutationObserver(() => { if (!stage.isConnected) dispose(); });
-    mutations.observe(document.querySelector('#role-main'), { childList: true });
-    mutations.observe(document.body, { childList: true });
+    mutations = new MutationObserver(() => { if (!host.isConnected) dispose(); });
+    const layout = stage.closest('main') || document.body;
+    mutations.observe(layout, { childList: true, subtree: true });
+    if (layout !== document.body) mutations.observe(document.body, { childList: true });
     renderer.domElement.addEventListener('webglcontextlost', (event) => {
       if (!host.isConnected) return;
       event.preventDefault();
@@ -126,12 +127,24 @@ async function viewport(stage, url, configure, prepare = () => {}) {
 }
 
 function cameraActions(container, viewer, extra = '') {
-  container.innerHTML = button('Xoay góc', 'data-orbit') + button('Thu nhỏ', 'data-out') +
-    button('Phóng to', 'data-in') + button('Đặt lại', 'data-reset') + extra;
+  container.innerHTML = `
+    <button type="button" data-orbit aria-label="Xoay góc"><span class="camera-full">Xoay góc</span><span class="camera-short" aria-hidden="true">Xoay</span></button>
+    ${button('Di chuyển', 'data-pan aria-pressed="false"')}
+    <button type="button" data-out aria-label="Thu nhỏ"><span class="camera-full">Thu nhỏ</span><span class="camera-short" aria-hidden="true">−</span></button>
+    <button type="button" data-in aria-label="Phóng to"><span class="camera-full">Phóng to</span><span class="camera-short" aria-hidden="true">+</span></button>
+    ${button('Đặt lại', 'data-reset')}${extra}`;
   container.querySelector('[data-orbit]').onclick = () => {
     const { T, camera, controls } = viewer;
     camera.position.sub(controls.target).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 5).add(controls.target);
     controls.update();
+  };
+  const pan = container.querySelector('[data-pan]');
+  pan.onclick = () => {
+    const { T, controls } = viewer;
+    const active = pan.getAttribute('aria-pressed') !== 'true';
+    controls.mouseButtons.LEFT = active ? T.MOUSE.PAN : T.MOUSE.ROTATE;
+    controls.touches.ONE = active ? T.TOUCH.PAN : T.TOUCH.ROTATE;
+    pan.setAttribute('aria-pressed', String(active));
   };
   for (const [attribute, scale] of [['in', .8], ['out', 1.25]]) {
     container.querySelector('[data-' + attribute + ']').onclick = () => {
@@ -197,7 +210,56 @@ function placeTooltip(tooltip, part, x, y, rect) {
   tooltip.style.top = Math.max(4, y - height - 10) + 'px';
 }
 
-export function mountAtlas(root) {
+export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.') {
+  root.innerHTML = `
+    <section class="viewer atlas-viewer" aria-label="Mô hình 3D toàn thân">
+      <div class="viewer-heading">
+        <h2 class="atlas-title">Cơ thể 3D</h2>
+        <div class="viewer-model" role="group" aria-label="Mẫu cơ thể">
+          ${button('Nam', 'data-model="male"')}
+          ${button('Nữ', 'data-model="female"')}
+        </div>
+        ${button('Lớp hiển thị', 'data-atlas-open-layers aria-haspopup="dialog" disabled')}
+      </div>
+      <div class="atlas-scene">
+        <fieldset class="atlas-layer-panel" data-atlas-layers aria-label="Lớp hiển thị" disabled>
+          <h3>Lớp hiển thị</h3>
+        </fieldset>
+        <div class="viewer-stage" data-atlas-stage></div>
+      </div>
+      <div class="viewer-controls" data-atlas-controls></div>
+    </section>
+    <section class="atlas-details" aria-label="Thông tin cấu trúc">
+      <h3>Thông tin cấu trúc</h3>
+      <div class="atlas-selection">
+        <p data-atlas-selection role="status">Chọn một bộ phận trên mô hình.</p>
+        ${button('Bỏ chọn', 'data-atlas-clear hidden')}
+      </div>
+      <div class="atlas-overview" data-atlas-overview hidden>
+        <div class="atlas-hidden-layer" data-atlas-hidden-layer hidden>
+          <p>Cấu trúc nằm trong lớp đang ẩn.</p>
+          ${button('Hiện lớp', 'data-atlas-show-layer')}
+        </div>
+        <dl aria-label="Tổng quan bộ phận">
+          <div><dt>Vị trí</dt><dd data-atlas-position></dd></div>
+          <div><dt>Vai trò chính</dt><dd data-atlas-role></dd></div>
+        </dl>
+        <a data-atlas-overview-source target="_blank" rel="noopener noreferrer" hidden>Nguồn tổng quan ↗</a>
+      </div>
+    </section>
+    <p class="atlas-hint">Kéo để xoay. Chụm hoặc giữ Ctrl/⌘ khi cuộn để thu phóng.</p>
+    <p class="media-credit" data-atlas-credit hidden></p>
+    <dialog class="atlas-layer-dialog" data-atlas-layer-dialog aria-label="Lớp hiển thị">
+      <form>
+        <h2>Lớp hiển thị</h2>
+        <p>Chọn lớp muốn hiển thị trên mô hình.</p>
+        <div data-atlas-layer-options></div>
+        <div class="atlas-dialog-actions">
+          <button class="primary" type="submit">Áp dụng</button>
+          ${button('Đóng', 'data-atlas-close-layers')}
+        </div>
+      </form>
+    </dialog>`;
   const stage = root.querySelector('[data-atlas-stage]');
   const actions = root.querySelector('[data-atlas-controls]');
   const layerPanel = root.querySelector('[data-atlas-layers]');
@@ -213,10 +275,15 @@ export function mountAtlas(root) {
   const hiddenLayer = overview.querySelector('[data-atlas-hidden-layer]');
   const showLayer = hiddenLayer.querySelector('[data-atlas-show-layer]');
   const settings = atlasSettings();
-  const store = () => sessionStorage.setItem('anatomar.atlas.v1', JSON.stringify(settings));
-  const attribution = document.createElement('p');
-  attribution.className = 'media-credit';
-  stage.closest('.viewer').after(attribution);
+  const store = () => {
+    try {
+      sessionStorage.setItem('anatomar.atlas.v1', JSON.stringify(settings));
+    } catch {
+      // The viewer remains usable when the browser disables session storage.
+    }
+  };
+  const attribution = root.querySelector('[data-atlas-credit]');
+  const highlightColor = getComputedStyle(root).getPropertyValue('--atlas-selection').trim();
   const layerChecks = Object.entries(atlasLayers).map(([key, label]) =>
     '<label class="check"><input type="checkbox" name="layer" value="' + key + '"> ' +
     esc(label) + '</label>').join('');
@@ -245,7 +312,7 @@ export function mountAtlas(root) {
       if (!mesh.visible) continue;
       const active = part.key === highlight?.key;
       const isTransparent = part.system === 'skin' && settings.layers.length > 1;
-      mesh.material.color.set(active ? '#79e4c8' : color);
+      mesh.material.color.set(active ? highlightColor : color);
       if (mesh.material.transparent !== isTransparent) {
         mesh.material.transparent = isTransparent;
         mesh.material.needsUpdate = true;
@@ -329,6 +396,7 @@ export function mountAtlas(root) {
       if (request !== requested || !stage.isConnected) return;
       attribution.innerHTML = esc(atlasCredit) + ' · ' +
         '<a href="' + esc(catalog.attribution) + '" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép CC BY 4.0</a>';
+      attribution.hidden = false;
       const bodyParts = catalog.structures.filter((part) => !part.sex || part.sex === sex).map((part) => {
         const side = part.key.match(/_([lr])$/)?.[1];
         const info = catalog.overviews?.[part.key.replace(/_[lr]$/, '')];
@@ -476,7 +544,7 @@ export function mountAtlas(root) {
     } catch {
       if (request !== requested || !stage.isConnected) return;
       selection.textContent = 'Mô hình chưa sẵn sàng.';
-      status.textContent = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.';
+      status.textContent = errorMessage;
       actions.innerHTML = button('Thử tải lại', 'data-retry-atlas', 'selected');
       actions.querySelector('[data-retry-atlas]').onclick = () => load(sex);
     }
