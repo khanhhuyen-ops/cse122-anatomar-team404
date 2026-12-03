@@ -30,8 +30,8 @@ Bản web hiện có X01–X10, S01–S06 và T01–T08. Các màn hình P01–P
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| P01 | Xem tổng quan giải phẫu và học liệu đề xuất | Hệ cơ quan tổng quan · `visitor-systems-overview.html` | R · Hệ công khai, lọc/tìm rỗng có xóa bộ lọc | F01, F03, F12 | SV1 |
-| P02 | Khám phá mẫu công khai, ví dụ tim và xương | Mô hình mẫu · `visitor-organ-preview.html` | R · Sẵn sàng, thiếu hoạt ảnh, tải GLB lỗi, chi tiết dạng văn bản | F01, F02, F12 | SV1 |
+| P01 | Xem các hệ và số mô hình 3D công khai của từng hệ | Hệ cơ quan tổng quan · `visitor-systems-overview.html` | R · Hệ công khai, lọc/tìm rỗng có xóa bộ lọc | F01, F03, F12 | SV1 |
+| P02 | Khám phá các mẫu công khai của hệ đang xem | Mô hình mẫu · `visitor-organ-preview.html` | R · Sẵn sàng, thiếu hoạt ảnh, tải GLB lỗi, chi tiết dạng văn bản | F01, F02, F12 | SV1 |
 | P03 | Đề nghị bổ sung cơ quan hoặc hệ, tra cứu phản hồi | Đề xuất chủ đề · `visitor-topic-suggestion.html` | C/R · Đang chờ, đã chấp nhận, bị từ chối, mã không hợp lệ | F03, F13 | SV1 |
 
 ## Sinh viên

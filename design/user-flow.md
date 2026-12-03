@@ -4,7 +4,7 @@ Các mã màn hình trỏ đến [bảng kiểm kê](screen-list.md). Phạm vi 
 
 ## F01 · Khám phá khóa học và học liệu mẫu
 
-**Khách · X01 → P01 → P02.** Từ trang chủ chọn «Khám phá các hệ cơ quan». Xem tổng quan, lọc theo tên hoặc hệ rồi chọn mô hình công khai, ví dụ tim hoặc xương. P02 hiển thị tên, phần học mẫu, nguồn và điều khiển mô hình. Từ đây có thể mở mô hình mẫu khác, trở lại danh sách hoặc đăng ký bằng X03 để học sâu hơn.
+**Khách · X01 → P01 → P02.** Từ trang chủ chọn «Khám phá các hệ cơ quan». P01 cho lọc theo tên hoặc hệ và hiển thị số mẫu có mô hình 3D công khai trong từng hệ, ví dụ «01 mô hình» cho Hệ tuần hoàn khi chỉ có Tim. Mẫu dạng văn bản hoặc ảnh vẫn mở được từ nút «Xem mẫu». P02 hiển thị tên, phần học mẫu, nguồn và điều khiển mô hình nếu có. «Mẫu công khai» chỉ liệt kê mẫu của hệ đang xem. Quay về P01 để chọn hệ khác hoặc đăng ký tại X03 để học sâu hơn.
 
 Nếu lọc không có kết quả, «Xóa bộ lọc» khôi phục danh sách công khai. Nếu mẫu đang lưu trữ hoặc đã bị gỡ, trở về P01 qua X09. Nút quay về giữ bộ lọc còn hợp lệ.
 
