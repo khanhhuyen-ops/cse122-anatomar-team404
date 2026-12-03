@@ -89,6 +89,27 @@ function mergeRecords(base, saved) {
   return Array.from(records.values());
 }
 
+function readRoleDatabase(seed) {
+  const saved = readStoredObject(ROLE_DATABASE_KEY);
+  // Older mock snapshots include copies of both the library model and its seeded lesson link.
+  const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
+  const cachedModel = saved.organModels?.find((entry) => entry.id === "asset.heart-model");
+  const cachedLink = saved.contentVersions?.find((entry) => entry.id === "lesson.heart.v1")
+    ?.resources?.find((entry) => entry.id === "asset.heart-model.link");
+  const model = seed.organModels.find((entry) => entry.id === "asset.heart-model");
+  if (!model) return saved;
+
+  const { title, sourceUrl, author, license, altText, meshName } = model;
+  const metadata = { title, sourceUrl, author, license, altText, meshName };
+  if (cachedModel?.path === previousUrl && cachedModel.meshName === "heart") {
+    Object.assign(cachedModel, metadata, { path: model.path, organId: model.organId });
+  }
+  if (cachedLink?.url === previousUrl && cachedLink.meshName === "heart") {
+    Object.assign(cachedLink, metadata, { url: `../${model.path}` });
+  }
+  return saved;
+}
+
 export async function getUsers() {
   return mergeRecords((await getDatabase()).users, readStoredUsers());
 }
@@ -145,7 +166,7 @@ export async function updateManagedUser(userId, { name, role, isActive }) {
 
 function publicDatabase() {
   return getDatabase().then((seed) => {
-    const saved = readStoredObject(ROLE_DATABASE_KEY);
+    const saved = readRoleDatabase(seed);
     return {
       ...seed,
       ...saved,
@@ -459,7 +480,7 @@ export async function getSession(role) {
 // Read the latest browser data after the seed loads. Callbacks commit only on success.
 export async function withRole(role, operation, write = false) {
   const seed = await getDatabase();
-  const saved = readStoredObject(ROLE_DATABASE_KEY);
+  const saved = readRoleDatabase(seed);
   const users = mergeRecords(seed.users, readStoredUsers());
   const user = authenticate(users, role);
   const db = {

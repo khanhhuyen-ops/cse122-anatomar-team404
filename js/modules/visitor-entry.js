@@ -41,7 +41,8 @@ function previewMedia(organ, catalog) {
   const resourceAssets = resources.map((resource) => catalog.assets.find((entry) =>
     entry.id === resource.assetId)).filter(Boolean);
   const meshName = organ.id.split(".").at(-1);
-  const featuredAssets = catalog.featuredAssets.filter((entry) => entry.meshName === meshName);
+  const featuredAssets = catalog.featuredAssets.filter((entry) =>
+    entry.organId ? entry.organId === organ.id : entry.meshName === meshName);
   const isModel = (entry) => entry.kind === "model" && entry.path?.trim();
   const model = resourceAssets.find(isModel) || featuredAssets.find(isModel);
   const asset = model || resourceAssets.find((entry) => entry.kind !== "model") ||

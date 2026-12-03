@@ -149,3 +149,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. `db.json` được đọc lại bằng `ConvertFrom-Json`; `git diff --check` không báo lỗi. Mở ứng dụng qua máy chủ HTTP PowerShell và thử trực tiếp trên trình duyệt: P01 lọc không kết quả/xóa lọc; P02 xem Tim, Sọ và trạng thái xem thử dạng văn bản khi chưa có tài nguyên phù hợp; P03 gửi đề xuất, nhận mã, tra cứu trạng thái chờ rồi tiếp nhận ở A05. Mở đủ sáu tuyến Admin, kiểm điều hướng/quyền và không có lỗi JavaScript; thử lọc tài khoản quản trị chỉ đọc, chặn email trùng, chặn lưu trữ hệ/tài nguyên còn tham chiếu, mở form thêm hệ, xem bốn tài nguyên mẫu và lưu cấu hình công khai. Thử reflow P02 ở viewport 320 px. Repository không có build/test runner; Node.js/Python không chạy được trong môi trường này nên xác minh cú pháp và hành vi bằng trình duyệt.
 - **Điều học được**. Cấu hình công khai phải là nguồn quyết định danh mục Khách nhìn thấy; thứ tự cần được giữ khi lưu và đọc lại. Tài khoản, hệ và tài nguyên đang được nội dung khác tham chiếu cần có thông báo chặn lưu trữ thay vì xóa dữ liệu.
 - **Còn chờ nhóm**. Thử lại các luồng với dữ liệu trình duyệt sạch; kiểm tra responsive/bàn phím trên thiết bị thật; xác nhận yêu cầu giấy phép và nội dung mẫu Sọ; thay lưu trữ client-side bằng API có xác thực/phân quyền phía máy chủ trước khi dùng dữ liệu thật.
+
+## 2026-12-03 · Sơ đồ toàn thân SVG và điều khiển từng hệ
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Chuyển sơ đồ SVG sang `assets/organ-svg/body_atlas.svg` và cho phép ẩn hoặc hiện từng hệ cơ quan.
+- **Phần AI sinh**. Tích hợp sơ đồ tại tab Sơ đồ SVG của Sinh viên. Thêm ô chọn cho 10 hệ trong tệp và lưu lựa chọn trong tab trình duyệt. Nối hình có mục tương ứng với danh mục và thẻ chi tiết. Giữ sơ đồ học liệu theo hệ trong mục mở rộng và giữ lối chọn từ danh mục khi tải SVG lỗi.
+- **Phần nhóm tự sửa**. Nhóm cung cấp tệp SVG. Chưa có chỉnh sửa thủ công được ghi nhận sau lượt này.
+- **Cách kiểm chứng**. Dùng Edge bật và tắt cả 10 lớp, tắt hết, mở Tim và Phổi trái bằng bàn phím, mở sơ đồ học liệu Tim, kiểm tra lựa chọn sau khi tải lại và chặn tải SVG để thử danh mục. Rà bố cục desktop, 320 px và 390 px. Mô phỏng chạm để đổi lớp và chọn Tim. Chạy `node --check` và `git diff --check`.
+- **Điều học được**. ID nhóm SVG `cardiovascular` tương ứng với hệ `circulatory` trong danh mục. Các hình trái và phải có thể cùng dẫn đến một mục khi dữ liệu mô tả cấu trúc chung.
