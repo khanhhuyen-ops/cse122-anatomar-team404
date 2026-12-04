@@ -114,10 +114,12 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - Quản trị viên có thể mở [dashboard](http://localhost:8000/pages/admin-dashboard.html), quản lý tài khoản và danh mục, thư viện tài nguyên, hàng đợi duyệt, cùng cấu hình nội dung công khai. Các thao tác ghi dùng mock `anatomar.mock.v1` trong `localStorage`; tài khoản mẫu quản trị chỉ đọc.
 - Đề xuất của Khách nhận mã tra cứu. Trạng thái và phản hồi được đọc từ cùng dữ liệu mock sau khi Quản trị viên tiếp nhận hoặc từ chối.
 
-### Nguồn mô hình mặt cắt Tim
+### Mô hình cơ quan
 
 - `assets/models/heart/heart_full_animated.glb` là bản GLB do AiZity phân phối từ mô hình của marxtrax. Metadata của tệp ghi bản phân phối đã căn giữa, đặt trên mặt phẳng, đổi tên và chuyển định dạng. AnatomAR phát clip gốc ở mức phân tách 0%. [Mô hình gốc trên Sketchfab](https://sketchfab.com/3d-models/human-heart-3d-model-5e442ad98b574fdf844432b246fcf323) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Thư mục `assets/models/heart/` còn có 13 GLB bộ phận tĩnh do người dùng cung cấp, dùng để quan sát mạch máu, buồng và van tim khi phân tách. Các tệp bộ phận chưa ghi tác giả hay giấy phép trong metadata. Nhóm cần xác nhận thông tin của bản tách trước khi phát hành.
+- Não, Phổi, Thận, Dạ dày và Tụy có trong [mô hình mẫu](http://localhost:8000/pages/visitor-systems-overview.html). Tệp gốc của các mẫu này do Grab3D phát hành theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Não](https://grab3d.com/models/anatomy/human-brain/) · [Phổi](https://grab3d.com/models/anatomy/human-lungs/) · [Thận](https://grab3d.com/models/anatomy/human-kidney/) · [Dạ dày](https://grab3d.com/models/anatomy/human-stomach/) · [Tụy](https://grab3d.com/models/anatomy/pancreas/).
+- Các bản Não, Phổi, Thận và Dạ dày dùng hoạt ảnh minh họa có sẵn cùng 35 GLB bộ phận. Metadata mô tả các phần rời là vùng cắt gần đúng. Tụy dùng GLB nguyên vẹn. Mẫu công khai có đường vào riêng với phạm vi của bài học.
 
 ## Điểm ghép với các màn hình khác
 

@@ -1,6 +1,7 @@
 
-import { button, esc, feedback } from './role-ui.js';
-import { isInteractiveHeart, mountHeartControls } from './heart-viewer.js';
+import { button, esc } from './role-ui.js';
+import { getOrganParts } from './organ-parts-data.js';
+import { mountOrganParts } from './organ-parts-viewer.js';
 
 const base = 'https://esm.sh/three@0.180.0';
 const source = 'https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/';
@@ -579,7 +580,7 @@ export async function mountOrganModel(root, entry) {
   const controls = root.querySelector('[data-organ-controls]');
   stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
   try {
-    const interactiveHeart = isInteractiveHeart(entry.url);
+    const modelParts = entry.meshName ? undefined : getOrganParts(entry.url);
     const viewer = await viewport(stage, entry.url, (T, gltf, fit) => {
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
@@ -603,9 +604,9 @@ export async function mountOrganModel(root, entry) {
     if (!viewer) return;
     stage.querySelector('p').remove();
     const clips = viewer.gltf.animations;
-    cameraActions(controls, viewer, !interactiveHeart && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
-    if (interactiveHeart) {
-      mountHeartControls(viewer, stage, controls, placeTooltip);
+    cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
+    if (modelParts) {
+      mountOrganParts(viewer, stage, controls, modelParts, placeTooltip);
       return;
     }
     if (clips.length) {
@@ -621,7 +622,8 @@ export async function mountOrganModel(root, entry) {
       };
     }
   } catch {
-    stage.innerHTML = '<p role="status">Không tải được mô hình 3D. Bạn vẫn có thể đọc lý thuyết.</p>';
-    feedback('Có thể thử tải lại mô hình hoặc quay về lý thuyết.', true);
+    stage.innerHTML = '<div><p role="status">Không tải được mô hình 3D. Bạn vẫn có thể đọc lý thuyết.</p>' +
+      button('Thử tải lại', 'data-retry-organ') + '</div>';
+    stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry);
   }
 }

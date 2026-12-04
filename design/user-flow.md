@@ -23,7 +23,7 @@ Tab Sơ đồ SVG dùng sơ đồ toàn thân và danh mục hệ, cơ quan củ
 
 Ở P02/S03, người dùng chọn một cấu trúc từ danh sách hoặc hình học đã ánh xạ. Sau xoay, dịch, zoom, reset hoặc thay lớp, hover tính theo hình đang thấy. Khi phát hoạt ảnh, hover được kiểm tra theo pose hiện tại ngay cả khi con trỏ đứng yên. Khi lớp chứa ID đang chọn bị ẩn, thẻ chi tiết giữ ID và cho «Hiện lớp». Khi WebGL hoặc GLB lỗi, danh sách và chi tiết bằng văn bản giữ bộ phận đang học. [Điều khiển và trạng thái 3D](../.agents/skills/anatomar-design/references/viewer-3d.md).
 
-Mô hình Tim ở 0% hiển thị tim nguyên vẹn và tự phát clip đập nếu người xem cho phép chuyển động. Kéo «Mức phân tách» hoặc chọn trong «Bộ phận của tim» để mở chế độ phân tách. Rê chuột hiện tên và viền xanh nhạt. Bấm, chạm hoặc chọn từ danh sách giữ viền ở bộ phận đó và hiện tổng quan vị trí, vai trò chính. Đưa thanh về 0% để xem lại tim nguyên vẹn. Khi tải bộ phận lỗi, trình xem trở về 0% và cho thử lại qua thanh điều chỉnh.
+Tim, Não, Phổi, Thận và Dạ dày hiển thị mô hình nguyên vẹn ở 0% và tự phát clip nếu người xem cho phép chuyển động. Kéo «Mức phân tách» hoặc chọn từ danh sách để xem các phần rời. Rê chuột hiện tên và viền xanh nhạt. Bấm, chạm hoặc chọn từ danh sách giữ lựa chọn và hiện vị trí, vai trò chính. Đưa thanh về 0% để xem lại mô hình nguyên vẹn. Khi tải bộ phận lỗi, trình xem trở về 0% và cho thử lại qua thanh điều chỉnh. Tụy dùng chế độ xem nguyên vẹn với các điều khiển camera.
 
 ## F03 · Gửi và tra cứu đề xuất chủ đề
 

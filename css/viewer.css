@@ -67,11 +67,11 @@
 .viewer-canvas canvas { display: block; width: 100%; height: 100%; }
 .compact-viewer :is(.viewer-canvas, .viewer-stage) { min-height: 15rem; height: 17rem; }
 
-.compact-viewer.heart-viewer :is(.viewer-canvas, .viewer-stage) { height: clamp(18rem, 33vw, 25rem); }
-.heart-viewer .viewer-canvas { overflow: hidden; }
-.heart-viewer canvas { cursor: grab; }
-.heart-viewer canvas:active { cursor: grabbing; }
-.heart-controls {
+.compact-viewer.organ-parts-viewer :is(.viewer-canvas, .viewer-stage) { height: clamp(18rem, 33vw, 25rem); }
+.organ-parts-viewer .viewer-canvas { overflow: hidden; }
+.organ-parts-viewer canvas { cursor: grab; }
+.organ-parts-viewer canvas:active { cursor: grabbing; }
+.organ-parts-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   align-items: start;
@@ -82,9 +82,9 @@
   border: 1px solid var(--atlas-border);
   border-radius: var(--radius-panel);
 }
-.heart-spread > span { display: flex; justify-content: space-between; gap: .4rem; }
-.heart-spread [data-heart-percent] { color: var(--atlas-muted); font-variant-numeric: tabular-nums; }
-.role-pages .heart-spread input[type=range] {
+.organ-spread > span { display: flex; justify-content: space-between; gap: .4rem; }
+.organ-spread [data-organ-part-percent] { color: var(--atlas-muted); font-variant-numeric: tabular-nums; }
+.role-pages .organ-spread input[type=range] {
   width: 100%;
   min-height: 44px;
   margin: 0;
@@ -94,15 +94,15 @@
   accent-color: var(--atlas-selection);
   cursor: ew-resize;
 }
-.role-pages .heart-parts select {
+.role-pages .organ-part-select select {
   width: 100%;
   background: var(--atlas-stage);
   border-color: var(--atlas-border);
   color: var(--atlas-ink);
   color-scheme: dark;
 }
-.heart-status { grid-column: 1 / -1; margin: 0; color: var(--atlas-muted); font-size: .875rem; }
-.heart-overview h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.organ-parts-status { grid-column: 1 / -1; margin: 0; color: var(--atlas-muted); font-size: .875rem; }
+.organ-part-overview h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
 
 .atlas { container-type: inline-size; min-width: 0; }
 .atlas .atlas-title { margin: 0 auto 0 0; font: 700 .95rem/1.4 var(--font-reading); }
@@ -176,7 +176,7 @@
   border-radius: 50%;
   pointer-events: none;
 }
-:is(.atlas-viewer, .heart-viewer) canvas:focus-visible ~ .atlas-reticle { display: block; }
+:is(.atlas-viewer, .organ-parts-viewer) canvas:focus-visible ~ .atlas-reticle { display: block; }
 
 .atlas-details {
   margin-top: .75rem;

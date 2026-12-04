@@ -178,3 +178,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Mở trình xem Tim của Khách và Sinh viên trong Edge. So khung hình để kiểm tim đập khi thanh ở 0% và đứng yên khi giảm chuyển động. Kiểm đủ 13 thẻ và nguồn, chọn bằng danh sách, chuột và chạm mô phỏng. Đối chiếu màu viền trên ảnh chụp và rà bố cục ở 320 px. Chạy kiểm tra cú pháp và `git diff --check`.
 - **Điều học được**. Viền của phần đang rê và phần đang chọn có thể hiện đồng thời. Lựa chọn trong danh sách chỉ đổi một phần được chọn và một thẻ tổng quan.
 - **Còn chờ nhóm**. Thử trên thiết bị cảm ứng thật và rà nội dung tiếng Việt trước khi dùng trong bài học.
+
+## 2026-12-04 · Tương tác cho các mô hình cơ quan còn lại
+
+- **Công cụ**. Codex, PowerShell, Python, Node.js, Playwright, Microsoft Edge, Grab3D và OpenStax.
+- **Prompt chính**. Làm nốt trên các mô hình còn lại trong `assets/models`.
+- **Phần AI sinh**. Dùng chung trình xem phân tách cho Tim, Não, Phổi, Thận và Dạ dày. Nối 35 GLB phần rời mới với thao tác rê, bấm, chạm hoặc chọn từ danh sách và thẻ giải thích tiếng Việt. Tự phát clip có sẵn ở 0% theo cài đặt chuyển động. Đăng ký năm mô hình mẫu, gồm mô hình Tụy tĩnh. Gắn Não vào bài theo lớp, Phổi và Dạ dày vào bản xem trước của bài nháp. Thêm nút thử tải lại và cập nhật dữ liệu mô phỏng cũ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp các GLB trong thư mục mô hình. Chưa ghi nhận chỉnh sửa thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. Đọc node, mesh, clip và metadata GLB. Đối chiếu nguồn Grab3D và điều kiện CC0 1.0. Chạy Edge với tệp thật. Xác nhận hoạt ảnh ở 0%, rê nhận đủ 35 vùng mới và 13 phần Tim, chọn trực tiếp và bằng danh sách, đặt lại camera, xóa lựa chọn khi về 0%, xem và xoay Tụy. Kiểm tra dữ liệu trình duyệt cũ, giảm chuyển động, mô phỏng chạm ở 390 px, bố cục 320 px, thử lại khi tải lỗi, bài Não của Sinh viên và xem trước Dạ dày của Giảng viên. Chạy kiểm tra cú pháp JavaScript và `git diff --check`.
+- **Điều học được**. Các bản tách giữ tọa độ lắp ráp, nên có thể dùng chung thanh phân tách và điều chỉnh khoảng dịch riêng theo từng cơ quan. Mô hình gốc và phần rời có vòng đời tải khác nhau. Tệp Tụy chứa một mesh tĩnh, phù hợp để quan sát toàn cơ quan.
+- **Còn chờ nhóm**. Rà ranh giới giải phẫu của các vùng cắt gần đúng và thử hiệu năng, thao tác trên điện thoại thật.

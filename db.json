@@ -1846,7 +1846,9 @@
           "subdivisionId": "nervous.cns.brain",
           "role": "primary"
         }
-      ]
+      ],
+      "locationVi": "Nằm trong hộp sọ.",
+      "functionVi": "Xử lý thông tin và điều phối các hoạt động của cơ thể."
     },
     {
       "id": "structure.cerebrum",
@@ -4299,6 +4301,26 @@
       "laterality": "right"
     },
     {
+      "id": "organ.lungs",
+      "kind": "group",
+      "nameVi": "Phổi",
+      "nameEn": "Lungs",
+      "systemId": "respiratory",
+      "systemIds": [
+        "respiratory"
+      ],
+      "memberships": [
+        {
+          "systemId": "respiratory",
+          "subdivisionId": "respiratory.lungs",
+          "role": "primary"
+        }
+      ],
+      "laterality": "paired",
+      "locationVi": "Hai bên lồng ngực, phía trên cơ hoành.",
+      "functionVi": "Trao đổi oxy và carbon dioxide giữa không khí và máu."
+    },
+    {
       "id": "organ.lung-left",
       "kind": "organ",
       "nameVi": "Phổi trái",
@@ -4712,7 +4734,9 @@
           "subdivisionId": "digestive.tract",
           "role": "primary"
         }
-      ]
+      ],
+      "locationVi": "Vùng bụng trên, giữa thực quản và tá tràng.",
+      "functionVi": "Chứa và trộn thức ăn với dịch vị trước khi chuyển xuống tá tràng."
     },
     {
       "id": "organ.small-intestine",
@@ -5034,7 +5058,9 @@
           "sourceId": "openstax-17.9"
         }
       ],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "locationVi": "Sau dạ dày, từ khung tá tràng về phía lách.",
+      "functionVi": "Tiết dịch tiêu hóa vào tá tràng và tiết hormone điều hòa đường huyết."
     },
     {
       "id": "structure.pancreatic-islet",
@@ -5144,7 +5170,9 @@
           "sourceId": "openstax-17.10"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "locationVi": "Sau phúc mạc, hai bên cột sống ở vùng bụng sau.",
+      "functionVi": "Lọc máu, điều hòa nước và chất điện giải, tạo nước tiểu."
     },
     {
       "id": "organ.kidney-left",
@@ -6669,6 +6697,86 @@
       "publicUseAllowed": false,
       "meshName": "",
       "status": "ready"
+    },
+    {
+      "id": "asset.lung-model",
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "kind": "model",
+      "organId": "organ.lungs",
+      "title": "Hai phổi và đường thở · chu kỳ thở",
+      "path": "assets/models/lung/lungs_textured_full_animated.glb",
+      "sourceUrl": "https://grab3d.com/models/anatomy/human-lungs/",
+      "author": "Grab3D",
+      "license": "CC0 1.0",
+      "altText": "Hai phổi, thanh quản, khí quản và phế quản chính với hoạt ảnh phổi nở và xẹp.",
+      "publicUseAllowed": true,
+      "meshName": "",
+      "status": "ready"
+    },
+    {
+      "id": "asset.brain-model",
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "kind": "model",
+      "organId": "organ.brain",
+      "title": "Não bộ · hoạt ảnh tín hiệu thần kinh",
+      "path": "assets/models/brain/brain_full_animated.glb",
+      "sourceUrl": "https://grab3d.com/models/anatomy/human-brain/",
+      "author": "Grab3D",
+      "license": "CC0 1.0",
+      "altText": "Mô hình não với hoạt ảnh sơ đồ các đường tín hiệu và 10 vùng có thể phân tách.",
+      "publicUseAllowed": true,
+      "meshName": "",
+      "status": "ready"
+    },
+    {
+      "id": "asset.stomach-model",
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "kind": "model",
+      "organId": "organ.stomach",
+      "title": "Mặt cắt dạ dày · nhu động",
+      "path": "assets/models/stomach/stomach_full_animated.glb",
+      "sourceUrl": "https://grab3d.com/models/anatomy/human-stomach/",
+      "author": "Grab3D",
+      "license": "CC0 1.0",
+      "altText": "Mặt cắt dạ dày và đoạn nối với thực quản, tá tràng, kèm hoạt ảnh nhu động.",
+      "publicUseAllowed": true,
+      "meshName": "",
+      "status": "ready"
+    },
+    {
+      "id": "asset.kidney-model",
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "kind": "model",
+      "organId": "organ.kidney",
+      "title": "Mặt cắt thận · dòng máu và nước tiểu",
+      "path": "assets/models/kidney/kidney_full_animated.glb",
+      "sourceUrl": "https://grab3d.com/models/anatomy/human-kidney/",
+      "author": "Grab3D",
+      "license": "CC0 1.0",
+      "altText": "Mặt cắt thận với hoạt ảnh minh họa đường đi của máu và nước tiểu.",
+      "publicUseAllowed": true,
+      "meshName": "",
+      "status": "ready"
+    },
+    {
+      "id": "asset.pancreas-model",
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "kind": "model",
+      "organId": "organ.pancreas",
+      "title": "Tụy · mô hình 3D",
+      "path": "assets/models/pancreas.glb",
+      "sourceUrl": "https://grab3d.com/models/anatomy/pancreas/",
+      "author": "Grab3D",
+      "license": "CC0 1.0",
+      "altText": "Hình dạng toàn bộ tuyến tụy.",
+      "publicUseAllowed": true,
+      "meshName": "",
+      "status": "ready"
     }
   ],
   "organLessons": [
@@ -6891,7 +6999,24 @@
       "function": "Tiếp nhận, xử lý thông tin và điều phối nhiều hoạt động của cơ thể.",
       "anatomy": "Đại não, gian não, thân não và tiểu não là các phần chính thường dùng khi mô tả cấu trúc não.",
       "sourceUrl": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-1-basic-structure-and-function-of-the-nervous-system",
-      "resources": []
+      "resources": [
+        {
+          "id": "asset.brain-model.link",
+          "assetId": "asset.brain-model",
+          "kind": "model",
+          "title": "Não bộ · hoạt ảnh tín hiệu thần kinh",
+          "url": "../assets/models/brain/brain_full_animated.glb",
+          "sourceUrl": "https://grab3d.com/models/anatomy/human-brain/",
+          "author": "Grab3D",
+          "license": "CC0 1.0",
+          "altText": "Mô hình não với hoạt ảnh sơ đồ các đường tín hiệu và 10 vùng có thể phân tách.",
+          "meshName": "",
+          "visibility": "class",
+          "classIds": [
+            "class.c1"
+          ]
+        }
+      ]
     },
     {
       "id": "lesson.lung.v1",
@@ -6910,7 +7035,22 @@
       "function": "Trao đổi khí.",
       "anatomy": "",
       "sourceUrl": "",
-      "resources": []
+      "resources": [
+        {
+          "id": "asset.lung-model.link",
+          "assetId": "asset.lung-model",
+          "kind": "model",
+          "title": "Hai phổi và đường thở · chu kỳ thở",
+          "url": "../assets/models/lung/lungs_textured_full_animated.glb",
+          "sourceUrl": "https://grab3d.com/models/anatomy/human-lungs/",
+          "author": "Grab3D",
+          "license": "CC0 1.0",
+          "altText": "Hai phổi, thanh quản, khí quản và phế quản chính với hoạt ảnh phổi nở và xẹp.",
+          "meshName": "",
+          "visibility": "public",
+          "classIds": []
+        }
+      ]
     },
     {
       "id": "lesson.stomach.v1",
@@ -6929,7 +7069,22 @@
       "function": "Chứa và trộn thức ăn.",
       "anatomy": "",
       "sourceUrl": "",
-      "resources": []
+      "resources": [
+        {
+          "id": "asset.stomach-model.link",
+          "assetId": "asset.stomach-model",
+          "kind": "model",
+          "title": "Mặt cắt dạ dày · nhu động",
+          "url": "../assets/models/stomach/stomach_full_animated.glb",
+          "sourceUrl": "https://grab3d.com/models/anatomy/human-stomach/",
+          "author": "Grab3D",
+          "license": "CC0 1.0",
+          "altText": "Mặt cắt dạ dày và đoạn nối với thực quản, tá tràng, kèm hoạt ảnh nhu động.",
+          "meshName": "",
+          "visibility": "public",
+          "classIds": []
+        }
+      ]
     },
     {
       "id": "visual.thorax.v1",
@@ -7266,15 +7421,26 @@
       "skeletal",
       "respiratory",
       "nervous",
-      "digestive"
+      "digestive",
+      "urinary"
     ],
     "featuredOrganIds": [
       "organ.heart",
-      "bone.cranium"
+      "bone.cranium",
+      "organ.lungs",
+      "organ.brain",
+      "organ.stomach",
+      "organ.kidney",
+      "organ.pancreas"
     ],
     "featuredAssetIds": [
       "asset.heart-model",
-      "asset.heart-image"
+      "asset.heart-image",
+      "asset.lung-model",
+      "asset.brain-model",
+      "asset.stomach-model",
+      "asset.kidney-model",
+      "asset.pancreas-model"
     ]
   },
   "notifications": [

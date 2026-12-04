@@ -110,6 +110,27 @@ function readRoleDatabase(seed) {
       (cachedLink?.url === `../${previousLocalPath}` && !cachedLink.meshName)) {
     Object.assign(cachedLink, metadata, { url: `../${model.path}` });
   }
+
+  // Add the model links to unedited copies of the original seeded versions.
+  for (const id of ["lesson.brain.v1", "lesson.lung.v1", "lesson.stomach.v1"]) {
+    const cached = saved.contentVersions?.find((entry) => entry.id === id);
+    const version = seed.contentVersions.find((entry) => entry.id === id);
+    if (cached && version?.resources.length && cached.updatedAt === version.updatedAt &&
+        cached.state === version.state && cached.resources?.length === 0) {
+      cached.resources = version.resources;
+    }
+  }
+
+  const oldSettings = {
+    featuredSystemIds: ["circulatory", "skeletal", "respiratory", "nervous", "digestive"],
+    featuredOrganIds: ["organ.heart", "bone.cranium"],
+    featuredAssetIds: ["asset.heart-model", "asset.heart-image"],
+  };
+  const hasNewAssets = saved.organModels?.some((entry) => entry.id === "asset.lung-model");
+  if (!hasNewAssets && saved.publicSettings && Object.entries(oldSettings).every(([key, values]) =>
+    JSON.stringify(saved.publicSettings[key]) === JSON.stringify(values))) {
+    saved.publicSettings = { ...saved.publicSettings, ...seed.publicSettings };
+  }
   return saved;
 }
 
@@ -488,6 +509,8 @@ export async function withRole(role, operation, write = false) {
   const user = authenticate(users, role);
   const db = {
     ...structuredClone(seed), ...saved,
+    organs: mergeRecords(structuredClone(seed.organs), saved.organs || []),
+    organModels: mergeRecords(structuredClone(seed.organModels), saved.organModels || []),
     users: users.map(roleUser),
     notifications: mergeRecords(structuredClone(seed.notifications), saved.notifications || []),
   };
