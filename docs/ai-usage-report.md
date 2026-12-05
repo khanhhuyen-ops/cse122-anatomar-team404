@@ -188,3 +188,43 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đọc node, mesh, clip và metadata GLB. Đối chiếu nguồn Grab3D và điều kiện CC0 1.0. Chạy Edge với tệp thật. Xác nhận hoạt ảnh ở 0%, rê nhận đủ 35 vùng mới và 13 phần Tim, chọn trực tiếp và bằng danh sách, đặt lại camera, xóa lựa chọn khi về 0%, xem và xoay Tụy. Kiểm tra dữ liệu trình duyệt cũ, giảm chuyển động, mô phỏng chạm ở 390 px, bố cục 320 px, thử lại khi tải lỗi, bài Não của Sinh viên và xem trước Dạ dày của Giảng viên. Chạy kiểm tra cú pháp JavaScript và `git diff --check`.
 - **Điều học được**. Các bản tách giữ tọa độ lắp ráp, nên có thể dùng chung thanh phân tách và điều chỉnh khoảng dịch riêng theo từng cơ quan. Mô hình gốc và phần rời có vòng đời tải khác nhau. Tệp Tụy chứa một mesh tĩnh, phù hợp để quan sát toàn cơ quan.
 - **Còn chờ nhóm**. Rà ranh giới giải phẫu của các vùng cắt gần đúng và thử hiệu năng, thao tác trên điện thoại thật.
+
+## 2026-12-05 · Nâng cấp chi tiết và thao tác khu vực Quản trị viên
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và Git.
+- **Prompt chính**. Cải thiện A01–A06: xem chi tiết tài nguyên, hệ cơ quan, hàng duyệt và tài khoản; nâng dashboard và cấu hình nội dung công khai. Giữ CRUD, bộ lọc và phong cách hiện có.
+- **Phần AI sinh**. Bổ sung dialog chi tiết có metadata và preview theo loại tài nguyên, preview GLB dùng trình xem hiện có, chi tiết hệ và tài khoản, nội dung/người gửi/phản hồi trong hàng duyệt, mở nhanh việc cần xử lý/hoạt động gần đây, cùng tóm tắt và trạng thái lưu/đặt lại cấu hình mẫu công khai. Đồng bộ `isPublic` của hệ với danh sách hệ được chọn, cập nhật kiểm kê màn hình.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu và dữ liệu AnatomAR hiện có. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. `git diff --check` thành công; rà cấu trúc dữ liệu mẫu quiz/thẻ, nguồn/giấy phép/tệp GLB, luồng mock API và đối chiếu thay đổi với A01–A06. Không chạy được kiểm thử cú pháp hoặc trình duyệt: môi trường không có Node.js/Python khả dụng (Python là alias Windows Store), và quyền mở trình duyệt tích hợp đã bị từ chối.
+- **Điều học được**. Chi tiết cần được dựng theo đúng cấu trúc dữ liệu thực tế (ví dụ `promptVi`, `options[].label`, `explanationVi`), không giả định tên trường hoặc ép dữ liệu thành chuỗi.
+- **Còn chờ nhóm**. Chạy ứng dụng qua local server, kiểm thử 6 trang trên desktop/mobile, thử CRUD và lưu/đặt lại trong trình duyệt; xác minh GLB/WebGL cùng lỗi tải và rà lại focus bàn phím, console trước khi nghiệm thu.
+
+## 2026-12-05 · Sửa lỗi xem chi tiết tài khoản Admin
+
+- **Công cụ**. Copilot SDK trong VS Code, tìm kiếm workspace và chẩn đoán Problems.
+- **Prompt chính**. Sửa `ReferenceError: protectedAccount is not defined` trong nút «Xem chi tiết» của A02; rà toàn bộ `admin-pages.js` để tìm biến chưa khai báo tương tự.
+- **Phần AI sinh**. Khai báo `protectedAccount` ngay trong handler chi tiết, dựa trên quy tắc hiện có `entry.role === "admin"`; giữ nguyên nội dung chi tiết và các hành động chỉ dành cho tài khoản không bị bảo vệ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp lỗi Console và vị trí cần kiểm tra. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. VS Code Problems báo không có lỗi cho `admin-pages.js`; tìm kiếm tất cả lần dùng `protectedAccount` xác nhận mỗi lần đều có khai báo trong đúng phạm vi. Đã rà các nhánh `Xem chi tiết`, tài khoản quản trị và hành động sửa/vô hiệu hóa. Chưa chạy trang trên trình duyệt trong lượt này.
+- **Điều học được**. Biến khai báo bên trong callback `users.map` không khả dụng trong callback click được đăng ký sau đó; mỗi callback cần biến cục bộ hoặc hàm kiểm tra chung.
+- **Còn chờ nhóm**. Mở A02 trên local server, bấm «Xem chi tiết» với tài khoản thường và tài khoản quản trị mẫu, rồi xác nhận Console không còn lỗi runtime.
+
+## 2026-12-05 · Hoàn thiện chi tiết và quản lý cơ quan trong A03
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell với HTTP server tạm chỉ đọc, trình duyệt tích hợp dùng Playwright và Git.
+- **Prompt chính**. Làm phong phú modal chi tiết và form sửa hệ cơ quan: hiển thị mô tả, đề mục, cơ quan, mô tả ngắn/tên Việt-Anh và tài nguyên; cho phép sửa/thêm/gỡ cơ quan trong hệ; tránh hai thanh cuộn và giữ nguyên quan hệ dùng chung.
+- **Phần AI sinh**. Tạo tóm tắt suy ra có ghi nhãn khi hệ chưa có mô tả biên tập; dựng thẻ cơ quan và tài nguyên từ danh mục cùng học liệu đã xuất bản; thêm form quản lý tên/mô tả, đề mục cho cơ quan mới và gỡ liên kết không xóa bản ghi. Cập nhật lưu mock API theo cùng thao tác, giữ nguyên membership ở hệ khác và cơ quan đã lưu trữ; bổ sung CSS responsive và cập nhật A03/F12.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu và dữ liệu mẫu hiện có. Chưa ghi nhận chỉnh sửa thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. Chạy trang bằng HTTP server cục bộ và đăng nhập tài khoản demo. Mở chi tiết hệ tuần hoàn: xác nhận 21 cơ quan, 5 đề mục, 3 tài nguyên cùng nguồn/giấy phép; thử thêm cơ quan mới, gắn đề mục, sửa tên/mô tả và gỡ liên kết, xác nhận dữ liệu lưu đúng và không xóa bản ghi. Gỡ tạm Cơ hoành khỏi Hệ cơ, xác nhận membership Hệ hô hấp còn nguyên; thử lưu hệ có cơ quan lưu trữ để xác nhận trạng thái và liên kết được giữ. Khôi phục localStorage sau các phép thử. Kiểm tra modal ở 390 px: không tràn ngang, dialog khóa cuộn và chỉ form cuộn. Console không có lỗi sau khi sửa thiếu import `options`; `git diff --check` và phân tích `db.json` thành công.
+- **Điều học được**. Cần lấy mô tả từ dữ liệu biên tập hoặc học liệu đã xuất bản, ghi rõ khi tóm tắt được suy ra từ đề mục. Gỡ cơ quan khỏi một hệ phải cập nhật `systemIds` và `memberships` của đúng hệ, không xóa đối tượng giải phẫu hay quan hệ khác.
+- **Còn chờ nhóm**. Rà bàn phím/focus và thử trên thiết bị thật; nhóm cần duyệt độ phù hợp giải phẫu của các mô tả học liệu hiện có trước khi dùng làm nội dung giảng dạy.
+
+## 2026-12-05 · Bổ sung mô tả cho hệ cơ quan và cấu trúc giải phẫu
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và Git.
+- **Prompt chính**. Bổ sung mô tả tiếng Việt ngắn, chính xác cho mọi hệ cơ quan và cơ quan/cấu trúc con trong `db.json`, giữ nguyên ID, quan hệ và liên kết tài nguyên.
+- **Phần AI sinh**. Viết mô tả tổng quan cho 11 hệ và mô tả vị trí/chức năng cho 210 bản ghi giải phẫu vào `bodySystems[].summary` và `organs[].descriptionVi`. Không tạo bộ dữ liệu mặc định trùng lặp trong JavaScript.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu; chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Script PowerShell đọc/ghi UTF-8, kiểm tra đủ 11 hệ và 210 cơ quan, xác nhận ID tồn tại, phân tích lại JSON, đối chiếu ID/membership/quan hệ cha của cơ quan và bản ghi `organModels` trước khi ghi. Kiểm tra sau cập nhật xác nhận mọi mô tả có 1–2 câu, `git diff --check` thành công và `db.json` chỉ có 221 dòng bổ sung.
+- **Điều học được**. Cập nhật theo ID và kiểm tra quan hệ trước khi ghi giúp bổ sung mô tả mà không chạm vào các liên kết giải phẫu hiện có; script ngoài lệnh inline cũng tránh giới hạn độ dài lệnh trên Windows.
+- **Còn chờ nhóm**. Nhờ người có chuyên môn giải phẫu rà lại cách diễn đạt và độ chính xác trước khi dùng làm nội dung giảng dạy; kiểm tra hiển thị thực tế trong chi tiết và form sửa A03 trên local server.

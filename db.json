@@ -165,6 +165,7 @@
       "id": "integumentary",
       "nameVi": "Hệ da",
       "nameEn": "Integumentary system",
+      "summary": "Hệ da gồm da và các phần phụ như lông, móng, tuyến mồ hôi và tuyến bã. Hệ tạo hàng rào bảo vệ, điều hòa thân nhiệt, tiếp nhận cảm giác và góp phần duy trì cân bằng nước.",
       "order": 1,
       "sourceIds": [
         "openstax-1.2",
@@ -175,6 +176,7 @@
       "id": "skeletal",
       "nameVi": "Hệ xương",
       "nameEn": "Skeletal system",
+      "summary": "Hệ xương gồm xương, sụn và khớp, tạo khung nâng đỡ cơ thể và bảo vệ cơ quan. Hệ phối hợp với cơ để vận động, dự trữ khoáng chất và tạo tế bào máu trong tủy xương.",
       "order": 2,
       "sourceIds": [
         "openstax-1.2",
@@ -187,6 +189,7 @@
       "id": "muscular",
       "nameVi": "Hệ cơ",
       "nameEn": "Muscular system",
+      "summary": "Hệ cơ gồm cơ vân, gân và mô liên kết giúp tạo vận động chủ động, duy trì tư thế và ổn định khớp. Co cơ cũng sinh nhiệt; cơ hoành tham gia thông khí.",
       "order": 3,
       "sourceIds": [
         "openstax-1.2",
@@ -199,6 +202,7 @@
       "teacherId": "teacher.ma",
       "nameVi": "Hệ thần kinh",
       "nameEn": "Nervous system",
+      "summary": "Hệ thần kinh gồm não, tủy sống, dây thần kinh và cơ quan cảm giác; hệ tiếp nhận, xử lý và truyền tín hiệu. Hệ điều phối vận động, cảm giác, chức năng tự chủ và đáp ứng với môi trường.",
       "order": 4,
       "sourceIds": [
         "openstax-1.2",
@@ -209,6 +213,7 @@
       "id": "endocrine",
       "nameVi": "Hệ nội tiết",
       "nameEn": "Endocrine system",
+      "summary": "Hệ nội tiết gồm các tuyến và mô tiết hormone vào máu để điều hòa hoạt động cơ thể. Hormone phối hợp kiểm soát chuyển hóa, tăng trưởng, cân bằng nội môi và sinh sản.",
       "order": 5,
       "sourceIds": [
         "openstax-1.2",
@@ -220,6 +225,7 @@
       "teacherId": "teacher.ma",
       "nameVi": "Hệ tuần hoàn",
       "nameEn": "Cardiovascular system",
+      "summary": "Hệ tuần hoàn gồm tim, máu và mạch máu. Tim bơm máu để vận chuyển oxy, chất dinh dưỡng, hormone và đưa chất thải đến cơ quan xử lý.",
       "order": 6,
       "sourceIds": [
         "openstax-1.2",
@@ -232,6 +238,7 @@
       "id": "lymphatic",
       "nameVi": "Hệ bạch huyết và miễn dịch",
       "nameEn": "Lymphatic and immune system",
+      "summary": "Hệ bạch huyết thu hồi dịch mô, vận chuyển bạch huyết và hỗ trợ đáp ứng miễn dịch. Tủy xương và tuyến ức tham gia tạo và trưởng thành tế bào miễn dịch.",
       "order": 7,
       "sourceIds": [
         "openstax-1.2",
@@ -243,6 +250,7 @@
       "teacherId": "teacher.ma",
       "nameVi": "Hệ hô hấp",
       "nameEn": "Respiratory system",
+      "summary": "Hệ hô hấp dẫn khí giữa môi trường và phế nang, nơi oxy khuếch tán vào máu và carbon dioxide được thải ra. Đường hô hấp lọc, làm ấm, làm ẩm không khí; cơ hoành hỗ trợ thông khí.",
       "order": 8,
       "sourceIds": [
         "openstax-1.2",
@@ -254,6 +262,7 @@
       "teacherId": "teacher.ma",
       "nameVi": "Hệ tiêu hóa",
       "nameEn": "Digestive system",
+      "summary": "Hệ tiêu hóa tiếp nhận, nghiền và phân giải thức ăn, hấp thu dưỡng chất và nước rồi thải bã. Gan, tụy và túi mật cung cấp hoặc dự trữ dịch hỗ trợ tiêu hóa.",
       "order": 9,
       "sourceIds": [
         "openstax-1.2",
@@ -264,6 +273,7 @@
       "id": "urinary",
       "nameVi": "Hệ tiết niệu",
       "nameEn": "Urinary system",
+      "summary": "Hệ tiết niệu lọc máu, điều chỉnh nước, điện giải và thăng bằng acid-base, tạo và bài xuất nước tiểu. Thận còn tiết hormone góp phần điều hòa huyết áp, tạo hồng cầu và cân bằng calci.",
       "order": 10,
       "sourceIds": [
         "openstax-1.2",
@@ -274,6 +284,7 @@
       "id": "reproductive",
       "nameVi": "Hệ sinh dục",
       "nameEn": "Reproductive system",
+      "summary": "Hệ sinh dục tạo giao tử và hormone sinh dục, đồng thời hỗ trợ thụ tinh và sinh sản. Ở nữ, tử cung có thể mang thai; ở nam, các cơ quan dẫn và phụ trợ đưa tinh trùng vào đường sinh dục.",
       "order": 11,
       "sourceIds": [
         "openstax-1.2",
@@ -578,6 +589,7 @@
       "kind": "organ",
       "nameVi": "Da",
       "nameEn": "Skin",
+      "descriptionVi": "Da bao phủ bề mặt cơ thể, ngăn tác nhân bên ngoài và hạn chế mất nước. Da còn cảm nhận kích thích, điều hòa thân nhiệt và tham gia miễn dịch tại chỗ.",
       "ta2": {
         "id": 7041,
         "part": 5,
@@ -603,6 +615,7 @@
       "kind": "layer",
       "nameVi": "Biểu bì",
       "nameEn": "Epidermis",
+      "descriptionVi": "Biểu bì là lớp ngoài cùng, không có mạch máu, của da. Lớp sừng tạo hàng rào chống mất nước và bảo vệ cơ thể; tế bào mới được bổ sung từ lớp đáy.",
       "ta2": {
         "id": 7046,
         "part": 5,
@@ -629,6 +642,7 @@
       "kind": "layer",
       "nameVi": "Trung bì",
       "nameEn": "Dermis",
+      "descriptionVi": "Trung bì nằm dưới biểu bì, chứa mô liên kết, mạch máu, thần kinh, nang lông và nhiều tuyến da. Lớp này nâng đỡ, nuôi biểu bì và góp phần cảm giác, điều hòa nhiệt.",
       "ta2": {
         "id": 7047,
         "part": 5,
@@ -655,6 +669,7 @@
       "kind": "layer",
       "nameVi": "Mô dưới da",
       "nameEn": "Subcutaneous tissue",
+      "descriptionVi": "Mô dưới da nằm giữa trung bì và các cấu trúc sâu hơn, giàu mô liên kết lỏng lẻo và mô mỡ. Mô này neo da, cách nhiệt, dự trữ năng lượng và đệm cơ học.",
       "ta2": {
         "id": 7083,
         "part": 5,
@@ -680,6 +695,7 @@
       "kind": "appendage",
       "nameVi": "Lông và tóc",
       "nameEn": "Hairs",
+      "descriptionVi": "Lông và tóc mọc từ nang nằm trong da, phân bố trên phần lớn bề mặt cơ thể. Chúng góp phần bảo vệ, cảm nhận chuyển động nhẹ và hạn chế mất nhiệt ở một số vùng.",
       "ta2": {
         "id": 7053,
         "part": 5,
@@ -705,6 +721,7 @@
       "kind": "appendage",
       "nameVi": "Móng",
       "nameEn": "Nail",
+      "descriptionVi": "Móng là cấu trúc keratin ở mặt lưng đầu ngón tay và ngón chân. Móng bảo vệ đầu ngón và tạo điểm tựa giúp thao tác, cầm nắm chính xác.",
       "ta2": {
         "id": 7065,
         "part": 5,
@@ -730,6 +747,7 @@
       "kind": "part",
       "nameVi": "Bản móng",
       "nameEn": "Nail plate",
+      "descriptionVi": "Bản móng là phần keratin cứng nhìn thấy, nằm trên giường móng ở đầu ngón. Bản móng bảo vệ mô mềm bên dưới và hỗ trợ đầu ngón khi cầm nắm.",
       "ta2": {
         "id": 7066,
         "part": 5,
@@ -756,6 +774,7 @@
       "kind": "gland",
       "nameVi": "Tuyến mồ hôi",
       "nameEn": "Sweat glands",
+      "descriptionVi": "Tuyến mồ hôi nằm trong da và đưa dịch tiết ra bề mặt qua ống tuyến. Mồ hôi, đặc biệt từ tuyến eccrine, giúp làm mát cơ thể khi bay hơi.",
       "ta2": {
         "id": 7079,
         "part": 5,
@@ -781,6 +800,7 @@
       "kind": "gland",
       "nameVi": "Tuyến bã",
       "nameEn": "Sebaceous gland",
+      "descriptionVi": "Tuyến bã thường đổ vào nang lông ở da. Bã nhờn giúp bôi trơn và hạn chế khô da, lông hoặc tóc.",
       "ta2": {
         "id": 7082,
         "part": 5,
@@ -806,6 +826,7 @@
       "kind": "group",
       "nameVi": "Sọ",
       "nameEn": "CRANIUM",
+      "descriptionVi": "Sọ tạo khung xương của đầu và bao quanh não. Sọ bảo vệ não, tạo hình khuôn mặt và làm điểm bám cho cơ đầu.",
       "ta2": {
         "id": 406,
         "part": 2,
@@ -831,6 +852,7 @@
       "kind": "bone",
       "nameVi": "Xương trán",
       "nameEn": "Frontal bone",
+      "descriptionVi": "Xương trán tạo trán, phần trước vòm sọ và phần mái ổ mắt. Xương này bảo vệ thùy trán và góp phần định hình mặt trước hộp sọ.",
       "ta2": {
         "id": 520,
         "part": 2,
@@ -857,6 +879,7 @@
       "kind": "bone",
       "nameVi": "Xương đỉnh",
       "nameEn": "Parietal bone",
+      "descriptionVi": "Hai xương đỉnh tạo phần lớn mái và thành bên hộp sọ. Chúng bao bọc, bảo vệ não và khớp với các xương sọ lân cận.",
       "ta2": {
         "id": 504,
         "part": 2,
@@ -884,6 +907,7 @@
       "kind": "bone",
       "nameVi": "Xương bướm",
       "nameEn": "Sphenoid bone",
+      "descriptionVi": "Xương bướm nằm ở nền sọ, phía sau ổ mắt, và liên kết với nhiều xương sọ khác. Xương này góp phần tạo nền sọ và thành sau ổ mắt.",
       "ta2": {
         "id": 584,
         "part": 2,
@@ -910,6 +934,7 @@
       "kind": "bone",
       "nameVi": "Xương hàm dưới",
       "nameEn": "Mandible",
+      "descriptionVi": "Xương hàm dưới tạo hàm dưới và mang các răng hàm dưới. Khớp với xương thái dương cho phép nhai, nói và mở miệng.",
       "ta2": {
         "id": 835,
         "part": 2,
@@ -936,6 +961,7 @@
       "kind": "bone",
       "nameVi": "Xương móng",
       "nameEn": "Hyoid bone",
+      "descriptionVi": "Xương móng nằm ở trước cổ, giữa hàm dưới và thanh quản, không khớp trực tiếp với xương khác. Xương này làm điểm tựa cho lưỡi và các cơ tham gia nuốt, phát âm.",
       "ta2": {
         "id": 876,
         "part": 2,
@@ -961,6 +987,7 @@
       "kind": "group",
       "nameVi": "Cột sống",
       "nameEn": "VERTEBRAL COLUMN",
+      "descriptionVi": "Cột sống kéo dài từ nền sọ đến xương cùng, gồm các đốt sống và đĩa đệm. Cột sống nâng đỡ thân, cho phép vận động và bảo vệ tủy sống.",
       "ta2": {
         "id": 1001,
         "part": 2,
@@ -986,6 +1013,7 @@
       "kind": "bone",
       "nameVi": "Đốt đội (C1)",
       "nameEn": "Atlas",
+      "descriptionVi": "Đốt đội C1 nằm ngay dưới xương chẩm và đỡ hộp sọ. Khớp đội–chẩm chủ yếu cho phép gật đầu.",
       "ta2": {
         "id": 1038,
         "part": 2,
@@ -1012,6 +1040,7 @@
       "kind": "bone",
       "nameVi": "Đốt trục (C2)",
       "nameEn": "Axis",
+      "descriptionVi": "Đốt trục C2 nằm dưới đốt đội; mỏm nha của nó làm trục xoay cho C1. Cấu trúc này cho phép đầu quay sang hai bên.",
       "ta2": {
         "id": 1050,
         "part": 2,
@@ -1038,6 +1067,7 @@
       "kind": "bone",
       "nameVi": "Xương cùng",
       "nameEn": "SACRUM",
+      "descriptionVi": "Xương cùng là khối xương hợp nhất ở đáy cột sống, nằm giữa hai xương hông. Xương cùng truyền trọng lượng thân xuống khung chậu.",
       "ta2": {
         "id": 1071,
         "part": 2,
@@ -1064,6 +1094,7 @@
       "kind": "bone",
       "nameVi": "Xương cụt",
       "nameEn": "COCCYX",
+      "descriptionVi": "Xương cụt nằm ở tận cùng dưới của cột sống, phía sau khung chậu. Xương này là điểm bám của một số dây chằng và cơ sàn chậu.",
       "ta2": {
         "id": 1092,
         "part": 2,
@@ -1090,6 +1121,7 @@
       "kind": "bone",
       "nameVi": "Xương ức",
       "nameEn": "STERNUM",
+      "descriptionVi": "Xương ức nằm giữa thành ngực trước và nối với nhiều sụn sườn. Xương này góp phần bảo vệ tim, phổi và tạo điểm bám cho xương đòn.",
       "ta2": {
         "id": 1129,
         "part": 2,
@@ -1115,6 +1147,7 @@
       "kind": "part",
       "nameVi": "Thân xương ức",
       "nameEn": "Body of sternum",
+      "descriptionVi": "Thân xương ức là phần dài ở giữa xương ức, nằm dưới cán ức. Thân xương ức tiếp nhận các sụn sườn và góp phần bảo vệ trung thất.",
       "ta2": {
         "id": 1134,
         "part": 2,
@@ -1141,6 +1174,7 @@
       "kind": "bone",
       "nameVi": "Xương sườn",
       "nameEn": "Rib",
+      "descriptionVi": "Các xương sườn cong tạo phần lớn khung lồng ngực và nối phía sau với cột sống ngực. Chúng bảo vệ tim, phổi và di động cùng hô hấp.",
       "ta2": {
         "id": 1118,
         "part": 2,
@@ -1167,6 +1201,7 @@
       "kind": "bone",
       "nameVi": "Xương đòn",
       "nameEn": "CLAVICLE",
+      "descriptionVi": "Xương đòn nằm ngang ở trước ngực, nối xương ức với mỏm cùng vai. Xương này giữ vai cách thân và truyền lực từ chi trên về thân mình.",
       "ta2": {
         "id": 1168,
         "part": 2,
@@ -1193,6 +1228,7 @@
       "kind": "bone",
       "nameVi": "Xương vai",
       "nameEn": "SCAPULA",
+      "descriptionVi": "Xương vai nằm ở mặt sau lồng ngực, có ổ chảo tiếp khớp với đầu xương cánh tay. Xương này tạo điểm bám cơ và tham gia vận động vai.",
       "ta2": {
         "id": 1143,
         "part": 2,
@@ -1219,6 +1255,7 @@
       "kind": "bone",
       "nameVi": "Xương cánh tay",
       "nameEn": "HUMERUS",
+      "descriptionVi": "Xương cánh tay kéo dài từ vai đến khuỷu, tiếp khớp với xương vai, quay và trụ. Xương này làm đòn bẩy cho các cơ vận động chi trên.",
       "ta2": {
         "id": 1180,
         "part": 2,
@@ -1245,6 +1282,7 @@
       "kind": "bone",
       "nameVi": "Xương quay",
       "nameEn": "RADIUS",
+      "descriptionVi": "Xương quay nằm ở phía ngón cái của cẳng tay, song song với xương trụ. Xương quay tham gia khớp cổ tay và xoay cẳng tay khi sấp, ngửa.",
       "ta2": {
         "id": 1210,
         "part": 2,
@@ -1271,6 +1309,7 @@
       "kind": "bone",
       "nameVi": "Xương trụ",
       "nameEn": "ULNA",
+      "descriptionVi": "Xương trụ nằm ở phía ngón út của cẳng tay và tạo phần lớn khớp bản lề khuỷu. Xương này ổn định cẳng tay và tham gia khớp cổ tay.",
       "ta2": {
         "id": 1230,
         "part": 2,
@@ -1297,6 +1336,7 @@
       "kind": "bone",
       "nameVi": "Xương hông",
       "nameEn": "HIP BONE",
+      "descriptionVi": "Xương hông tạo phần bên của khung chậu và ổ cối tiếp khớp với xương đùi. Xương này truyền trọng lượng cơ thể và bảo vệ một phần tạng chậu.",
       "ta2": {
         "id": 1307,
         "part": 2,
@@ -1323,6 +1363,7 @@
       "kind": "bone",
       "nameVi": "Xương đùi",
       "nameEn": "FEMUR",
+      "descriptionVi": "Xương đùi nằm giữa khớp háng và khớp gối, là xương dài nhất cơ thể. Xương này chịu lực lớn khi đứng, đi và làm điểm bám cho cơ đùi.",
       "ta2": {
         "id": 1360,
         "part": 2,
@@ -1349,6 +1390,7 @@
       "kind": "bone",
       "nameVi": "Xương chày",
       "nameEn": "TIBIA",
+      "descriptionVi": "Xương chày nằm ở phía trong cẳng chân, nối khớp gối với cổ chân và chịu phần lớn tải trọng. Xương này tạo điểm bám cho cơ cẳng chân.",
       "ta2": {
         "id": 1397,
         "part": 2,
@@ -1375,6 +1417,7 @@
       "kind": "bone",
       "nameVi": "Xương mác",
       "nameEn": "FIBULA",
+      "descriptionVi": "Xương mác nằm ở phía ngoài cẳng chân, song song với xương chày. Xương này góp phần ổn định cổ chân và làm điểm bám cơ, nhưng chịu ít tải trọng hơn xương chày.",
       "ta2": {
         "id": 1427,
         "part": 2,
@@ -1401,6 +1444,7 @@
       "kind": "bone",
       "nameVi": "Xương bánh chè",
       "nameEn": "Patella",
+      "descriptionVi": "Xương bánh chè nằm trước khớp gối trong gân cơ tứ đầu đùi. Xương này bảo vệ mặt trước gối và tăng hiệu quả duỗi gối.",
       "ta2": {
         "id": 1390,
         "part": 2,
@@ -1427,6 +1471,7 @@
       "kind": "joint",
       "nameVi": "Khớp gối",
       "nameEn": "Knee joint",
+      "descriptionVi": "Khớp gối nối xương đùi với xương chày, có xương bánh chè ở phía trước. Khớp cho phép chủ yếu gấp–duỗi chân và chịu tải khi đứng, đi.",
       "ta2": {
         "id": 1883,
         "part": 2,
@@ -1453,6 +1498,7 @@
       "kind": "joint",
       "nameVi": "Khớp háng",
       "nameEn": "Hip joint",
+      "descriptionVi": "Khớp háng là khớp chỏm–ổ cối giữa đầu xương đùi và ổ cối xương hông. Khớp vừa chịu tải vừa cho phép đùi vận động theo nhiều hướng.",
       "ta2": {
         "id": 1873,
         "part": 2,
@@ -1479,6 +1525,7 @@
       "kind": "joint",
       "nameVi": "Khớp ổ chảo–cánh tay",
       "nameEn": "Glenohumeral joint",
+      "descriptionVi": "Khớp ổ chảo–cánh tay nối chỏm xương cánh tay với ổ chảo nông của xương vai. Khớp có biên độ vận động lớn để định vị bàn tay nhưng cần cơ và dây chằng ổn định.",
       "ta2": {
         "id": 1764,
         "part": 2,
@@ -1505,6 +1552,7 @@
       "kind": "cartilage",
       "nameVi": "Sụn sườn",
       "nameEn": "Costal cartilage",
+      "descriptionVi": "Sụn sườn nối đầu trước xương sườn với xương ức hoặc sụn lân cận. Sụn tạo tính đàn hồi cho thành ngực khi hô hấp.",
       "ta2": {
         "id": 1140,
         "part": 2,
@@ -1531,6 +1579,7 @@
       "kind": "cartilage",
       "nameVi": "Sụn khớp",
       "nameEn": "Articular cartilage",
+      "descriptionVi": "Sụn khớp phủ các đầu xương tại khớp hoạt dịch. Bề mặt trơn giúp giảm ma sát và phân tán lực khi khớp vận động.",
       "ta2": {
         "id": 382,
         "part": 2,
@@ -1556,6 +1605,7 @@
       "kind": "muscle",
       "nameVi": "Cơ hoành",
       "nameEn": "DIAPHRAGM",
+      "descriptionVi": "Cơ hoành là vách cơ–gân hình vòm ngăn lồng ngực với ổ bụng. Khi co, cơ hạ xuống làm tăng thể tích lồng ngực và hỗ trợ hít vào.",
       "ta2": {
         "id": 2327,
         "part": 2,
@@ -1588,6 +1638,7 @@
       "kind": "muscle",
       "nameVi": "Cơ delta",
       "nameEn": "Deltoid muscle",
+      "descriptionVi": "Cơ delta phủ khớp vai và bám từ xương đòn, mỏm cùng vai đến xương cánh tay. Cơ dạng cánh tay và hỗ trợ gấp, duỗi, xoay vai tùy bó cơ.",
       "ta2": {
         "id": 2452,
         "part": 2,
@@ -1614,6 +1665,7 @@
       "kind": "muscle",
       "nameVi": "Cơ nhị đầu cánh tay",
       "nameEn": "Biceps brachii muscle",
+      "descriptionVi": "Cơ nhị đầu cánh tay nằm ở mặt trước cánh tay, đi từ xương vai đến xương quay. Cơ gấp khuỷu, ngửa cẳng tay và hỗ trợ gấp vai.",
       "ta2": {
         "id": 2464,
         "part": 2,
@@ -1640,6 +1692,7 @@
       "kind": "muscle",
       "nameVi": "Cơ tam đầu cánh tay",
       "nameEn": "Triceps brachii muscle",
+      "descriptionVi": "Cơ tam đầu cánh tay nằm ở mặt sau cánh tay và bám vào mỏm khuỷu xương trụ. Cơ là bộ duỗi chính của khớp khuỷu.",
       "ta2": {
         "id": 2471,
         "part": 2,
@@ -1666,6 +1719,7 @@
       "kind": "muscle",
       "nameVi": "Cơ thẳng bụng",
       "nameEn": "Rectus abdominis muscle",
+      "descriptionVi": "Cơ thẳng bụng chạy dọc thành bụng trước ở hai bên đường giữa. Cơ gấp thân mình và góp phần nén các tạng bụng, hỗ trợ thở ra gắng sức.",
       "ta2": {
         "id": 2357,
         "part": 2,
@@ -1692,6 +1746,7 @@
       "kind": "muscle",
       "nameVi": "Cơ thang",
       "nameEn": "Trapezius muscle",
+      "descriptionVi": "Cơ thang trải từ vùng gáy và lưng trên đến xương đòn, xương vai. Cơ nâng, hạ, khép và xoay xương vai, đồng thời hỗ trợ vận động cổ.",
       "ta2": {
         "id": 2226,
         "part": 2,
@@ -1724,6 +1779,7 @@
       "kind": "muscle",
       "nameVi": "Cơ mông lớn",
       "nameEn": "Gluteus maximus muscle",
+      "descriptionVi": "Cơ mông lớn nằm nông ở vùng mông, bám từ xương chậu và xương cùng đến xương đùi, dải chậu–chày. Cơ duỗi và xoay ngoài khớp háng, đặc biệt khi đứng lên hoặc leo.",
       "ta2": {
         "id": 2598,
         "part": 2,
@@ -1750,6 +1806,7 @@
       "kind": "muscle",
       "nameVi": "Cơ tứ đầu đùi",
       "nameEn": "Quadriceps femoris muscle",
+      "descriptionVi": "Cơ tứ đầu đùi nằm ở mặt trước đùi và hội tụ vào gân bánh chè. Cơ duỗi khớp gối; cơ thẳng đùi còn hỗ trợ gấp khớp háng.",
       "ta2": {
         "id": 2613,
         "part": 2,
@@ -1776,6 +1833,7 @@
       "kind": "muscle",
       "nameVi": "Cơ bụng chân",
       "nameEn": "Gastrocnemius muscle",
+      "descriptionVi": "Cơ bụng chân nằm nông ở mặt sau cẳng chân, bắt nguồn phía trên khớp gối và nối với gân gót. Cơ gấp gan chân và hỗ trợ gấp gối.",
       "ta2": {
         "id": 2657,
         "part": 2,
@@ -1802,6 +1860,7 @@
       "kind": "tendon",
       "nameVi": "Gân gót",
       "nameEn": "Calcaneal tendon",
+      "descriptionVi": "Gân gót nối cơ bụng chân và cơ dép với xương gót ở sau cổ chân. Gân truyền lực giúp gấp gan chân khi đi, chạy và nhảy.",
       "ta2": {
         "id": 2662,
         "part": 2,
@@ -1828,6 +1887,7 @@
       "kind": "organ",
       "nameVi": "Não bộ",
       "nameEn": "Brain",
+      "descriptionVi": "Não nằm trong hộp sọ và là trung tâm tích hợp của hệ thần kinh trung ương. Não xử lý cảm giác, điều khiển vận động và điều hòa nhiều chức năng nhận thức, tự chủ.",
       "ta2": {
         "id": 5415,
         "part": 5,
@@ -1855,6 +1915,7 @@
       "kind": "group",
       "nameVi": "Đoan não",
       "nameEn": "Telencephalon",
+      "descriptionVi": "Đoan não là phần lớn nhất của não, gồm hai bán cầu đại não và các cấu trúc liên quan. Đoan não đảm nhiệm nhận thức, ngôn ngữ, cảm giác có ý thức và vận động chủ ý.",
       "ta2": {
         "id": 5430,
         "part": 5,
@@ -1881,6 +1942,7 @@
       "kind": "group",
       "nameVi": "Gian não",
       "nameEn": "Diencephalon",
+      "descriptionVi": "Gian não nằm sâu ở trung tâm não, bao quanh phần trên của não thất ba. Các cấu trúc gian não chuyển tiếp thông tin cảm giác và điều hòa nội môi, nội tiết.",
       "ta2": {
         "id": 5661,
         "part": 5,
@@ -1907,6 +1969,7 @@
       "kind": "region",
       "nameVi": "Vùng dưới đồi",
       "nameEn": "Hypothalamus",
+      "descriptionVi": "Vùng dưới đồi nằm ở nền gian não, dưới đồi thị và nối chức năng với tuyến yên. Vùng này điều hòa thân nhiệt, đói khát, nhịp sinh học và hoạt động nội tiết–tự chủ.",
       "ta2": {
         "id": 5714,
         "part": 5,
@@ -1940,6 +2003,7 @@
       "kind": "group",
       "nameVi": "Tiểu não",
       "nameEn": "CEREBELLUM",
+      "descriptionVi": "Tiểu não nằm ở hố sọ sau, phía sau thân não. Tiểu não phối hợp độ chính xác, thời điểm và thăng bằng của vận động, đồng thời tham gia học vận động.",
       "ta2": {
         "id": 5788,
         "part": 5,
@@ -1966,6 +2030,7 @@
       "kind": "group",
       "nameVi": "Thân não",
       "nameEn": "BRAINSTEM",
+      "descriptionVi": "Thân não nối đại não với tủy sống, gồm trung não, cầu não và hành não. Thân não chứa các đường dẫn truyền và trung tâm điều hòa nhiều chức năng sống thiết yếu.",
       "ta2": {
         "id": 5856,
         "part": 5,
@@ -1992,6 +2057,7 @@
       "kind": "part",
       "nameVi": "Trung não",
       "nameEn": "Midbrain",
+      "descriptionVi": "Trung não là phần trên của thân não, nằm giữa gian não và cầu não. Trung não tham gia phản xạ thị giác–thính giác, vận động mắt và điều hòa vận động.",
       "ta2": {
         "id": 5874,
         "part": 5,
@@ -2018,6 +2084,7 @@
       "kind": "part",
       "nameVi": "Cầu não",
       "nameEn": "Pons",
+      "descriptionVi": "Cầu não nằm giữa trung não và hành não, phía trước tiểu não. Cầu não chuyển tiếp tín hiệu giữa đại não và tiểu não, đồng thời tham gia điều hòa hô hấp và chức năng thần kinh sọ.",
       "ta2": {
         "id": 5921,
         "part": 5,
@@ -2044,6 +2111,7 @@
       "kind": "part",
       "nameVi": "Hành não",
       "nameEn": "Medulla oblongata",
+      "descriptionVi": "Hành não là phần thấp nhất của thân não, tiếp nối với tủy sống. Hành não chứa các trung tâm điều hòa hô hấp, tim mạch và phản xạ như nuốt, ho.",
       "ta2": {
         "id": 5983,
         "part": 5,
@@ -2070,6 +2138,7 @@
       "kind": "organ",
       "nameVi": "Tủy sống",
       "nameEn": "Spinal cord",
+      "descriptionVi": "Tủy sống nằm trong ống sống, kéo dài từ hành não xuống vùng thắt lưng trên. Tủy truyền tín hiệu giữa não và cơ thể, đồng thời tổ chức nhiều phản xạ.",
       "ta2": {
         "id": 6049,
         "part": 5,
@@ -2095,6 +2164,7 @@
       "kind": "tract",
       "nameVi": "Giao thoa thị giác",
       "nameEn": "Optic chiasm",
+      "descriptionVi": "Giao thoa thị giác nằm ở nền não, phía trước vùng dưới đồi, nơi một phần sợi thần kinh thị giác bắt chéo. Sự bắt chéo này giúp thông tin từ hai mắt được phân phối đến hai bán cầu.",
       "ta2": {
         "id": 5668,
         "part": 5,
@@ -2122,6 +2192,7 @@
       "kind": "tract",
       "nameVi": "Dải thị giác",
       "nameEn": "Optic tract",
+      "descriptionVi": "Dải thị giác kéo dài từ giao thoa thị giác đến thể gối ngoài và các trung tâm thị giác khác. Dải dẫn truyền thông tin từ nửa trường nhìn đối diện.",
       "ta2": {
         "id": 5669,
         "part": 5,
@@ -2149,6 +2220,7 @@
       "kind": "tract",
       "nameVi": "Dải tận cùng",
       "nameEn": "Stria terminalis",
+      "descriptionVi": "Dải tận cùng là bó sợi chất trắng chạy từ hạch hạnh nhân dọc bờ não thất bên đến vùng dưới đồi. Bó sợi tham gia các mạch liên quan cảm xúc và đáp ứng tự chủ.",
       "ta2": {
         "id": 5592,
         "part": 5,
@@ -2176,6 +2248,7 @@
       "kind": "group",
       "nameVi": "Đuôi ngựa",
       "nameEn": "Cauda equina",
+      "descriptionVi": "Đuôi ngựa là bó rễ thần kinh thắt lưng, cùng và cụt nằm dưới chóp tủy trong ống sống. Các rễ này chi phối vận động và cảm giác vùng chậu, tầng sinh môn và chi dưới.",
       "ta2": {
         "id": 6163,
         "part": 5,
@@ -2201,6 +2274,7 @@
       "kind": "ganglion",
       "nameVi": "Hạch thần kinh tủy",
       "nameEn": "Spinal ganglion",
+      "descriptionVi": "Hạch thần kinh tủy nằm trên rễ sau của mỗi dây thần kinh tủy. Hạch chứa thân tế bào của neuron cảm giác đưa tín hiệu từ ngoại vi vào tủy sống.",
       "ta2": {
         "id": 6167,
         "part": 5,
@@ -2227,6 +2301,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh khứu giác (I)",
       "nameEn": "Olfactory nerve",
+      "descriptionVi": "Dây thần kinh khứu giác (I) gồm các sợi từ biểu mô khứu giác đi qua mảnh sàng đến hành khứu. Dây truyền tín hiệu về mùi.",
       "ta2": {
         "id": 6181,
         "part": 5,
@@ -2253,6 +2328,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh thị giác (II)",
       "nameEn": "Optic nerve",
+      "descriptionVi": "Dây thần kinh thị giác (II) nối võng mạc với giao thoa thị giác. Dây mang thông tin thị giác từ mỗi mắt về não.",
       "ta2": {
         "id": 6183,
         "part": 5,
@@ -2286,6 +2362,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh vận nhãn (III)",
       "nameEn": "Oculomotor nerve",
+      "descriptionVi": "Dây thần kinh vận nhãn (III) đi từ trung não đến phần lớn cơ vận nhãn và cơ nâng mi. Dây vận động mắt, nâng mi và mang sợi tự chủ co đồng tử, điều tiết.",
       "ta2": {
         "id": 6187,
         "part": 5,
@@ -2312,6 +2389,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh ròng rọc (IV)",
       "nameEn": "Trochlear nerve",
+      "descriptionVi": "Dây thần kinh ròng rọc (IV) xuất phát từ trung não và chi phối cơ chéo trên. Cơ này giúp hướng mắt xuống và vào trong.",
       "ta2": {
         "id": 6191,
         "part": 5,
@@ -2338,6 +2416,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh sinh ba (V)",
       "nameEn": "Trigeminal nerve",
+      "descriptionVi": "Dây thần kinh sinh ba (V) có ba nhánh chính phân bố cảm giác cho mặt, giác mạc và khoang miệng. Nhánh hàm dưới còn vận động các cơ nhai.",
       "ta2": {
         "id": 6192,
         "part": 5,
@@ -2364,6 +2443,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh vận nhãn ngoài (VI)",
       "nameEn": "Abducens nerve",
+      "descriptionVi": "Dây thần kinh vận nhãn ngoài (VI) đi từ cầu–hành não đến cơ thẳng ngoài. Dây giúp đưa mắt ra ngoài.",
       "ta2": {
         "id": 6283,
         "part": 5,
@@ -2390,6 +2470,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh mặt (VII)",
       "nameEn": "Facial nerve",
+      "descriptionVi": "Dây thần kinh mặt (VII) vận động cơ biểu cảm mặt, mang vị giác phần trước lưỡi và sợi tiết cho một số tuyến. Dây đi qua tuyến mang tai nhưng không chi phối vận động tuyến này.",
       "ta2": {
         "id": 6284,
         "part": 5,
@@ -2416,6 +2497,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh tiền đình–ốc tai (VIII)",
       "nameEn": "Vestibulocochlear nerve",
+      "descriptionVi": "Dây thần kinh tiền đình–ốc tai (VIII) nối tai trong với thân não. Nhánh ốc tai truyền tín hiệu nghe, còn nhánh tiền đình truyền thông tin thăng bằng.",
       "ta2": {
         "id": 6307,
         "part": 5,
@@ -2442,6 +2524,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh thiệt hầu (IX)",
       "nameEn": "Glossopharyngeal nerve",
+      "descriptionVi": "Dây thần kinh thiệt hầu (IX) mang cảm giác và vị giác từ phần sau lưỡi, cảm giác hầu và chi phối cơ trâm hầu. Dây cũng tham gia phản xạ nuốt và tiết tuyến mang tai.",
       "ta2": {
         "id": 6320,
         "part": 5,
@@ -2468,6 +2551,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh lang thang (X)",
       "nameEn": "Vagus nerve",
+      "descriptionVi": "Dây thần kinh lang thang (X) đi từ hành não qua cổ và ngực đến nhiều tạng bụng. Dây mang cảm giác nội tạng, vận động hầu–thanh quản và điều hòa phó giao cảm các tạng.",
       "ta2": {
         "id": 6332,
         "part": 5,
@@ -2500,6 +2584,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh phụ (XI)",
       "nameEn": "Accessory nerve",
+      "descriptionVi": "Dây thần kinh phụ (XI) xuất phát chủ yếu từ tủy cổ và chi phối cơ ức–đòn–chũm cùng cơ thang. Dây hỗ trợ quay đầu và nâng vai.",
       "ta2": {
         "id": 6352,
         "part": 5,
@@ -2526,6 +2611,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh hạ thiệt (XII)",
       "nameEn": "Hypoglossal nerve",
+      "descriptionVi": "Dây thần kinh hạ thiệt (XII) đi từ hành não đến phần lớn cơ lưỡi. Dây điều khiển vận động lưỡi khi nói và nuốt.",
       "ta2": {
         "id": 6357,
         "part": 5,
@@ -2552,6 +2638,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh hoành",
       "nameEn": "Phrenic nerve",
+      "descriptionVi": "Dây thần kinh hoành xuất phát từ các nhánh cổ C3–C5 và đi xuống cơ hoành. Dây cung cấp vận động chủ yếu cho cơ hoành và cảm giác cho một số cấu trúc lân cận.",
       "ta2": {
         "id": 6380,
         "part": 5,
@@ -2578,6 +2665,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh giữa",
       "nameEn": "Median nerve",
+      "descriptionVi": "Dây thần kinh giữa đi qua cẳng tay và ống cổ tay đến phần lớn cơ mô cái cùng các ngón phía quay. Dây chi phối một phần vận động bàn tay và cảm giác gan tay ở các ngón ngoài.",
       "ta2": {
         "id": 6459,
         "part": 5,
@@ -2604,6 +2692,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh trụ",
       "nameEn": "Ulnar nerve",
+      "descriptionVi": "Dây thần kinh trụ đi dọc phía trong cẳng tay, qua sau mỏm trên lồi cầu trong đến bàn tay. Dây chi phối nhiều cơ nhỏ của bàn tay và cảm giác ngón út cùng nửa ngón nhẫn.",
       "ta2": {
         "id": 6449,
         "part": 5,
@@ -2630,6 +2719,7 @@
       "kind": "nerve",
       "nameVi": "Dây thần kinh tọa",
       "nameEn": "Sciatic nerve",
+      "descriptionVi": "Dây thần kinh tọa xuất phát từ đám rối cùng, đi qua vùng mông xuống mặt sau đùi rồi chia nhánh ở gần gối. Dây chi phối phần lớn vận động và cảm giác chi dưới qua các nhánh tận.",
       "ta2": {
         "id": 6569,
         "part": 5,
@@ -2656,6 +2746,7 @@
       "kind": "plexus",
       "nameVi": "Đám rối thần kinh cánh tay",
       "nameEn": "BRACHIAL PLEXUS",
+      "descriptionVi": "Đám rối thần kinh cánh tay được tạo bởi các nhánh trước thần kinh tủy C5–T1 ở vùng cổ dưới và nách. Đám rối phân phối vận động, cảm giác cho vai và chi trên.",
       "ta2": {
         "id": 6395,
         "part": 5,
@@ -2682,6 +2773,7 @@
       "kind": "group",
       "nameVi": "Thân giao cảm",
       "nameEn": "Sympathetic trunk",
+      "descriptionVi": "Thân giao cảm là chuỗi hạch chạy dọc hai bên cột sống từ nền sọ đến vùng cụt. Thân này phân phối tín hiệu giao cảm đến đầu, thân và các chi.",
       "ta2": {
         "id": 6602,
         "part": 5,
@@ -2708,6 +2800,7 @@
       "kind": "plexus",
       "nameVi": "Đám rối thần kinh ruột",
       "nameEn": "Enteric plexus",
+      "descriptionVi": "Đám rối thần kinh ruột nằm trong thành ống tiêu hóa, gồm mạng dưới niêm mạc và cơ ruột. Đám rối phối hợp nhu động, bài tiết và lưu lượng máu tại chỗ.",
       "ta2": {
         "id": 6726,
         "part": 5,
@@ -2733,6 +2826,7 @@
       "kind": "organ",
       "nameVi": "Nhãn cầu",
       "nameEn": "Eyeball",
+      "descriptionVi": "Nhãn cầu nằm trong ổ mắt và được bao quanh bởi các cơ vận nhãn cùng mô đệm. Nhãn cầu hội tụ ánh sáng lên võng mạc để khởi đầu quá trình nhìn.",
       "ta2": {
         "id": 6735,
         "part": 5,
@@ -2759,6 +2853,7 @@
       "kind": "part",
       "nameVi": "Giác mạc",
       "nameEn": "Cornea",
+      "descriptionVi": "Giác mạc là lớp trong suốt ở phía trước nhãn cầu, liên tục với củng mạc. Giác mạc bảo vệ mắt và khúc xạ phần lớn ánh sáng đi vào.",
       "ta2": {
         "id": 6744,
         "part": 5,
@@ -2786,6 +2881,7 @@
       "kind": "part",
       "nameVi": "Củng mạc",
       "nameEn": "Sclera",
+      "descriptionVi": "Củng mạc là lớp mô liên kết trắng, chắc bao quanh phần lớn nhãn cầu. Lớp này bảo vệ mắt, duy trì hình dạng và làm điểm bám cho cơ vận nhãn.",
       "ta2": {
         "id": 6750,
         "part": 5,
@@ -2813,6 +2909,7 @@
       "kind": "part",
       "nameVi": "Mống mắt",
       "nameEn": "Iris",
+      "descriptionVi": "Mống mắt là phần có sắc tố nằm trước thể thủy tinh và bao quanh đồng tử. Cơ mống mắt điều chỉnh đường kính đồng tử để kiểm soát lượng ánh sáng vào mắt.",
       "ta2": {
         "id": 6753,
         "part": 5,
@@ -2840,6 +2937,7 @@
       "kind": "part",
       "nameVi": "Võng mạc",
       "nameEn": "Retina",
+      "descriptionVi": "Võng mạc lót mặt trong phần sau nhãn cầu và chứa tế bào cảm thụ ánh sáng. Võng mạc chuyển ánh sáng thành tín hiệu thần kinh gửi theo dây thị giác.",
       "ta2": {
         "id": 6776,
         "part": 5,
@@ -2867,6 +2965,7 @@
       "kind": "organ",
       "nameVi": "Tai",
       "nameEn": "EAR",
+      "descriptionVi": "Tai gồm tai ngoài, tai giữa và tai trong ở hai bên đầu. Tai tiếp nhận âm thanh; cấu trúc tai trong còn góp phần cảm nhận gia tốc và thăng bằng.",
       "ta2": {
         "id": 6861,
         "part": 5,
@@ -2893,6 +2992,7 @@
       "kind": "part",
       "nameVi": "Vành tai",
       "nameEn": "Auricle",
+      "descriptionVi": "Vành tai là phần tai ngoài bằng sụn, nằm hai bên đầu và bao quanh cửa ống tai. Vành tai thu nhận, định hướng âm thanh vào ống tai.",
       "ta2": {
         "id": 6863,
         "part": 5,
@@ -2920,6 +3020,7 @@
       "kind": "bone",
       "nameVi": "Xương búa",
       "nameEn": "Malleus",
+      "descriptionVi": "Xương búa nằm trong tai giữa, tiếp xúc với màng nhĩ và xương đe. Xương này truyền rung động âm thanh vào chuỗi xương con.",
       "ta2": {
         "id": 881,
         "part": 2,
@@ -2952,6 +3053,7 @@
       "kind": "bone",
       "nameVi": "Xương đe",
       "nameEn": "Incus",
+      "descriptionVi": "Xương đe nằm giữa xương búa và xương bàn đạp trong tai giữa. Xương này tiếp nối và truyền rung động âm thanh giữa hai xương con.",
       "ta2": {
         "id": 888,
         "part": 2,
@@ -2984,6 +3086,7 @@
       "kind": "bone",
       "nameVi": "Xương bàn đạp",
       "nameEn": "Stapes",
+      "descriptionVi": "Xương bàn đạp là xương con nhỏ nhất, nằm trong tai giữa và tựa lên cửa sổ bầu dục. Xương này truyền rung động vào dịch tai trong.",
       "ta2": {
         "id": 895,
         "part": 2,
@@ -3016,6 +3119,7 @@
       "kind": "gland",
       "nameVi": "Tuyến yên",
       "nameEn": "Pituitary gland",
+      "descriptionVi": "Tuyến yên nằm trong hố yên của xương bướm, dưới vùng dưới đồi. Tuyến tiết hormone điều hòa tăng trưởng, sinh sản, tuyến giáp, vỏ thượng thận và cân bằng nước.",
       "ta2": {
         "id": 3854,
         "part": 4,
@@ -3041,6 +3145,7 @@
       "kind": "part",
       "nameVi": "Phần tuyến của tuyến yên",
       "nameEn": "Adenohypophysis",
+      "descriptionVi": "Phần tuyến của tuyến yên nằm ở thùy trước tuyến yên và nhận tín hiệu điều hòa từ vùng dưới đồi. Phần này tiết nhiều hormone kiểm soát tăng trưởng, sinh sản và hoạt động các tuyến khác.",
       "ta2": {
         "id": 3855,
         "part": 4,
@@ -3067,6 +3172,7 @@
       "kind": "part",
       "nameVi": "Phần thần kinh của tuyến yên",
       "nameEn": "Neurohypophysis",
+      "descriptionVi": "Phần thần kinh của tuyến yên là thùy sau, nối trực tiếp với vùng dưới đồi bằng cuống tuyến yên. Phần này dự trữ và phóng thích oxytocin cùng hormone chống bài niệu do vùng dưới đồi tạo ra.",
       "ta2": {
         "id": 3859,
         "part": 4,
@@ -3093,6 +3199,7 @@
       "kind": "gland",
       "nameVi": "Tuyến tùng",
       "nameEn": "Pineal gland",
+      "descriptionVi": "Tuyến tùng là tuyến nội tiết nhỏ nằm gần đường giữa, ở mái gian não. Tuyến tiết melatonin và góp phần đồng bộ nhịp sinh học theo chu kỳ sáng–tối.",
       "ta2": {
         "id": 3862,
         "part": 4,
@@ -3118,6 +3225,7 @@
       "kind": "gland",
       "nameVi": "Tuyến giáp",
       "nameEn": "Thyroid gland",
+      "descriptionVi": "Tuyến giáp nằm trước khí quản ở vùng cổ dưới thanh quản. Tuyến tiết hormone điều hòa chuyển hóa và calcitonin, đồng thời cần iod để tổng hợp hormone giáp.",
       "ta2": {
         "id": 3863,
         "part": 4,
@@ -3143,6 +3251,7 @@
       "kind": "group",
       "nameVi": "Tuyến cận giáp",
       "nameEn": "Parathyroid glands",
+      "descriptionVi": "Các tuyến cận giáp nhỏ thường nằm ở mặt sau tuyến giáp. Hormone cận giáp giúp điều hòa nồng độ calci và phosphat trong máu.",
       "ta2": {
         "id": 3870,
         "part": 4,
@@ -3168,6 +3277,7 @@
       "kind": "gland",
       "nameVi": "Tuyến thượng thận",
       "nameEn": "Suprarenal gland",
+      "descriptionVi": "Hai tuyến thượng thận nằm trên cực trên mỗi thận, gồm vỏ và tủy. Vỏ tiết steroid điều hòa chuyển hóa, muối nước và đáp ứng stress; tủy tiết catecholamine.",
       "ta2": {
         "id": 3874,
         "part": 4,
@@ -3194,6 +3304,7 @@
       "kind": "organ",
       "nameVi": "Tim",
       "nameEn": "HEART",
+      "descriptionVi": "Tim là khối cơ rỗng nằm trong trung thất giữa, hơi lệch trái, được bao quanh bởi màng ngoài tim. Tim bơm máu qua tuần hoàn phổi và tuần hoàn hệ thống.",
       "ta2": {
         "id": 3932,
         "part": 4,
@@ -3220,6 +3331,7 @@
       "kind": "chamber",
       "nameVi": "Tâm nhĩ phải",
       "nameEn": "RIGHT ATRIUM",
+      "descriptionVi": "Tâm nhĩ phải là buồng trên bên phải của tim, nhận máu tĩnh mạch từ tĩnh mạch chủ và xoang vành. Máu đi qua van ba lá xuống tâm thất phải.",
       "ta2": {
         "id": 4022,
         "part": 4,
@@ -3246,6 +3358,7 @@
       "kind": "chamber",
       "nameVi": "Tâm nhĩ trái",
       "nameEn": "LEFT ATRIUM",
+      "descriptionVi": "Tâm nhĩ trái là buồng trên bên trái của tim, nhận máu giàu oxy từ các tĩnh mạch phổi. Máu đi qua van hai lá xuống tâm thất trái.",
       "ta2": {
         "id": 4054,
         "part": 4,
@@ -3272,6 +3385,7 @@
       "kind": "chamber",
       "nameVi": "Tâm thất phải",
       "nameEn": "RIGHT VENTRICLE",
+      "descriptionVi": "Tâm thất phải là buồng dưới bên phải của tim, nhận máu từ tâm nhĩ phải. Buồng này bơm máu qua van động mạch phổi vào thân động mạch phổi.",
       "ta2": {
         "id": 4038,
         "part": 4,
@@ -3298,6 +3412,7 @@
       "kind": "chamber",
       "nameVi": "Tâm thất trái",
       "nameEn": "LEFT VENTRICLE",
+      "descriptionVi": "Tâm thất trái là buồng dưới bên trái, có thành cơ dày và nhận máu từ tâm nhĩ trái. Buồng này bơm máu qua van động mạch chủ vào tuần hoàn hệ thống.",
       "ta2": {
         "id": 4062,
         "part": 4,
@@ -3324,6 +3439,7 @@
       "kind": "valve",
       "nameVi": "Van ba lá",
       "nameEn": "Right atrioventricular valve",
+      "descriptionVi": "Van ba lá nằm giữa tâm nhĩ phải và tâm thất phải. Van mở cho máu đi xuống thất và đóng khi thất co để hạn chế trào ngược.",
       "ta2": {
         "id": 3982,
         "part": 4,
@@ -3350,6 +3466,7 @@
       "kind": "valve",
       "nameVi": "Van hai lá",
       "nameEn": "Left atrioventricular valve",
+      "descriptionVi": "Van hai lá nằm giữa tâm nhĩ trái và tâm thất trái. Van cho máu đi từ nhĩ xuống thất và ngăn dòng trào ngược khi thất trái co.",
       "ta2": {
         "id": 3987,
         "part": 4,
@@ -3376,6 +3493,7 @@
       "kind": "leaflet",
       "nameVi": "Lá sau van hai lá",
       "nameEn": "Posterior leaflet of left atrioventricular valve",
+      "descriptionVi": "Lá sau là một trong hai lá của van hai lá, nằm phía sau lỗ van giữa nhĩ trái và thất trái. Lá van phối hợp với lá trước để đóng kín van trong thì tâm thu.",
       "ta2": {
         "id": 3990,
         "part": 4,
@@ -3402,6 +3520,7 @@
       "kind": "valve",
       "nameVi": "Van động mạch phổi",
       "nameEn": "Pulmonary valve",
+      "descriptionVi": "Van động mạch phổi nằm giữa tâm thất phải và thân động mạch phổi. Van mở khi thất phải co và ngăn máu chảy ngược về thất khi thất giãn.",
       "ta2": {
         "id": 4008,
         "part": 4,
@@ -3428,6 +3547,7 @@
       "kind": "valve",
       "nameVi": "Van động mạch chủ",
       "nameEn": "Aortic valve",
+      "descriptionVi": "Van động mạch chủ nằm giữa tâm thất trái và động mạch chủ. Van cho máu đi ra hệ thống khi thất co và ngăn dòng trào ngược khi thất giãn.",
       "ta2": {
         "id": 3993,
         "part": 4,
@@ -3454,6 +3574,7 @@
       "kind": "artery",
       "nameVi": "Động mạch chủ",
       "nameEn": "Aorta",
+      "descriptionVi": "Động mạch chủ xuất phát từ tâm thất trái và là động mạch lớn nhất cơ thể. Các nhánh của động mạch chủ đưa máu giàu oxy đến tuần hoàn hệ thống.",
       "ta2": {
         "id": 4175,
         "part": 4,
@@ -3480,6 +3601,7 @@
       "kind": "artery",
       "nameVi": "Động mạch chủ lên",
       "nameEn": "ASCENDING AORTA",
+      "descriptionVi": "Động mạch chủ lên là đoạn đầu của động mạch chủ, đi lên từ tâm thất trái trong màng ngoài tim. Đoạn này phát sinh các động mạch vành nuôi tim.",
       "ta2": {
         "id": 4176,
         "part": 4,
@@ -3506,6 +3628,7 @@
       "kind": "artery",
       "nameVi": "Thân động mạch phổi",
       "nameEn": "Pulmonary trunk",
+      "descriptionVi": "Thân động mạch phổi xuất phát từ tâm thất phải và chia thành động mạch phổi phải, trái. Thân này đưa máu ít oxy đến phổi để trao đổi khí.",
       "ta2": {
         "id": 4075,
         "part": 4,
@@ -3532,6 +3655,7 @@
       "kind": "vein",
       "nameVi": "Tĩnh mạch chủ trên",
       "nameEn": "Superior vena cava",
+      "descriptionVi": "Tĩnh mạch chủ trên dẫn máu từ đầu, cổ, chi trên và phần ngực trên về tâm nhĩ phải. Đây là một trong hai đường hồi lưu tĩnh mạch lớn của cơ thể.",
       "ta2": {
         "id": 4745,
         "part": 4,
@@ -3557,6 +3681,7 @@
       "kind": "vein",
       "nameVi": "Tĩnh mạch chủ dưới",
       "nameEn": "Inferior vena cava",
+      "descriptionVi": "Tĩnh mạch chủ dưới dẫn máu từ bụng, chậu và hai chi dưới về tâm nhĩ phải. Tĩnh mạch này là đường hồi lưu chính từ phần dưới cơ thể.",
       "ta2": {
         "id": 4991,
         "part": 4,
@@ -3582,6 +3707,7 @@
       "kind": "vein",
       "nameVi": "Tĩnh mạch cửa gan",
       "nameEn": "Hepatic portal vein",
+      "descriptionVi": "Tĩnh mạch cửa gan đưa máu giàu chất dinh dưỡng từ phần lớn ống tiêu hóa, lách và tụy đến gan. Gan xử lý các chất được hấp thu trước khi máu trở lại tuần hoàn chung.",
       "ta2": {
         "id": 5092,
         "part": 4,
@@ -3614,6 +3740,7 @@
       "kind": "artery",
       "nameVi": "Động mạch gan riêng",
       "nameEn": "Proper hepatic artery",
+      "descriptionVi": "Động mạch gan riêng đi trong dây chằng gan–tá tràng và chia nhánh trong gan. Động mạch cung cấp máu giàu oxy cho gan và các nhánh đường mật.",
       "ta2": {
         "id": 4227,
         "part": 4,
@@ -3639,6 +3766,7 @@
       "kind": "vessel",
       "nameVi": "Mao mạch máu",
       "nameEn": "Capillary",
+      "descriptionVi": "Mao mạch là các mạch máu nhỏ nối tiểu động mạch với tiểu tĩnh mạch trong mô. Thành mỏng của mao mạch cho phép trao đổi khí, nước, chất dinh dưỡng và chất thải.",
       "ta2": {
         "id": 3901,
         "part": 4,
@@ -3664,6 +3792,7 @@
       "kind": "organ",
       "nameVi": "Tuyến ức",
       "nameEn": "Thymus",
+      "descriptionVi": "Tuyến ức nằm sau xương ức ở trung thất trước, phát triển rõ ở trẻ em rồi thoái triển một phần theo tuổi. Tuyến là nơi tế bào lympho T trưởng thành và được chọn lọc.",
       "ta2": {
         "id": 5152,
         "part": 4,
@@ -3689,6 +3818,7 @@
       "kind": "tissue",
       "nameVi": "Tủy xương đỏ",
       "nameEn": "Red bone marrow",
+      "descriptionVi": "Tủy xương đỏ nằm trong một số xương xốp và khoang tủy. Đây là nơi tạo hồng cầu, nhiều loại bạch cầu và tiểu cầu.",
       "ta2": {
         "id": 390,
         "part": 2,
@@ -3721,6 +3851,7 @@
       "kind": "organ",
       "nameVi": "Lách",
       "nameEn": "Spleen",
+      "descriptionVi": "Lách nằm ở vùng hạ sườn trái, phía sau dạ dày. Lách lọc máu, loại bỏ tế bào máu già và hỗ trợ đáp ứng miễn dịch.",
       "ta2": {
         "id": 5159,
         "part": 4,
@@ -3746,6 +3877,7 @@
       "kind": "organ",
       "nameVi": "Hạch bạch huyết",
       "nameEn": "Lymph node",
+      "descriptionVi": "Hạch bạch huyết là cấu trúc nhỏ nằm dọc các mạch bạch huyết, thường tập trung ở cổ, nách và bẹn. Hạch lọc bạch huyết và là nơi tế bào miễn dịch nhận diện kháng nguyên.",
       "ta2": {
         "id": 5192,
         "part": 4,
@@ -3771,6 +3903,7 @@
       "kind": "organ",
       "nameVi": "Amidan khẩu cái",
       "nameEn": "Palatine tonsil",
+      "descriptionVi": "Amidan khẩu cái nằm hai bên thành bên họng miệng, giữa các cung khẩu cái. Mô lympho tại đây góp phần nhận diện tác nhân đi vào qua miệng và hầu.",
       "ta2": {
         "id": 5181,
         "part": 4,
@@ -3804,6 +3937,7 @@
       "kind": "organ",
       "nameVi": "Amidan hầu",
       "nameEn": "Pharyngeal tonsil",
+      "descriptionVi": "Amidan hầu nằm ở vòm hầu, phía sau khoang mũi. Mô lympho này góp phần bảo vệ đường hô hấp trên khỏi tác nhân xâm nhập.",
       "ta2": {
         "id": 5186,
         "part": 4,
@@ -3836,6 +3970,7 @@
       "kind": "duct",
       "nameVi": "Ống ngực",
       "nameEn": "Thoracic duct",
+      "descriptionVi": "Ống ngực là mạch bạch huyết lớn nhất, đi từ ổ bụng qua lồng ngực và đổ vào góc tĩnh mạch trái. Ống dẫn bạch huyết từ phần lớn cơ thể trở lại máu.",
       "ta2": {
         "id": 5137,
         "part": 4,
@@ -3861,6 +3996,7 @@
       "kind": "duct",
       "nameVi": "Ống bạch huyết phải",
       "nameEn": "Right lymphatic duct",
+      "descriptionVi": "Ống bạch huyết phải đổ vào góc tĩnh mạch phải ở nền cổ. Ống dẫn bạch huyết từ phần tư trên phải của cơ thể về tuần hoàn tĩnh mạch.",
       "ta2": {
         "id": 5132,
         "part": 4,
@@ -3886,6 +4022,7 @@
       "kind": "cavity",
       "nameVi": "Ổ mũi",
       "nameEn": "Nasal cavity",
+      "descriptionVi": "Ổ mũi nằm sau mũi ngoài, được vách mũi chia thành hai bên và mở ra phía sau vào hầu. Niêm mạc lọc, làm ấm, làm ẩm không khí; vùng khứu giác cảm nhận mùi.",
       "ta2": {
         "id": 3165,
         "part": 3,
@@ -3911,6 +4048,7 @@
       "kind": "cavity",
       "nameVi": "Xoang trán",
       "nameEn": "Frontal sinus",
+      "descriptionVi": "Xoang trán là khoang khí trong xương trán, thông với hốc mũi qua đường dẫn lưu. Lớp niêm mạc tiết nhầy và dẫn lưu dịch vào mũi.",
       "ta2": {
         "id": 3179,
         "part": 3,
@@ -3943,6 +4081,7 @@
       "kind": "cavity",
       "nameVi": "Xoang bướm",
       "nameEn": "Sphenoidal sinus",
+      "descriptionVi": "Xoang bướm là khoang khí trong thân xương bướm, nằm sâu phía sau hốc mũi. Xoang dẫn lưu dịch vào hốc mũi và được lót bởi niêm mạc hô hấp.",
       "ta2": {
         "id": 3178,
         "part": 3,
@@ -3975,6 +4114,7 @@
       "kind": "organ",
       "nameVi": "Hầu",
       "nameEn": "Pharynx",
+      "descriptionVi": "Hầu là ống cơ phía sau mũi, miệng và thanh quản, kéo dài đến thực quản. Hầu dẫn khí và thức ăn theo các đường tương ứng, đồng thời tham gia nuốt và phát âm.",
       "ta2": {
         "id": 2855,
         "part": 3,
@@ -4007,6 +4147,7 @@
       "kind": "part",
       "nameVi": "Phần mũi của hầu",
       "nameEn": "Nasopharynx",
+      "descriptionVi": "Phần mũi của hầu nằm sau khoang mũi và trên khẩu cái mềm. Phần này dẫn khí và thông với tai giữa qua vòi tai.",
       "ta2": {
         "id": 2862,
         "part": 3,
@@ -4033,6 +4174,7 @@
       "kind": "part",
       "nameVi": "Phần miệng của hầu",
       "nameEn": "Oropharynx",
+      "descriptionVi": "Phần miệng của hầu nằm sau khoang miệng, từ khẩu cái mềm đến vùng nắp thanh quản. Đây là đường chung cho khí và thức ăn khi nuốt.",
       "ta2": {
         "id": 2875,
         "part": 3,
@@ -4066,6 +4208,7 @@
       "kind": "part",
       "nameVi": "Phần thanh quản của hầu",
       "nameEn": "Laryngopharynx",
+      "descriptionVi": "Phần thanh quản của hầu nằm sau thanh quản và nối xuống thực quản. Phần này dẫn thức ăn về thực quản, đồng thời cho không khí đi vào thanh quản.",
       "ta2": {
         "id": 2879,
         "part": 3,
@@ -4099,6 +4242,7 @@
       "kind": "organ",
       "nameVi": "Thanh quản",
       "nameEn": "Larynx",
+      "descriptionVi": "Thanh quản nằm ở cổ trước, nối hầu với khí quản. Thanh quản duy trì đường thở, bảo vệ đường hô hấp khi nuốt và tạo âm thanh.",
       "ta2": {
         "id": 3184,
         "part": 3,
@@ -4124,6 +4268,7 @@
       "kind": "cartilage",
       "nameVi": "Nắp thanh quản",
       "nameEn": "Epiglottis",
+      "descriptionVi": "Nắp thanh quản là mảnh sụn đàn hồi phía sau gốc lưỡi, trên cửa vào thanh quản. Khi nuốt, nắp góp phần che đường thở để hướng thức ăn về thực quản.",
       "ta2": {
         "id": 3190,
         "part": 3,
@@ -4150,6 +4295,7 @@
       "kind": "cartilage",
       "nameVi": "Sụn giáp",
       "nameEn": "Thyroid cartilage",
+      "descriptionVi": "Sụn giáp là sụn thanh quản lớn nhất, tạo thành thành trước và hai bên thanh quản. Sụn bảo vệ các cấu trúc thanh quản và là điểm bám cơ, dây chằng.",
       "ta2": {
         "id": 967,
         "part": 2,
@@ -4176,6 +4322,7 @@
       "kind": "cartilage",
       "nameVi": "Sụn nhẫn",
       "nameEn": "Cricoid cartilage",
+      "descriptionVi": "Sụn nhẫn nằm dưới sụn giáp và trên khí quản, tạo một vòng sụn kín quanh đường thở. Sụn giữ vững nền thanh quản và làm điểm khớp cho sụn phễu.",
       "ta2": {
         "id": 978,
         "part": 2,
@@ -4202,6 +4349,7 @@
       "kind": "organ",
       "nameVi": "Khí quản",
       "nameEn": "TRACHEA",
+      "descriptionVi": "Khí quản là ống dẫn khí từ thanh quản xuống phế quản chính, nằm trước thực quản. Các vòng sụn giữ lòng ống mở; niêm mạc nhầy và lông chuyển giúp loại bỏ hạt bụi.",
       "ta2": {
         "id": 3213,
         "part": 3,
@@ -4227,6 +4375,7 @@
       "kind": "airway",
       "nameVi": "Phế quản chính trái",
       "nameEn": "Left main bronchus",
+      "descriptionVi": "Phế quản chính trái đi từ chỗ chia đôi khí quản vào phổi trái rồi phân nhánh trong phổi. Nhánh này dẫn khí đến các thùy và phân thùy phổi trái.",
       "ta2": {
         "id": 3252,
         "part": 3,
@@ -4253,6 +4402,7 @@
       "kind": "airway",
       "nameVi": "Phế quản chính phải",
       "nameEn": "Right main bronchus",
+      "descriptionVi": "Phế quản chính phải đi từ chỗ chia đôi khí quản vào phổi phải, thường ngắn và thẳng hơn bên trái. Nhánh này dẫn khí đến các thùy phổi phải.",
       "ta2": {
         "id": 3237,
         "part": 3,
@@ -4279,6 +4429,7 @@
       "kind": "airway",
       "nameVi": "Phế quản trung gian",
       "nameEn": "Intermediate bronchus",
+      "descriptionVi": "Phế quản trung gian là đoạn tiếp nối phế quản chính phải sau khi tách nhánh thùy trên. Đoạn này tiếp tục dẫn khí đến các thùy giữa và dưới phổi phải.",
       "ta2": {
         "id": 3242,
         "part": 3,
@@ -4305,6 +4456,7 @@
       "kind": "group",
       "nameVi": "Phổi",
       "nameEn": "Lungs",
+      "descriptionVi": "Hai phổi nằm trong lồng ngực, hai bên trung thất và được màng phổi bao bọc. Phổi đưa oxy vào máu và thải carbon dioxide qua trao đổi khí ở phế nang.",
       "systemId": "respiratory",
       "systemIds": [
         "respiratory"
@@ -4325,6 +4477,7 @@
       "kind": "organ",
       "nameVi": "Phổi trái",
       "nameEn": "Left lung",
+      "descriptionVi": "Phổi trái nằm trong khoang màng phổi trái và có hai thùy, để chừa chỗ cho tim. Phổi trái thực hiện trao đổi khí giữa phế nang và mao mạch phổi.",
       "ta2": {
         "id": 3299,
         "part": 3,
@@ -4351,6 +4504,7 @@
       "kind": "organ",
       "nameVi": "Phổi phải",
       "nameEn": "Right lung",
+      "descriptionVi": "Phổi phải nằm trong khoang màng phổi phải và thường có ba thùy. Phổi phải thực hiện trao đổi khí giữa phế nang và mao mạch phổi.",
       "ta2": {
         "id": 3283,
         "part": 3,
@@ -4377,6 +4531,7 @@
       "kind": "part",
       "nameVi": "Thùy trên phổi trái",
       "nameEn": "Superior lobe of left lung",
+      "descriptionVi": "Thùy trên phổi trái là phần trên của phổi trái, nằm phía trên khe chéo. Thùy nhận các nhánh phế quản và mạch máu riêng để thông khí, tưới máu.",
       "ta2": {
         "id": 3300,
         "part": 3,
@@ -4404,6 +4559,7 @@
       "kind": "part",
       "nameVi": "Thùy dưới phổi trái",
       "nameEn": "Inferior lobe of left lung",
+      "descriptionVi": "Thùy dưới phổi trái nằm dưới khe chéo và chiếm phần lớn mặt hoành của phổi. Thùy chứa các vùng trao đổi khí được thông khí và tưới máu.",
       "ta2": {
         "id": 3308,
         "part": 3,
@@ -4431,6 +4587,7 @@
       "kind": "part",
       "nameVi": "Thùy trên phổi phải",
       "nameEn": "Superior lobe of right lung",
+      "descriptionVi": "Thùy trên phổi phải nằm phía trên khe ngang và khe chéo. Thùy nhận phế quản thùy trên cùng hệ mạch riêng để trao đổi khí.",
       "ta2": {
         "id": 3284,
         "part": 3,
@@ -4458,6 +4615,7 @@
       "kind": "part",
       "nameVi": "Thùy giữa phổi phải",
       "nameEn": "Middle lobe of right lung",
+      "descriptionVi": "Thùy giữa phổi phải nằm giữa khe ngang và khe chéo, chỉ có ở phổi phải. Thùy được thông khí qua phế quản thùy giữa và tham gia trao đổi khí.",
       "ta2": {
         "id": 3289,
         "part": 3,
@@ -4485,6 +4643,7 @@
       "kind": "part",
       "nameVi": "Thùy dưới phổi phải",
       "nameEn": "Inferior lobe of right lung",
+      "descriptionVi": "Thùy dưới phổi phải nằm dưới khe chéo và chiếm phần lớn đáy phổi. Thùy chứa các vùng trao đổi khí được thông khí và tưới máu.",
       "ta2": {
         "id": 3293,
         "part": 3,
@@ -4512,6 +4671,7 @@
       "kind": "membrane",
       "nameVi": "Màng phổi",
       "nameEn": "Pleura",
+      "descriptionVi": "Màng phổi gồm lá thành lót mặt trong lồng ngực và lá tạng phủ bề mặt phổi, giữa hai lá có khoang ảo chứa ít dịch. Màng giúp phổi trượt êm và gắn chuyển động phổi với thành ngực.",
       "ta2": {
         "id": 3322,
         "part": 3,
@@ -4538,6 +4698,7 @@
       "kind": "organ",
       "nameVi": "Răng",
       "nameEn": "Tooth",
+      "descriptionVi": "Răng nằm trong ổ răng của xương hàm và gồm thân, cổ, chân răng. Răng cắt, xé và nghiền thức ăn, đồng thời hỗ trợ phát âm.",
       "ta2": {
         "id": 914,
         "part": 2,
@@ -4563,6 +4724,7 @@
       "kind": "organ",
       "nameVi": "Răng nanh",
       "nameEn": "Canine tooth",
+      "descriptionVi": "Răng nanh nằm giữa răng cửa và răng tiền hàm trên mỗi cung hàm. Chóp nhọn giúp xé thức ăn và hỗ trợ định hướng khớp cắn.",
       "ta2": {
         "id": 907,
         "part": 2,
@@ -4588,6 +4750,7 @@
       "kind": "organ",
       "nameVi": "Lưỡi",
       "nameEn": "Tongue",
+      "descriptionVi": "Lưỡi là khối cơ vân nằm ở sàn miệng, phủ niêm mạc có gai vị giác. Lưỡi đảo trộn thức ăn, hỗ trợ nuốt, phát âm và cảm nhận vị.",
       "ta2": {
         "id": 2820,
         "part": 3,
@@ -4613,6 +4776,7 @@
       "kind": "gland",
       "nameVi": "Tuyến nước bọt mang tai",
       "nameEn": "Parotid gland",
+      "descriptionVi": "Tuyến mang tai nằm trước và dưới tai, phía ngoài cơ cắn. Tuyến tiết nước bọt giàu enzyme qua ống đổ vào tiền đình miệng.",
       "ta2": {
         "id": 2800,
         "part": 3,
@@ -4639,6 +4803,7 @@
       "kind": "gland",
       "nameVi": "Tuyến nước bọt dưới hàm",
       "nameEn": "Submandibular gland",
+      "descriptionVi": "Tuyến dưới hàm nằm ở tam giác dưới hàm, quanh bờ sau cơ hàm móng. Tuyến tiết phần lớn nước bọt lúc nghỉ qua ống mở ở sàn miệng.",
       "ta2": {
         "id": 2810,
         "part": 3,
@@ -4665,6 +4830,7 @@
       "kind": "gland",
       "nameVi": "Tuyến nước bọt dưới lưỡi",
       "nameEn": "Sublingual gland",
+      "descriptionVi": "Tuyến dưới lưỡi nằm ngay dưới niêm mạc sàn miệng, trước tuyến dưới hàm. Tuyến chủ yếu tiết dịch nhầy để làm ẩm khoang miệng.",
       "ta2": {
         "id": 2807,
         "part": 3,
@@ -4691,6 +4857,7 @@
       "kind": "organ",
       "nameVi": "Thực quản",
       "nameEn": "OESOPHAGUS",
+      "descriptionVi": "Thực quản là ống cơ nối hầu với dạ dày, đi qua cổ và trung thất rồi xuyên cơ hoành. Nhu động thực quản đẩy thức ăn và dịch xuống dạ dày.",
       "ta2": {
         "id": 2887,
         "part": 3,
@@ -4716,6 +4883,7 @@
       "kind": "organ",
       "nameVi": "Dạ dày",
       "nameEn": "STOMACH",
+      "descriptionVi": "Dạ dày nằm chủ yếu ở vùng thượng vị và hạ sườn trái, giữa thực quản và tá tràng. Dạ dày chứa, nhào trộn thức ăn với dịch vị và điều tiết dưỡng trấp xuống ruột non.",
       "ta2": {
         "id": 2901,
         "part": 3,
@@ -4743,6 +4911,7 @@
       "kind": "organ",
       "nameVi": "Ruột non",
       "nameEn": "SMALL INTESTINE",
+      "descriptionVi": "Ruột non nằm trong ổ bụng, nối dạ dày với ruột già và gồm tá tràng, hỗng tràng, hồi tràng. Đây là nơi phần lớn quá trình tiêu hóa và hấp thu dưỡng chất diễn ra.",
       "ta2": {
         "id": 2933,
         "part": 3,
@@ -4768,6 +4937,7 @@
       "kind": "part",
       "nameVi": "Tá tràng",
       "nameEn": "Duodenum",
+      "descriptionVi": "Tá tràng là đoạn đầu ngắn hình chữ C của ruột non, ôm quanh đầu tụy. Tá tràng nhận dưỡng trấp, mật và dịch tụy để tiếp tục tiêu hóa.",
       "ta2": {
         "id": 2944,
         "part": 3,
@@ -4794,6 +4964,7 @@
       "kind": "part",
       "nameVi": "Hỗng tràng",
       "nameEn": "Jejunum",
+      "descriptionVi": "Hỗng tràng là đoạn giữa của ruột non, nối tá tràng với hồi tràng và thường nằm ở bụng trên trái. Nếp niêm mạc và nhung mao giúp hấp thu phần lớn dưỡng chất.",
       "ta2": {
         "id": 2958,
         "part": 3,
@@ -4820,6 +4991,7 @@
       "kind": "part",
       "nameVi": "Hồi tràng",
       "nameEn": "Ileum",
+      "descriptionVi": "Hồi tràng là đoạn cuối ruột non, nối với manh tràng qua van hồi–manh tràng. Hồi tràng hấp thu muối mật, vitamin B12 và phần dưỡng chất còn lại.",
       "ta2": {
         "id": 2959,
         "part": 3,
@@ -4846,6 +5018,7 @@
       "kind": "organ",
       "nameVi": "Ruột già",
       "nameEn": "LARGE INTESTINE",
+      "descriptionVi": "Ruột già đi từ manh tràng quanh ổ bụng đến trực tràng, gồm kết tràng và các đoạn cuối. Ruột già hấp thu nước, điện giải, tạo và vận chuyển phân.",
       "ta2": {
         "id": 2963,
         "part": 3,
@@ -4871,6 +5044,7 @@
       "kind": "part",
       "nameVi": "Manh tràng",
       "nameEn": "Caecum",
+      "descriptionVi": "Manh tràng là túi cùng ở hố chậu phải, ngay dưới chỗ hồi tràng đổ vào ruột già. Manh tràng tiếp nhận dịch ruột và nối với kết tràng lên.",
       "ta2": {
         "id": 2970,
         "part": 3,
@@ -4897,6 +5071,7 @@
       "kind": "part",
       "nameVi": "Ruột thừa",
       "nameEn": "Vermiform appendix",
+      "descriptionVi": "Ruột thừa là ống nhỏ tận cùng kín xuất phát từ manh tràng, thường ở hố chậu phải. Mô lympho của ruột thừa góp phần miễn dịch niêm mạc.",
       "ta2": {
         "id": 2976,
         "part": 3,
@@ -4930,6 +5105,7 @@
       "kind": "part",
       "nameVi": "Kết tràng",
       "nameEn": "Colon",
+      "descriptionVi": "Kết tràng gồm các đoạn lên, ngang, xuống và sigma, nối manh tràng với trực tràng. Kết tràng hấp thu nước, điện giải và vận chuyển phân.",
       "ta2": {
         "id": 2981,
         "part": 3,
@@ -4956,6 +5132,7 @@
       "kind": "part",
       "nameVi": "Trực tràng",
       "nameEn": "Rectum",
+      "descriptionVi": "Trực tràng nằm trong chậu hông, nối kết tràng sigma với ống hậu môn. Trực tràng tạm chứa phân và khởi phát cảm giác muốn đại tiện.",
       "ta2": {
         "id": 2998,
         "part": 3,
@@ -4982,6 +5159,7 @@
       "kind": "organ",
       "nameVi": "Gan",
       "nameEn": "Liver",
+      "descriptionVi": "Gan nằm chủ yếu ở hạ sườn phải ngay dưới cơ hoành. Gan chuyển hóa và dự trữ chất dinh dưỡng, xử lý nhiều chất trong máu, tổng hợp protein huyết tương và tạo mật.",
       "ta2": {
         "id": 3023,
         "part": 3,
@@ -5007,6 +5185,7 @@
       "kind": "organ",
       "nameVi": "Túi mật",
       "nameEn": "Gallbladder",
+      "descriptionVi": "Túi mật nằm ở mặt dưới gan, nối với đường mật qua ống túi mật. Túi dự trữ, cô đặc mật và phóng thích mật vào tá tràng khi tiêu hóa.",
       "ta2": {
         "id": 3081,
         "part": 3,
@@ -5032,6 +5211,7 @@
       "kind": "organ",
       "nameVi": "Tụy",
       "nameEn": "Pancreas",
+      "descriptionVi": "Tụy nằm sau phúc mạc, phía sau dạ dày, kéo dài từ tá tràng đến lách. Tụy tiết enzyme tiêu hóa vào tá tràng và hormone như insulin, glucagon vào máu.",
       "ta2": {
         "id": 3114,
         "part": 3,
@@ -5067,6 +5247,7 @@
       "kind": "part",
       "nameVi": "Đảo tụy",
       "nameEn": "Pancreatic islets",
+      "descriptionVi": "Đảo tụy là cụm tế bào nội tiết phân bố trong mô tụy ngoại tiết. Các tế bào đảo tiết insulin, glucagon và hormone khác để điều hòa đường huyết.",
       "ta2": {
         "id": 3128,
         "part": 3,
@@ -5093,6 +5274,7 @@
       "kind": "duct",
       "nameVi": "Ống tụy",
       "nameEn": "Pancreatic duct",
+      "descriptionVi": "Ống tụy chạy trong tụy từ đuôi về đầu và thường hợp với ống mật chủ trước khi đổ vào tá tràng. Ống dẫn dịch tụy chứa enzyme và bicarbonate.",
       "ta2": {
         "id": 3129,
         "part": 3,
@@ -5119,6 +5301,7 @@
       "kind": "duct",
       "nameVi": "Ống mật chủ",
       "nameEn": "Bile duct",
+      "descriptionVi": "Ống mật chủ được tạo bởi sự hợp nhất của ống gan chung và ống túi mật, đi đến tá tràng. Ống dẫn mật từ gan và túi mật vào ruột để hỗ trợ tiêu hóa lipid.",
       "ta2": {
         "id": 3103,
         "part": 3,
@@ -5144,6 +5327,7 @@
       "kind": "type",
       "nameVi": "Thận",
       "nameEn": "Kidney",
+      "descriptionVi": "Hai thận nằm sau phúc mạc ở thành bụng sau, hai bên cột sống. Thận lọc máu, tạo nước tiểu và điều hòa thể tích dịch, điện giải, huyết áp cùng cân bằng acid-base.",
       "ta2": {
         "id": 3358,
         "part": 3,
@@ -5179,6 +5363,7 @@
       "kind": "organ",
       "nameVi": "Thận trái",
       "nameEn": "Left kidney",
+      "descriptionVi": "Thận trái nằm sau phúc mạc ở thành bụng sau, thường cao hơn thận phải do vị trí gan. Thận lọc máu, điều hòa nội môi và tạo nước tiểu.",
       "ta2": {
         "id": 3358,
         "part": 3,
@@ -5213,6 +5398,7 @@
       "kind": "organ",
       "nameVi": "Thận phải",
       "nameEn": "Right kidney",
+      "descriptionVi": "Thận phải nằm sau phúc mạc ở thành bụng sau, thường thấp hơn thận trái do gan. Thận lọc máu, điều hòa nội môi và tạo nước tiểu.",
       "ta2": {
         "id": 3358,
         "part": 3,
@@ -5247,6 +5433,7 @@
       "kind": "part",
       "nameVi": "Vỏ thận",
       "nameEn": "Renal cortex",
+      "descriptionVi": "Vỏ thận là lớp ngoài của nhu mô thận, nằm ngay dưới bao thận. Vỏ chứa các tiểu thể thận và phần lớn ống lượn, nơi bắt đầu lọc máu và tái hấp thu.",
       "ta2": {
         "id": 3368,
         "part": 3,
@@ -5274,6 +5461,7 @@
       "kind": "part",
       "nameVi": "Tủy thận",
       "nameEn": "Renal medulla",
+      "descriptionVi": "Tủy thận là vùng trong gồm các tháp thận hướng về xoang thận. Các quai nephron và ống góp tại đây cô đặc nước tiểu rồi dẫn về nhú thận.",
       "ta2": {
         "id": 3369,
         "part": 3,
@@ -5301,6 +5489,7 @@
       "kind": "part",
       "nameVi": "Bể thận",
       "nameEn": "Renal pelvis",
+      "descriptionVi": "Bể thận là khoang hình phễu ở xoang thận, tiếp nối các đài thận với niệu quản. Bể thu nước tiểu và dẫn xuống bàng quang.",
       "ta2": {
         "id": 3384,
         "part": 3,
@@ -5328,6 +5517,7 @@
       "kind": "organ",
       "nameVi": "Niệu quản",
       "nameEn": "Ureter",
+      "descriptionVi": "Niệu quản là ống cơ nối bể thận với bàng quang, chạy sau phúc mạc xuống chậu hông. Sóng nhu động đẩy nước tiểu về bàng quang.",
       "ta2": {
         "id": 3394,
         "part": 3,
@@ -5354,6 +5544,7 @@
       "kind": "organ",
       "nameVi": "Bàng quang",
       "nameEn": "Urinary bladder",
+      "descriptionVi": "Bàng quang là tạng rỗng nằm sau xương mu trong chậu hông, giãn ra khi chứa nước tiểu. Cơ thành bàng quang co để tống nước tiểu qua niệu đạo.",
       "ta2": {
         "id": 3401,
         "part": 3,
@@ -5380,6 +5571,7 @@
       "kind": "duct",
       "nameVi": "Niệu đạo nữ",
       "nameEn": "Female urethra ♀",
+      "descriptionVi": "Niệu đạo nữ là ống ngắn từ cổ bàng quang đến lỗ niệu đạo ngoài ở tiền đình âm đạo. Ống dẫn nước tiểu ra ngoài cơ thể.",
       "ta2": {
         "id": 3426,
         "part": 3,
@@ -5405,6 +5597,7 @@
       "kind": "duct",
       "nameVi": "Niệu đạo nam",
       "nameEn": "Male urethra ♂",
+      "descriptionVi": "Niệu đạo nam đi từ bàng quang qua tuyến tiền liệt và dương vật đến lỗ niệu đạo ngoài. Ống dẫn nước tiểu và, trong xuất tinh, tinh dịch ra ngoài.",
       "ta2": {
         "id": 3442,
         "part": 3,
@@ -5437,6 +5630,7 @@
       "kind": "organ",
       "nameVi": "Tinh hoàn",
       "nameEn": "Testis",
+      "descriptionVi": "Tinh hoàn nằm trong bìu và được treo bởi thừng tinh. Tinh hoàn tạo tinh trùng trong các ống sinh tinh và tiết testosterone.",
       "ta2": {
         "id": 3576,
         "part": 3,
@@ -5470,6 +5664,7 @@
       "kind": "organ",
       "nameVi": "Mào tinh",
       "nameEn": "Epididymis",
+      "descriptionVi": "Mào tinh là ống cuộn dài nằm dọc mặt sau tinh hoàn, nối các ống xuất với ống dẫn tinh. Tinh trùng trưởng thành và được dự trữ tại đây.",
       "ta2": {
         "id": 3603,
         "part": 3,
@@ -5496,6 +5691,7 @@
       "kind": "duct",
       "nameVi": "Ống dẫn tinh",
       "nameEn": "Ductus deferens",
+      "descriptionVi": "Ống dẫn tinh đi từ mào tinh trong thừng tinh, qua ống bẹn vào chậu hông rồi hợp với ống túi tinh. Co bóp của ống vận chuyển tinh trùng khi xuất tinh.",
       "ta2": {
         "id": 3621,
         "part": 3,
@@ -5522,6 +5718,7 @@
       "kind": "gland",
       "nameVi": "Túi tinh",
       "nameEn": "Seminal gland",
+      "descriptionVi": "Túi tinh là tuyến đôi nằm sau đáy bàng quang, phía trước trực tràng. Dịch tiết giàu fructose của túi tinh tạo phần đáng kể thể tích tinh dịch và nuôi tinh trùng.",
       "ta2": {
         "id": 3631,
         "part": 3,
@@ -5548,6 +5745,7 @@
       "kind": "gland",
       "nameVi": "Tuyến tiền liệt",
       "nameEn": "Prostate",
+      "descriptionVi": "Tuyến tiền liệt nằm dưới bàng quang và bao quanh đoạn đầu niệu đạo nam. Tuyến tiết dịch góp phần tạo tinh dịch và co bóp hỗ trợ xuất tinh.",
       "ta2": {
         "id": 3637,
         "part": 3,
@@ -5573,6 +5771,7 @@
       "kind": "organ",
       "nameVi": "Dương vật",
       "nameEn": "Penis",
+      "descriptionVi": "Dương vật là cơ quan ngoài của hệ sinh dục nam, gồm các mô cương bao quanh niệu đạo. Cơ quan này dẫn nước tiểu và đưa tinh dịch ra ngoài khi xuất tinh.",
       "ta2": {
         "id": 3662,
         "part": 3,
@@ -5598,6 +5797,7 @@
       "kind": "organ",
       "nameVi": "Buồng trứng",
       "nameEn": "Ovary",
+      "descriptionVi": "Buồng trứng là tuyến sinh dục đôi nằm hai bên tử cung trong chậu hông. Buồng trứng phát triển noãn và tiết estrogen, progesterone cùng các hormone khác.",
       "ta2": {
         "id": 3470,
         "part": 3,
@@ -5631,6 +5831,7 @@
       "kind": "organ",
       "nameVi": "Vòi tử cung",
       "nameEn": "Uterine tube",
+      "descriptionVi": "Vòi tử cung nối vùng quanh buồng trứng với sừng tử cung, nhưng đầu loa không nối kín với buồng trứng. Vòi thu nhận noãn; thụ tinh thường xảy ra ở đoạn bóng.",
       "ta2": {
         "id": 3486,
         "part": 3,
@@ -5657,6 +5858,7 @@
       "kind": "organ",
       "nameVi": "Tử cung",
       "nameEn": "Uterus",
+      "descriptionVi": "Tử cung là tạng cơ rỗng nằm trong chậu hông giữa bàng quang và trực tràng. Tử cung tiếp nhận phôi làm tổ, nuôi thai và co bóp khi sinh.",
       "ta2": {
         "id": 3500,
         "part": 3,
@@ -5682,6 +5884,7 @@
       "kind": "part",
       "nameVi": "Cổ tử cung",
       "nameEn": "Cervix of uterus",
+      "descriptionVi": "Cổ tử cung là phần thấp, hẹp của tử cung, nhô vào âm đạo và thông với thân tử cung qua ống cổ. Cổ tử cung tạo chất nhầy, bảo vệ đường sinh dục và giãn khi sinh.",
       "ta2": {
         "id": 3508,
         "part": 3,
@@ -5708,6 +5911,7 @@
       "kind": "organ",
       "nameVi": "Âm đạo",
       "nameEn": "Vagina",
+      "descriptionVi": "Âm đạo là ống cơ đàn hồi nối cổ tử cung với tiền đình âm đạo, nằm giữa bàng quang và trực tràng. Âm đạo tiếp nhận dương vật, dẫn kinh nguyệt và tạo đường sinh khi sinh thường.",
       "ta2": {
         "id": 3523,
         "part": 3,
@@ -5733,6 +5937,7 @@
       "kind": "group",
       "nameVi": "Âm hộ",
       "nameEn": "Vulva",
+      "descriptionVi": "Âm hộ là tập hợp cơ quan sinh dục ngoài của nữ, gồm môi lớn, môi bé, âm vật và tiền đình âm đạo. Các cấu trúc này bảo vệ lối vào đường sinh dục và tham gia cảm giác.",
       "ta2": {
         "id": 3547,
         "part": 3,
@@ -5758,6 +5963,7 @@
       "kind": "gland",
       "nameVi": "Tuyến vú",
       "nameEn": "Mammary gland",
+      "descriptionVi": "Tuyến vú nằm trong mô vú ở thành ngực trước, phát triển rõ hơn sau dậy thì và khi mang thai. Tuyến tạo và tiết sữa sau sinh để nuôi trẻ.",
       "ta2": {
         "id": 7099,
         "part": 5,
@@ -5791,6 +5997,7 @@
       "kind": "artery",
       "nameVi": "Động mạch vành phải",
       "nameEn": "Right coronary artery",
+      "descriptionVi": "Động mạch vành phải xuất phát từ xoang động mạch chủ phải và chạy trong rãnh vành. Động mạch cấp máu cho một phần tâm nhĩ, tâm thất và hệ dẫn truyền tim tùy kiểu phân bố.",
       "ta2": {
         "id": 4131,
         "part": 4,
@@ -5817,6 +6024,7 @@
       "kind": "artery",
       "nameVi": "Động mạch vành trái",
       "nameEn": "Left coronary artery",
+      "descriptionVi": "Động mạch vành trái xuất phát từ xoang động mạch chủ trái, thường chia thành nhánh liên thất trước và nhánh mũ. Các nhánh cấp máu cho phần lớn thất trái và vách liên thất.",
       "ta2": {
         "id": 4142,
         "part": 4,
@@ -5843,6 +6051,7 @@
       "kind": "part",
       "nameVi": "Thùy trái tuyến ức",
       "nameEn": "Left lobe of thymus",
+      "descriptionVi": "Thùy trái là một trong hai thùy của tuyến ức, nằm sau xương ức trong trung thất trước. Mô tuyến hỗ trợ tế bào lympho T trưởng thành.",
       "ta2": {
         "id": 5153,
         "part": 4,
@@ -5870,6 +6079,7 @@
       "kind": "part",
       "nameVi": "Thùy phải tuyến ức",
       "nameEn": "Right lobe of thymus",
+      "descriptionVi": "Thùy phải là một trong hai thùy của tuyến ức, nằm sau xương ức trong trung thất trước. Mô tuyến hỗ trợ tế bào lympho T trưởng thành.",
       "ta2": {
         "id": 5153,
         "part": 4,
@@ -5897,6 +6107,7 @@
       "kind": "part",
       "nameVi": "Xoăn tai",
       "nameEn": "Concha of auricle",
+      "descriptionVi": "Xoăn tai là hõm lõm của vành tai dẫn đến cửa ống tai ngoài. Hình dạng này giúp thu âm và hướng sóng âm vào ống tai.",
       "ta2": {
         "id": 189,
         "part": 1,
@@ -5924,6 +6135,7 @@
       "kind": "duct",
       "nameVi": "Ống túi mật",
       "nameEn": "Cystic duct",
+      "descriptionVi": "Ống túi mật nối cổ túi mật với ống gan chung, cùng tạo thành ống mật chủ. Ống cho phép mật đi vào túi mật để dự trữ hoặc đi ra ruột.",
       "ta2": {
         "id": 3101,
         "part": 3,
@@ -5949,6 +6161,7 @@
       "kind": "duct",
       "nameVi": "Bóng gan tụy",
       "nameEn": "Hepatopancreatic ampulla",
+      "descriptionVi": "Bóng gan tụy là đoạn hợp lưu của ống mật chủ và ống tụy chính trước khi mở vào tá tràng. Cơ thắt quanh bóng điều tiết dòng mật và dịch tụy vào ruột.",
       "ta2": {
         "id": 3111,
         "part": 3,
@@ -5974,6 +6187,7 @@
       "kind": "part",
       "nameVi": "Ống hậu môn",
       "nameEn": "ANAL CANAL",
+      "descriptionVi": "Ống hậu môn là đoạn cuối của ống tiêu hóa, đi từ trực tràng qua sàn chậu đến hậu môn. Các cơ thắt trong và ngoài giúp kiểm soát đại tiện.",
       "ta2": {
         "id": 3009,
         "part": 3,
@@ -6000,6 +6214,7 @@
       "kind": "tissue",
       "nameVi": "Máu",
       "nameEn": "Blood",
+      "descriptionVi": "Máu là mô liên kết lỏng gồm huyết tương và các thành phần hữu hình. Máu vận chuyển khí, chất dinh dưỡng, hormone và tế bào miễn dịch, đồng thời góp phần cầm máu và điều hòa nhiệt.",
       "ta2": {
         "id": 3892,
         "part": 4,
@@ -6025,6 +6240,7 @@
       "kind": "part",
       "nameVi": "Bìu",
       "nameEn": "Scrotum",
+      "descriptionVi": "Bìu là túi da và cơ nằm dưới dương vật, chứa hai tinh hoàn cùng các cấu trúc liên quan. Bìu giúp bảo vệ tinh hoàn và điều hòa nhiệt độ cần cho quá trình sinh tinh.",
       "ta2": {
         "id": 3693,
         "part": 3,
@@ -6050,6 +6266,7 @@
       "kind": "organ",
       "nameVi": "Âm vật",
       "nameEn": "Clitoris",
+      "descriptionVi": "Âm vật là cơ quan cương nhỏ nằm ở phía trước tiền đình âm đạo, nơi môi bé gặp nhau. Mô giàu thần kinh và mạch máu của âm vật có vai trò quan trọng trong cảm giác tình dục.",
       "ta2": {
         "id": 3565,
         "part": 3,
@@ -6076,6 +6293,7 @@
       "kind": "part",
       "nameVi": "Tua vòi tử cung",
       "nameEn": "Fimbriae of uterine tube",
+      "descriptionVi": "Tua vòi là các mỏm ở đầu loa của vòi tử cung gần buồng trứng. Tua chuyển động và dòng dịch giúp hướng noãn vào lỗ vòi sau khi rụng trứng.",
       "ta2": {
         "id": 3489,
         "part": 3,
@@ -6103,6 +6321,7 @@
       "kind": "layer",
       "nameVi": "Nội mạc tử cung",
       "nameEn": "Endometrium",
+      "descriptionVi": "Nội mạc tử cung là lớp niêm mạc lót mặt trong thân tử cung. Lớp này thay đổi theo chu kỳ, tiếp nhận phôi làm tổ và bong một phần khi hành kinh.",
       "ta2": {
         "id": 3521,
         "part": 3,
@@ -6129,6 +6348,7 @@
       "kind": "part",
       "nameVi": "Phần tiền liệt của niệu đạo nam",
       "nameEn": "Prostatic urethra",
+      "descriptionVi": "Phần tiền liệt của niệu đạo đi qua tuyến tiền liệt từ cổ bàng quang đến màng đáy chậu. Đoạn này nhận các ống tuyến tiền liệt và ống phóng tinh.",
       "ta2": {
         "id": 3445,
         "part": 3,
@@ -6162,6 +6382,7 @@
       "kind": "landmark",
       "nameVi": "Rốn",
       "nameEn": "Umbilicus",
+      "descriptionVi": "Rốn là sẹo trên thành bụng trước tại vị trí dây rốn từng nối với thai nhi. Ở người trưởng thành, rốn là mốc bề mặt và không còn chức năng tuần hoàn thai.",
       "ta2": {
         "id": 261,
         "part": 1,

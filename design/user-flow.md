@@ -98,7 +98,7 @@ Khi tài khoản giảng viên còn phụ trách lớp đang mở, hướng dẫ
 
 ## F12 · Cấu hình hệ, thư viện mô hình và nội dung công khai
 
-**Quản trị viên · A01 → A03/A04/A06.** A03 tạo/sửa hệ, tên, mô tả, đề mục và thứ tự. A04 đăng ký tham chiếu tệp GLB/SVG/ảnh, chọn cơ quan hoặc chế độ sử dụng, nhập tác giả, nguồn, giấy phép và mô tả thay thế. Chạy xem trước, kiểm tra tệp và khai báo hoạt ảnh nếu có. A06 chọn các mẫu công khai và thứ tự hiển thị ở P01/P02.
+**Quản trị viên · A01 → A03/A04/A06.** A03 tạo/sửa hệ, tên, mô tả, đề mục và thứ tự; xem danh sách cơ quan cùng tài nguyên gắn kèm; thêm cơ quan con, sửa tên/mô tả hoặc gỡ cơ quan khỏi hệ đang cấu hình. Gỡ chỉ xóa liên kết với hệ này, không xóa bản ghi cơ quan hay quan hệ với hệ khác. A04 đăng ký tham chiếu tệp GLB/SVG/ảnh, chọn cơ quan hoặc chế độ sử dụng, nhập tác giả, nguồn, giấy phép và mô tả thay thế. Chạy xem trước, kiểm tra tệp và khai báo hoạt ảnh nếu có. A06 chọn các mẫu công khai và thứ tự hiển thị ở P01/P02.
 
 Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi còn cơ quan, mô hình mẫu hoặc học liệu xuất bản tham chiếu, hiển thị danh sách phụ thuộc và hướng dẫn đổi liên kết trước. Chỉ cấu hình mẫu từ các cơ quan đã xuất bản và mô hình còn dùng được. «Hủy» bỏ thay đổi đang nhập theo quy tắc dữ liệu chưa lưu. Công khai đọc cấu hình đã lưu gần nhất.
 
