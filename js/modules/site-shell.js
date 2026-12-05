@@ -48,7 +48,7 @@ function renderHeader(user) {
          <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
          <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html">Mô hình mẫu</a>
          <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html">Đề xuất chủ đề</a>
-         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
+         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a>${page === "settings" ? "" : `<a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a>`}<a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
        </nav>`;
 
   header.className = `site-header${isAuthPage ? " site-header--auth" : ""}`;
@@ -60,7 +60,7 @@ function renderHeader(user) {
       </a>
       ${nav}
       ${isAuthPage ? authAction : user
-        ? `<div class="account-chip"><span data-account-name></span><span class="account-role">${roleLabels[user.role] || "Người dùng"}</span>${dashboard ? `<a class="text-link" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div>`
+        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
         : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
     </div>`;
 
