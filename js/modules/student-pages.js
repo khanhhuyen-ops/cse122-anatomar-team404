@@ -203,7 +203,7 @@ async function systems(root, user, paint) {
       '<fieldset hidden><legend>Hệ hiển thị</legend></fieldset>' +
       '<div class="body-atlas-canvas" data-svg-atlas-canvas><p role="status" data-svg-atlas-status>Đang tải sơ đồ…</p></div></div>') +
     detailCard(data, system, selected) +
-    (visual ? '<details class="panel"><summary>' + esc(visual.title) + '</summary>' + svgDiagram(visual, system, selectedId) +
+    (visual?.contentId === 'visual.thorax' ? '' : visual ? '<details class="panel"><summary>' + esc(visual.title) + '</summary>' + svgDiagram(visual, system, selectedId) +
       '<p class="media-credit">' + esc(visual.svg.author) + ' · ' + esc(visual.svg.license) + '</p></details>' :
       '<div>' + button('Đề xuất sơ đồ cho hệ', 'data-svg-request') + '</div>') + '</div>' +
     '<section class="panel anatomy-tree"><h2>Cấu trúc giải phẫu</h2>' +
