@@ -62,11 +62,11 @@ Bản web hiện có X01–X10, S01–S06 và T01–T08. Các màn hình P01–P
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| A01 | Xem tài khoản, nội dung và đề xuất cần xử lý | Bảng điều khiển · `admin-dashboard.html` | R · Hàng đợi rỗng, tài nguyên thiếu metadata | F04, F11, F12, F13 | SV1 |
-| A02 | Thêm, sửa, phân quyền, vô hiệu hóa/mở lại | Quản lý người dùng · `admin-user-management.html` | C/R/U/D (vô hiệu hóa) · Email trùng, đang hoạt động, vô hiệu hóa, lớp đang phụ trách | F11 | SV2 |
-| A03 | Cấu hình hệ và đề mục, sắp thứ tự hoặc lưu trữ | Cấu hình hệ cơ quan · `admin-body-system-config.html` | C/R/U/D (lưu trữ) · Đã hủy bản nháp, tham chiếu chặn lưu trữ | F12 | SV1 |
-| A04 | Quản lý mô hình, hoạt ảnh, SVG và giấy phép nguồn | Thư viện mô hình · `admin-model-library.html` (bổ sung) | C/R/U/D (lưu trữ) · Thiếu tệp, thiếu metadata, đang được sử dụng | F12 | SV1 |
-| A05 | Xử lý học liệu gửi duyệt, đề xuất chủ đề và đề xuất từ atlas chuyển cho quản trị viên | Hàng đợi duyệt · `admin-review-queue.html` (bổ sung) | R/U · Đang chờ, đã chấp nhận/đã xuất bản, bị từ chối, đã hủy | F10, F13 | SV2 |
-| A06 | Chọn nội dung công khai và mẫu cơ quan mặc định | Cấu hình hệ thống · `admin-system-settings.html` (bổ sung) | R/U · Chưa lưu, mẫu chưa xuất bản, thay đổi đã áp dụng | F12 | SV1 |
+| A01 | Xem tài khoản, nội dung và đề xuất cần xử lý; mở chi tiết từng mục và hoạt động gần đây | Bảng điều khiển · `admin-dashboard.html` | R · Thẻ thống kê dẫn tới khu vực liên quan, hàng đợi mở chi tiết, tài nguyên thiếu metadata, hoạt động gần đây | F04, F11, F12, F13 | SV1 |
+| A02 | Xem chi tiết tài khoản, thêm, sửa, phân quyền, vô hiệu hóa/mở lại | Quản lý người dùng · `admin-user-management.html` | C/R/U/D (vô hiệu hóa) · Email trùng, đang hoạt động, vô hiệu hóa, lớp đang phụ trách, tài khoản quản trị mẫu chỉ đọc | F11 | SV2 |
+| A03 | Xem mô tả, cơ quan, đề mục và tài nguyên liên quan; cấu hình hệ và quản lý cơ quan thuộc hệ | Cấu hình hệ cơ quan · `admin-body-system-config.html` | C/R/U/D (lưu trữ) · Modal chi tiết; thêm, sửa, ẩn hoặc khôi phục liên kết cơ quan theo từng hệ; giữ nguyên quan hệ dùng chung; tham chiếu chặn lưu trữ | F12 | SV1 |
+| A04 | Xem chi tiết và xem trước theo loại; quản lý mô hình, hoạt ảnh, SVG, ảnh, tài liệu và giấy phép nguồn | Thư viện mô hình · `admin-model-library.html` (bổ sung) | C/R/U/D (lưu trữ/khôi phục) · Thiếu tệp, thiếu metadata, đang được sử dụng | F12 | SV1 |
+| A05 | Xem đầy đủ nội dung, người gửi và thời gian trước khi xử lý học liệu/đề xuất; đọc phản hồi quyết định | Hàng đợi duyệt · `admin-review-queue.html` (bổ sung) | R/U · Đang chờ, đã chấp nhận/đã xuất bản, bị từ chối, đã hủy | F10, F13 | SV2 |
+| A06 | Chọn hệ, cơ quan, mô hình/sơ đồ/tài nguyên công khai và thứ tự hiển thị | Cấu hình hệ thống · `admin-system-settings.html` (bổ sung) | R/U · Tóm tắt lựa chọn, chưa lưu, đặt lại, xác nhận lưu cấu hình công khai | F12 | SV1 |
 
 Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn hình 3D là trạng thái của trang mở chúng. Ví dụ `student-system-view.html?system=circulatory&organ=heart` mở lại hệ và cơ quan. Trạng thái điều hướng và truy cập được quy định trong [tương tác](../.agents/skills/anatomar-design/references/interaction.md).
