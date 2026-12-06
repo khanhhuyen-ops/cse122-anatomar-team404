@@ -205,7 +205,7 @@ export async function savePublicSettings(input) {
 export async function decidePublicSuggestion(id, action, responseVi = "") {
   return withRole("admin", (db, user) => {
     const suggestion = db.topicSuggestions.find((entry) => entry.id === id);
-    check(suggestion?.status === "pending", 409, "Đề xuất đã được xử lý hoặc không còn tồn tại.");
+    check(suggestion?.status === "pending" && !suggestion.assigneeId, 409, "Đề xuất đã được xử lý hoặc đang do giảng viên phụ trách.");
     check(["accept", "reject"].includes(action), 422, "Quyết định không hợp lệ.");
     const response = String(responseVi || "").trim();
     check(action !== "reject" || response.length >= 5, 422, "Lý do từ chối cần có ít nhất 5 ký tự.");

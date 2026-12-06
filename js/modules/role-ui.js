@@ -12,12 +12,12 @@ export const routes = {
   ],
   teacher: [
     ['teacher-dashboard', 'Tổng quan', 'home'],
-    ['teacher-anatomy-manage', 'Quản lý mô hình', 'box'],
-    ['teacher-visual-builder', 'Học liệu SVG', 'layers'],
-    ['teacher-quiz-builder', 'Trắc nghiệm', 'quiz'],
-    ['teacher-flashcard-builder', 'Thẻ ghi nhớ', 'cards'],
     ['teacher-class-management', 'Lớp học', 'people'],
-    ['teacher-student-progress', 'Tiến độ sinh viên', 'chart']
+    ['teacher-assignments', 'Nhiệm vụ học tập', 'quiz'],
+    ['teacher-student-progress', 'Tiến độ sinh viên', 'chart'],
+    ['teacher-library', 'Kho học liệu', 'box'],
+    ['teacher-visual-builder', 'Biên soạn Atlas', 'layers'],
+    ['teacher-proposals', 'Đề xuất học liệu', 'bell']
   ],
   admin: [
     ['admin-dashboard', 'Tổng quan', 'home'],
@@ -196,21 +196,40 @@ function shell(user, page) {
   const teacher = user.role === 'teacher';
   const admin = user.role === 'admin';
   const selected = { 'student-organ-model': 'student-system-view', 'student-quiz-result': 'student-memory-quiz',
-    'teacher-organ-editor': 'teacher-anatomy-manage' }[page] || page;
+    'teacher-organ-editor': 'teacher-visual-builder', 'teacher-anatomy-manage': 'teacher-visual-builder',
+    'teacher-quiz-builder': 'teacher-library', 'teacher-flashcard-builder': 'teacher-library' }[page] || page;
   const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[user.role];
-  const nav = routes[user.role].map(([route, name, symbol]) =>
-    '<a href="' + href(route) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + esc(name) + '</a>').join('');
+  const links = (list) => list.map(([route, name, symbol]) =>
+    '<a href="' + href(route) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + esc(name) + '</span></a>').join('');
+  const nav = teacher ? ['Giảng dạy', 'Học liệu'].map((name, index) =>
+    '<div class="sidebar-nav-group"><span>' + name + '</span>' + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
+    '</div>').join('') : links(routes[user.role]);
   root.hidden = false;
   root.innerHTML = '<aside class="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) + '"><span>' + icon('pulse') +
     '</span> AnatomAR</a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
-    '<header class="role-header"><button type="button" class="menu-toggle" aria-expanded="false">Menu</button><strong>Không gian ' +
+    '<header class="role-header"><button type="button" class="menu-toggle" aria-expanded="false">Menu</button>' +
+    (teacher ? button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') : '') + '<strong>Không gian ' +
     (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
     '</summary><div class="account-menu"><strong>' + esc(user.displayName) + '</strong><button type="button" data-profile>Hồ sơ</button>' +
     '<button type="button" data-settings>Cài đặt</button><button type="button" data-logout>Đăng xuất</button></div></details></div></header>';
   const menu = root.querySelector('.menu-toggle');
+  const collapse = root.querySelector('[data-collapse-sidebar]');
+  if (collapse) {
+    const apply = (collapsed) => {
+      document.body.classList.toggle('sidebar-collapsed', collapsed);
+      collapse.setAttribute('aria-pressed', String(collapsed));
+      collapse.textContent = collapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng';
+    };
+    apply(sessionStorage.getItem('anatomar.teacher.sidebar') === 'collapsed');
+    collapse.onclick = () => {
+      const collapsed = collapse.getAttribute('aria-pressed') !== 'true';
+      sessionStorage.setItem('anatomar.teacher.sidebar', collapsed ? 'collapsed' : 'open');
+      apply(collapsed);
+    };
+  }
   menu.onclick = () => {
     const expanded = menu.getAttribute('aria-expanded') === 'true';
     menu.setAttribute('aria-expanded', String(!expanded));

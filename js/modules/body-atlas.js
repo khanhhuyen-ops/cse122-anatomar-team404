@@ -17,6 +17,12 @@ const layers = {
 };
 const systemId = (layer) => layer === 'cardiovascular' ? 'circulatory' : layer;
 
+export function bodyAtlasMarkup({ canvasFirst = false } = {}) {
+  const controls = '<fieldset hidden><legend>Hệ hiển thị</legend></fieldset>';
+  const canvas = '<div class="body-atlas-canvas" data-svg-atlas-canvas><p role="status" data-svg-atlas-status>Đang tải sơ đồ…</p></div>';
+  return '<div class="body-atlas" data-svg-atlas>' + (canvasFirst ? canvas + controls : controls + canvas) + '</div>';
+}
+
 // Paired shapes share a catalog entry when the catalog describes both sides together.
 const organIds = {
   skin: 'tissue.skin', skull: 'bone.cranium', spine: 'bone.vertebral-column', rib: 'bone.rib',
@@ -33,9 +39,9 @@ const organIds = {
   spleen: 'organ.spleen', thymus: 'organ.thymus', lymph: 'structure.lymph-node'
 };
 
-function visibleLayers(activeSystem) {
+function visibleLayers(activeSystem, storageKey) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(layerKey));
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
     if (Array.isArray(saved)) return new Set(saved.filter((id) => Object.hasOwn(layers, id)));
   } catch {
     // The atlas can still be used if browser storage is unavailable.
@@ -43,7 +49,7 @@ function visibleLayers(activeSystem) {
   return new Set(Object.keys(layers).filter((id) => id === 'integumentary' || systemId(id) === activeSystem));
 }
 
-export async function mountBodyAtlas(root, data, activeSystem, selectedId, organHref) {
+export async function mountBodyAtlas(root, data, activeSystem, selectedId, organHref, options = {}) {
   if (!root) return;
   const status = root.querySelector('[data-svg-atlas-status]');
   try {
@@ -62,7 +68,12 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
     if (!layerGroups.size) throw new Error('Atlas has no layers');
     const organs = new Map(data.organs.map((organ) => [organ.id, organ]));
     const systems = new Map(data.systems.map((system) => [system.id, system.nameVi]));
-    const visible = visibleLayers(activeSystem);
+    const storageKey = options.storageKey || layerKey;
+    const visible = visibleLayers(activeSystem, storageKey);
+    if (options.revealActiveLayer) {
+      visible.add('integumentary');
+      for (const id of Object.keys(layers)) if (systemId(id) === activeSystem) visible.add(id);
+    }
     const controls = root.querySelector('fieldset');
 
     for (const [id, label] of Object.entries(layers)) {
@@ -88,8 +99,15 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
         if (!systems.has(system) || !belongs(organ, system)) continue;
         const link = document.createElementNS(svgNS, 'a');
         link.setAttribute('href', organHref(system, organ.id));
+        link.dataset.organId = organ.id;
         link.setAttribute('aria-label', organ.nameVi);
         if (system === activeSystem && organ.id === selectedId) link.setAttribute('aria-current', 'true');
+        if (options.onOrgan) {
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            options.onOrgan(system, organ);
+          });
+        }
         const title = shape.querySelector('title');
         if (title) title.textContent = organ.nameVi;
         shape.replaceWith(link);
@@ -109,7 +127,7 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
       else visible.delete(value);
       status.hidden = visible.size > 0;
       try {
-        sessionStorage.setItem(layerKey, JSON.stringify([...visible]));
+        sessionStorage.setItem(storageKey, JSON.stringify([...visible]));
       } catch {
         // The current diagram keeps the choices even if storage is unavailable.
       }

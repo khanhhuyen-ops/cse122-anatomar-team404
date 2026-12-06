@@ -1,12 +1,21 @@
 
 import * as ui from './role-ui.js';
-import { belongs, mediaTypes, safeUrl, stateLabels, teacherContent, saveContent, teacherContentAction, handleSuggestion } from './role-content.js';
+import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
+import { modelMeshNodes, modelUploadLimitMb, validateModelFile } from './model-uploads.js';
+import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
+import { belongs, contentPages, mediaTypes, safeUrl, stateLabels, teacherContent,
+  teacherMaterials, saveContent, teacherContentAction } from './role-content.js';
+import { library } from './teacher-library.js';
+import { assignments, table, teacherAssignmentRows } from './assignment-pages.js';
+import { teacherAssignments } from './role-assignments.js';
+import { proposals } from './teacher-proposals.js';
+import { teachingPreview } from './teaching-preview.js';
 import { teacherDashboard, teacherClasses, teacherProgress, updateClass } from './role-learning.js';
 import { check } from '../api.js';
 
 const { esc, href, link, button, badge, heading, empty, field, select, option, options, textarea,
   params, value, dialog, feedback, run, formError, statusColor, filterText, date, progressLine } = ui;
-const pages = { organ: 'teacher-organ-editor', visual: 'teacher-visual-builder', quiz: 'teacher-quiz-builder', flash: 'teacher-flashcard-builder' };
+const pages = contentPages;
 const titles = { organ: 'Biên tập học liệu', visual: 'Dựng học liệu SVG', quiz: 'Soạn trắc nghiệm', flash: 'Soạn thẻ ghi nhớ' };
 const nouns = { organ: 'bài cơ quan', visual: 'sơ đồ', quiz: 'bộ trắc nghiệm', flash: 'nhóm thẻ' };
 const state = (status) => badge(stateLabels[status] || status, statusColor(status));
@@ -15,59 +24,61 @@ const small = (text) => '<small>' + esc(text) + '</small>';
 const article = (title, inner, style = '') => '<section class="panel ' + style + '"><h2>' + esc(title) + '</h2>' + inner + '</section>';
 const labelled = (label, content) => '<div class="record-field"><small>' + esc(label) + '</small>' + content + '</div>';
 
-async function dashboard(root, user, paint) {
-  const data = await teacherDashboard();
-  const count = data.suggestions.filter((entry) => entry.status === 'pending').length;
-  const cards = [
-    ['Lớp đang mở', data.classes.filter((entry) => entry.status === 'open').length, 'teacher-class-management', 'people'],
-    ['Học liệu chờ duyệt', data.pending.length, 'teacher-anatomy-manage', 'layers'],
-    ['Đề xuất đang chờ', count, '', 'quiz']
-  ];
-  root.innerHTML = heading('Bảng điều khiển', 'Theo dõi lớp, học liệu và đề xuất được giao.',
-    link('teacher-organ-editor', 'Tạo học liệu', {}, 'primary')) +
-    '<div class="grid three">' + cards.map(([label, number, page, icon]) =>
-      '<a class="panel statistic" href="' + (page ? href(page) : '#requests') + '"><span class="symbol">' + ui.icon(icon) +
-      '</span><strong>' + number + '</strong><span>' + esc(label) + '</span></a>').join('') + '</div>' +
-    '<div class="grid two">' + article('Lớp phụ trách', data.classes.map((entry) =>
-      '<div class="record"><div><strong>' + esc(entry.name) + '</strong>' + small(entry.count + ' sinh viên') + '</div>' +
-      classState(entry.status) + link('teacher-student-progress', 'Xem tiến độ', { class: entry.id }) + '</div>').join('') || empty('Bạn chưa có lớp.')) +
-    article('Bản chờ duyệt', data.pending.map((entry) => '<div class="record"><strong>' + esc(entry.title) + '</strong>' +
-      link(pages[entry.contentType], 'Xem bản gửi', { edit: entry.contentId }) + '</div>').join('') || empty('Chưa có bản chờ duyệt.')) + '</div>' +
-    '<section class="panel" id="requests"><h2>Đề xuất học liệu</h2>' + (data.suggestions.map((entry) =>
-      '<div class="record"><div><strong>' + esc(entry.requestedName) + '</strong>' +
-      small(entry.displayName + ' · ' + (mediaTypes[entry.kind] || 'Học liệu')) + '</div>' +
-      (entry.status === 'pending' ? badge('Đang chờ', 'warn') : state(entry.status)) +
-      button('Xem đề xuất', 'data-request="' + esc(entry.id) + '"') + '</div>').join('') || empty('Chưa có đề xuất được giao.')) + '</section>';
+const percent = (value, total) => total ? Math.round(100 * value / total) + '%' : '—';
 
-  root.querySelectorAll('[data-request]').forEach((control) => {
-    control.onclick = () => {
-      const entry = data.suggestions.find((suggestion) => suggestion.id === control.dataset.request);
-      const isSystem = entry.topicType === 'system';
-      const targets = isSystem ? data.visuals : data.lessons.filter((lesson) => lesson.organId === entry.organId);
-      const targetOptions = option('', 'Chọn học liệu') + options(targets, entry.targetContentId, 'title');
-      const description = '<p>' + esc(entry.note) + '</p>' + (entry.status === 'pending' ? badge('Đang chờ', 'warn') : state(entry.status)) +
-        (entry.responseVi ? '<p><strong>Phản hồi</strong> ' + esc(entry.responseVi) + '</p>' : '');
-      if (!['pending', 'accepted'].includes(entry.status)) {
-        dialog(entry.requestedName, description);
-        return;
-      }
-      const mode = entry.status === 'accepted' ? 'link' : 'accept';
-      dialog(entry.requestedName, description +
-        (mode === 'link' ? select('Học liệu đáp ứng', 'target', targetOptions, 'required') +
-          link(isSystem ? pages.visual : pages.organ, 'Soạn học liệu', { new: '1', system: entry.systemId, organ: entry.organId }) :
-          select('Xử lý yêu cầu', 'decision', option('accept', 'Tiếp nhận') + option('reject', 'Từ chối'))) +
-        textarea('Phản hồi cho người gửi', 'response', entry.responseVi, 'rows="3"'),
-      async (form) => {
-        await handleSuggestion(entry.id, mode === 'link' ? mode : value(form, 'decision'), {
-          targetContentId: value(form, 'target'), responseVi: value(form, 'response')
-        });
-        return async () => {
-          await paint();
-          feedback('Đã lưu phản hồi đề xuất.');
-        };
-      }, mode === 'link' ? 'Liên kết học liệu' : 'Lưu phản hồi');
-    };
+function classMetrics(rows, assignments, systemId = '') {
+  const levels = rows.map((row) => systemId ? row.systems.find((system) => system.id === systemId) : row.aggregate).filter((row) => row?.total);
+  const attempts = rows.flatMap((row) => row.attempts.filter((attempt) => attempt.total && (!systemId || attempt.systemId === systemId)));
+  const progress = assignments.filter((entry) => entry.assignedAt && (!systemId || entry.items.some((item) => item.systemId === systemId)))
+    .flatMap((entry) => entry.students);
+  return {
+    memorized: percent(levels.reduce((value, row) => value + row.known / row.total, 0), levels.length),
+    score: percent(attempts.reduce((value, row) => value + row.correct / row.total, 0), attempts.length),
+    completion: percent(progress.filter((student) => student.status === 'complete').length, progress.length)
+  };
+}
+
+async function dashboard(root) {
+  const data = await teacherDashboard();
+  const pending = data.materials.filter((entry) => entry.working?.state === 'pending');
+  const rejected = data.materials.filter((entry) => entry.working?.state === 'rejected');
+  const proposals = data.suggestions.filter((entry) => entry.status === 'pending');
+  const active = data.classes.flatMap((entry) => entry.assignments.filter((assignment) => assignment.state === 'active'));
+  const upcoming = active.filter((entry) => Date.parse(entry.dueAt) - Date.now() <= 3 * 86400000);
+  const cards = [
+    ['Lớp đang mở', data.classes.length, 'teacher-class-management'],
+    ['Sinh viên', new Set(data.classes.flatMap((entry) => entry.studentIds)).size, 'teacher-class-management'],
+    ['Học liệu đã xuất bản', data.materials.filter((entry) => entry.published).length, 'teacher-library'],
+    ['Học liệu chờ duyệt', pending.length, 'teacher-library', { status: 'pending' }],
+    ['Đề xuất chưa xử lý', proposals.length, 'teacher-proposals', { status: 'pending' }],
+    ['Nhiệm vụ đang hoạt động', active.length, 'teacher-assignments', { status: 'active' }]
+  ];
+  const rows = data.classes.map((entry) => {
+    const metrics = classMetrics(entry.rows, entry.assignments);
+    const review = new Map();
+    for (const row of entry.rows) for (const system of row.systems) {
+      if (system.total > system.known) review.set(system.nameVi, (review.get(system.nameVi) || 0) + system.total - system.known);
+    }
+    return [link('teacher-student-progress', entry.name, { class: entry.id }), metrics.memorized, metrics.completion, metrics.score,
+      esc([...review].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name).join(', ') || '—')];
   });
+  const taskLink = (label, page, title, query) => '<div class="record"><div><strong>' + esc(title) + '</strong>' + small(label) +
+    '</div>' + link(page, 'Mở', query) + '</div>';
+  const materialTask = (entry) => taskLink(stateLabels[entry.working.state], pages[entry.type], entry.working.title, { edit: entry.id });
+  root.innerHTML = heading('Tổng quan giảng dạy', '') + '<div class="actions">' +
+    link('teacher-library', 'Tạo học liệu', {}, 'primary') + link('teacher-class-management', 'Tạo lớp học', { new: '1' }) +
+    link('teacher-assignments', 'Giao nhiệm vụ', { new: '1' }) + link(pages.organ, 'Mở Atlas giảng dạy') + '</div>' +
+    '<div class="grid three teaching-statistics">' + cards.map(([label, number, page, query]) =>
+      '<a class="panel statistic" href="' + esc(href(page, query)) + '"><strong>' + number + '</strong><span>' +
+      esc(label) + '</span></a>').join('') + '</div>' +
+    article('Tiến độ theo lớp', rows.length ? table(['Lớp', 'Ghi nhớ trung bình', 'Hoàn thành nhiệm vụ', 'Điểm trắc nghiệm', 'Hệ cần ôn'], rows) :
+      empty('Chưa có lớp đang mở.')) +
+    article('Công việc cần xử lý', [
+      ...proposals.map((entry) => taskLink('Đề xuất mới', 'teacher-proposals', entry.requestedName, { proposal: entry.id })),
+      ...rejected.map(materialTask),
+      ...upcoming.map((entry) => taskLink('Hạn ' + date(entry.dueAt), 'teacher-assignments', entry.title, { assignment: entry.id })),
+      ...pending.map(materialTask)
+    ].join('') || empty('Chưa có công việc cần xử lý.'));
 }
 
 async function classes(root, user, paint) {
@@ -81,35 +92,79 @@ async function classes(root, user, paint) {
   };
   if (entry) {
     const open = entry.status === 'open';
-    root.innerHTML = link('teacher-class-management', 'Về danh sách lớp') +
-      heading(entry.name, entry.students.length + ' sinh viên', link('teacher-student-progress', 'Xem tiến độ', { class: entry.id })) +
-      '<div class="grid two">' +
-      article('Thông tin lớp', '<div class="actions">' + classState(entry.status) + '</div>' +
+    const tab = params.get('tab') || 'overview';
+    const tabs = { overview: 'Tổng quan', members: 'Thành viên', assignments: 'Nhiệm vụ', materials: 'Học liệu', progress: 'Tiến độ' };
+    check(Object.hasOwn(tabs, tab), 404, 'Không tìm thấy tab của lớp.');
+    const top = link('teacher-class-management', 'Về danh sách lớp') + heading(entry.name, entry.students.length + ' sinh viên', classState(entry.status)) +
+      '<nav class="segmented" aria-label="Chi tiết lớp">' + Object.entries(tabs).map(([key, name]) =>
+        '<a class="button ' + (key === tab ? 'selected" aria-current="page' : 'secondary') + '" href="' +
+        esc(href('teacher-class-management', { class: entry.id, tab: key })) + '">' + name + '</a>').join('') + '</nav>';
+    if (tab === 'assignments') {
+      const tasks = await teacherAssignments();
+      root.innerHTML = top + article('Nhiệm vụ của lớp', (open ? link('teacher-assignments', 'Giao nhiệm vụ', { new: '1', class: entry.id }, 'primary') : '') +
+        teacherAssignmentRows(tasks.entries.filter((task) => task.classId === entry.id), tasks.groups));
+      return;
+    }
+    if (tab === 'materials') {
+      const catalog = await teacherMaterials();
+      const byClass = (scope) => scope?.visibility === 'class' && scope.classIds.includes(entry.id);
+      const rows = catalog.entries.flatMap((item) => {
+        const version = item.published;
+        if (!version || item.archivedAt || version.visibility === 'class' && !byClass(version) ||
+          (version.atlasScope || version.svg)?.visibility === 'class' && !byClass(version.atlasScope || version.svg)) return [];
+        const preview = link(pages[item.type], 'Xem trước', { edit: item.id, preview: '1', published: '1' });
+        if (byClass(version) || byClass(version.atlasScope || version.svg)) return [[esc(version.title), preview]];
+        return (version.resources || []).filter(byClass).map((resource) => [esc(resource.title), preview]);
+      });
+      root.innerHTML = top + article('Học liệu dành riêng cho lớp', rows.length ? table(['Học liệu', ''], rows) :
+        empty('Lớp chưa có học liệu riêng.'));
+      return;
+    }
+    if (tab === 'progress') {
+      const report = await teacherProgress(entry.id);
+      const score = classMetrics(report.rows, report.assignments);
+      root.innerHTML = top + article('Tiến độ lớp', '<dl class="facts"><div><dt>Ghi nhớ trung bình</dt><dd>' +
+        score.memorized + '</dd></div><div><dt>Điểm bài làm</dt><dd>' + score.score + '</dd></div><div><dt>Hoàn thành nhiệm vụ</dt><dd>' +
+        score.completion + '</dd></div></dl>' + link('teacher-student-progress', 'Mở báo cáo chi tiết', { class: entry.id }));
+      return;
+    }
+    root.innerHTML = top + (tab === 'overview' ?
+      article('Thông tin lớp', '<p class="body-copy">' + esc(entry.description) + '</p>' +
         (open ? field('Mã tham gia', 'joinCode', entry.joinCode, 'text', 'readonly') +
           '<div class="actions">' + button('Sao chép mã', 'data-copy') + button('Đổi tên', 'data-rename') +
           button('Lưu trữ lớp', 'data-archive', 'danger-outline') + '</div>' :
-          '<p>Lớp đã lưu trữ ngày ' + date(entry.archivedAt) + '.</p>')) +
-      article('Thành viên', (open ? button('Thêm sinh viên', 'data-add', 'primary') : '') +
-        (entry.students.map((student) => '<div class="record"><strong>' + esc(student.displayName) + '</strong>' +
-          (open ? button('Gỡ khỏi lớp', 'data-remove="' + esc(student.id) + '"') : '') + '</div>').join('') ||
-          empty('Lớp chưa có thành viên.'))) + '</div>';
+          '<p>Lớp đã lưu trữ ngày ' + date(entry.archivedAt) + '.</p>')) :
+      article('Thành viên', field('Tìm thành viên', 'memberSearch', '', 'search') +
+        (open ? button('Thêm sinh viên', 'data-add', 'primary') : '') +
+        '<div data-members>' + (entry.students.length ? table(['Sinh viên', ''], entry.students.map((student) => [
+          esc(student.displayName), open ? button('Gỡ khỏi lớp', 'data-remove="' + esc(student.id) + '"') : ''
+        ])) : empty('Lớp chưa có thành viên.')) + '</div><p role="status" data-member-empty hidden>Không có thành viên khớp tìm kiếm.</p>'));
+    const searchMembers = root.querySelector('[name=memberSearch]');
+    if (searchMembers) searchMembers.oninput = () => {
+      const rows = [...root.querySelectorAll('[data-members] tbody tr')];
+      rows.forEach((row) => {
+        row.hidden = !filterText(row.querySelector('th').textContent).includes(filterText(searchMembers.value.trim()));
+      });
+      root.querySelector('[data-member-empty]').hidden = !rows.length || rows.some((row) => !row.hidden);
+    };
     if (!open) return;
-    root.querySelector('[data-copy]').onclick = () => run(root.querySelector('[data-copy]'), async () => {
+    root.querySelector('[data-copy]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
       await navigator.clipboard.writeText(entry.joinCode);
       feedback('Đã sao chép mã ' + entry.joinCode + '.');
-    });
-    root.querySelector('[data-rename]').onclick = () => dialog('Đổi tên lớp', field('Tên lớp', 'name', entry.name, 'text', 'required'),
+    }));
+    root.querySelector('[data-rename]')?.addEventListener('click', () => dialog('Chỉnh sửa thông tin lớp',
+      field('Tên lớp', 'name', entry.name, 'text', 'required') + textarea('Mô tả', 'description', entry.description, 'rows="3"'),
       async (form) => {
-        await updateClass('rename', entry.id, { name: value(form, 'name') });
-        return refresh('Đã đổi tên lớp.');
-      }, 'Lưu tên lớp');
-    root.querySelector('[data-archive]').onclick = () => dialog('Lưu trữ ' + entry.name,
+        await updateClass('rename', entry.id, { name: value(form, 'name'), description: value(form, 'description') });
+        return refresh('Đã sửa thông tin lớp.');
+      }, 'Lưu thay đổi'));
+    root.querySelector('[data-archive]')?.addEventListener('click', () => dialog('Lưu trữ ' + entry.name,
       '<p>Lớp dừng nhận thành viên và các tài nguyên riêng của lớp ngừng cấp quyền qua lớp này. Báo cáo được chốt.</p>',
       async () => {
         await updateClass('archive', entry.id);
         return refresh('Đã lưu trữ lớp.');
-      }, 'Lưu trữ lớp', true);
-    root.querySelector('[data-add]').onclick = () => {
+      }, 'Lưu trữ lớp', true));
+    root.querySelector('[data-add]')?.addEventListener('click', () => {
       const available = data.students.filter((student) => !entry.studentIds.includes(student.id));
       if (!available.length) {
         dialog('Thêm sinh viên', empty('Mọi sinh viên đang hoạt động đều đã thuộc lớp.'));
@@ -120,7 +175,7 @@ async function classes(root, user, paint) {
         await updateClass('add', entry.id, { studentId: value(form, 'student') });
         return refresh('Đã thêm sinh viên.');
       }, 'Thêm vào lớp');
-    };
+    });
     root.querySelectorAll('[data-remove]').forEach((control) => {
       control.onclick = () => dialog('Gỡ sinh viên khỏi lớp',
         '<p>Giảng viên ngừng xem tiến độ của sinh viên này qua lớp ' + esc(entry.name) + '.</p>',
@@ -148,11 +203,16 @@ async function classes(root, user, paint) {
   search.oninput = rows;
   filter.onchange = rows;
   rows();
-  root.querySelector('[data-create]').onclick = () => dialog('Tạo lớp', field('Tên lớp', 'name', '', 'text', 'required'),
-    async (form) => {
-      const created = await updateClass('create', '', { name: value(form, 'name') });
-      return () => location.assign(href('teacher-class-management', { class: created.id }));
-    }, 'Tạo lớp');
+  const create = root.querySelector('[data-create]');
+  create.onclick = () => {
+    const id = crypto.randomUUID();
+    dialog('Tạo lớp', field('Tên lớp', 'name', '', 'text', 'required') + textarea('Mô tả', 'description', '', 'rows="3"'),
+      async (form) => {
+        const created = await updateClass('create', id, { name: value(form, 'name'), description: value(form, 'description') });
+        return () => location.assign(href('teacher-class-management', { class: created.id }));
+      }, 'Tạo lớp');
+  };
+  if (params.has('new')) create.click();
 }
 
 async function report(root) {
@@ -165,33 +225,85 @@ async function report(root) {
     root.innerHTML += article('Lớp học', empty('Tạo lớp để xem tiến độ sinh viên.') + link('teacher-class-management', 'Quản lý lớp'));
     return;
   }
+  const assignmentId = params.get('assignment');
   const data = await teacherProgress(classId, studentId);
+  check(!systemId || data.systems.some((entry) => entry.id === systemId), 404, 'Không tìm thấy hệ cơ quan.');
+  check(!assignmentId || data.assignments.some((entry) => entry.id === assignmentId), 404, 'Nhiệm vụ không thuộc lớp này.');
+  const assignments = data.assignments.filter((entry) => !assignmentId || entry.id === assignmentId);
+  const rows = data.rows.map((row) => ({
+    ...row, attempts: row.attempts.filter((entry) => (!systemId || entry.systemId === systemId) &&
+      (!assignmentId || entry.assignmentId === assignmentId)),
+    reviews: row.reviews.filter((entry) => (!systemId || entry.systemId === systemId) && (!assignmentId || entry.assignmentId === assignmentId))
+  }));
   root.innerHTML += '<form class="filters" method="get">' +
     select('Lớp', 'class', options(entries, classId, 'name')) +
     select('Sinh viên', 'student', option('', 'Tất cả sinh viên') + options(data.students, studentId, 'displayName')) +
     select('Hệ cơ quan', 'system', option('', 'Tất cả hệ') + options(data.systems, systemId)) +
+    select('Nhiệm vụ', 'assignment', option('', 'Tất cả nhiệm vụ') + options(data.assignments, assignmentId, 'title')) +
     '<button class="primary">Áp dụng</button></form>' +
-    (data.archivedAt ? '<p class="notice">Báo cáo chốt ngày ' + date(data.archivedAt) + '.</p>' : '') +
-    (data.rows.length ? '<div class="stack">' + data.rows.map((row) => {
-      const attempts = row.attempts.filter((entry) => !systemId || entry.systemId === systemId);
-      const reviews = row.reviews.filter((entry) => !systemId || entry.systemId === systemId);
-      const selected = row.systems.find((entry) => entry.id === systemId) || row.aggregate;
-      return article(row.displayName, '<div class="grid two">' + progressLine(selected) +
-        '<div><strong>Thẻ ghi nhớ</strong>' + (reviews.length ? reviews.map((entry) =>
-          small(entry.title + ' · ' + entry.known + '/' + entry.total + ' đã thuộc')).join('') : small('Chưa có lượt ôn')) + '</div></div>' +
-        '<details><summary>Trắc nghiệm · ' + (attempts.length ? attempts[0].correct + '/' + attempts[0].total + ' câu đúng gần nhất' : 'Chưa có lượt làm') +
-        '</summary>' + (attempts.map((entry) => '<div class="record"><strong>' + esc(entry.title) + '</strong><span>' +
-          entry.correct + '/' + entry.total + ' câu đúng</span>' + small(date(entry.submittedAt)) + '</div>').join('') || empty('Chưa có dữ liệu.')) + '</details>');
-    }).join('') + '</div>' : article('Thành viên', empty('Lớp chưa có thành viên.')));
+    (data.archivedAt ? '<p class="notice">Báo cáo chốt ngày ' + date(data.archivedAt) + '.</p>' : '');
   root.querySelector('[name=class]').onchange = (event) => location.assign(href('teacher-student-progress', {
     class: event.target.value, system: systemId
   }));
+  if (!rows.length) {
+    root.insertAdjacentHTML('beforeend', article('Thành viên', empty('Lớp chưa có thành viên.')));
+    return;
+  }
+  const studentTasks = (id) => assignments.flatMap((assignment) => {
+    const result = assignment.students.find((student) => student.id === id);
+    return result ? [{ ...assignment, result, students: [result] }] : [];
+  });
+  if (studentId) {
+    const row = rows[0];
+    const studyAgain = [...new Set(row.attempts.flatMap((entry) =>
+      (entry.outcomes || []).filter((outcome) => !outcome.correct).map((outcome) => outcome.label)))].slice(0, 5);
+    root.insertAdjacentHTML('beforeend', article(row.displayName,
+      '<p>Đã đánh dấu thuộc ' + (systemId ? row.systems.find((entry) => entry.id === systemId).known : row.aggregate.known) + ' cơ quan.</p>' +
+      row.systems.filter((entry) => !systemId || entry.id === systemId).map((entry) => progressLine(entry)).join('')) +
+      article('Thẻ ghi nhớ và nội dung cần ôn', row.reviews.length ? table(['Nhóm thẻ', 'Đã thuộc', 'Cần ôn lại'], row.reviews.map((entry) =>
+        [esc(entry.title), String(entry.known), String(entry.total - entry.known)])) : empty('Chưa có lượt ôn.')) +
+      article('Lịch sử trắc nghiệm', row.attempts.length ? table(['Bài làm', 'Điểm', 'Ngày nộp'], row.attempts.map((entry) =>
+        [esc(entry.title), entry.correct + '/' + entry.total, esc(date(entry.submittedAt))])) : empty('Chưa làm bài.')) +
+      (studyAgain.length ? article('Câu hỏi cần ôn lại', '<ul>' + studyAgain.map((label) => '<li>' + esc(label) + '</li>').join('') + '</ul>') : '') +
+      article('Tiến độ nhiệm vụ', teacherAssignmentRows(studentTasks(row.studentId), entries)));
+    return;
+  }
+  const metrics = classMetrics(rows, assignments, systemId);
+  const systems = data.systems.filter((entry) => !systemId || entry.id === systemId).map((system) => {
+    const measures = rows.flatMap((row) => row.systems.filter((entry) => entry.id === system.id));
+    return {
+      nameVi: system.nameVi, known: measures.reduce((sum, row) => sum + row.known, 0),
+      total: measures.reduce((sum, row) => sum + row.total, 0)
+    };
+  });
+  const questions = new Map();
+  for (const row of rows) for (const attempt of row.attempts) for (const outcome of attempt.outcomes || []) {
+    const count = questions.get(outcome.id) || { label: outcome.label, wrong: 0, total: 0 };
+    count.total++;
+    if (!outcome.correct) count.wrong++;
+    questions.set(outcome.id, count);
+  }
+  const missed = [...questions.values()].filter((entry) => entry.total >= 2 && entry.wrong > 0)
+    .sort((a, b) => b.wrong / b.total - a.wrong / a.total).slice(0, 5);
+  root.insertAdjacentHTML('beforeend', article(data.className, '<dl class="facts">' + [
+    ['Sinh viên', rows.length], ['Ghi nhớ trung bình', metrics.memorized === '—' ? 'Chưa có học liệu' : metrics.memorized],
+    ['Điểm trắc nghiệm trung bình', metrics.score === '—' ? 'Chưa làm bài' : metrics.score],
+    ['Hoàn thành nhiệm vụ', metrics.completion === '—' ? 'Chưa có dữ liệu' : metrics.completion]
+  ].map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl>') +
+    article('Ghi nhớ theo hệ', systems.map((entry) => progressLine(entry)).join('')) +
+    article('Danh sách sinh viên', table(['Sinh viên', 'Ghi nhớ', 'Trắc nghiệm', 'Hoàn thành nhiệm vụ'], rows.map((row) => {
+      const score = classMetrics([row], studentTasks(row.studentId), systemId);
+      return [link('teacher-student-progress', row.displayName, { class: classId, student: row.studentId, system: systemId, assignment: assignmentId }),
+        score.memorized, score.score, score.completion];
+    }))) +
+    article('Câu hỏi thường trả lời sai', missed.length ? table(['Câu hỏi', 'Tỷ lệ sai', 'Số lượt'], missed.map((entry) =>
+      [esc(entry.label), percent(entry.wrong, entry.total), String(entry.total)])) : empty('Chưa đủ dữ liệu.')));
 }
 
 async function listing(root, type) {
   const data = await teacherContent(type);
-  root.innerHTML = heading(type === 'organ' ? 'Quản lý mô hình' : titles[type], 'Học liệu do bạn phụ trách.',
-    link(pages[type], 'Tạo ' + nouns[type] + ' ＋', { new: '1' }, 'primary')) +
+  root.innerHTML = heading(titles[type], 'Học liệu do bạn phụ trách.',
+    link(pages[type], 'Tạo ' + nouns[type] + ' ＋', { new: '1', diagram: type === 'visual' ? '1' : '' }, 'primary')) +
     '<div class="filters">' + field('Tìm học liệu', 'search', '', 'search', 'placeholder="Nhập tiêu đề…"') +
     select('Hệ cơ quan', 'system', option('', 'Tất cả hệ') + options(data.systems)) +
     select('Trạng thái', 'status', option('', 'Tất cả trạng thái') + ['draft', 'pending', 'rejected', 'published', 'archived']
@@ -218,11 +330,12 @@ async function listing(root, type) {
 }
 
 const textField = (form, name) => form.elements.namedItem(name)?.value?.trim() || '';
-const languageScope = (scope) => scope === 'class' ? 'Theo lớp' : 'Công khai';
-const blankScope = () => ({ visibility: 'public', classIds: [] });
+const languageScope = (scope) => scope === 'class' ? 'Theo lớp' : 'Dùng chung cho sinh viên';
+const blankScope = () => ({ visibility: 'students', classIds: [] });
 
 function scopeFields(data, scope) {
-  return select('Phạm vi hiển thị', 'visibility', option('public', 'Công khai', scope.visibility) + option('class', 'Theo lớp', scope.visibility)) +
+  return select('Phạm vi hiển thị', 'visibility', option('students', 'Dùng chung cho sinh viên') +
+    option('class', 'Chỉ các lớp được chọn', scope.visibility)) +
     '<fieldset data-class-scope' + (scope.visibility === 'class' ? '' : ' hidden') + '><legend>Lớp được cấp quyền</legend>' +
     (data.classes.filter((entry) => entry.status === 'open').map((entry) => '<label class="check"><input type="checkbox" name="classId" value="' +
       esc(entry.id) + '"' + (scope.classIds?.includes(entry.id) ? ' checked' : '') + '> ' + esc(entry.name) + '</label>').join('') ||
@@ -240,9 +353,56 @@ function organChoices(data, system, selected, none = 'Chọn cơ quan') {
   return option('', none) + options(data.organs.filter((entry) => belongs(entry, system)), selected);
 }
 
-function mediaEditor(data, resource, svg = false) {
-  const entries = Object.entries(mediaTypes).filter(([key]) => svg ? key === 'svg' : key !== 'theory');
-  return (svg ? '<input type="hidden" name="kind" value="svg">' :
+function uploadEditor(data, resource, index, editable) {
+  const fileName = resource.file?.name || resource.upload.name;
+  const statusId = 'glb-file-' + index;
+  return '<p id="' + statusId + '" class="model-file-name" data-upload-name role="status">' +
+    esc(fileName || 'Chưa chọn tệp.') + '</p>' +
+    (editable ? '<div class="actions model-file-actions">' + button(fileName ? 'Thay tệp GLB' : 'Chọn tệp GLB',
+      'data-open-glb aria-describedby="' + statusId + ' glb-help"') +
+      '<input name="modelFile" type="file" accept=".glb,model/gltf-binary" hidden></div>' : '') +
+    field('Tên mô hình', 'mediaTitle', resource.title) +
+    textarea('Vị trí giải phẫu', 'modelLocation', resource.modelLocation, 'rows="2"') +
+    textarea('Chức năng', 'modelFunction', resource.modelFunction, 'rows="3"') +
+    '<div class="grid two">' + field('Tác giả', 'author', resource.author) + field('Giấy phép', 'license', resource.license) + '</div>' +
+    field('URL nguồn mô hình (HTTPS, nếu có)', 'mediaSource', resource.sourceUrl, 'url') +
+    '<div data-scope>' + scopeFields(data, resource) + '</div>';
+}
+
+function modelSetEditor(data, resource, editable, organId) {
+  const wholeName = resource.file?.name || resource.upload?.name;
+  const structures = data.organs.filter((organ) => organ.id === organId || organ.parentId === organId);
+  const files = resource.partFiles.map((part) =>
+    '<details class="document-attachment model-part-file" data-part-file open><summary>' +
+    esc(part.file?.name || part.upload.name) + '</summary>' +
+    part.meshes.map((mesh) => '<fieldset class="editor-row" data-mesh><legend>' +
+      esc(mesh.sourceName) + ' · Mesh ' + (mesh.nodeIndex + 1) + '</legend>' +
+      field('Tên bộ phận', 'meshLabel', mesh.name) +
+      select('Cấu trúc giải phẫu', 'structureId', option('', 'Dùng định danh riêng của mesh') + options(structures, mesh.structureId)) +
+      textarea('Vị trí giải phẫu', 'meshLocation', mesh.modelLocation, 'rows="2"') +
+      textarea('Chức năng', 'meshFunction', mesh.modelFunction, 'rows="2"') + '</fieldset>').join('') +
+    (editable ? button('Gỡ tệp bộ phận', 'data-remove-part-file') : '') + '</details>').join('');
+  return field('Tên bộ mô hình', 'mediaTitle', resource.title) +
+    '<h3>Mô hình nguyên vẹn</h3><p class="muted">Có thể thêm một GLB nguyên vẹn để hiển thị ở mức 0% và phát hoạt ảnh có sẵn.</p>' +
+    (wholeName ? '<p class="model-file-name">' + esc(wholeName) + '</p>' : '') +
+    (editable ? '<div class="actions model-file-actions">' +
+      button(wholeName ? 'Thay GLB nguyên vẹn' : 'Chọn GLB nguyên vẹn', 'data-pick-whole') +
+      (wholeName ? button('Gỡ GLB nguyên vẹn', 'data-remove-whole') : '') +
+      '<input name="wholeFile" type="file" accept=".glb,model/gltf-binary" hidden></div>' : '') +
+    '<h3>Tệp bộ phận</h3><p class="muted">Chọn nhiều tệp GLB cùng lúc. Khi xuất các tệp, dùng chung hệ tọa độ, gốc và tỷ lệ để ghép đúng vị trí.</p>' +
+    (editable ? '<div class="actions model-file-actions">' + button('Chọn các tệp GLB bộ phận', 'data-pick-parts') +
+      '<input name="partFiles" type="file" accept=".glb,model/gltf-binary" multiple hidden></div>' : '') +
+    '<p class="form-message" role="alert" data-set-message hidden></p>' +
+    (files || empty('Chưa có tệp bộ phận.')) +
+    '<div class="grid two">' + field('Tác giả', 'author', resource.author) + field('Giấy phép', 'license', resource.license) + '</div>' +
+    field('URL nguồn mô hình (HTTPS, nếu có)', 'mediaSource', resource.sourceUrl, 'url') +
+    '<div data-scope>' + scopeFields(data, resource) + '</div>';
+}
+
+function mediaEditor(data, resource, embedded = false) {
+  const entries = Object.entries(mediaTypes).filter(([key]) => key !== 'theory' &&
+    (!embedded || key !== 'model' && (key !== 'animation' || key === resource.kind)));
+  return (embedded && isModelResource(resource) ? '<input type="hidden" name="kind" value="' + esc(resource.kind) + '">' :
     select('Loại tài nguyên', 'kind', entries.map(([key, label]) => option(key, label, resource.kind)).join(''))) +
     select('Tài nguyên thư viện', 'assetId', option('', 'Dùng URL HTTPS') +
       options(data.assets.filter((asset) => asset.kind === resource.kind), resource.assetId, 'title')) +
@@ -251,12 +411,31 @@ function mediaEditor(data, resource, svg = false) {
     '<div class="grid two">' + field('Tác giả', 'author', resource.author) + field('Giấy phép', 'license', resource.license) + '</div>' +
     field('URL nguồn (HTTPS)', 'mediaSource', resource.sourceUrl, 'url') +
     field('Mô tả thay thế', 'altText', resource.altText) +
-    (resource.kind === 'model' ? field('Tên node hoặc mesh (tùy chọn)', 'meshName', resource.meshName) : '') +
+    (resource.kind === 'model' && !embedded ? field('Tên node hoặc mesh (tùy chọn)', 'meshName', resource.meshName) : '') +
     '<div data-scope>' + scopeFields(data, resource) + '</div>';
 }
 
 function readMedia(container, fallback) {
   const read = (name) => container.querySelector('[name=' + name + ']')?.value.trim() || '';
+  if (fallback.partFiles) return {
+    ...fallback, title: read('mediaTitle'), author: read('author'), license: read('license'),
+    sourceUrl: read('mediaSource'), ...readScope(container),
+    partFiles: [...container.querySelectorAll('[data-part-file]')].map((fileRow, index) => {
+      const part = fallback.partFiles[index];
+      const meshes = [...fileRow.querySelectorAll('[data-mesh]')].map((meshRow, meshIndex) => ({
+        ...part.meshes[meshIndex],
+        name: meshRow.querySelector('[name=meshLabel]').value.trim(),
+        structureId: meshRow.querySelector('[name=structureId]').value,
+        modelLocation: meshRow.querySelector('[name=meshLocation]').value.trim(),
+        modelFunction: meshRow.querySelector('[name=meshFunction]').value.trim()
+      }));
+      return { ...part, meshes };
+    })
+  };
+  if (fallback.upload) return {
+    ...fallback, title: read('mediaTitle'), author: read('author'), license: read('license'),
+    sourceUrl: read('mediaSource'), modelLocation: read('modelLocation'), modelFunction: read('modelFunction'), ...readScope(container)
+  };
   return {
     id: fallback.id, kind: read('kind'), assetId: read('assetId'), title: read('mediaTitle'), url: read('url'),
     author: read('author'), license: read('license'), sourceUrl: read('mediaSource'), altText: read('altText'),
@@ -266,24 +445,25 @@ function readMedia(container, fallback) {
 
 function editorPreview(type, input, data) {
   const text = (label, value) => value ? '<p><strong>' + esc(label) + '</strong> ' + esc(value) + '</p>' : '';
-  if (type === 'organ') return text('Vị trí', input.location) + text('Chức năng', input.function) + text('Cấu tạo', input.anatomy) +
+  if (type === 'organ') return text('Chức năng', input.function) + text('Cấu tạo', input.anatomy) +
     (input.resources.length ? input.resources.map((entry, index) => {
       const asset = data.assets.find((asset) => asset.id === entry.assetId);
       const url = safeUrl(asset?.path || entry.url, Boolean(asset));
-      const title = entry.title || asset?.title || mediaTypes[entry.kind];
+      const title = entry.title || entry.file?.name || entry.upload?.name || asset?.title || mediaTypes[entry.kind];
       const alt = entry.altText || asset?.altText || title;
       let media = '';
       if (url && ['image', 'svg'].includes(entry.kind)) {
         media = '<img class="lesson-image" src="' + esc(url) + '" alt="' + esc(alt) + '">';
-      } else if (url && entry.kind === 'model') {
-        media = '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage><p>Chọn tải để xem mô hình.</p></div>' +
-          '<div class="viewer-controls" data-organ-controls>' + button('Tải mô hình 3D', 'data-preview-model="' + index + '"', 'selected') + '</div></div>';
+      } else if (isModelResource({ ...entry, url }) && (url || entry.file || entry.upload?.id || entry.partFiles?.length)) {
+        media = modelViewer('data-preview-model="' + index + '"');
+      } else if (entry.upload || entry.partFiles) {
+        media = empty('Chọn tệp GLB để xem mô hình.');
       } else if (url) {
         media = '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Mở tài nguyên ↗</a>';
       }
-      return '<section class="preview-item"><h3>' + esc(title) + '</h3>' + small(languageScope(entry.visibility)) + media + '</section>';
+      return '<section class="preview-item"><h3>' + esc(title) + '</h3>' + small(languageScope(entry.visibility)) +
+        media + modelOverview(entry) + '</section>';
     }).join('') : empty('Chưa gắn tài nguyên.'));
-  if (type === 'visual') return diagramPreview(input, data);
   if (type === 'quiz') return input.questions.map((entry) => '<section class="preview-item"><strong>' + esc(entry.promptVi) + '</strong><ol type="A">' +
     entry.options.map(({ id, label }) => '<li>' + esc(label) + (id === entry.correctOptionId ? ' · Đáp án đúng' : '') + '</li>').join('') +
     '</ol>' + text('Giải thích', entry.explanationVi) + '</section>').join('') || empty('Chưa có câu hỏi.');
@@ -291,25 +471,9 @@ function editorPreview(type, input, data) {
     text('Mặt sau', entry.back) + '</section>').join('') || empty('Chưa có thẻ.');
 }
 
-function diagramPreview(input, data) {
-  const asset = data.assets.find((entry) => entry.id === input.svg.assetId);
-  const url = safeUrl(asset?.path || input.svg.url, Boolean(asset));
-  if (!url) return empty('Chọn sơ đồ SVG để xem trước.');
-  return '<div class="diagram" data-diagram><img alt="' + esc(input.svg.altText || asset?.altText || 'Sơ đồ') + '" src="' + esc(url) + '">' +
-    input.annotations.map((pin, index) => {
-      const x = Number(pin.x);
-      const y = Number(pin.y);
-      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return '';
-      return '<button type="button" class="hotspot" style="left:' + x * 100 + '%;top:' + y * 100 + '%" title="' +
-        esc(pin.labelVi) + '" data-preview-pin="' + index + '" aria-label="' + esc(pin.labelVi || 'Chú thích ' + (index + 1)) + '">' + (index + 1) + '</button>';
-    }).join('') + '</div>';
-}
-
 function collectionEditor(type, row, index, data, system) {
   const organ = select('Cơ quan', 'rowOrgan', organChoices(data, system, row.organId, type === 'visual' ? 'Chọn cơ quan' : 'Không bắt buộc'));
-  if (type === 'visual') return organ + field('Nhãn chú thích', 'labelVi', row.labelVi) + '<div class="grid two">' +
-    field('Vị trí X (0–1)', 'x', row.x, 'number', 'min="0" max="1" step="any"') +
-    field('Vị trí Y (0–1)', 'y', row.y, 'number', 'min="0" max="1" step="any"') + '</div>';
+  if (type === 'visual') return organ + field('Nhãn chú thích', 'labelVi', row.labelVi);
   if (type === 'flash') return organ + textarea('Mặt trước', 'front', row.front, 'rows="2"') + textarea('Mặt sau', 'back', row.back, 'rows="2"');
   return organ + textarea('Câu hỏi', 'promptVi', row.promptVi, 'rows="2"') +
     row.options.map((option) => field('Phương án ' + option.id, 'option' + option.id, option.label)).join('') +
@@ -319,87 +483,137 @@ function collectionEditor(type, row, index, data, system) {
 
 function newRow(type) {
   if (type === 'organ') return { kind: 'image', ...blankScope() };
-  if (type === 'visual') return { organId: '', labelVi: '', x: .5, y: .5 };
+  if (type === 'visual') return { organId: '', labelVi: '' };
   if (type === 'flash') return { organId: '', front: '', back: '' };
   return { organId: '', promptVi: '', explanationVi: '', correctOptionId: '', options: [...'ABCD'].map((id) => ({ id, label: '' })) };
 }
 
-async function editor(root, type) {
-  const id = params.get('edit');
+async function editor(root, type, context = {}) {
+  const id = context.embedded ? context.id : params.get('edit');
   const data = await teacherContent(type, id);
   const entity = id ? data.entries[0] : null;
-  const base = entity?.working || entity?.published;
-  const editable = !entity?.archivedAt && base?.state !== 'pending';
-  const listPage = type === 'organ' ? 'teacher-anatomy-manage' : pages[type];
-  const lessonOrgan = data.organs.find((entry) => entry.id === params.get('organ'));
+  const showPublished = Boolean(id && params.has('published'));
+  const base = showPublished ? entity.published : entity?.working || entity?.published;
+  check(!showPublished || base, 404, 'Học liệu chưa có phiên bản đã xuất bản.');
+  const editable = !showPublished && !entity?.archivedAt && base?.state !== 'pending';
+  const listPage = ['quiz', 'flash'].includes(type) ? 'teacher-library' : pages[type];
+  const lessonOrgan = data.organs.find((entry) => entry.id === (context.organId || params.get('organ')));
   const draft = {
-    title: lessonOrgan?.nameVi || '', systemId: params.get('system') || lessonOrgan?.systemId || data.systems[0].id,
+    title: lessonOrgan?.nameVi || '', systemId: context.systemId || params.get('system') || lessonOrgan?.systemId || data.systems[0].id,
     organId: lessonOrgan?.id || '', proposedName: '', location: '', function: '', anatomy: '', sourceUrl: '',
     resources: [], annotations: [], questions: [], cards: [], ...blankScope(), ...structuredClone(base ?? {}),
-    svg: structuredClone(base?.svg || { kind: 'svg', ...blankScope() })
+    proposalId: params.get('proposal') || '', ...(id ? {} : { createId: crypto.randomUUID() })
   };
   const key = { organ: 'resources', visual: 'annotations', quiz: 'questions', flash: 'cards' }[type];
-  const rowName = { organ: 'Tài nguyên', visual: 'Chú thích', quiz: 'Câu hỏi', flash: 'Thẻ' }[type];
+  const rowName = context.embedded ? 'Tài liệu' : { organ: 'Tài nguyên', visual: 'Chú thích', quiz: 'Câu hỏi', flash: 'Thẻ' }[type];
   const action = (name, label, danger) => dialog(label, '<p>' + esc(draft.title) + '</p>', async () => {
     await teacherContentAction(type, id, name, base.updatedAt);
     return () => location.assign(href(name === 'archive' ? listPage : pages[type], name === 'archive' ? {} : { edit: id }));
   }, label, danger);
   let dirty = false;
+  let diagramOrganId = draft.annotations[0]?.organId;
   const leave = (event) => {
     if (dirty) event.preventDefault();
   };
   window.addEventListener('beforeunload', leave);
 
+  function renderRows(rows) {
+    return rows.map(({ entry, index }, position) => {
+      const label = entry.partFiles ? 'Bộ mô hình 3D' : isModelResource(entry) ? 'Mô hình 3D' : rowName + ' ' + (position + 1);
+      const move = (offset, title) => {
+        const target = rows[position + offset];
+        return target ? button(title, 'data-move="' + target.index + '" aria-label="' + title + ' · ' + esc(entry.title || label) + '"') : '';
+      };
+      return (context.embedded ? '<details class="document-attachment"' + (entry.id ? '' : ' open') + '><summary>' +
+        esc(entry.title || entry.upload?.name || label) + '</summary>' : '') +
+        '<fieldset class="editor-row" data-row="' + index + '"><legend>' + label + '</legend>' +
+        (entry.partFiles ? modelSetEditor(data, entry, editable, draft.organId) : entry.upload ? uploadEditor(data, entry, index, editable) :
+          type === 'organ' ? mediaEditor(data, entry, context.embedded) : collectionEditor(type, entry, index, data, draft.systemId)) +
+        '<div class="actions">' + move(-1, 'Lên') + move(1, 'Xuống') + button('Xóa', 'data-remove-row') +
+        '</div></fieldset>' + (context.embedded ? '</details>' : '');
+    }).join('');
+  }
+
   function render() {
-    root.innerHTML = link(listPage, 'Về danh sách') + heading(titles[type], draft.title, base ? state(entity?.archivedAt ? 'archived' : base.state) : '', type === 'organ' ? 'literary' : '') +
+    const rows = draft[key].map((entry, index) => ({ entry, index }));
+    root.innerHTML = (context.embedded ? '<div class="heading"><div><h2>' + esc(lessonOrgan.nameVi) + '</h2><p>Tài liệu gắn với cơ quan đã chọn trên sơ đồ.</p></div>' +
+      (base ? state(entity?.archivedAt ? 'archived' : base.state) : '') + '</div>' :
+      link(listPage, listPage === 'teacher-library' ? 'Về kho học liệu' : 'Về Biên soạn Atlas') +
+      heading(titles[type], draft.title, base ? state(entity?.archivedAt ? 'archived' : base.state) : '')) +
       (base?.reviewReason ? '<p class="notice bad">' + esc(base.reviewReason) + '</p>' : '') +
-      (!editable ? '<p class="notice">' + (entity.archivedAt ? 'Bản lưu trữ chỉ có thể xem.' : 'Bản đang chờ quản trị viên duyệt.') + '</p>' : '') +
-      '<form novalidate><div class="editor-grid"><section class="panel"><h2>Thông tin học liệu</h2>' +
-      '<fieldset ' + (editable ? '' : 'disabled') + '>' +
-      field('Tiêu đề', 'title', draft.title, 'text', 'required') +
-      select('Hệ cơ quan', 'system', options(data.systems, draft.systemId)) +
-      (type === 'organ' ? select('Cơ quan', 'organ', organChoices(data, draft.systemId, draft.organId, 'Đề xuất cơ quan mới')) +
+      (!editable ? '<p class="notice">' + (showPublished ? 'Đang xem phiên bản đã xuất bản.' :
+        entity.archivedAt ? 'Bản lưu trữ chỉ có thể xem.' : 'Bản đang chờ quản trị viên duyệt.') + '</p>' : '') +
+      '<form novalidate><div class="editor-grid"><section class="panel"><h2>Nội dung học liệu</h2>' +
+      '<fieldset data-content-fields ' + (editable ? '' : 'disabled') + '>' +
+      field(context.embedded ? 'Tên cơ quan trong bài' : 'Tiêu đề', 'title', draft.title, 'text', 'required') +
+      (context.embedded ? '<input type="hidden" name="system" value="' + esc(draft.systemId) + '"><input type="hidden" name="organ" value="' + esc(draft.organId) + '">' :
+        select('Hệ cơ quan', 'system', options(data.systems, draft.systemId))) +
+      (type === 'organ' ? (context.embedded ? '' : select('Cơ quan', 'organ', organChoices(data, draft.systemId, draft.organId, 'Đề xuất cơ quan mới'))) +
         (draft.organId ? '' : field('Tên cơ quan đề xuất', 'proposedName', draft.proposedName)) +
-        textarea('Vị trí', 'location', draft.location, 'rows="2"') + textarea('Chức năng', 'function', draft.function, 'rows="2"') +
+        field('Tên khoa học', 'scientificName', draft.scientificName ?? lessonOrgan?.ta2?.latin) +
+        textarea('Vị trí giải phẫu', 'location', draft.location, 'rows="2"') +
+        textarea('Chức năng', 'function', draft.function, 'rows="3"') +
         textarea('Cấu tạo', 'anatomy', draft.anatomy, 'rows="3"') + field('URL nguồn lý thuyết (HTTPS)', 'sourceUrl', draft.sourceUrl, 'url') : '') +
-      (type === 'visual' ? '<div class="editor-row" data-svg><h3>Sơ đồ nguồn</h3>' + mediaEditor(data, draft.svg, true) + '</div>' : '') +
-      '<div class="editor-rows">' + draft[key].map((entry, index) =>
-        '<fieldset class="editor-row" data-row="' + index + '"><legend>' + rowName + ' ' + (index + 1) + '</legend>' +
-        (type === 'organ' ? mediaEditor(data, entry) : collectionEditor(type, entry, index, data, draft.systemId)) +
-        '<div class="actions">' + (index > 0 ? button('Lên', 'data-move="-1" aria-label="Đưa ' + rowName.toLowerCase() + ' ' + (index + 1) + ' lên"') : '') +
-        (index < draft[key].length - 1 ? button('Xuống', 'data-move="1" aria-label="Đưa ' + rowName.toLowerCase() + ' ' + (index + 1) + ' xuống"') : '') +
-        button('Xóa', 'data-remove-row') + '</div></fieldset>').join('') + '</div>' +
+      (type === 'visual' ? '<p class="muted">Chọn cơ quan trên sơ đồ toàn thân hoặc trong danh sách của mỗi chú thích.</p>' : '') +
+      (context.embedded ? '<section class="model-upload-section"><h3>Mô hình cơ quan 3D</h3>' +
+        '<p id="glb-help" class="muted">Chọn các tệp GLB có dữ liệu nhúng, tối đa ' + modelUploadLimitMb + ' MB mỗi tệp. ' +
+        'Tệp được lưu trong trình duyệt này cùng bản học liệu.</p>' +
+        (draft.resources.some((entry) => entry.partFiles) ? '' : button('Thêm bộ mô hình 3D (.glb)', 'data-add-model')) +
+        '<div class="editor-rows">' + renderRows(rows.filter(({ entry }) => isModelResource(entry))) + '</div></section>' +
+        '<h3>Tài liệu đính kèm</h3>' : '') +
+      '<div class="editor-rows">' + renderRows(context.embedded ? rows.filter(({ entry }) => !isModelResource(entry)) : rows) + '</div>' +
       button('Thêm ' + rowName.toLowerCase(), 'data-add-row') + '</fieldset></section>' +
-      '<aside class="panel editor-aside"><h2>Phạm vi hiển thị</h2><fieldset data-main-scope ' + (editable ? '' : 'disabled') + '>' + scopeFields(data, draft) +
+      '<aside class="panel editor-aside">' +
+      (type === 'visual' ? '<section class="diagram-editor-atlas" data-live-preview>' +
+        '<h2 data-diagram-heading tabindex="-1">Xem trước sơ đồ toàn thân</h2>' + bodyAtlasMarkup({ canvasFirst: true }) +
+        '<p data-diagram-selection aria-live="polite" hidden></p></section>' : '') +
+      '<h2>Phạm vi hiển thị</h2><fieldset data-main-scope ' + (editable ? '' : 'disabled') + '>' + scopeFields(data, draft) +
       '</fieldset><p class="muted">Sinh viên xem phiên bản đã được quản trị viên duyệt.</p>' + formError +
-      '<div class="actions">' + button('Xem trước', 'data-preview') +
+      '<div class="actions">' + button(type === 'visual' ? 'Xem sơ đồ' : 'Xem trước', 'data-preview') +
+      (['organ', 'visual'].includes(type) ? button('Chế độ giảng dạy', 'data-teaching') : '') +
       (editable ? '<button type="submit" name="saveAction" value="draft">Lưu bản nháp</button><button class="primary" type="submit" name="saveAction" value="send">Gửi duyệt</button>' : '') +
       (base?.state === 'pending' && !entity.archivedAt ? button('Rút yêu cầu', 'data-withdraw') : '') +
       (id && entity.working && !entity.publishedVersionId && editable ? button('Lưu trữ', 'data-archive', 'danger-outline') : '') +
-      '</div>' + (type === 'visual' ? '<div data-live-preview></div>' : '') + '</aside></div></form>';
+      '</div></aside></div></form>';
 
     const form = root.querySelector('form');
+    const contentFields = form.querySelector('[data-content-fields]');
     const saveInput = () => {
       Object.assign(draft, { title: textField(form, 'title'), systemId: textField(form, 'system'), ...readScope(form.querySelector('[data-main-scope]')) });
       if (type === 'organ') {
         const organId = textField(form, 'organ');
         Object.assign(draft, { organId, proposedName: textField(form, 'proposedName') || draft.proposedName,
-          location: textField(form, 'location'), function: textField(form, 'function'), anatomy: textField(form, 'anatomy'), sourceUrl: textField(form, 'sourceUrl') });
+          function: textField(form, 'function'), anatomy: textField(form, 'anatomy'), sourceUrl: textField(form, 'sourceUrl'),
+          location: textField(form, 'location'), scientificName: textField(form, 'scientificName') });
       }
-      if (type === 'visual') draft.svg = readMedia(form.querySelector('[data-svg]'), draft.svg);
-      draft[key] = [...form.querySelectorAll('[data-row]')].map((container, index) => {
+      const containers = [...form.querySelectorAll('[data-row]')].sort((a, b) => Number(a.dataset.row) - Number(b.dataset.row));
+      draft[key] = containers.map((container, index) => {
         const row = draft[key][index];
         if (type === 'organ') return readMedia(container, row);
         const read = (name) => container.querySelector('[name=' + name + ']')?.value.trim() || '';
         const organId = read('rowOrgan');
-        if (type === 'visual') return { id: row.id, organId, labelVi: read('labelVi'), x: read('x'), y: read('y') };
+        if (type === 'visual') return { id: row.id, organId, labelVi: read('labelVi') };
         if (type === 'flash') return { id: row.id, organId, front: read('front'), back: read('back') };
         return { id: row.id, organId, promptVi: read('promptVi'), explanationVi: read('explanationVi'), correctOptionId: read('correct'),
           options: [...'ABCD'].map((id) => ({ id, label: read('option' + id) })) };
       });
     };
-    form.oninput = () => { dirty = true; };
+    form.oninput = (event) => {
+      dirty = true;
+      if (type === 'visual' && event.target.name === 'labelVi') updateDiagramSelection();
+    };
     form.onchange = (event) => {
+      if (event.target.name === 'modelFile') {
+        const file = event.target.files[0];
+        if (file) {
+          const row = event.target.closest('[data-row]');
+          draft.resources[Number(row.dataset.row)].file = file;
+          row.querySelector('[data-upload-name]').textContent = file.name;
+          row.querySelector('[data-open-glb]').textContent = 'Thay tệp GLB';
+          event.target.value = '';
+          dirty = true;
+        }
+      }
       if (event.target.name === 'visibility') {
         event.target.closest('[data-main-scope], [data-scope]').querySelector('[data-class-scope]').hidden = event.target.value !== 'class';
       }
@@ -412,65 +626,146 @@ async function editor(root, type) {
         const container = row === undefined ? root : root.querySelector('[data-row="' + row + '"]');
         container.querySelector('[name=' + changed + ']')?.focus();
       }
-      if (type === 'visual') refreshPreview();
+      if (type === 'visual' && event.target.name === 'rowOrgan') {
+        diagramOrganId = event.target.value;
+        updateDiagramSelection();
+      }
     };
-    root.querySelector('[data-add-row]').onclick = () => {
+    function addRow(row, selector) {
       saveInput();
-      draft[key].push(newRow(type));
+      const index = draft[key].push(row) - 1;
       dirty = true;
       render();
-      root.querySelector('[data-row]:last-child input, [data-row]:last-child select')?.focus();
-    };
+      root.querySelector('[data-row="' + index + '"] ' + selector)?.focus();
+    }
+    root.querySelector('[data-add-row]').onclick = () =>
+      addRow(context.embedded ? { kind: 'pdf', ...blankScope() } : newRow(type), ':is(input, select)');
+    root.querySelector('[data-add-model]')?.addEventListener('click', () =>
+      addRow({ kind: 'model', title: lessonOrgan.nameVi, partFiles: [], ...blankScope() }, '[data-pick-parts]'));
+    root.querySelectorAll('[data-open-glb]').forEach((control) => {
+      control.onclick = () => control.closest('[data-row]').querySelector('[name=modelFile]').click();
+    });
+    root.querySelectorAll('[data-pick-whole], [data-pick-parts]').forEach((control) => {
+      const whole = control.hasAttribute('data-pick-whole');
+      const row = control.closest('[data-row]');
+      const picker = row.querySelector(whole ? '[name=wholeFile]' : '[name=partFiles]');
+      control.onclick = () => picker.click();
+      picker.onchange = () => {
+        const files = [...picker.files];
+        picker.value = '';
+        if (!files.length) return;
+        run(control, async () => {
+          contentFields.disabled = true;
+          try {
+            const parts = [];
+            for (const file of files) {
+              const model = await validateModelFile(file);
+              const meshes = modelMeshNodes(model).map((mesh) => ({
+                ...mesh, name: mesh.sourceName, modelLocation: '', modelFunction: ''
+              }));
+              parts.push({ id: crypto.randomUUID(), file, meshes });
+            }
+            saveInput();
+            const entry = draft.resources[Number(row.dataset.row)];
+            if (whole) entry.file = files[0];
+            else entry.partFiles.push(...parts);
+            dirty = true;
+            render();
+            const renderedRow = root.querySelector('[data-row="' + row.dataset.row + '"]');
+            renderedRow.closest('details')?.setAttribute('open', '');
+            const names = renderedRow.querySelectorAll('[name=meshLabel]');
+            (whole ? renderedRow.querySelector('[data-pick-whole]') : names[names.length - parts.flatMap((part) => part.meshes).length])?.focus();
+          } finally {
+            contentFields.disabled = false;
+          }
+        }, row.querySelector('[data-set-message]'));
+      };
+    });
+    root.querySelectorAll('[data-remove-whole], [data-remove-part-file]').forEach((control) => {
+      control.onclick = () => {
+        const row = control.closest('[data-row]');
+        const part = control.closest('[data-part-file]');
+        dialog(part ? 'Gỡ tệp bộ phận' : 'Gỡ GLB nguyên vẹn', '<p>Tệp và nội dung gắn với tệp sẽ được gỡ khỏi bản đang soạn.</p>', async () => () => {
+          saveInput();
+          const entry = draft.resources[Number(row.dataset.row)];
+          if (part) {
+            const position = [...row.querySelectorAll('[data-part-file]')].indexOf(part);
+            entry.partFiles.splice(position, 1);
+          } else {
+            delete entry.file;
+            delete entry.upload;
+          }
+          dirty = true;
+          render();
+          const updated = root.querySelector('[data-row="' + row.dataset.row + '"]');
+          updated.closest('details')?.setAttribute('open', '');
+          updated.querySelector(part ? '[data-pick-parts]' : '[data-pick-whole]')?.focus();
+        }, 'Gỡ tệp', true);
+      };
+    });
     root.querySelectorAll('[data-remove-row], [data-move]').forEach((control) => {
       control.onclick = () => {
         const index = Number(control.closest('[data-row]').dataset.row);
+        const isModel = isModelResource(draft[key][index]);
         const change = () => {
           saveInput();
-          const [row] = draft[key].splice(index, 1);
-          if (control.dataset.move) draft[key].splice(index + Number(control.dataset.move), 0, row);
+          if (control.hasAttribute('data-move')) {
+            const target = Number(control.dataset.move);
+            [draft[key][index], draft[key][target]] = [draft[key][target], draft[key][index]];
+          } else draft[key].splice(index, 1);
           dirty = true;
           render();
-          root.querySelector('[data-add-row]').focus();
+          (root.querySelector(isModel ? '[data-add-model]' : '[data-add-row]') || root.querySelector('[data-preview]')).focus();
         };
-        if (control.dataset.move) change();
-        else dialog('Xóa ' + rowName.toLowerCase(), '<p>Mục này sẽ được gỡ khỏi bản đang soạn.</p>', async () => change, 'Xóa', true);
+        if (control.hasAttribute('data-move')) change();
+        else {
+          const name = isModel ? 'mô hình 3D' : rowName.toLowerCase();
+          dialog('Xóa ' + name, '<p>Mục này sẽ được gỡ khỏi bản đang soạn.</p>', async () => change, 'Xóa', true);
+        }
       };
     });
-    function refreshPreview() {
-      if (type !== 'visual') return;
-      saveInput();
-      const preview = root.querySelector('[data-live-preview]');
-      preview.innerHTML = '<h3>Xem trước sơ đồ</h3>' + diagramPreview(draft, data) +
-        '<small>Kéo điểm trên sơ đồ hoặc nhập tọa độ ở biểu mẫu.</small>';
-      preview.querySelectorAll('[data-preview-pin]').forEach((pin) => {
-        const index = Number(pin.dataset.previewPin);
-        pin.onclick = () => root.querySelector('[data-row="' + index + '"] [name=labelVi]')?.focus();
-        if (!editable) return;
-        pin.onpointerdown = (event) => {
-          pin.setPointerCapture(event.pointerId);
-          const rect = pin.parentElement.getBoundingClientRect();
-          pin.onpointermove = (move) => {
-            const clamp = (number) => Math.round(Math.min(1, Math.max(0, number)) * 1000) / 1000;
-            const x = clamp((move.clientX - rect.left) / rect.width);
-            const y = clamp((move.clientY - rect.top) / rect.height);
-            const row = form.querySelector('[data-row="' + index + '"]');
-            row.querySelector('[name=x]').value = x;
-            row.querySelector('[name=y]').value = y;
-            pin.style.left = x * 100 + '%';
-            pin.style.top = y * 100 + '%';
-            dirty = true;
-          };
-          pin.onpointerup = pin.onpointercancel = () => { pin.onpointermove = null; };
-        };
+    function updateDiagramSelection() {
+      const preview = form.querySelector('[data-live-preview]');
+      const organ = data.organs.find((entry) => entry.id === diagramOrganId);
+      const description = preview.querySelector('[data-diagram-selection]');
+      for (const link of preview.querySelectorAll('svg a[data-organ-id]')) {
+        if (link.dataset.organId === diagramOrganId) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      const labels = [...form.querySelectorAll('[data-row]')].flatMap((row) =>
+        row.querySelector('[name=rowOrgan]').value === diagramOrganId ? [row.querySelector('[name=labelVi]').value.trim()] : []).filter(Boolean);
+      description.hidden = !organ;
+      description.textContent = labels.join(' · ') || organ?.nameVi || '';
+    }
+    if (type === 'visual') {
+      const atlas = form.querySelector('[data-svg-atlas]');
+      mountBodyAtlas(atlas, data, draft.systemId, diagramOrganId, () => '#', {
+        storageKey: 'anatomar.teacher.diagrams.layers.v1', revealActiveLayer: true,
+        onOrgan: (system, organ) => {
+          saveInput();
+          diagramOrganId = organ.id;
+          updateDiagramSelection();
+          if (!editable || system !== draft.systemId) return;
+          const index = draft.annotations.findIndex((entry) => entry.organId === organ.id);
+          if (index === -1) addRow({ organId: organ.id, labelVi: organ.nameVi }, '[name=labelVi]');
+          else form.querySelector('[data-row="' + index + '"] [name=labelVi]')?.focus();
+        }
+      }).then(() => {
+        if (atlas.isConnected) updateDiagramSelection();
       });
     }
-    refreshPreview();
     root.querySelector('[data-preview]').onclick = () => {
+      if (type === 'visual') {
+        form.querySelector('[data-diagram-heading]').focus();
+        return;
+      }
       saveInput();
-      const preview = dialog(draft.title || 'Xem trước học liệu', editorPreview(type, draft, data));
+      const resource = params.get('resource');
+      const visible = resource && type === 'organ' ? { ...draft, resources: draft.resources.filter((entry) => entry.id === resource) } : draft;
+      const preview = dialog(draft.title || 'Xem trước học liệu', editorPreview(type, visible, data));
       preview.querySelectorAll('[data-preview-model]').forEach((control) => {
         control.onclick = () => run(control, async () => {
-          const entry = draft.resources[Number(control.dataset.previewModel)];
+          const entry = visible.resources[Number(control.dataset.previewModel)];
           const asset = data.assets.find((asset) => asset.id === entry.assetId);
           const { mountOrganModel } = await import('./role-viewer.js');
           await mountOrganModel(control.closest('.viewer'), {
@@ -480,30 +775,102 @@ async function editor(root, type) {
       });
     };
     root.querySelector('[data-withdraw]')?.addEventListener('click', () => action('withdraw', 'Rút yêu cầu duyệt', false));
+    root.querySelector('[data-teaching]')?.addEventListener('click', () => {
+      saveInput();
+      teachingPreview(draft, data, { structureLink: true });
+    });
     root.querySelector('[data-archive]')?.addEventListener('click', () => action('archive', 'Lưu trữ bản nháp', true));
     form.onsubmit = (event) => {
       event.preventDefault();
       saveInput();
       run(event.submitter, async () => {
         const sending = event.submitter?.value === 'send';
-        const result = await saveContent(type, id, draft, base?.updatedAt, sending);
-        dirty = false;
-        const destination = href(pages[type], { edit: result.id });
-        if (result.id === id) location.reload();
-        else location.assign(destination);
-      }, form.querySelector('.form-message'));
+        const fields = form.querySelectorAll('[data-content-fields], [data-main-scope]');
+        fields.forEach((fieldset) => { fieldset.disabled = true; });
+        try {
+          const result = await saveContent(type, id, structuredClone(draft), base?.updatedAt, sending);
+          dirty = false;
+          const destination = href(pages[type], { edit: result.id, organ: context.embedded ? draft.organId : '', saved: '1' });
+          location.assign(destination);
+        } finally {
+          fields.forEach((fieldset) => { fieldset.disabled = false; });
+        }
+      }, form.querySelector('.editor-aside .form-message'));
     };
   }
   render();
+  if (params.has('preview')) root.querySelector('[data-preview]')?.click();
+  if (params.has('teach')) root.querySelector('[data-teaching]')?.click();
+}
+
+async function svgWorkspace(root) {
+  const data = await teacherContent('organ');
+  const editId = params.get('edit');
+  if (params.has('diagrams')) return listing(root, 'visual');
+  if (params.has('diagram')) return editor(root, 'visual');
+  let entity = editId ? data.entries.find((entry) => entry.id === editId) : null;
+  if (editId && !entity) {
+    const visuals = await teacherContent('visual');
+    if (visuals.entries.some((entry) => entry.id === editId)) return editor(root, 'visual');
+    check(false, 404, 'Không tìm thấy học liệu bạn phụ trách.');
+  }
+  const selectedId = entity?.organId || params.get('organ');
+  const selected = data.organs.find((entry) => entry.id === selectedId);
+  check(!selectedId || selected, 404, 'Không tìm thấy cơ quan.');
+  entity ||= data.entries.find((entry) => !entry.archivedAt && entry.organId === selectedId);
+  const system = (entity?.working || entity?.published)?.systemId || params.get('system') ||
+    selected?.memberships.find((entry) => entry.role === 'primary')?.systemId || 'circulatory';
+  check(data.systems.some((entry) => entry.id === system) && (!selected || belongs(selected, system)),
+    404, 'Cơ quan không thuộc hệ đã chọn.');
+  const organHref = (system, organ) => href(pages.organ, { system, organ });
+  root.innerHTML = heading('Biên soạn Atlas', 'Chọn cơ quan trên sơ đồ toàn thân để soạn nội dung, thêm mô hình 3D và đính kèm tài liệu.',
+    selected ? '' : button('Chế độ giảng dạy', 'data-open-atlas-teaching', 'primary')) +
+    '<div class="svg-workspace"><section class="panel svg-workspace-atlas"><h2>Sơ đồ toàn thân</h2>' +
+    '<p class="muted">Bật hệ cần xem rồi bấm vào cơ quan. Có thể chọn bằng danh mục bên dưới.</p>' +
+    bodyAtlasMarkup() +
+    '<div class="svg-organ-choices">' + select('Hệ cơ quan', 'workspaceSystem', options(data.systems, system)) +
+    field('Tìm cơ quan trong hệ', 'workspaceSearch', '', 'search') +
+    select('Chọn cơ quan', 'workspaceOrgan', organChoices(data, system, selectedId)) + '</div>' +
+    '<small>Nguồn SVG toàn thân do nhóm cung cấp; tác giả và giấy phép đang chờ xác nhận.</small>' +
+    '</section><section class="svg-workspace-document" data-organ-editor aria-label="Tài liệu cơ quan">' +
+    (selected ? '<p role="status">Đang mở tài liệu…</p>' : '<div class="panel"><h2>Tài liệu cơ quan</h2>' +
+      empty('Chọn một cơ quan trên hình hoặc trong danh mục để bắt đầu.') + '</div>') + '</section></div>' +
+    '<div class="actions svg-workspace-legacy">' + link(pages.visual, 'Sơ đồ chú thích đã soạn', { diagrams: '1' }) + '</div>';
+  root.querySelector('[name=workspaceSystem]').onchange = (event) => location.assign(href(pages.organ, { system: event.target.value }));
+  const organPicker = root.querySelector('[name=workspaceOrgan]');
+  organPicker.onchange = (event) => location.assign(organHref(system, event.target.value));
+  root.querySelector('[name=workspaceSearch]').oninput = (event) => {
+    const needle = filterText(event.target.value);
+    organPicker.innerHTML = organChoices({ organs: data.organs.filter((organ) =>
+      filterText(organ.nameVi + ' ' + (organ.ta2?.latin || '')).includes(needle)) }, system, selectedId,
+    needle ? 'Chọn từ kết quả tìm kiếm' : 'Chọn cơ quan');
+  };
+  const documentRoot = root.querySelector('[data-organ-editor]');
+  root.querySelector('[data-open-atlas-teaching]')?.addEventListener('click', () =>
+    teachingPreview({ title: 'Atlas giảng dạy', systemId: system }, data, { structureLink: true }));
+  if (selected) {
+    if (data.unavailableOrganIds.includes(selected.id)) {
+      documentRoot.innerHTML = '<div class="panel"><h2>' + esc(selected.nameVi) + '</h2>' +
+        '<p class="notice">Tài liệu cơ quan này do giảng viên khác phụ trách. Liên hệ quản trị viên để bàn giao trước khi biên tập.</p></div>';
+    } else {
+      await editor(documentRoot, 'organ', { embedded: true, id: entity?.id, organId: selected.id, systemId: system });
+      if (params.has('saved')) feedback((entity?.working?.state === 'pending' ? 'Đã gửi duyệt tài liệu: ' : 'Đã lưu tài liệu: ') + selected.nameVi + '.');
+    }
+  }
+  await mountBodyAtlas(root.querySelector('[data-svg-atlas]'), data, system, selectedId, organHref,
+    { storageKey: 'anatomar.teacher.svg-atlas.layers.v1', revealActiveLayer: true });
 }
 
 export const teacherPages = {
+  'teacher-library': library,
+  'teacher-assignments': assignments,
+  'teacher-proposals': proposals,
   'teacher-dashboard': dashboard,
   'teacher-class-management': classes,
   'teacher-student-progress': report,
-  'teacher-anatomy-manage': (root) => listing(root, 'organ'),
-  'teacher-organ-editor': (root) => editor(root, 'organ'),
-  'teacher-visual-builder': (root) => params.has('edit') || params.has('new') ? editor(root, 'visual') : listing(root, 'visual'),
-  'teacher-quiz-builder': (root) => params.has('edit') || params.has('new') ? editor(root, 'quiz') : listing(root, 'quiz'),
-  'teacher-flashcard-builder': (root) => params.has('edit') || params.has('new') ? editor(root, 'flash') : listing(root, 'flash')
+  'teacher-visual-builder': svgWorkspace,
+  'teacher-quiz-builder': (root) => params.has('edit') || params.has('new') ? editor(root, 'quiz') :
+    location.replace(href('teacher-library', { kind: 'quiz' })),
+  'teacher-flashcard-builder': (root) => params.has('edit') || params.has('new') ? editor(root, 'flash') :
+    location.replace(href('teacher-library', { kind: 'flash' }))
 };

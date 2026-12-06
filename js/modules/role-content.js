@@ -1,9 +1,12 @@
 
-import { check, now, record, withRole } from '../api.js';
+import { check, getSession, now, record, withRole } from '../api.js';
+import { getModelFile, removeModelFiles, storeModelFiles } from './model-uploads.js';
 
 const collections = { organ: 'organLessons', visual: 'visualLessons', quiz: 'quizzes', flash: 'flashcardGroups' };
 export const mediaTypes = { image: 'Minh họa 2D', model: 'Mô hình 3D', pdf: 'PDF', video: 'Video', animation: 'Hoạt ảnh', svg: 'Sơ đồ SVG', theory: 'Lý thuyết' };
 export const stateLabels = { draft: 'Bản nháp', pending: 'Chờ duyệt', rejected: 'Bị từ chối', published: 'Đã xuất bản', archived: 'Đã lưu trữ', accepted: 'Đã tiếp nhận', fulfilled: 'Đã hoàn tất' };
+export const contentPages = { organ: 'teacher-visual-builder', visual: 'teacher-visual-builder', quiz: 'teacher-quiz-builder', flash: 'teacher-flashcard-builder' };
+export const contentLabels = { organ: 'Tài liệu cơ quan', visual: 'Sơ đồ chú thích', quiz: 'Trắc nghiệm', flash: 'Thẻ ghi nhớ' };
 
 export const belongs = (organ, system) => organ?.memberships.some((entry) =>
   entry.systemId === system && ['primary', 'functional'].includes(entry.role));
@@ -25,6 +28,12 @@ export function item(db, type, id) {
   return entity;
 }
 
+export function ownedClass(db, user, id) {
+  const entry = db.classes.find((group) => group.id === id && group.teacherId === user.id);
+  check(entry, 404, 'Không tìm thấy lớp bạn phụ trách.');
+  return entry;
+}
+
 const version = (db, id) => db.contentVersions.find((entry) => entry.id === id);
 const working = (db, entity) => db.contentVersions.findLast((entry) => entry.contentId === entity.id &&
   ['draft', 'pending', 'rejected'].includes(entry.state));
@@ -33,6 +42,11 @@ const current = (db, entity) => !entity.archivedAt && version(db, entity.publish
 export function hasScope(db, studentId, scope) {
   return Boolean(scope && (scope.visibility !== 'class' || db.classes.some((entry) => entry.status === 'open' &&
     scope.classIds.includes(entry.id) && entry.studentIds.includes(studentId))));
+}
+
+function visualResourceScope(visual) {
+  const scope = visual?.atlasScope || visual?.svg;
+  return scope?.visibility === 'class' ? { visibility: 'class', classIds: scope.classIds } : null;
 }
 
 export function available(db, type, studentId) {
@@ -47,7 +61,10 @@ export function available(db, type, studentId) {
       delete data[key];
     }
     if (type === 'organ') data.resources = data.resources.filter((media) => hasScope(db, studentId, media));
-    if (type === 'visual' && (!data.svg || !hasScope(db, studentId, data.svg))) return [];
+    if (type === 'visual') {
+      data.atlasScope = visualResourceScope(publication);
+      if (data.atlasScope && !hasScope(db, studentId, data.atlasScope)) return [];
+    }
     return [{ ...data, id: entity.id, versionId: publication.id, organId: entity.organId || publication.organId }];
   });
 }
@@ -63,7 +80,9 @@ export function studentCatalog() {
     visuals: available(db, 'visual', user.id),
     quizzes: available(db, 'quiz', user.id),
     groups: available(db, 'flash', user.id),
-    suggestions: db.topicSuggestions.filter((entry) => entry.requesterId === user.id)
+    suggestions: db.topicSuggestions.filter((entry) => entry.requesterId === user.id).map((entry) => ({
+      ...entry, stage: proposalStage(db, entry)
+    }))
   }));
 }
 
@@ -80,11 +99,55 @@ export function teacherContent(type, id) {
       ...catalog(db),
       classes: db.classes.filter((entry) => entry.teacherId === user.id),
       assets: db.organModels.filter((entry) => entry.status === 'ready'),
+      unavailableOrganIds: type === 'organ' ? db.organLessons.filter((entry) =>
+        !entry.archivedAt && entry.ownerId !== user.id).map((entry) => entry.organId) : [],
       entries: entities.map((entity) => ({
         ...entity, working: working(db, entity), published: version(db, entity.publishedVersionId)
       }))
     };
   });
+}
+
+export function teacherMaterialIndex(db, teacherId) {
+  return Object.entries(collections).flatMap(([type, key]) => db[key].filter((entry) => entry.ownerId === teacherId).map((entry) => ({
+    ...entry, type, working: working(db, entry), published: version(db, entry.publishedVersionId)
+  })));
+}
+
+export function teacherMaterials() {
+  return withRole('teacher', (db, user) => ({
+    ...catalog(db), entries: teacherMaterialIndex(db, user.id),
+    occupiedOrgans: db.organLessons.filter((entry) => !entry.archivedAt).map((entry) => entry.organId)
+  }));
+}
+
+export function duplicateContent(type, id, targetOrganId, copyId) {
+  return withRole('teacher', (db, user) => {
+    const original = owned(db, type, id, user);
+    const previousCopy = db[collections[type]].find((entry) => entry.id === copyId && entry.ownerId === user.id && entry.copyOf === id);
+    if (previousCopy) return previousCopy;
+    check(typeof copyId === 'string' && copyId && !db[collections[type]].some((entry) => entry.id === copyId),
+      409, 'Mã bản sao không còn khả dụng.');
+    const source = working(db, original) || version(db, original.publishedVersionId);
+    check(source && !original.archivedAt, 409, 'Học liệu không còn khả dụng để nhân bản.');
+    const content = structuredClone(source);
+    if (type === 'organ') {
+      check(belongs(db.organs.find((organ) => organ.id === targetOrganId), content.systemId) &&
+        !db.organLessons.some((entry) => !entry.archivedAt && entry.organId === targetOrganId),
+      422, 'Chọn cơ quan cùng hệ chưa có bài học.');
+      content.organId = targetOrganId;
+      for (const resource of content.resources) {
+        for (const file of resource.partFiles || []) file.meshes.forEach((mesh) => { mesh.structureId = ''; });
+      }
+    }
+    const entity = record({ id: copyId, ownerId: user.id, copyOf: id, publishedVersionId: null, archivedAt: null,
+      ...(type === 'organ' ? { organId: targetOrganId } : {}) });
+    db[collections[type]].push(entity);
+    db.contentVersions.push({ ...content, ...record({
+      contentId: entity.id, versionNumber: 1, state: 'draft', reviewReason: '', title: source.title + ' (bản sao)'
+    }) });
+    return entity;
+  }, true);
 }
 
 function required(value, label) {
@@ -94,25 +157,24 @@ function required(value, label) {
 }
 
 function visibility(db, user, input) {
-  check(['public', 'class'].includes(input.visibility), 422, 'Chọn phạm vi hiển thị.');
+  check(['public', 'students', 'class'].includes(input.visibility), 422, 'Chọn phạm vi hiển thị.');
   const classIds = input.visibility === 'class' ? [...new Set(input.classIds)] : [];
   if (input.visibility === 'class') {
     check(classIds.length && classIds.every((id) => db.classes.some((entry) =>
       entry.id === id && entry.teacherId === user.id && entry.status === 'open')), 422, 'Chọn ít nhất một lớp đang mở do bạn phụ trách.');
   }
-  return { visibility: input.visibility, classIds };
+  return { visibility: input.visibility === 'public' ? 'students' : input.visibility, classIds };
 }
 
-function material(db, user, input, assetOnly = false) {
+function material(db, user, input) {
   const asset = input.assetId && db.organModels.find((entry) => entry.id === input.assetId && entry.status === 'ready' && entry.kind === input.kind);
   check(!input.assetId || asset, 422, 'Tài nguyên thư viện chưa sẵn sàng hoặc sai loại.');
-  check(!assetOnly || asset || safeUrl(input.url), 422, 'Chọn sơ đồ SVG hoặc nhập URL HTTPS.');
   check(Object.hasOwn(mediaTypes, input.kind) && input.kind !== 'theory', 422, 'Loại tài nguyên không hợp lệ.');
   const scope = visibility(db, user, input);
   const url = safeUrl(asset?.path || input.url, Boolean(asset));
   const source = safeUrl(asset?.sourceUrl || input.sourceUrl);
   check(url && source, 422, 'Tài nguyên cần đường dẫn hợp lệ và URL nguồn HTTPS.');
-  check(scope.visibility !== 'public' || !asset || asset.publicUseAllowed, 422, 'Tài nguyên này chỉ được dùng trong lớp.');
+  check(scope.visibility === 'class' || !asset || asset.publicUseAllowed, 422, 'Tài nguyên này chỉ được dùng trong lớp.');
   return {
     id: input.id || crypto.randomUUID(), kind: input.kind, assetId: asset?.id || '', url, sourceUrl: source,
     title: required(input.title || asset?.title, 'tên tài nguyên'),
@@ -123,7 +185,59 @@ function material(db, user, input, assetOnly = false) {
   };
 }
 
-function payload(db, user, type, input, sending) {
+function modelMetadata(db, user, input, sending, defaultTitle) {
+  const sourceUrl = safeUrl(input.sourceUrl);
+  check(!input.sourceUrl || sourceUrl, 422, 'URL nguồn mô hình phải dùng HTTPS.');
+  const title = (input.title || '').trim() || defaultTitle;
+  const author = (input.author || '').trim();
+  const license = (input.license || '').trim();
+  if (sending) check(author && license, 422, 'Bổ sung tác giả và giấy phép cho mô hình «' + title + '».');
+  return {
+    id: input.id || crypto.randomUUID(), kind: 'model', title, author, license, sourceUrl,
+    altText: (input.altText || '').trim() || title, ...visibility(db, user, input)
+  };
+}
+
+const uploadReference = ({ id, name }) => ({ id, name });
+
+function uploadedModel(db, user, input, sending, upload) {
+  check(upload, 422, 'Chọn tệp .glb cho mô hình 3D.');
+  const metadata = modelMetadata(db, user, input, sending, upload.name);
+  const modelLocation = (input.modelLocation || '').trim();
+  const modelFunction = (input.modelFunction || '').trim();
+  if (sending) check(modelLocation && modelFunction, 422, 'Bổ sung vị trí và chức năng cho mô hình «' + metadata.title + '».');
+  return { ...metadata, upload: uploadReference(upload), modelLocation, modelFunction };
+}
+
+function uploadedModelSet(db, user, input, sending, previous, uploads, organId) {
+  const metadata = modelMetadata(db, user, input, sending, 'Mô hình cơ quan 3D');
+  const whole = input.file ? uploads.get(input.file) : input.upload && previous?.upload;
+  const ids = new Set();
+  const partFiles = input.partFiles.map((entry) => {
+    const prior = previous?.partFiles?.find((part) => part.id === entry.id);
+    const saved = uploads.get(entry.file);
+    const upload = saved || prior?.upload;
+    const nodes = saved?.nodes || prior?.meshes;
+    check(upload && nodes?.length && entry.id && !ids.has(entry.id), 422, 'Chọn lại tệp GLB của bộ phận.');
+    ids.add(entry.id);
+    const meshes = nodes.map(({ nodeIndex, sourceName }) => {
+      const description = entry.meshes.find((mesh) => mesh.nodeIndex === nodeIndex);
+      const name = description?.name?.trim() || sourceName;
+      const modelLocation = description?.modelLocation?.trim() || '';
+      const modelFunction = description?.modelFunction?.trim() || '';
+      const structureId = description?.structureId || '';
+      check(!structureId || db.organs.some((organ) => organ.id === structureId &&
+        (organ.id === organId || organ.parentId === organId)), 422, 'Chọn cấu trúc thuộc cơ quan đang biên tập.');
+      if (sending) check(modelLocation && modelFunction, 422, 'Bổ sung vị trí và chức năng cho «' + name + '».');
+      return { nodeIndex, sourceName, name, modelLocation, modelFunction, structureId };
+    });
+    return { id: entry.id, upload: uploadReference(upload), meshes };
+  });
+  if (sending) check(partFiles.length, 422, 'Thêm ít nhất một tệp GLB chứa mesh bộ phận.');
+  return { ...metadata, ...(whole ? { upload: uploadReference(whole) } : {}), partFiles };
+}
+
+function payload(db, user, type, input, sending, base, uploads) {
   const systemId = input.systemId;
   check(db.bodySystems.some((system) => system.id === systemId), 422, 'Chọn hệ cơ quan.');
   const data = { systemId, title: required(input.title, 'tiêu đề'), ...visibility(db, user, input) };
@@ -133,24 +247,27 @@ function payload(db, user, type, input, sending) {
     const proposedName = input.proposedName.trim();
     check(organId ? belongs(db.organs.find((organ) => organ.id === organId), systemId) : proposedName,
       422, 'Chọn cơ quan thuộc hệ hoặc nhập tên cơ quan đề xuất.');
-    const text = { location: input.location.trim(), function: input.function.trim(), anatomy: input.anatomy.trim() };
+    const text = { location: (input.location || '').trim(), function: input.function.trim(), anatomy: input.anatomy.trim(),
+      scientificName: (input.scientificName || '').trim() };
     const sourceUrl = safeUrl(input.sourceUrl);
-    if (sending) check(Object.values(text).every(Boolean) && sourceUrl, 422, 'Bổ sung vị trí, chức năng, cấu tạo và URL nguồn HTTPS.');
-    return { ...data, organId, proposedName, ...text, sourceUrl,
-      resources: input.resources.map((entry) => material(db, user, entry)) };
+    if (sending) check(text.function && text.anatomy && sourceUrl, 422, 'Bổ sung chức năng, cấu tạo và URL nguồn HTTPS.');
+    const resources = input.resources.map((entry) => {
+      if (!entry.partFiles && !entry.upload) return material(db, user, entry);
+      const previous = base?.resources.find((resource) => resource.id === entry.id);
+      if (entry.partFiles) return uploadedModelSet(db, user, entry, sending, previous, uploads, organId);
+      const upload = entry.file ? uploads.get(entry.file) : previous?.upload;
+      return uploadedModel(db, user, entry, sending, upload);
+    });
+    return { ...data, organId, proposedName, ...text, sourceUrl, resources };
   }
 
   if (type === 'visual') {
-    const svg = input.svg.assetId || input.svg.url ? material(db, user, input.svg, true) : null;
     const annotations = input.annotations.map((entry) => {
       check(belongs(db.organs.find((organ) => organ.id === entry.organId), systemId), 422, 'Chú thích cần cơ quan thuộc hệ đã chọn.');
-      check(String(entry.x).trim() !== '' && String(entry.y).trim() !== '' &&
-        [entry.x, entry.y].map(Number).every((value) => value >= 0 && value <= 1), 422, 'Tọa độ chú thích phải từ 0 đến 1.');
-      return { id: entry.id || crypto.randomUUID(), organId: entry.organId, labelVi: required(entry.labelVi, 'nhãn chú thích'),
-        x: Number(entry.x), y: Number(entry.y) };
+      return { id: entry.id || crypto.randomUUID(), organId: entry.organId, labelVi: required(entry.labelVi, 'nhãn chú thích') };
     });
-    if (sending) check(svg && annotations.length, 422, 'Sơ đồ cần ảnh SVG và ít nhất một chú thích.');
-    return { ...data, svg, annotations };
+    if (sending) check(annotations.length, 422, 'Thêm ít nhất một chú thích cho cơ quan.');
+    return { ...data, svg: null, atlasScope: visualResourceScope(base), annotations };
   }
 
   const entries = type === 'quiz' ? input.questions : input.cards;
@@ -169,31 +286,70 @@ function payload(db, user, type, input, sending) {
   return { ...data, [type === 'quiz' ? 'questions' : 'cards']: rows };
 }
 
-export function saveContent(type, id, input, revision, send = false) {
-  return withRole('teacher', (db, user) => {
-    const data = payload(db, user, type, input, send);
-    const entity = id ? owned(db, type, id, user) : record({ ownerId: user.id, publishedVersionId: null, archivedAt: null });
-    const draft = working(db, entity);
-    check(!entity.archivedAt && draft?.state !== 'pending' &&
-      (draft || current(db, entity))?.updatedAt === revision, 409, 'Học liệu đã thay đổi. Tải lại trước khi lưu.');
-    if (type === 'organ' && data.organId) {
-      check(!entity.organId || entity.organId === data.organId, 422, 'Bài hiện có phải giữ nguyên cơ quan.');
-      check(!db.organLessons.some((entry) => !entry.archivedAt && entry.id !== id && entry.organId === data.organId),
-        409, 'Cơ quan đã có bài học. Liên hệ quản trị viên nếu cần bàn giao.');
-    }
-    if (!id) db[collections[type]].push(entity);
-    if (type === 'organ') entity.organId = data.organId;
-    const next = draft?.state === 'draft' ? draft : record({
-      contentId: entity.id, contentType: type,
-      versionNumber: db.contentVersions.filter((entry) => entry.contentId === entity.id).length + 1
-    });
-    if (next !== draft) db.contentVersions.push(next);
-    Object.assign(next, data, { updatedAt: now(), state: send ? 'pending' : 'draft' });
-    if (send) db.moderationRequests.push(record({
-      contentId: entity.id, contentType: type, versionId: next.id, submittedBy: user.id, status: 'pending'
-    }));
-    return { id: entity.id, version: next };
-  }, true);
+const modelUploads = (resources = []) => resources.flatMap((entry) =>
+  [entry, ...(entry.partFiles || [])].flatMap((file) => file.upload ? [file.upload.id] : []));
+
+export async function saveContent(type, id, input, revision, send = false) {
+  const files = type === 'organ' ? input.resources.flatMap((entry) =>
+    [entry, ...(entry.partFiles || [])].flatMap((file) => file.file ? [file.file] : [])) : [];
+  if (files.length) await getSession('teacher');
+  const uploads = await storeModelFiles(files);
+  let obsoleteUploads = [];
+  let reused = false;
+  let result;
+  try {
+    result = await withRole('teacher', (db, user) => {
+      const existing = !id && input.createId && db[collections[type]].find((entry) => entry.id === input.createId);
+      if (existing) {
+        const entity = owned(db, type, existing.id, user);
+        reused = true;
+        return { id: entity.id, version: working(db, entity) || version(db, entity.publishedVersionId) };
+      }
+      const entity = id ? owned(db, type, id, user) : record({ ownerId: user.id, publishedVersionId: null, archivedAt: null,
+        ...(input.createId ? { id: input.createId } : {}) });
+      const draft = working(db, entity);
+      const base = draft || current(db, entity);
+      check(!entity.archivedAt && draft?.state !== 'pending' &&
+        base?.updatedAt === revision, 409, 'Học liệu đã thay đổi. Tải lại trước khi lưu.');
+      const data = payload(db, user, type, input, send, base, uploads);
+      if (type === 'organ' && data.organId) {
+        check(!entity.organId || entity.organId === data.organId, 422, 'Bài hiện có phải giữ nguyên cơ quan.');
+        check(!db.organLessons.some((entry) => !entry.archivedAt && entry.id !== id && entry.organId === data.organId),
+          409, 'Cơ quan đã có bài học. Liên hệ quản trị viên nếu cần bàn giao.');
+      }
+      if (!id) db[collections[type]].push(entity);
+      if (type === 'organ') entity.organId = data.organId;
+      const next = draft?.state === 'draft' ? draft : record({
+        contentId: entity.id, contentType: type,
+        versionNumber: db.contentVersions.filter((entry) => entry.contentId === entity.id).length + 1
+      });
+      if (next !== draft) db.contentVersions.push(next);
+      const oldUploads = modelUploads(next.resources);
+      Object.assign(next, data, { updatedAt: now(), state: send ? 'pending' : 'draft' });
+      if (oldUploads.length) {
+        const referenced = new Set(db.contentVersions.flatMap((entry) => modelUploads(entry.resources)));
+        obsoleteUploads = oldUploads.filter((uploadId) => !referenced.has(uploadId));
+      }
+      if (send) db.moderationRequests.push(record({
+        contentId: entity.id, contentType: type, versionId: next.id, submittedBy: user.id, status: 'pending'
+      }));
+      if (input.proposalId) {
+        const proposal = assignedProposal(db, user, input.proposalId);
+        check(proposal.status === 'accepted' && proposalMatches(proposal, type, next, entity) &&
+          (!proposal.targetContentId || proposal.targetContentId === entity.id), 422, 'Đề xuất không khớp học liệu đang soạn.');
+        proposal.targetContentId = entity.id;
+      }
+      db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id)
+        .forEach((entry) => syncProposal(db, entry));
+      return { id: entity.id, version: next };
+    }, true);
+  } catch (error) {
+    await removeModelFiles([...uploads.values()].map((entry) => entry.id));
+    throw error;
+  }
+  if (reused) obsoleteUploads = [...uploads.values()].map((entry) => entry.id);
+  await removeModelFiles(obsoleteUploads);
+  return result;
 }
 
 export function teacherContentAction(type, id, action, revision) {
@@ -210,6 +366,8 @@ export function teacherContentAction(type, id, action, revision) {
       check(action === 'archive' && !entity.publishedVersionId && draft.state !== 'pending', 409, 'Cần rút yêu cầu hoặc liên hệ quản trị viên để lưu trữ.');
       entity.archivedAt = now();
     }
+    db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id)
+      .forEach((entry) => syncProposal(db, entry));
   }, true);
 }
 
@@ -217,22 +375,71 @@ function notify(db, recipientId, event, entityId, target = {}) {
   if (recipientId) db.notifications.push(record({ recipientId, event, entityId, readAt: null, ...target }));
 }
 
-function matching(suggestion, type, data, entity) {
+function proposalMatches(suggestion, type, data, entity) {
   if (suggestion.topicType === 'system') return type === 'visual' && data.systemId === suggestion.systemId;
-  if (type !== 'organ' || entity.organId !== suggestion.organId) return false;
+  return type === 'organ' && entity.organId === suggestion.organId && data.systemId === suggestion.systemId;
+}
+
+function matching(suggestion, type, data, entity) {
+  if (!proposalMatches(suggestion, type, data, entity)) return false;
+  if (suggestion.topicType === 'system') return true;
   return !suggestion.kind || suggestion.kind === 'theory' || data.resources.some((resource) => resource.kind === suggestion.kind);
 }
 
 function suggestionVisible(db, suggestion, data) {
   if (!suggestion.requesterId || !hasScope(db, suggestion.requesterId, data)) return !suggestion.requesterId;
-  if (suggestion.topicType === 'system') return Boolean(data.svg && hasScope(db, suggestion.requesterId, data.svg));
+  if (suggestion.topicType === 'system') {
+    const scope = visualResourceScope(data);
+    return !scope || hasScope(db, suggestion.requesterId, scope);
+  }
   return !suggestion.kind || suggestion.kind === 'theory' ||
     data.resources?.some((resource) => resource.kind === suggestion.kind && hasScope(db, suggestion.requesterId, resource));
 }
 
 function completeSuggestion(db, suggestion, data) {
   Object.assign(suggestion, { status: 'fulfilled', fulfilledAt: now(), updatedAt: now(), fulfilledVersionId: data.id });
-  notify(db, suggestion.requesterId, 'suggestion-fulfilled', suggestion.id, { contentId: data.contentId });
+  notify(db, suggestion.requesterId, 'suggestion-fulfilled', suggestion.id, {
+    contentId: data.contentId, systemId: suggestion.systemId, organId: suggestion.organId
+  });
+}
+
+export const proposalLabels = { pending: 'Đang chờ tiếp nhận', accepted: 'Đã tiếp nhận', drafting: 'Đang biên soạn',
+  review: 'Chờ duyệt học liệu', fulfilled: 'Đã hoàn thành', rejected: 'Đã từ chối', transferred: 'Đã chuyển quản trị viên' };
+
+function assignedProposal(db, user, id) {
+  const proposal = db.topicSuggestions.find((entry) => entry.id === id && entry.assigneeId === user.id && entry.source !== 'visitor');
+  check(proposal, 404, 'Đề xuất không còn được giao cho bạn.');
+  return proposal;
+}
+
+function proposalStage(db, entry) {
+  if (entry.status === 'pending' && entry.transferredAt) return 'transferred';
+  if (entry.status !== 'accepted' || !entry.targetContentId) return entry.status;
+  const key = entry.topicType === 'system' ? 'visualLessons' : 'organLessons';
+  const target = db[key].find((item) => item.id === entry.targetContentId && !item.archivedAt);
+  if (!target) return 'accepted';
+  return working(db, target)?.state === 'pending' ? 'review' : 'drafting';
+}
+
+function syncProposal(db, entry) {
+  const stage = proposalStage(db, entry);
+  if (stage === entry.stage) return;
+  entry.stage = stage;
+  entry.updatedAt = now();
+  if (['drafting', 'review', 'transferred'].includes(stage)) notify(db, entry.requesterId, 'suggestion-' +
+    (stage === 'transferred' ? 'transfer' : stage), entry.id);
+}
+
+export function teacherProposals() {
+  return withRole('teacher', (db, user) => ({
+    ...catalog(db), entries: db.topicSuggestions.filter((entry) => entry.assigneeId === user.id || entry.transferredBy === user.id)
+      .filter((entry) => entry.source !== 'visitor').map((entry) => ({
+        ...entry, stage: proposalStage(db, entry),
+        sender: db.users.find((user) => user.id === entry.requesterId)?.displayName,
+        classes: db.classes.filter((group) => group.teacherId === user.id && group.studentIds.includes(entry.requesterId)).map((group) => group.name)
+      })),
+    materials: teacherMaterialIndex(db, user.id).filter((entry) => !entry.archivedAt)
+  }));
 }
 
 export function submitSuggestion(input) {
@@ -244,35 +451,49 @@ export function submitSuggestion(input) {
     const previous = db.topicSuggestions.find((entry) => entry.requesterId === user.id && entry.organId === input.organId &&
       entry.systemId === system.id && entry.kind === input.kind && ['pending', 'accepted'].includes(entry.status));
     if (previous) return { ...previous, duplicate: true };
+    const owner = db.organLessons.find((entry) => entry.organId === organ?.id && !entry.archivedAt)?.ownerId;
+    const teacher = [owner, system.teacherId].find((id) => db.users.some((account) =>
+      account.id === id && account.role === 'teacher' && account.status === 'active'));
     const suggestion = record({
       source: 'student', topicType: isSystem ? 'system' : 'organ', requesterId: user.id, status: 'pending',
-      assigneeId: db.users.find((entry) => entry.id === system.teacherId && entry.role === 'teacher' && entry.status === 'active')?.id || null,
+      assigneeId: teacher || null,
       systemId: system.id, organId: input.organId, kind: input.kind, requestedName: isSystem ? system.nameVi : organ.nameVi,
       note: required(input.note, 'chi tiết đề xuất')
     });
     db.topicSuggestions.push(suggestion);
+    notify(db, teacher, 'proposal-new', suggestion.id);
     return suggestion;
   }, true);
 }
 
 export function handleSuggestion(id, action, input) {
   return withRole('teacher', (db, user) => {
-    const suggestion = db.topicSuggestions.find((entry) => entry.id === id && entry.assigneeId === user.id);
-    check(suggestion, 404, 'Đề xuất không còn được giao cho bạn.');
+    const suggestion = assignedProposal(db, user, id);
     if (action === 'link') {
       check(suggestion.status === 'accepted', 409, 'Tiếp nhận đề xuất trước khi liên kết học liệu.');
       const type = suggestion.topicType === 'system' ? 'visual' : 'organ';
       const entity = owned(db, type, input.targetContentId, user);
       const data = working(db, entity) || current(db, entity);
-      check(data && !entity.archivedAt && matching(suggestion, type, data, entity), 422, 'Học liệu phải khớp cơ quan, hệ và loại được yêu cầu.');
+      check(data && !entity.archivedAt && proposalMatches(suggestion, type, data, entity), 422, 'Học liệu phải khớp cơ quan và hệ.');
       suggestion.targetContentId = entity.id;
+      const published = current(db, entity);
+      if (published && matching(suggestion, type, published, entity) && suggestionVisible(db, suggestion, published)) {
+        suggestion.responseVi = (input.responseVi || '').trim();
+        completeSuggestion(db, suggestion, published);
+        return;
+      }
+      syncProposal(db, suggestion);
+    } else if (action === 'transfer') {
+      check(['pending', 'accepted'].includes(suggestion.status), 409, 'Đề xuất đã được xử lý.');
+      Object.assign(suggestion, { assigneeId: null, status: 'pending', transferredAt: now(), transferredBy: user.id, targetContentId: null });
+      syncProposal(db, suggestion);
     } else {
       check(suggestion.status === 'pending' && ['accept', 'reject'].includes(action), 409, 'Đề xuất đã được xử lý.');
       suggestion.status = action === 'accept' ? 'accepted' : 'rejected';
     }
-    suggestion.responseVi = action === 'reject' ? required(input.responseVi, 'lý do từ chối') : input.responseVi.trim();
+    suggestion.responseVi = action === 'reject' ? required(input.responseVi, 'lý do từ chối') : (input.responseVi || '').trim();
     suggestion.updatedAt = now();
-    notify(db, suggestion.requesterId, 'suggestion-' + action, suggestion.id);
+    if (['accept', 'reject'].includes(action)) notify(db, suggestion.requesterId, 'suggestion-' + action, suggestion.id);
   }, true);
 }
 
@@ -282,7 +503,16 @@ export function moderationQueue() {
     .map((entry) => ({ ...entry, version: version(db, entry.versionId) })));
 }
 
-export function decideContent(requestId, approve, reason = '', confirmedOrganId = '') {
+export async function decideContent(requestId, approve, reason = '', confirmedOrganId = '') {
+  if (approve) {
+    const pending = await withRole('admin', (db) => {
+      const request = db.moderationRequests.find((entry) => entry.id === requestId && entry.status === 'pending');
+      check(request, 409, 'Yêu cầu đã được xử lý.');
+      return modelUploads(version(db, request.versionId)?.resources);
+    });
+    const files = await Promise.all(pending.map(getModelFile));
+    check(files.every(Boolean), 409, 'Tệp GLB đã mất khỏi bộ nhớ trình duyệt. Yêu cầu giảng viên tải lại trước khi duyệt.');
+  }
   return withRole('admin', (db, user) => {
     const request = db.moderationRequests.find((entry) => entry.id === requestId);
     check(request?.status === 'pending', 409, 'Yêu cầu đã được xử lý.');
@@ -293,11 +523,13 @@ export function decideContent(requestId, approve, reason = '', confirmedOrganId 
       const owner = db.users.find((entry) => entry.id === entity.ownerId && entry.role === 'teacher' && entry.status === 'active');
       check(owner, 409, 'Cần bàn giao học liệu cho giảng viên đang hoạt động trước khi duyệt.');
       visibility(db, owner, data);
-      const resources = data.resources || (data.svg ? [data.svg] : []);
+      const atlasScope = request.contentType === 'visual' && visualResourceScope(data);
+      if (atlasScope) visibility(db, owner, atlasScope);
+      const resources = data.resources || [];
       resources.forEach((resource) => {
         visibility(db, owner, resource);
         if (resource.assetId) check(db.organModels.some((asset) => asset.id === resource.assetId && asset.status === 'ready' &&
-          asset.kind === resource.kind && (resource.visibility !== 'public' || asset.publicUseAllowed)),
+          asset.kind === resource.kind && (resource.visibility === 'class' || asset.publicUseAllowed)),
         409, 'Tài nguyên thư viện không còn sẵn sàng hoặc đã đổi quyền.');
       });
     }
@@ -325,11 +557,24 @@ export function decideContent(requestId, approve, reason = '', confirmedOrganId 
     Object.assign(data, { state, reviewReason, updatedAt: now() });
     Object.assign(request, { status: state, reviewedBy: user.id, decidedAt: now(), updatedAt: now(), reviewReason });
     notify(db, entity.ownerId, 'moderation-' + state, request.id, { contentId: entity.id });
-    if (!approve) return;
+    if (!approve) {
+      db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id)
+        .forEach((entry) => syncProposal(db, entry));
+      return;
+    }
     entity.publishedVersionId = data.id;
-    db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id &&
-      matching(entry, request.contentType, data, entity) && suggestionVisible(db, entry, data))
-      .forEach((entry) => completeSuggestion(db, entry, data));
+    if (data.visibility === 'class') {
+      const recipients = new Set(db.classes.filter((entry) => data.classIds.includes(entry.id) && entry.status === 'open')
+        .flatMap((entry) => entry.studentIds));
+      recipients.forEach((id) => notify(db, id, 'material-published', request.id, {
+        contentId: entity.id, contentType: request.contentType, systemId: data.systemId, organId: entity.organId
+      }));
+    }
+    db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id)
+      .forEach((entry) => {
+        if (matching(entry, request.contentType, data, entity) && suggestionVisible(db, entry, data)) completeSuggestion(db, entry, data);
+        else syncProposal(db, entry);
+      });
   }, true);
 }
 
@@ -337,6 +582,10 @@ export function archivePublished(type, id) {
   return withRole('admin', (db) => {
     const entity = item(db, type, id);
     check(current(db, entity) && working(db, entity)?.state !== 'pending', 409, 'Học liệu không còn hiện hành hoặc đang chờ duyệt bản sửa.');
+    check(!db.assignments.some((assignment) => assignment.status === 'assigned' &&
+      db.classes.some((group) => group.id === assignment.classId && group.status === 'open') &&
+      assignment.items.some((entry) => entry.type === type && entry.contentId === id)), 409,
+    'Đóng nhiệm vụ đang dùng học liệu này trước khi lưu trữ.');
     entity.archivedAt = now();
   }, true);
 }

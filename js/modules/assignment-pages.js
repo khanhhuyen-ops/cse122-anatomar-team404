@@ -1,0 +1,225 @@
+import { check } from '../api.js';
+import { assignmentAction, assignmentKinds, assignmentLabels, confirmAssignmentItem, itemKey, saveAssignment,
+  teacherAssignments } from './role-assignments.js';
+import * as ui from './role-ui.js';
+
+const { esc, heading, link, href, field, textarea, select, option, options, params, button, badge, empty, date, value,
+  run, formError, dialog } = ui;
+const page = 'teacher-assignments';
+const studentPage = 'student-dashboard';
+
+const progressLabels = { new: 'Chưa bắt đầu', started: 'Đang thực hiện', complete: 'Đã hoàn thành' };
+const dateTime = (time) => time ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(time)) : '—';
+const localTime = (time) => {
+  if (!time) return '';
+  const local = new Date(time);
+  return new Date(local.valueOf() - local.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+export function table(headers, rows) {
+  return '<div class="teaching-table" tabindex="0" role="region" aria-label="Bảng dữ liệu"><table><thead><tr>' +
+    headers.map((label) => '<th scope="col">' + esc(label) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(([title, ...cells]) => '<tr><th scope="row">' + title + '</th>' +
+      cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+
+export function teacherAssignmentRows(entries, groups = []) {
+  return entries.length ? table(['Nhiệm vụ', 'Lớp', 'Hạn', 'Trạng thái', 'Hoàn thành', ''], entries.map((entry) => [
+    esc(entry.title), esc(groups.find((group) => group.id === entry.classId)?.name || ''), esc(dateTime(entry.dueAt)),
+    badge(assignmentLabels[entry.state], entry.state === 'active' ? 'good' : ''), entry.result ?
+      entry.result.completed + '/' + entry.result.total : entry.students.length ?
+      entry.students.filter((student) => student.status === 'complete').length + '/' + entry.students.length : '—',
+    link(page, 'Mở nhiệm vụ', { assignment: entry.id })
+  ])) : empty('Chưa có nhiệm vụ.');
+}
+
+export async function assignments(root, _user, paint) {
+  const data = await teacherAssignments();
+  const id = params.get('assignment');
+  const selectedClass = params.get('class');
+  const entry = data.entries.find((row) => row.id === id);
+  check(!id || entry, 404, 'Không tìm thấy nhiệm vụ của lớp bạn phụ trách.');
+  check(!selectedClass || data.groups.some((group) => group.id === selectedClass), 404, 'Không tìm thấy lớp bạn phụ trách.');
+  const group = data.groups.find((group) => group.id === entry?.classId);
+  const classes = data.groups.filter((group) => group.status === 'open');
+  if (params.has('new') || entry?.status === 'draft' && group.status === 'open') {
+    editAssignment(root, data, classes, entry, selectedClass);
+    return;
+  }
+  if (entry) {
+    const editable = group.status === 'open' && entry.status === 'assigned';
+    root.innerHTML = link(page, 'Tất cả nhiệm vụ', { class: entry.classId }) +
+      heading(entry.title, group.name + ' · Hạn ' + dateTime(entry.dueAt), badge(assignmentLabels[entry.state])) +
+      '<section class="panel"><h2>Mục tiêu và học liệu</h2><p class="body-copy">' + esc(entry.description) + '</p><ul>' +
+      entry.items.map((item) => '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
+        (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
+        (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') + '</li>').join('') + '</ul>' +
+      '<div class="actions">' +
+      link('teacher-student-progress', 'Báo cáo lớp', { class: entry.classId, assignment: entry.id }) +
+      (editable ? button('Điều chỉnh hạn', 'data-action="deadline"') + button('Nhắc sinh viên', 'data-action="remind"') +
+        button('Đóng nhiệm vụ', 'data-action="close"') + button('Hủy nhiệm vụ', 'data-action="cancel"', 'danger-outline') : '') +
+      '</div></section><section class="panel"><h2>Tiến độ từng sinh viên</h2>' +
+      (entry.students.length ? table(['Sinh viên', 'Tiến độ', 'Trạng thái', ''], entry.students.map((student) => [
+        esc(student.displayName), student.completed + '/' + student.total,
+        badge(progressLabels[student.status]) + (student.late ? badge('Quá hạn', 'warn') : ''),
+        link('teacher-student-progress', 'Xem tiến độ', { class: entry.classId, student: student.id, assignment: entry.id })
+      ])) : empty('Lớp chưa có thành viên.')) + '</section>';
+    root.querySelectorAll('[data-action]').forEach((control) => {
+      control.onclick = () => dialog(control.textContent, control.dataset.action === 'deadline' ?
+        field('Hạn hoàn thành mới', 'deadline', localTime(entry.dueAt), 'datetime-local', 'required') :
+        '<p>' + esc(entry.title) + '</p>', async (form) => {
+        await assignmentAction(entry.id, control.dataset.action, value(form, 'deadline'));
+        return async () => { await paint(); ui.feedback('Đã cập nhật nhiệm vụ.'); };
+      }, 'Xác nhận', control.dataset.action === 'cancel');
+    });
+    return;
+  }
+  root.innerHTML = heading('Nhiệm vụ học tập', '', classes.length ?
+    link(page, 'Giao nhiệm vụ', { new: '1', class: selectedClass && classes.some((group) => group.id === selectedClass) ? selectedClass : '' }, 'primary') : '') +
+    '<form class="filters"><label>Lớp<select name="class">' + option('', 'Tất cả lớp') + options(data.groups, selectedClass, 'name') +
+    '</select></label><label>Trạng thái<select name="status">' + option('', 'Tất cả trạng thái') + Object.entries(assignmentLabels)
+      .map(([key, label]) => option(key, label, params.get('status'))).join('') + '</select></label><button>Áp dụng</button></form>' +
+    '<section class="panel">' + teacherAssignmentRows(data.entries.filter((row) =>
+      (!selectedClass || row.classId === selectedClass) && (!params.get('status') || row.state === params.get('status'))), data.groups) + '</section>';
+}
+
+function editAssignment(root, data, classes, entry, selectedClass) {
+  if (!classes.length) {
+    root.innerHTML = heading('Giao nhiệm vụ', '') + '<section class="panel">' +
+      empty('Tạo một lớp đang mở để giao nhiệm vụ.') + link('teacher-class-management', 'Quản lý lớp', { new: '1' }) + '</section>';
+    return;
+  }
+  const classId = entry?.classId || classes.find((group) => group.id === selectedClass)?.id || classes[0].id;
+  const preferred = data.choices[classId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
+    (row.resourceId || '') === (params.get('resource') || ''));
+  const selected = new Map((entry?.items || (preferred ? [preferred] : [])).map((row) => [itemKey(row), row]));
+  const id = entry?.id || crypto.randomUUID();
+  const editKey = crypto.randomUUID();
+  root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +
+    '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title, 'text', 'required maxlength="150"') +
+    select('Lớp nhận nhiệm vụ', 'class', options(classes, classId, 'name'), 'required') + '</div>' +
+    textarea('Mô tả và mục tiêu', 'description', entry?.description, 'rows="3"') + '<div class="grid two">' +
+    field('Bắt đầu (tùy chọn)', 'startsAt', localTime(entry?.startsAt), 'datetime-local') +
+    field('Hạn hoàn thành', 'dueAt', localTime(entry?.dueAt), 'datetime-local', 'required') + '</div>' +
+    '<fieldset><legend>Học liệu đã xuất bản</legend><div data-assignment-choices></div></fieldset>' + formError +
+    '<div class="actions"><button type="submit" value="draft">Lưu bản nháp</button><button class="primary" type="submit" value="send">Giao nhiệm vụ</button>' +
+    (entry ? button('Hủy bản nháp', 'data-cancel-draft', 'danger-outline') : '') + '</div></form>';
+  const form = root.querySelector('form');
+  const list = form.querySelector('[data-assignment-choices]');
+  let dirty = false;
+  const leave = (event) => { if (dirty) event.preventDefault(); };
+  window.addEventListener('beforeunload', leave);
+  function render() {
+    const available = data.choices[value(form, 'class')] || [];
+    list.innerHTML = available.length ? '<div class="assignment-choices">' + available.map((row, index) => {
+      const key = itemKey(row);
+      const chosen = selected.get(key);
+      return '<div><label class="check"><input type="checkbox" data-item-key="' + esc(key) + '"' + (chosen ? ' checked' : '') +
+        '> <span>' + esc(assignmentKinds[row.kind] + ' · ' + row.title) + '</span></label>' +
+        (chosen && chosen.versionId !== row.versionId ? '<small>Bỏ chọn rồi chọn lại để dùng phiên bản mới.</small>' : '') +
+        (row.kind === 'quiz' ? '<div data-score="' + esc(key) + '"' + (chosen ? '' : ' hidden') + '>' +
+          field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') + '</div>' : '') + '</div>';
+    }).join('') + '</div>' : empty('Lớp này chưa có học liệu phù hợp để giao.');
+    list.onchange = (event) => {
+      if (event.target.hasAttribute('data-item-key')) {
+        const key = event.target.dataset.itemKey;
+        if (event.target.checked) selected.set(key, available.find((row) => itemKey(row) === key));
+        else selected.delete(key);
+        const score = [...list.querySelectorAll('[data-score]')].find((element) => element.dataset.score === key);
+        if (score) score.hidden = !event.target.checked;
+      }
+    };
+  }
+  const takeItems = () => [...list.querySelectorAll('[data-item-key]:checked')].map((input) => {
+    const row = selected.get(input.dataset.itemKey);
+    return { key: input.dataset.itemKey, versionId: row.versionId, minimumScore: input.closest('.assignment-choices > div')
+      .querySelector('input[type=number]')?.value ?? '' };
+  });
+  render();
+  form.oninput = () => { dirty = true; };
+  form.querySelector('[name=class]').onchange = () => { selected.clear(); render(); };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const control = event.submitter;
+    const send = control.value === 'send';
+    const input = { classId: value(form, 'class'), title: value(form, 'title'), description: value(form, 'description'),
+      startsAt: value(form, 'startsAt'), dueAt: value(form, 'dueAt'), items: takeItems(), editKey };
+    const submit = async () => {
+      const saved = await saveAssignment(id, input, entry?.updatedAt, send);
+      dirty = false;
+      return () => location.assign(href(page, { assignment: saved.id }));
+    };
+    if (send) dialog('Giao nhiệm vụ', '<p>Sinh viên của lớp sẽ nhận thông báo trong ứng dụng.</p>', submit, 'Giao nhiệm vụ');
+    else run(control, async () => (await submit())(), form.querySelector('.form-message'));
+  };
+  form.querySelector('[data-cancel-draft]')?.addEventListener('click', () => dialog('Hủy bản nháp', '<p>' + esc(entry.title) + '</p>',
+    async () => {
+      await assignmentAction(entry.id, 'cancel');
+      dirty = false;
+      return () => location.assign(href(page, { assignment: entry.id }));
+    }, 'Hủy nhiệm vụ', true));
+}
+
+export function assignmentReference() {
+  const assignmentId = params.get('assignment');
+  return assignmentId ? { assignmentId, itemId: params.get('item') } : null;
+}
+
+export function studentAssignmentLink(assignmentId) {
+  return link(studentPage, 'Về nhiệm vụ', { assignment: assignmentId });
+}
+
+export function assignedHref(entry, assignment) {
+  const common = { assignment, item: entry.id, system: entry.systemId };
+  if (entry.type === 'quiz') return href('student-memory-quiz', { ...common, quiz: entry.contentId });
+  if (entry.type === 'flash') return href('student-flashcards', { ...common, group: entry.contentId });
+  if (entry.type === 'visual') return href('student-system-view', { ...common, view: 'svg' });
+  return href('student-organ-model', { ...common, organ: entry.organId, resource: entry.resourceId });
+}
+
+export function studentAssignmentRows(entries) {
+  return entries.length ? table(['Nhiệm vụ', 'Lớp', 'Hạn', 'Tiến độ', ''], entries.map((entry) => [
+    esc(entry.title), esc(entry.className), esc(dateTime(entry.dueAt)), badge(progressLabels[entry.status]) +
+    (entry.late ? badge('Quá hạn', 'warn') : ''), link(studentPage, 'Xem nhiệm vụ', { assignment: entry.id })
+  ])) : empty('Bạn chưa có nhiệm vụ được giao.');
+}
+
+export function studentAssignmentDetail(root, entry) {
+  const readable = !entry.readOnly && entry.state !== 'cancelled' &&
+    (!entry.startsAt || Date.parse(entry.startsAt) <= Date.now());
+  root.innerHTML = link(studentPage, 'Về tổng quan') + heading(entry.title,
+    entry.className + ' · Hạn ' + dateTime(entry.dueAt), '<div class="actions">' +
+      badge(assignmentLabels[entry.state]) + badge(progressLabels[entry.status]) + '</div>') +
+    '<section class="panel"><h2>Yêu cầu hoàn thành</h2><p class="body-copy">' + esc(entry.description) + '</p>' +
+    '<p>' + entry.completed + '/' + entry.total + ' mục đã hoàn thành</p>' +
+    (!readable ? '<p class="notice">' + (entry.readOnly ? 'Lớp đã lưu trữ.' :
+      entry.state === 'cancelled' ? 'Nhiệm vụ đã hủy.' : 'Bắt đầu ' + esc(dateTime(entry.startsAt))) + '</p>' : '') +
+    table(['Học liệu', 'Yêu cầu', 'Trạng thái', 'Thao tác'], entry.items.map((item) => {
+      const row = entry.rows.find((row) => row.itemId === item.id);
+      const outcome = row?.attemptId ? link('student-quiz-result', 'Kết quả ' + row.score + '/' + row.total, { attempt: row.attemptId }) : '';
+      return [esc(item.title), esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : ''),
+        badge(progressLabels[row?.completedAt ? 'complete' : row ? 'started' : 'new']),
+        '<div class="actions">' + (readable ? '<a class="button secondary" href="' + esc(assignedHref(item, entry.id)) + '">' +
+          (row && !row.completedAt ? 'Tiếp tục' : 'Mở học liệu') + '</a>' : '') + outcome + '</div>'];
+    })) + '</section>';
+}
+
+export function assignmentBanner(data) {
+  const { assigned, assignment, progress } = data;
+  const completed = progress.rows.some((row) => row.itemId === assigned.id && row.completedAt);
+  const manual = !['quiz', 'flash'].includes(assigned.kind);
+  const active = assignment.status === 'assigned' && (!assignment.startsAt || Date.parse(assignment.startsAt) <= Date.now());
+  return '<section class="panel assignment-banner"><h2>Nhiệm vụ · ' + esc(assignment.title) + '</h2>' +
+    '<p>Hạn ' + esc(dateTime(assignment.dueAt)) + (completed ? ' · Đã hoàn thành' : '') + '</p>' +
+    '<div class="actions">' + studentAssignmentLink(assignment.id) + (manual && active && !completed ?
+      button(assigned.kind === 'model' ? 'Xác nhận đã khám phá' : 'Xác nhận đã đọc', 'data-confirm-assignment', 'primary') : '') +
+    '</div></section>';
+}
+
+export function bindAssignmentConfirmation(root, reference, paint) {
+  root.querySelector('[data-confirm-assignment]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
+    await confirmAssignmentItem(reference, true);
+    await paint();
+    ui.feedback('Đã ghi nhận hoàn thành học liệu.');
+  }));
+}

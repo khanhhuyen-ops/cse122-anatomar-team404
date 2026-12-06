@@ -87,7 +87,8 @@ function showSignedIn(user) {
     const next = new URLSearchParams(location.search).get("next") || "";
     const pages = routes[user.role].map(([page]) => `${page}.html`);
     if (user.role === "student") pages.push("student-organ-model.html", "student-quiz-result.html");
-    if (user.role === "teacher") pages.push("teacher-organ-editor.html");
+    if (user.role === "teacher") pages.push("teacher-organ-editor.html", "teacher-anatomy-manage.html",
+      "teacher-quiz-builder.html", "teacher-flashcard-builder.html");
     continueLink.href = pages.includes(next.split("?")[0]) ? next : pages[0];
     continueLink.hidden = false;
   }
