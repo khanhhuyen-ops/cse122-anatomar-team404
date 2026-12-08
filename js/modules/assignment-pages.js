@@ -1,4 +1,4 @@
-import { check } from '../api.js';
+import { check, newId } from '../api.js';
 import { assignmentAction, assignmentKinds, assignmentLabels, confirmAssignmentItem, itemKey, saveAssignment,
   teacherAssignments } from './role-assignments.js';
 import { textbookPracticeQuiz } from './textbook.js';
@@ -113,8 +113,8 @@ function editAssignment(root, data, classes, entry, selectedClass) {
       row.kind === 'quiz' && row.contentId === textbookPracticeQuiz);
   };
   const selected = new Map((entry?.items || initialChoices(classId)).map((row) => [itemKey(row), row]));
-  const id = entry?.id || crypto.randomUUID();
-  const editKey = crypto.randomUUID();
+  const id = entry?.id || newId();
+  const editKey = newId();
   const defaultTitle = params.get('reading') === '20' ? 'Đọc giáo trình · Tim và hệ bạch huyết' :
     preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '';
   root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +

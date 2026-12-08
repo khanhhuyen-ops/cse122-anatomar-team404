@@ -1,5 +1,5 @@
 
-import { check, getSession, now, record, withRole } from '../api.js';
+import { check, getSession, newId, now, record, withRole } from '../api.js';
 import { svgRegionIds } from './atlas-regions.js';
 import { getModelFile, removeModelFiles, storeModelFiles } from './model-uploads.js';
 
@@ -177,7 +177,7 @@ function material(db, user, input) {
   check(url && source, 422, 'Tài nguyên cần đường dẫn hợp lệ và URL nguồn HTTPS.');
   check(scope.visibility === 'class' || !asset || asset.publicUseAllowed, 422, 'Tài nguyên này chỉ được dùng trong lớp.');
   return {
-    id: input.id || crypto.randomUUID(), kind: input.kind, assetId: asset?.id || '', url, sourceUrl: source,
+    id: input.id || newId(), kind: input.kind, assetId: asset?.id || '', url, sourceUrl: source,
     title: required(input.title || asset?.title, 'tên tài nguyên'),
     author: required(asset?.author || input.author, 'tác giả tài nguyên'),
     license: required(asset?.license || input.license, 'giấy phép tài nguyên'),
@@ -194,7 +194,7 @@ function modelMetadata(db, user, input, sending, defaultTitle) {
   const license = (input.license || '').trim();
   if (sending) check(author && license, 422, 'Bổ sung tác giả và giấy phép cho mô hình «' + title + '».');
   return {
-    id: input.id || crypto.randomUUID(), kind: 'model', title, author, license, sourceUrl,
+    id: input.id || newId(), kind: 'model', title, author, license, sourceUrl,
     altText: (input.altText || '').trim() || title, ...visibility(db, user, input)
   };
 }
@@ -265,7 +265,7 @@ function payload(db, user, type, input, sending, base, uploads) {
   if (type === 'visual') {
     const annotations = input.annotations.map((entry) => {
       check(belongs(db.organs.find((organ) => organ.id === entry.organId), systemId), 422, 'Chú thích cần cơ quan thuộc hệ đã chọn.');
-      return { id: entry.id || crypto.randomUUID(), organId: entry.organId, labelVi: required(entry.labelVi, 'nhãn chú thích') };
+      return { id: entry.id || newId(), organId: entry.organId, labelVi: required(entry.labelVi, 'nhãn chú thích') };
     });
     if (sending) check(annotations.length, 422, 'Thêm ít nhất một chú thích cho cơ quan.');
     return { ...data, svg: null, atlasScope: visualResourceScope(base), annotations };
@@ -276,7 +276,7 @@ function payload(db, user, type, input, sending, base, uploads) {
   const rows = entries.map((entry) => {
     const organId = entry.organId || '';
     check(!organId || belongs(db.organs.find((organ) => organ.id === organId), systemId), 422, 'Cơ quan phải thuộc hệ của bộ.');
-    const common = { id: entry.id || crypto.randomUUID(), organId };
+    const common = { id: entry.id || newId(), organId };
     if (type === 'flash') return { ...common, front: required(entry.front, 'mặt trước'), back: required(entry.back, 'mặt sau') };
     const svg = entry.kind === 'svg';
     const options = entry.options.map(({ id, label, regionId }) => ({ id, label: required(label, 'phương án ' + id),
@@ -550,7 +550,7 @@ export async function decideContent(requestId, approve, reason = '', confirmedOr
       const duplicate = db.organs.find((entry) => entry.nameVi.toLocaleLowerCase('vi') === normalizedName);
       check(existing || !duplicate, 409, 'Chọn định danh đã có cho cơ quan trùng tên.');
       check(!confirmedOrganId || belongs(existing, data.systemId), 422, 'Định danh xác nhận phải thuộc hệ của bài.');
-      entity.organId = existing?.id || 'organ.' + crypto.randomUUID();
+      entity.organId = existing?.id || 'organ.' + newId();
       check(!db.organLessons.some((entry) => entry.id !== entity.id && !entry.archivedAt && entry.organId === entity.organId),
         409, 'Cơ quan đã có bài học hiện hành.');
       data.organId = entity.organId;

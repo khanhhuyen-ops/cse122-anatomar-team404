@@ -22,18 +22,35 @@ export function check(condition, status, message) {
 }
 
 export const now = () => new Date().toISOString();
-export const record = (values) => ({ id: crypto.randomUUID(), createdAt: now(), updatedAt: now(), ...values });
+export const record = (values) => ({ id: newId(), createdAt: now(), updatedAt: now(), ...values });
+
+function hex(bytes) {
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+export function newId() {
+  const browserCrypto = globalThis.crypto;
+  if (typeof browserCrypto?.randomUUID === "function") return browserCrypto.randomUUID();
+
+  check(typeof browserCrypto?.getRandomValues === "function", 503, "Trình duyệt không hỗ trợ tạo mã cho bản demo.");
+  const bytes = browserCrypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const value = hex(bytes);
+  return [value.slice(0, 8), value.slice(8, 12), value.slice(12, 16), value.slice(16, 20), value.slice(20)].join("-");
+}
 
 async function hashPassword(password) {
-  if (!globalThis.crypto || !globalThis.crypto.subtle) {
-    throw new Error("Trình duyệt không hỗ trợ mã hóa mật khẩu cho bản demo.");
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    // Use the same digest for local mock accounts when the demo runs over HTTP.
+    const { default: Sha256 } = await import("./vendor/sha256.js");
+    return Sha256.hash(password);
   }
 
   const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  const digest = await subtle.digest("SHA-256", bytes);
+  return hex(new Uint8Array(digest));
 }
 
 function readStoredUsers() {
@@ -174,7 +191,7 @@ export async function createManagedUser({ name, email, role, password }) {
 
   const timestamp = now();
   const user = {
-    id: `user-${crypto.randomUUID()}`,
+    id: `user-${newId()}`,
     name: name.trim(),
     email: normalizedEmail,
     role,
@@ -297,7 +314,7 @@ export async function submitPublicSuggestion({ topicType, systemId, organId, req
   const saved = readStoredObject(ROLE_DATABASE_KEY);
   let trackingCode;
   do {
-    trackingCode = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    trackingCode = newId().replace(/-/g, "").slice(0, 8).toUpperCase();
   } while (db.topicSuggestions.some((entry) => entry.trackingCode === trackingCode));
   const suggestion = record({
     source: "visitor",
@@ -349,7 +366,7 @@ export async function registerStudent({ name, email, password }) {
 
   const timestamp = new Date().toISOString();
   const user = {
-    id: `user-${crypto.randomUUID()}`,
+    id: `user-${newId()}`,
     name: name.trim(),
     email: normalizedEmail,
     role: "student",

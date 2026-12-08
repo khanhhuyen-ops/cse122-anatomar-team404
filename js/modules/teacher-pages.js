@@ -12,7 +12,7 @@ import { teacherAssignments } from './role-assignments.js';
 import { proposals } from './teacher-proposals.js';
 import { teachingPreview } from './teaching-preview.js';
 import { teacherDashboard, teacherClasses, teacherProgress, updateClass } from './role-learning.js';
-import { check } from '../api.js';
+import { check, newId } from '../api.js';
 
 const { esc, href, link, button, badge, heading, empty, field, select, option, options, textarea,
   params, value, dialog, feedback, run, formError, statusColor, filterText, date, progressLine } = ui;
@@ -207,7 +207,7 @@ async function classes(root, user, paint) {
   rows();
   const create = root.querySelector('[data-create]');
   create.onclick = () => {
-    const id = crypto.randomUUID();
+    const id = newId();
     dialog('Tạo lớp', field('Tên lớp', 'name', '', 'text', 'required') + textarea('Mô tả', 'description', '', 'rows="3"'),
       async (form) => {
         const created = await updateClass('create', id, { name: value(form, 'name'), description: value(form, 'description') });
@@ -539,7 +539,7 @@ async function editor(root, type, context = {}) {
     title: lessonOrgan?.nameVi || '', systemId: context.systemId || params.get('system') || lessonOrgan?.systemId || data.systems[0].id,
     organId: lessonOrgan?.id || '', proposedName: '', location: '', function: '', anatomy: '', sourceUrl: '',
     resources: [], annotations: [], questions: [], cards: [], ...blankScope(), ...structuredClone(base ?? {}),
-    proposalId: params.get('proposal') || '', ...(id ? {} : { createId: crypto.randomUUID() })
+    proposalId: params.get('proposal') || '', ...(id ? {} : { createId: newId() })
   };
   const key = { organ: 'resources', visual: 'annotations', quiz: 'questions', flash: 'cards' }[type];
   const rowName = context.embedded ? 'Tài liệu' : { organ: 'Tài nguyên', visual: 'Chú thích', quiz: 'Câu hỏi', flash: 'Thẻ' }[type];
@@ -700,7 +700,7 @@ async function editor(root, type, context = {}) {
               const meshes = modelMeshNodes(model).map((mesh) => ({
                 ...mesh, name: mesh.sourceName, modelLocation: '', modelFunction: ''
               }));
-              parts.push({ id: crypto.randomUUID(), file, meshes });
+              parts.push({ id: newId(), file, meshes });
             }
             saveInput();
             const entry = draft.resources[Number(row.dataset.row)];
