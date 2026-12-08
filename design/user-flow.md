@@ -146,3 +146,21 @@ Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tíc
 ## F19 · Trình chiếu giảng dạy
 
 **Giảng viên · T05/T09 → Chế độ giảng dạy.** Mở SVG toàn thân, Atlas 3D hoặc mô hình của bài. Bật/tắt lớp phù hợp, xoay, dịch, thu phóng, phân tách và phát/dừng clip khi có. Có thể ẩn tên hoặc mô tả để đặt câu hỏi trong lớp. Bấm thoát hoặc Escape để về biểu mẫu.
+
+## F20 · Thực hành định vị SVG
+
+**T03 → A05 → S04 → S06.** Giảng viên chọn kiểu định vị, bốn vùng SVG khác nhau, mô tả từng vị trí, đáp án thuộc hệ của bộ và lời giải. Sau duyệt, sinh viên chọn bằng sơ đồ hoặc radio và tiếp tục lượt nháp như quiz chữ. Sau khi nộp, S06 hiện đáp án và vùng đúng. Khi SVG lỗi, nhóm phương án văn bản vẫn dùng được.
+
+## F21 · Ôn câu sai, thẻ đến hạn và bài củng cố
+
+**S06 → S03/S05.** Lọc câu sai hoặc bỏ trống. Mở bài hoặc thẻ gắn cơ quan theo phạm vi được cấp. Khi thiếu liên kết, mở danh mục của hệ. **S01 → S05.** Thẻ cần ôn lại đến hạn sau 1 ngày, thẻ đã thuộc sau 3 ngày. Lịch lấy đánh giá gần nhất trong phiên bản hiện hành. S05 lưu lượt ôn đến hạn hoặc theo cơ quan độc lập với lượt ôn toàn nhóm và lượt theo nhiệm vụ.
+
+**T04 → T10.** Trong phạm vi lớp, lấy lượt nộp cuối của từng thành viên theo phiên bản và mục nhiệm vụ. T04 hiển thị số sai trên số đã nộp và số chưa nộp. T10 nhận học liệu đã duyệt có quyền giao để điền trước cho bản nháp. Giảng viên chọn hạn, xem lại học liệu và xác nhận giao.
+
+## F22 · Hỏi đáp theo bài cơ quan
+
+**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời và có thể chọn bài mà sinh viên có quyền đọc. Sinh viên nhận thông báo và đọc lại lịch sử. Nếu quyền học liệu đính kèm thay đổi, liên kết được lọc theo quyền hiện tại.
+
+## F23 · Đối chiếu phiên bản và theo dõi độ phủ
+
+**A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 lưu và lọc trạng thái xác nhận nguồn, giấy phép của tài nguyên thư viện.

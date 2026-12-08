@@ -44,6 +44,10 @@ Sidebar giảng viên có nhóm «Giảng dạy» gồm Tổng quan, Lớp học
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
 
+Trắc nghiệm có thêm kiểu định vị trên SVG. Mỗi phương án ghép mô tả vị trí với một vùng có ID trong Atlas. Người học có thể chọn bằng hình hoặc bằng nhóm radio. Kết quả hiện vùng đúng và liên kết sang học liệu được phép xem. Thẻ đến hạn dùng đánh giá gần nhất trên phiên bản hiện hành. Lượt ôn theo lịch có dữ liệu riêng cho phần tiến độ của lượt.
+
+Giảng viên mở bản nháp củng cố từ báo cáo câu sai. Sinh viên hỏi theo bài cơ quan và lớp đang học. Quản trị viên xem trước và sau của phiên bản gửi duyệt, lịch sử quyết định, nhiệm vụ còn tham chiếu và độ phủ học liệu của từng hệ. Các luồng mở rộng dùng những màn hình hiện có trong bảng kiểm kê.
+
 ## Bố cục và hành vi chung
 
 | Mẫu | Công việc chính | Nội dung luôn có |

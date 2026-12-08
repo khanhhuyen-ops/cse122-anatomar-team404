@@ -198,3 +198,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Dùng Edge thử tạo lớp, thêm sinh viên, giao bốn loại học liệu, lưu và duyệt phiên bản mới, mở đúng phiên bản ghim, hoàn thành nhiệm vụ và xem báo cáo. Thử phân quyền lớp, ngưỡng quiz và lượt học tự do, đóng và lưu trữ, nhắc nhở, lỗi lưu và gửi lại, lý do từ chối, nhân bản và chuyển hướng. Thử vòng đề xuất đến xuất bản và thông báo. Kiểm tra trình chiếu Tim, hồi quy sáu mô hình mẫu, SVG lỗi và dữ liệu lưu cũ. Chạy kiểm tra cú pháp, JSON và `git diff --check`.
 - **Điều học được**. Ghim phiên bản và gắn ID nhiệm vụ vào lượt làm cho phép giữ kết quả đối chiếu được khi phiên bản xuất bản thay đổi. Quyền lớp phải được kiểm tra lại khi sinh viên mở và ghi tiến độ, vì thành viên có thể thay đổi sau khi giao.
 - **Còn chờ nhóm**. Thử thiết bị cảm ứng thật, xác nhận giấy phép SVG, ghi video minh chứng và kiểm tra quyền phía máy chủ nếu dự án có backend.
+
+## 2026-12-08 · Ôn tập, hỏi đáp và kiểm duyệt AnatomAR
+
+- **Công cụ**. Codex, PowerShell, Node.js, Chromium headless, Python và Git.
+- **Prompt chính**. Bổ sung các tính năng đã đề xuất vào web hiện tại, tự tạo nhánh riêng và commit.
+- **Phần AI sinh**. Thêm định vị bằng SVG và radio, ôn câu sai theo cơ quan, lịch ôn thẻ, giao củng cố từ tiến độ lớp, hỏi đáp theo bài và lớp, đối chiếu và lịch sử duyệt, bảng độ phủ và theo dõi xác nhận giấy phép. Cập nhật đặc tả, luồng, bảng kiểm kê và kịch bản demo.
+- **Phần nhóm tự sửa**. Nhóm cung cấp dữ liệu và tài nguyên sẵn có. Chưa ghi nhận chỉnh sửa thủ công trong lượt triển khai.
+- **Cách kiểm chứng**. Chạy Chromium với hồ sơ tạm qua máy chủ HTTP cục bộ. Kiểm tra soạn và duyệt câu SVG, chọn vùng, chọn radio bằng bàn phím, tính điểm, lọc câu sai, mở bài liên quan, ôn một thẻ đến hạn, hỏi và trả lời qua Thông báo, mở bản nháp củng cố, xem bản sửa và nhiệm vụ ghim bản cũ, lịch sử duyệt, độ phủ và lọc giấy phép. Thử ở 390 px và desktop, kiểm tra lượt nộp cũ giữ bài và điểm ban đầu sau duyệt. Chạy kiểm tra cú pháp JS, JSON và diff.
+- **Điều học được**. Các vòng ôn, giao bài và kiểm duyệt cần tham chiếu cùng ID cơ quan và phiên bản. Tính khả dụng của tài liệu đính kèm phải được kiểm tra lại khi hiển thị.
+- **Còn chờ nhóm**. Thử cảm ứng trên thiết bị thật, xác nhận nguồn của SVG và GLB phần rời đã có, cập nhật minh chứng Figma và quay video OBS của các màn hình liên quan.

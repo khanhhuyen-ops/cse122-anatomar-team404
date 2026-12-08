@@ -132,3 +132,9 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - A05 dùng `moderationQueue()`, `decideContent(requestId, approve, reason, confirmedOrganId?)`, `archivePublished(type, id)` và `confirmPublishedSuggestion(id)` từ `js/modules/role-content.js`. T01 chỉ xử lý đề xuất đang được giao. Đề xuất chưa có giảng viên phụ trách hệ thuộc hàng đợi A05.
 - X07 ghép thông báo mẫu với thông báo nghiệp vụ theo tài khoản, rồi kiểm tra lại quyền ở trang đích. Kết quả quiz dùng `attempt`. Bài cơ quan dùng `system`, `organ` và tùy chọn `resource`. Atlas và sơ đồ dùng chung ID danh mục.
 - Kho mock dùng `anatomar.mock.v1` trong `localStorage` và `anatomar.session.v1` trong `sessionStorage`. Nghiệm thu dữ liệu mô phỏng dùng một tab ghi tại một thời điểm. Khi triển khai thật, cần kiểm tra phiên và quyền tải tài nguyên ở máy chủ.
+
+### Demo ôn tập, hỏi đáp và duyệt phiên bản
+
+- Giảng viên vào T03, tạo bộ theo hệ Tuần hoàn. Thêm kiểu «Định vị trên sơ đồ SVG», chọn Tim làm vùng đúng, thêm ba vùng khác và mô tả vị trí. Gửi A05 duyệt. Sinh viên mở bộ đã duyệt ở S04, chọn trên hình hoặc bằng radio. Sau nộp, S06 mở vùng đúng và liên kết ôn theo cơ quan. Thẻ đã đánh giá xuất hiện ở mục đến hạn của S01 sau 1 ngày nếu cần ôn lại hoặc 3 ngày nếu đã thuộc.
+- Sinh viên vào bài Tim ở S03, bấm «Hỏi giảng viên» và chọn lớp mẫu. Giảng viên đọc, trả lời và chọn bài đính kèm tại T11. Sinh viên mở phản hồi từ Thông báo. T04 có nút «Soạn bài củng cố» cạnh câu sai nếu lớp có học liệu phù hợp.
+- Quản trị viên mở «Đối chiếu phiên bản» tại A05, xem nội dung thay đổi và nhiệm vụ còn dùng bản trước, rồi kiểm tra quyết định trong lịch sử. A01/A03 hiển thị độ phủ học liệu theo hệ. A04 lọc trạng thái xác nhận nguồn và giấy phép. Dùng cùng hồ sơ trình duyệt và địa chỉ web khi đổi vai trò.
