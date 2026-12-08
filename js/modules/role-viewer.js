@@ -1,6 +1,6 @@
 
 import { button, esc } from './role-ui.js';
-import { getOrganParts } from './organ-parts-data.js';
+import { resolveOrganModel } from './organ-parts-data.js';
 import { mountOrganParts } from './organ-parts-viewer.js';
 import { getModelFile, validateModelFile } from './model-uploads.js';
 import { check } from '../api.js';
@@ -647,8 +647,9 @@ export async function mountOrganModel(root, entry, options = {}) {
         [file.id + ':' + mesh.nodeIndex, mesh.name || mesh.sourceName, null, mesh.modelLocation, mesh.modelFunction, entry.sourceUrl, mesh.structureId])),
       load: (T, loadModel) => loadUploadedParts(T, loadModel, entry.partFiles)
     } : undefined;
-    const modelParts = uploadedParts || (entry.meshName || hasWhole ? undefined : getOrganParts(entry.url));
-    const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || entry.url;
+    const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url) : null;
+    const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
+    const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
     const viewer = await viewport(stage, load, (T, gltf, fit) => {
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
@@ -671,6 +672,7 @@ export async function mountOrganModel(root, entry, options = {}) {
     });
     if (!viewer) return;
     stage.querySelector('p').remove();
+    if (bundled?.staticPreview) viewer.gltf.animations = [];
     const clips = viewer.gltf.animations;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
     if (modelParts) {

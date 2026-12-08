@@ -6421,7 +6421,6 @@
       "meshNodes": 1
     }
   ],
-  "anatomyReferenceAuditPath": "assets/data/anatomy-source-audit.csv",
   "anatomyPrototypeBindings": [
     {
       "surfaces": [

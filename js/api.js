@@ -561,7 +561,7 @@ export async function withRole(role, operation, write = false) {
   const result = operation(db, user);
   if (write) {
     const { users: accountData, anatomySources, anatomicalRelationships, visualLayers,
-      anatomyReferenceAssets, anatomyReferenceAuditPath, anatomyPrototypeBindings, ...mutable } = db;
+      anatomyReferenceAssets, anatomyPrototypeBindings, ...mutable } = db;
     localStorage.setItem(ROLE_DATABASE_KEY, JSON.stringify(mutable));
   }
   return result;
