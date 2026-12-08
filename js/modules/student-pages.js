@@ -2,7 +2,7 @@
 import * as ui from './role-ui.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
-import { belongs, mediaTypes, proposalLabels, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
+import { belongs, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
@@ -276,6 +276,12 @@ function resourceCredit(entry) {
     (entry.sourceUrl ? ' · <a href="' + esc(entry.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Nguồn</a>' : '') + '</p>';
 }
 
+function studyReference(reference) {
+  const url = safeUrl(reference?.url);
+  return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(reference.label) + ' ↗</a></p>' : '';
+}
+
 function mediaCard(entry) {
   const url = esc(entry.url);
   let body;
@@ -541,7 +547,8 @@ async function result(root) {
         '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
         !chosen ? '' : chosen.id === expected.id ? 'good' : 'bad') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
         esc(chosen ? chosen.id + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
-        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' + reviewLinks);
+        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' +
+        studyReference(entry.reference) + reviewLinks);
     }).join('') + (params.get('review') === 'missed' && correct === total ? empty('Bạn đã trả lời đúng tất cả câu hỏi.') : '') + '</div>';
   root.querySelectorAll('[data-result-region]').forEach((container) => {
     const question = data.questions[Number(container.dataset.resultRegion)];
@@ -601,7 +608,7 @@ async function flash(root) {
     root.innerHTML = '<div class="study">' + list + heading(review.title, 'Thẻ ' + (review.index + 1) + ' / ' + total) +
       '<progress value="' + review.index + '" max="' + total + '" aria-label="Số thẻ đã đánh giá"></progress>' +
       '<section class="panel flash-card"><small>' + (flipped ? 'Mặt sau' : 'Mặt trước') + '</small><h2 tabindex="-1">' +
-      esc(flipped ? card.back : card.front) + '</h2></section><div class="actions">' +
+      esc(flipped ? card.back : card.front) + '</h2>' + (flipped ? studyReference(card.reference) : '') + '</section><div class="actions">' +
       button(flipped ? 'Xem mặt trước' : 'Hiện đáp án', 'data-flip aria-pressed="' + flipped + '"', flipped ? 'secondary' : 'primary') +
       (flipped ? button('Cần ôn lại', 'data-rate="false"') + button('Đã thuộc', 'data-rate="true"', 'primary') : '') +
       '</div></div>';

@@ -145,3 +145,16 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Khi tệp cục bộ chưa có, trang hiện bản tham khảo trên Drive và số trang cần đến.
 - Giảng viên mở T10 và chọn «Giao bài đọc Tim» để điền sẵn Bài 20 và quiz mẫu 3 câu nếu quiz thuộc phạm vi giao của lớp. Các bài khác chọn trong «Bài đọc từ giáo trình Giải phẫu người». Chọn lớp và hạn trước khi giao.
 - Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Việc phát hành bản PDF cần được xác nhận theo điều kiện chia sẻ của tài liệu.
+
+### Demo lớp học có tiến độ mẫu
+
+Đăng nhập giảng viên bằng `teacher@anatomar.test`. Tài khoản sinh viên là `demo.sv01@anatomar.test` đến `demo.sv08@anatomar.test`. Các tài khoản demo này dùng mật khẩu `AnatomAR-demo`.
+
+| Lớp | Sinh viên mẫu | Kịch bản trình bày |
+| --- | --- | --- |
+| [Demo D1 · Tuần hoàn](http://localhost:8000/pages/teacher-student-progress.html?class=demo.class.d1&assignment=demo.assignment.circulatory) | SV01–SV04 | SV01 hoàn thành 3/3 mục. SV02 đã đọc, quiz lần cuối đạt 2/4 và ôn dở ở thẻ 3. SV03 mới mở bài. SV04 chưa bắt đầu. |
+| [Demo D2 · Tiêu hóa](http://localhost:8000/pages/teacher-assignments.html?assignment=demo.assignment.digestive) | SV05–SV08 | SV05 hoàn thành muộn. SV06 hoàn thành đúng hạn. SV07 xác nhận đọc nhưng quiz dưới ngưỡng. SV08 chưa bắt đầu. Hạn mẫu là 23:59 ngày 06/12/2026 giờ Việt Nam. |
+
+Mỗi nhiệm vụ gồm bài đọc giáo trình, một quiz và một bộ thẻ. Quiz được giao yêu cầu ít nhất 75%. Số cơ quan sinh viên tự đánh dấu đã thuộc, tỷ lệ làm quiz và số thẻ tự đánh giá là các chỉ số riêng trên báo cáo tiến độ. Các lượt làm và đánh giá có sẵn là dữ liệu giả lập để trình diễn.
+
+Sinh viên vào «Trắc nghiệm» và «Thẻ ghi nhớ», lọc theo hệ để xem 11 bộ mỗi loại. Mỗi bộ có 4 câu hoặc 4 thẻ. Các bộ ôn tập được soạn riêng cho demo. Nguồn tham khảo hiện ở đáp án và mặt sau thẻ. [Giải phẫu người, ĐH Y Hà Nội, NXB Y học, 2006](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view) · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)

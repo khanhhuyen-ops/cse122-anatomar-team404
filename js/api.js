@@ -99,6 +99,16 @@ function readRoleDatabase(seed) {
   for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
     if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
   }
+  // Add the new demo records once by ID without replacing changes already made in this profile.
+  for (const key of ["classes", "quizzes", "flashcardGroups", "contentVersions", "assignments",
+    "assignmentProgress", "quizAttempts", "flashcardReviews", "memorizedMarkers"]) {
+    const records = saved[key];
+    if (!Array.isArray(records)) continue;
+    const knownIds = new Set(records.map(({ id }) => id));
+    for (const fixture of seed[key]) {
+      if (fixture.id.startsWith("demo.") && !knownIds.has(fixture.id)) records.push(structuredClone(fixture));
+    }
+  }
   const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
   const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
   if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
