@@ -138,3 +138,10 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - Giảng viên vào T03, tạo bộ theo hệ Tuần hoàn. Thêm kiểu «Định vị trên sơ đồ SVG», chọn Tim làm vùng đúng, thêm ba vùng khác và mô tả vị trí. Gửi A05 duyệt. Sinh viên mở bộ đã duyệt ở S04, chọn trên hình hoặc bằng radio. Sau nộp, S06 mở vùng đúng và liên kết ôn theo cơ quan. Thẻ đã đánh giá xuất hiện ở mục đến hạn của S01 sau 1 ngày nếu cần ôn lại hoặc 3 ngày nếu đã thuộc.
 - Sinh viên vào bài Tim ở S03, bấm «Hỏi giảng viên» và chọn lớp mẫu. Giảng viên đọc, trả lời và chọn bài đính kèm tại T11. Sinh viên mở phản hồi từ Thông báo. T04 có nút «Soạn bài củng cố» cạnh câu sai nếu lớp có học liệu phù hợp.
 - Quản trị viên mở «Đối chiếu phiên bản» tại A05, xem nội dung thay đổi và nhiệm vụ còn dùng bản trước, rồi kiểm tra quyết định trong lịch sử. A01/A03 hiển thị độ phủ học liệu theo hệ. A04 lọc trạng thái xác nhận nguồn và giấy phép. Dùng cùng hồ sơ trình duyệt và địa chỉ web khi đổi vai trò.
+
+### Demo giao bài đọc giáo trình
+
+- Bản PDF cục bộ đặt tại `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf`. Mục lục có 45 mục, mỗi mục dùng chung tệp 516 trang. Bài 20 «Tim và hệ bạch huyết» ở trang in 210–221, tương ứng trang PDF 214–225 của bản này. [Nguồn giáo trình](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view)
+- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Khi tệp cục bộ chưa có, trang hiện bản tham khảo trên Drive và số trang cần đến.
+- Giảng viên mở T10 và chọn «Giao bài đọc Tim» để điền sẵn Bài 20 và quiz mẫu 3 câu nếu quiz thuộc phạm vi giao của lớp. Các bài khác chọn trong «Bài đọc từ giáo trình Giải phẫu người». Chọn lớp và hạn trước khi giao.
+- Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Việc phát hành bản PDF cần được xác nhận theo điều kiện chia sẻ của tài liệu.

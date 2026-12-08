@@ -6848,6 +6848,14 @@
   ],
   "quizzes": [
     {
+      "id": "quiz.textbook-heart",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "updatedAt": "2026-12-08T00:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "quiz.textbook-heart.v1",
+      "archivedAt": null
+    },
+    {
       "id": "quiz.heart",
       "createdAt": "2026-11-29T02:00:00.000Z",
       "updatedAt": "2026-11-29T02:00:00.000Z",
@@ -7132,6 +7140,60 @@
           "id": "pin.right",
           "organId": "organ.lung-right",
           "labelVi": "Phổi phải"
+        }
+      ]
+    },
+    {
+      "id": "quiz.textbook-heart.v1",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "updatedAt": "2026-12-08T00:00:00.000Z",
+      "contentType": "quiz",
+      "contentId": "quiz.textbook-heart",
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "title": "Kiểm tra bài đọc giáo trình · Bài 20",
+      "systemId": "circulatory",
+      "questions": [
+        {
+          "id": "q.textbook-heart.location",
+          "organId": "organ.heart",
+          "promptVi": "Vị trí nào mô tả đúng tương quan của tim với phổi và cơ hoành?",
+          "options": [
+            { "id": "A", "label": "Giữa hai phổi, dưới cơ hoành" },
+            { "id": "B", "label": "Giữa hai phổi, trên cơ hoành" },
+            { "id": "C", "label": "Phía ngoài phổi phải, trên cơ hoành" },
+            { "id": "D", "label": "Phía ngoài phổi trái, dưới cơ hoành" }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Tim nằm giữa hai phổi và trên cơ hoành. Xem Bài 20, trang in 214 (trang PDF 218)."
+        },
+        {
+          "id": "q.textbook-heart.venous-return",
+          "organId": "organ.heart",
+          "promptVi": "Buồng tim nào nhận máu từ tĩnh mạch chủ trên và tĩnh mạch chủ dưới?",
+          "options": [
+            { "id": "A", "label": "Tâm thất trái" },
+            { "id": "B", "label": "Tâm nhĩ trái" },
+            { "id": "C", "label": "Tâm thất phải" },
+            { "id": "D", "label": "Tâm nhĩ phải" }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Hai tĩnh mạch chủ đổ vào tâm nhĩ phải. Xem Bài 20, trang in 216 (trang PDF 220)."
+        },
+        {
+          "id": "q.textbook-heart.supply",
+          "organId": "organ.heart",
+          "promptVi": "Cặp động mạch nào cấp máu trực tiếp cho tim?",
+          "options": [
+            { "id": "A", "label": "Động mạch vành phải và trái" },
+            { "id": "B", "label": "Động mạch cảnh chung phải và trái" },
+            { "id": "C", "label": "Động mạch dưới đòn phải và trái" },
+            { "id": "D", "label": "Động mạch thận phải và trái" }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Tim được cấp máu bởi động mạch vành phải và trái. Xem Bài 20, trang in 219 (trang PDF 223)."
         }
       ]
     },

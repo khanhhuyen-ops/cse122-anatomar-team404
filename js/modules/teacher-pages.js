@@ -30,7 +30,8 @@ const percent = (value, total) => total ? Math.round(100 * value / total) + '%' 
 function classMetrics(rows, assignments, systemId = '') {
   const levels = rows.map((row) => systemId ? row.systems.find((system) => system.id === systemId) : row.aggregate).filter((row) => row?.total);
   const attempts = rows.flatMap((row) => row.attempts.filter((attempt) => attempt.total && (!systemId || attempt.systemId === systemId)));
-  const progress = assignments.filter((entry) => entry.assignedAt && (!systemId || entry.items.some((item) => item.systemId === systemId)))
+  const progress = assignments.filter((entry) => entry.assignedAt && (!systemId || entry.items.some((item) =>
+    item.systemId === systemId || item.systemIds?.includes(systemId))))
     .flatMap((entry) => entry.students);
   return {
     memorized: percent(levels.reduce((value, row) => value + row.known / row.total, 0), levels.length),

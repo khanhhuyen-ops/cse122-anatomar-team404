@@ -164,3 +164,9 @@ Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tíc
 ## F23 · Đối chiếu phiên bản và theo dõi độ phủ
 
 **A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 lưu và lọc trạng thái xác nhận nguồn, giấy phép của tài nguyên thư viện.
+
+## F24 · Đọc giáo trình theo bài
+
+**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Mở tệp tại trang đầu của bài, với đường dẫn Drive tham khảo khi thiếu tệp cục bộ.
+
+**T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.

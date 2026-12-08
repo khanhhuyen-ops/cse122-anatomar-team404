@@ -1,3 +1,5 @@
+import { textbookPracticeQuiz } from "./modules/textbook.js";
+
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
 const SESSION_STORAGE_KEY = "anatomar.session.v1";
@@ -91,6 +93,12 @@ function mergeRecords(base, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  // Include the textbook sample in profiles that already have a mock snapshot.
+  const readingQuiz = seed.quizzes.find((entry) => entry.id === textbookPracticeQuiz);
+  const readingVersion = seed.contentVersions.find((entry) => entry.id === readingQuiz?.publishedVersionId);
+  for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
+    if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
+  }
   const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
   const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
   if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&

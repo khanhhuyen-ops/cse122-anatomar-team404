@@ -6,6 +6,7 @@ import { belongs, mediaTypes, proposalLabels, stateLabels, studentCatalog, submi
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
+import { renderTextbook, textbookLink } from './textbook-pages.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
@@ -125,8 +126,9 @@ async function dashboard(root, user, paint) {
     link(resultPage, 'Xem kết quả', { attempt: acted.id }) : empty('Chưa có lượt làm.');
   const shown = [...personal.systems].sort((left, right) => right.total - left.total).slice(0, 4);
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
+    '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }) +
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +
-    button('Tham gia lớp', 'data-join', 'primary') + '</div>') +
+    button('Tham gia lớp', 'data-join', 'primary') + '</div></div>') +
     article('Nhiệm vụ được giao', studentAssignmentRows(assigned)) +
     article('Thẻ đến hạn ôn', personal.dueReviews.length ? personal.dueReviews.map((group) =>
       '<div class="record"><div><strong>' + esc(group.title) + '</strong>' + small(systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') + '</div>' +
@@ -180,7 +182,7 @@ function detailCard(data, system, organ) {
       esc(lesson.function) + '</dd></div></dl>' : '<p class="muted">Chưa có bài cơ quan bạn có thể mở.</p>') +
     '<div class="actions">' + (lesson ? organLink(lesson, system) +
       (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
-      button('Gửi đề xuất học liệu', 'data-request', 'primary')) + '</div></section>';
+      button('Gửi đề xuất học liệu', 'data-request', 'primary')) + textbookLink(system, organ, data.organs) + '</div></section>';
 }
 
 function svgAnnotations(visual, system, selected) {
@@ -191,9 +193,10 @@ function svgAnnotations(visual, system, selected) {
 
 function systemTabs(mode, system, organ) {
   return '<nav class="segmented" aria-label="Chế độ xem">' +
-    [['atlas', 'Atlas 3D'], ['svg', 'Sơ đồ SVG']].map(([view, label]) =>
+    [['atlas', 'Atlas 3D'], ['svg', 'Sơ đồ SVG'], ['textbook', 'Giáo trình']].map(([view, label]) =>
       '<a class="button ' + (view === mode ? 'selected' : 'secondary') + '"' +
-      (view === mode ? ' aria-current="page"' : '') + ' href="' + esc(href(viewPage, { view, system, organ })) + '">' +
+      (view === mode ? ' aria-current="page"' : '') + ' href="' + esc(href(viewPage,
+        view === 'textbook' ? { view } : { view, system, organ })) + '">' +
       label + '</a>').join('') + '</nav>';
 }
 
@@ -216,6 +219,10 @@ async function systems(root, user, paint) {
   const task = reference && await assignmentMaterial(reference);
   const system = params.get('system') || 'circulatory';
   const selectedId = params.get('organ');
+  if (task?.assigned.type === 'reading' || !task && params.get('view') === 'textbook') {
+    const data = await studentCatalog();
+    return renderTextbook(root, data, task, reference, paint);
+  }
   const mode = task ? 'svg' : params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   if (mode === 'atlas') {
     await atlas(root, system, selectedId);
@@ -336,6 +343,7 @@ async function organ(root, user, paint) {
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
+    (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
     content + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +

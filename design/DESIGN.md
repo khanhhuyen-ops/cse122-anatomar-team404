@@ -46,6 +46,8 @@ Sidebar giảng viên có nhóm «Giảng dạy» gồm Tổng quan, Lớp học
 
 Trắc nghiệm có thêm kiểu định vị trên SVG. Mỗi phương án ghép mô tả vị trí với một vùng có ID trong Atlas. Người học có thể chọn bằng hình hoặc bằng nhóm radio. Kết quả hiện vùng đúng và liên kết sang học liệu được phép xem. Thẻ đến hạn dùng đánh giá gần nhất trên phiên bản hiện hành. Lượt ôn theo lịch có dữ liệu riêng cho phần tiến độ của lượt.
 
+Giáo trình có mục lục theo bài, liên kết bằng ID cơ quan hoặc hệ. Mỗi bài sử dụng một khoảng trang trên cùng bản PDF, với cả số trang in và số trang trong tệp. Sinh viên mở bài theo nhiệm vụ rồi tự xác nhận đã đọc. Kết quả trắc nghiệm đi kèm dùng dữ liệu chấm điểm của lượt làm.
+
 Giảng viên mở bản nháp củng cố từ báo cáo câu sai. Sinh viên hỏi theo bài cơ quan và lớp đang học. Quản trị viên xem trước và sau của phiên bản gửi duyệt, lịch sử quyết định, nhiệm vụ còn tham chiếu và độ phủ học liệu của từng hệ. Các luồng mở rộng dùng những màn hình hiện có trong bảng kiểm kê.
 
 ## Bố cục và hành vi chung
