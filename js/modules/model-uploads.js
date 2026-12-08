@@ -1,4 +1,4 @@
-import { check } from '../api.js';
+import { check, newId } from '../api.js';
 
 export const modelUploadLimitMb = 100;
 const storeName = 'models';
@@ -82,7 +82,7 @@ export async function storeModelFiles(files) {
   const uploads = new Map();
   for (const file of new Set(files)) {
     const model = await validateModelFile(file);
-    uploads.set(file, { id: crypto.randomUUID(), name: file.name, nodes: modelMeshNodes(model) });
+    uploads.set(file, { id: newId(), name: file.name, nodes: modelMeshNodes(model) });
   }
   if (!uploads.size) return uploads;
   try {

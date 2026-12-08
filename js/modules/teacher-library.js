@@ -1,3 +1,4 @@
+import { newId } from '../api.js';
 import { belongs, contentLabels, contentPages, duplicateContent, saveContent, stateLabels, teacherContentAction,
   teacherMaterials } from './role-content.js';
 import { isModelResource } from './organ-model-media.js';
@@ -75,7 +76,7 @@ export async function library(root, _user, paint) {
     const actions = Object.entries({ duplicate: 'Nhân bản', send: 'Gửi duyệt', withdraw: 'Hủy gửi duyệt', archive: 'Lưu trữ bản nháp' })
       .filter(([key]) => allowed[key]);
     const availableOrgans = data.organs.filter((organ) => belongs(organ, version.systemId) && !data.occupiedOrgans.includes(organ.id));
-    const copyId = crypto.randomUUID();
+    const copyId = newId();
     const modal = dialog(version.title, '<p>' + esc(stateLabels[status]) + ' · Bản ' + version.versionNumber + '</p>' +
       (version.reviewReason ? '<p>' + esc(version.reviewReason) + '</p>' : '') + '<div class="actions">' +
       (!['pending', 'archived'].includes(status) ? link(editor, entry.working ? 'Chỉnh sửa' : 'Tạo phiên bản chỉnh sửa', { edit: entry.id }) : '') +

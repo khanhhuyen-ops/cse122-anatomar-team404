@@ -1,5 +1,5 @@
 
-import { check, now, record, withRole } from '../api.js';
+import { check, newId, now, record, withRole } from '../api.js';
 import { available, belongs, hasScope, item, ownedClass, teacherMaterialIndex } from './role-content.js';
 import { assignmentReports, recordAssignmentProgress, studentAssignmentItem } from './role-assignments.js';
 
@@ -34,7 +34,7 @@ export function updateClass(action, id, input = {}) {
       check(name, 422, 'Nhập tên lớp.');
       let joinCode;
       do {
-        joinCode = 'GP-' + crypto.randomUUID().slice(0, 8).toUpperCase();
+        joinCode = 'GP-' + newId().slice(0, 8).toUpperCase();
       } while (db.classes.some((entry) => entry.joinCode === joinCode));
       const entry = record({ name, joinCode, teacherId: user.id, studentIds: [], status: 'open', ...(id ? { id } : {}) });
       entry.description = (input.description || '').trim();

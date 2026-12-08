@@ -1,4 +1,4 @@
-import { check } from '../api.js';
+import { check, newId } from '../api.js';
 import { assignmentAction, assignmentKinds, assignmentLabels, confirmAssignmentItem, itemKey, saveAssignment,
   teacherAssignments } from './role-assignments.js';
 import * as ui from './role-ui.js';
@@ -93,8 +93,8 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   const preferred = data.choices[classId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
     (row.resourceId || '') === (params.get('resource') || ''));
   const selected = new Map((entry?.items || (preferred ? [preferred] : [])).map((row) => [itemKey(row), row]));
-  const id = entry?.id || crypto.randomUUID();
-  const editKey = crypto.randomUUID();
+  const id = entry?.id || newId();
+  const editKey = newId();
   root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +
     '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title || (preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : ''), 'text', 'required maxlength="150"') +
     select('Lớp nhận nhiệm vụ', 'class', options(classes, classId, 'name'), 'required') + '</div>' +
