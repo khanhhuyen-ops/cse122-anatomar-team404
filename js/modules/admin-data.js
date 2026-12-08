@@ -50,6 +50,7 @@ export function adminSnapshot() {
     publishedContent: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
       .filter((entry) => entry.publishedVersionId && !entry.archivedAt),
     contentVersions: db.contentVersions,
+    assignments: db.assignments,
   }));
 }
 
@@ -152,6 +153,7 @@ export async function saveLibraryAsset(input, id = "") {
       license: required(input.license, "điều kiện giấy phép"),
       altText: required(input.altText, "mô tả thay thế"),
       publicUseAllowed: Boolean(input.publicUseAllowed),
+      rightsStatus: input.rightsStatus === 'confirmed' ? 'confirmed' : 'pending',
       meshName: String(input.meshName || "").trim(),
       status: input.status === "archived" ? "archived" : "ready",
       updatedAt: now(),

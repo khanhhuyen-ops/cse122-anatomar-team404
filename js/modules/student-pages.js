@@ -5,6 +5,7 @@ import { isModelResource, modelOverview, modelViewer } from './organ-model-media
 import { belongs, mediaTypes, proposalLabels, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
+import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
@@ -82,8 +83,17 @@ function classMaterials(data, classId) {
   }))];
 }
 
+function questionHistory(entries) {
+  return entries.length ? entries.map((entry) => '<article class="preview-item" id="question-' + esc(entry.id) +
+    '"><h3>' + esc(entry.title) + '</h3>' + small([entry.className, 'Bản ' + (entry.versionNumber || '—'), date(entry.createdAt)].join(' · ')) +
+    '<p class="body-copy">' + esc(entry.text) + '</p>' + (entry.answeredAt ?
+      '<p class="body-copy"><strong>Giảng viên trả lời</strong><br>' + esc(entry.answer) + '</p>' +
+      (entry.related ? organLink(entry.related, entry.related.systemId, 'Mở học liệu được gợi ý') : '') :
+      badge('Chờ giảng viên trả lời', 'warn')) + '</article>').join('') : empty('Bạn chưa gửi câu hỏi nào.');
+}
+
 async function dashboard(root, user, paint) {
-  const [personal, data, assigned] = await Promise.all([studentDashboard(), studentCatalog(), studentAssignments()]);
+  const [personal, data, assigned, discussion] = await Promise.all([studentDashboard(), studentCatalog(), studentAssignments(), studentLessonQuestions()]);
   if (params.has('assignment')) {
     const entry = assigned.find((row) => row.id === params.get('assignment'));
     check(entry, 404, 'Không tìm thấy nhiệm vụ của lớp bạn tham gia.');
@@ -107,7 +117,7 @@ async function dashboard(root, user, paint) {
   const ongoing = personal.openQuizzes[0] || personal.openReviews[0];
   const continuing = data.lessons.find((item) => !personal.memorized.includes(item.organId)) || data.lessons[0];
   const learnNext = ongoing ? '<h3 class="literary">' + esc(ongoing.title) + '</h3>' + small(systemName(data, ongoing.systemId)) +
-    link(ongoing.quizId ? quizPage : flashPage, 'Tiếp tục ôn tập →', { quiz: ongoing.quizId, group: ongoing.groupId, system: ongoing.systemId }, 'primary') :
+    link(ongoing.quizId ? quizPage : flashPage, 'Tiếp tục ôn tập →', { quiz: ongoing.quizId, group: ongoing.groupId, focus: ongoing.focus, system: ongoing.systemId }, 'primary') :
     continuing ? '<h3 class="literary">' + esc(systemName(data, continuing.systemId)) + '</h3>' + small(continuing.title) +
       organLink(continuing, continuing.systemId, 'Tiếp tục học →') : empty('Chọn một hệ trong danh mục để bắt đầu.');
   const acted = personal.attempts[0];
@@ -118,6 +128,10 @@ async function dashboard(root, user, paint) {
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +
     button('Tham gia lớp', 'data-join', 'primary') + '</div>') +
     article('Nhiệm vụ được giao', studentAssignmentRows(assigned)) +
+    article('Thẻ đến hạn ôn', personal.dueReviews.length ? personal.dueReviews.map((group) =>
+      '<div class="record"><div><strong>' + esc(group.title) + '</strong>' + small(systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') + '</div>' +
+      link(flashPage, 'Ôn thẻ đến hạn', { group: group.id, system: group.systemId, focus: 'due' }) + '</div>').join('') :
+      empty('Chưa có thẻ đến hạn. Thẻ cần ôn lại đến hạn sau 1 ngày, thẻ đã thuộc sau 3 ngày.')) +
     '<div class="dashboard-grid">' + article('Tiến độ theo hệ', small('Số cơ quan đã thuộc trên tổng cơ quan có học liệu.') +
       shown.map((entry) => progressLine(entry, systemTheme[entry.id])).join('') +
       '<details><summary>Tất cả hệ cơ quan</summary>' + personal.systems.filter((entry) => !shown.includes(entry))
@@ -141,7 +155,9 @@ async function dashboard(root, user, paint) {
         small(entry.known + '/' + entry.total + ' đã thuộc · ' + date(entry.updatedAt)) + '</div></div>').join('') ||
       empty('Chưa có lượt ôn.')) + '</details>') + '</div>' +
     '<section class="panel" id="requests"><div class="section-heading"><h2>Yêu cầu của tôi</h2>' +
-    button('Gửi đề xuất', 'data-request') + '</div>' + requestList(data) + '</section>';
+    button('Gửi đề xuất', 'data-request') + '</div>' + requestList(data) + '</section>' +
+    article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions));
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
   root.querySelector('[data-join]').onclick = () => dialog('Tham gia lớp',
     '<p>Nhập mã do giảng viên cung cấp. Giảng viên của lớp có thể xem tóm tắt học tập của bạn.</p>' +
     field('Mã tham gia', 'code', '', 'text', 'required autocomplete="off" spellcheck="false" placeholder="GP-C1-7K4Q"'),
@@ -278,6 +294,7 @@ async function organ(root, user, paint) {
   check(!task || task.assigned.type === 'organ' && task.assigned.organId === id, 404, 'Bài cơ quan không khớp nhiệm vụ.');
   const lesson = task ? task.material : data.lessons.find((entry) => entry.organId === id);
   check(lesson, 404, 'Bài cơ quan chưa xuất bản hoặc hiện không khả dụng.');
+  const discussion = await studentLessonQuestions(id, reference);
   const catalogOrgan = data.organs.find((entry) => entry.id === id);
   const system = params.get('system') || lesson.systemId;
   check(belongs(catalogOrgan, system), 404, 'Cơ quan không thuộc hệ đã chọn.');
@@ -287,7 +304,7 @@ async function organ(root, user, paint) {
   const active = resource?.kind || (task ? 'theory' : params.get('tab')) || 'theory';
   const backView = params.get('view') === 'atlas' ? 'atlas' : 'svg';
   const tabs = [['theory', 'Lý thuyết'], ['image', 'Minh họa 2D'], ['pdf', 'Tài liệu PDF'], ['model', 'Mô hình 3D'],
-    ['video', 'Video / Hoạt ảnh'], ['study', 'Ôn tập'], ['requests', 'Yêu cầu của tôi']];
+    ['video', 'Video / Hoạt ảnh'], ['study', 'Ôn tập'], ['questions', 'Hỏi đáp'], ['requests', 'Yêu cầu của tôi']];
   const activeTab = active === 'animation' ? 'video' : active === 'svg' ? 'image' : active;
   const assets = resource ? [resource] : lesson.resources.filter((entry) =>
     entry.kind === activeTab || activeTab === 'video' && entry.kind === 'animation' || activeTab === 'image' && entry.kind === 'svg');
@@ -306,6 +323,8 @@ async function organ(root, user, paint) {
   } else if (activeTab === 'study') {
     content = article('Ôn tập theo hệ', '<div class="actions">' +
       link(flashPage, 'Ôn thẻ ghi nhớ', { system, organ: id }) + link(quizPage, 'Làm trắc nghiệm', { system, organ: id }, 'primary') + '</div>');
+  } else if (activeTab === 'questions') {
+    content = article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions));
   } else if (activeTab === 'requests') {
     content = article('Yêu cầu của tôi', requestList({ ...data, suggestions: data.suggestions.filter((entry) => entry.organId === id) }));
   } else {
@@ -317,7 +336,10 @@ async function organ(root, user, paint) {
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
-    content + (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +
+    content + '<div class="actions">' + (discussion.classes.length ?
+      button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
+        small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
+    (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +
       memorized + '"', 'primary') + button('Gửi đề xuất học liệu', 'data-request') + '</div>');
   root.querySelector('[data-mark]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
     const control = event.currentTarget;
@@ -330,6 +352,13 @@ async function organ(root, user, paint) {
   root.querySelector('nav.segmented .selected')?.setAttribute('aria-current', 'page');
   root.querySelector('[data-request]')?.addEventListener('click', () =>
     requestDialog(data, system, id, Object.hasOwn(mediaTypes, activeTab) ? activeTab : 'theory', paint));
+  root.querySelector('[data-ask-lesson]')?.addEventListener('click', () => dialog('Hỏi giảng viên',
+    select('Lớp nhận câu hỏi', 'classId', options(discussion.classes, discussion.classes[0].id, 'name'), 'required') +
+    textarea('Câu hỏi về bài đang xem', 'message', '', 'required rows="4" minlength="5" maxlength="1000"'),
+    async (form) => {
+      await askLessonQuestion(id, reference, value(form, 'classId'), value(form, 'message'));
+      return async () => { await paint(); feedback('Đã gửi câu hỏi. Phản hồi sẽ xuất hiện trong Thông báo.'); };
+    }, 'Gửi câu hỏi'));
   if (task) bindAssignmentConfirmation(root, reference, paint);
   root.querySelectorAll('.lesson-image, .lesson-video').forEach((element) => {
     const fallback = () => {
@@ -359,7 +388,7 @@ async function studyList(root, type) {
   const active = isQuiz ? personal.openQuizzes : personal.openReviews;
   const scoped = published.filter((entry) => !system || entry.systemId === system);
   const scopeOrgan = data.organs.find((entry) => entry.id === organId);
-  const sorted = [...scoped].sort((left, right) =>
+  const sorted = scoped.filter((entry) => !params.has('related') || entry.relatedOrganIds.includes(organId)).sort((left, right) =>
     Number(right.relatedOrganIds.includes(organId)) - Number(left.relatedOrganIds.includes(organId)));
   root.innerHTML = heading(isQuiz ? 'Trắc nghiệm ghi nhớ' : 'Thẻ ghi nhớ',
     isQuiz ? 'Chọn bộ trắc nghiệm để tự kiểm tra kiến thức.' : 'Chọn nhóm thẻ để ôn theo hệ cơ quan.') +
@@ -367,11 +396,11 @@ async function studyList(root, type) {
     '<button class="primary">Áp dụng</button></form>' +
     (scopeOrgan ? '<p class="notice">Ưu tiên bài ôn liên quan đến ' + esc(scopeOrgan.nameVi) + '.</p>' : '') +
     (active.length ? article('Lượt đang làm', active.map((entry) => '<div class="record"><strong>' + esc(entry.title) + '</strong>' +
-      link(page, 'Tiếp tục', { [idKey]: isQuiz ? entry.quizId : entry.groupId, system: entry.systemId }, 'primary') + '</div>').join('')) : '') +
+      link(page, 'Tiếp tục', { [idKey]: isQuiz ? entry.quizId : entry.groupId, system: entry.systemId, focus: entry.focus }, 'primary') + '</div>').join('')) : '') +
     '<div class="grid three">' + sorted.map((entry) => '<article class="panel study-list-card"><span class="symbol">' + ui.icon(isQuiz ? 'quiz' : 'cards') +
       '</span><h2>' + esc(entry.title) + '</h2>' + small(systemName(data, entry.systemId) + ' · ' + entry.count + (isQuiz ? ' câu' : ' thẻ')) +
       (entry.visibility === 'class' ? badge('Theo lớp', 'info') : '') + link(page, 'Chọn ' + (isQuiz ? 'bộ câu hỏi' : 'nhóm thẻ'),
-        { [idKey]: entry.id, system: entry.systemId, organ: organId }) + '</article>').join('') + '</div>' +
+        { [idKey]: entry.id, system: entry.systemId, organ: organId, focus: !isQuiz && params.has('related') ? organId : '' }) + '</article>').join('') + '</div>' +
     (!sorted.length ? article('Bài ôn', empty('Không có bài ôn đã xuất bản trong hệ này.') + link(page, 'Xem tất cả hệ')) : '');
 }
 
@@ -383,9 +412,9 @@ async function quiz(root) {
   check(!task || task.assigned.type === 'quiz' && task.assigned.contentId === id, 404, 'Trắc nghiệm không khớp nhiệm vụ.');
   const list = task ? studentAssignmentLink(reference.assignmentId) : link(quizPage, 'Về bộ trắc nghiệm', { system: params.get('system') });
   if (task && showStudyStatus(root, task, list)) return;
+  const data = await studentCatalog();
   let attempt = await openQuiz(id, false, reference);
   if (!attempt) {
-    const data = await studentCatalog();
     const published = task?.material || data.quizzes.find((entry) => entry.id === id);
     check(published, 404, 'Bộ trắc nghiệm hiện không khả dụng.');
     root.innerHTML = '<div class="study">' + list + heading(published.title, systemName(data, published.systemId) + ' · ' + published.count + ' câu') +
@@ -405,7 +434,7 @@ async function quiz(root) {
     const answered = Object.keys(answers).length;
     root.innerHTML = '<div class="study">' + list + heading(attempt.title, 'Câu ' + (index + 1) + ' / ' + questions.length) +
       '<progress value="' + answered + '" max="' + questions.length + '" aria-label="Số câu đã trả lời"></progress>' +
-      '<section class="panel"><h2 tabindex="-1">' + esc(question.promptVi) + '</h2><fieldset class="answer-list"><legend>Chọn một đáp án</legend>' +
+      '<section class="panel"><h2 tabindex="-1">' + esc(question.promptVi) + '</h2>' + (question.kind === 'svg' ? bodyAtlasMarkup() : '') + '<fieldset class="answer-list"><legend>Chọn một đáp án</legend>' +
       question.options.map((entry) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
         (answers[question.id] === entry.id ? ' checked' : '') + '><span class="answer-letter">' + esc(entry.id) + '</span>' +
         esc(entry.label) + '</label>').join('') + '</fieldset>' +
@@ -431,11 +460,26 @@ async function quiz(root) {
         const used = root.querySelector('[data-index="' + index + '"]');
         used.className = 'selected';
         used.setAttribute('aria-label', 'Câu ' + (index + 1) + ', đã trả lời');
+        root.querySelectorAll('[data-choice]').forEach((region) => {
+          if (region.dataset.choice === input.value) region.setAttribute('aria-current', 'true');
+          else region.removeAttribute('aria-current');
+        });
         feedback('Đã lưu đáp án.');
       }).then(() => {
         root.querySelectorAll('[name=answer]').forEach((choice) => { choice.checked = attempt.answers[question.id] === choice.value; });
       });
     });
+    if (question.kind === 'svg') {
+      const choices = new Map(question.options.map((choice) => [choice.regionId, choice]));
+      const selected = question.options.find((choice) => choice.id === answers[question.id]);
+      mountBodyAtlas(root.querySelector('[data-svg-atlas]'), data, attempt.systemId, selected?.regionId, () => '#', {
+        choices,
+        onOrgan: (_system, organ) => {
+          const input = [...root.querySelectorAll('[name=answer]')].find((entry) => entry.value === choices.get(organ.id)?.id);
+          input?.click();
+        }
+      });
+    }
     root.querySelector('[data-previous]').onclick = (event) => change(event.currentTarget, index - 1);
     root.querySelector('[data-next]').onclick = (event) => change(event.currentTarget, index + 1);
     root.querySelectorAll('[data-index]').forEach((control) => {
@@ -463,7 +507,7 @@ async function quiz(root) {
 }
 
 async function result(root) {
-  const data = await quizResult(params.get('attempt'));
+  const [data, catalog] = await Promise.all([quizResult(params.get('attempt')), studentCatalog()]);
   const { correct, total } = data.result;
   const percent = Math.round(100 * correct / total);
   root.innerHTML = '<div class="study">' + (data.assignmentId ? studentAssignmentLink(data.assignmentId) : link('student-dashboard', 'Về tổng quan')) +
@@ -472,15 +516,36 @@ async function result(root) {
     ' câu đúng</strong>' + small(date(data.submittedAt)) + '<div class="actions">' + systemLink(data.systemId) +
     (data.retryAvailable ? link(quizPage, 'Làm lại', { quiz: data.quizId, system: data.systemId,
       assignment: data.assignmentId, item: data.itemId, retry: data.assignmentId ? '1' : '' }, 'primary') : '') + '</div></section>' +
-    data.questions.map((entry, index) => {
+    '<form method="get" class="filters"><input type="hidden" name="attempt" value="' + esc(data.id) + '">' +
+    select('Hiển thị', 'review', option('', 'Tất cả câu') + option('missed', 'Câu sai hoặc bỏ trống', params.get('review'))) +
+    '<button>Áp dụng</button></form>' + data.questions.map((entry, index) => {
       const answer = data.answers[entry.id];
       const chosen = entry.options.find((option) => option.id === answer);
       const expected = entry.options.find((option) => option.id === entry.correctOptionId);
-      return article('Câu ' + (index + 1), badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
+      const missed = answer !== entry.correctOptionId;
+      if (!missed && params.get('review') === 'missed') return '';
+      const lesson = catalog.lessons.find((item) => item.organId === entry.organId);
+      const cards = catalog.groups.some((item) => item.systemId === data.systemId && item.relatedOrganIds.includes(entry.organId));
+      const reviewLinks = missed ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan') : '') +
+        (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') +
+        (!lesson && !cards ? systemLink(data.systemId, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '';
+      return article('Câu ' + (index + 1), (entry.kind === 'svg' ? '<details><summary>Xem vị trí đúng trên sơ đồ</summary>' +
+        '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
         !chosen ? '' : chosen.id === expected.id ? 'good' : 'bad') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
         esc(chosen ? chosen.id + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
-        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>');
-    }).join('') + '</div>';
+        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' + reviewLinks);
+    }).join('') + (params.get('review') === 'missed' && correct === total ? empty('Bạn đã trả lời đúng tất cả câu hỏi.') : '') + '</div>';
+  root.querySelectorAll('[data-result-region]').forEach((container) => {
+    const question = data.questions[Number(container.dataset.resultRegion)];
+    container.parentElement.addEventListener('toggle', () => {
+      if (!container.parentElement.open || container.dataset.loaded) return;
+      container.dataset.loaded = 'true';
+      const expected = question.options.find((choice) => choice.id === question.correctOptionId);
+      mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, data.systemId, expected.regionId, () => '#', {
+        choices: new Map(question.options.map((choice) => [choice.regionId, choice])), readOnly: true
+      });
+    });
+  });
 }
 
 async function flash(root) {
@@ -491,7 +556,8 @@ async function flash(root) {
   check(!task || task.assigned.type === 'flash' && task.assigned.contentId === id, 404, 'Nhóm thẻ không khớp nhiệm vụ.');
   const list = task ? studentAssignmentLink(reference.assignmentId) : link(flashPage, 'Về nhóm thẻ', { system: params.get('system') });
   if (task && showStudyStatus(root, task, list)) return;
-  let review = await openReview(id, false, '', reference);
+  const focus = task ? '' : params.get('focus') || '';
+  let review = await openReview(id, false, '', reference, focus);
   let flipped = false;
   if (!review) {
     const data = await studentCatalog();
@@ -500,9 +566,9 @@ async function flash(root) {
     root.innerHTML = '<div class="study">' + list + heading(group.title, systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') +
       (task ? assignmentBanner(task) : '') +
       article('Bắt đầu lượt ôn', '<p>Nhớ câu trả lời, lật thẻ rồi tự đánh giá.</p>' +
-        button('Bắt đầu ôn', 'data-start', 'primary')) + '</div>';
+        button(focus === 'due' ? 'Ôn thẻ đến hạn' : 'Bắt đầu ôn', 'data-start', 'primary')) + '</div>';
     root.querySelector('[data-start]').onclick = (event) => run(event.currentTarget, async () => {
-      review = await openReview(id, true, '', reference);
+      review = await openReview(id, true, '', reference, focus);
       render(true);
     });
     return;
@@ -517,7 +583,7 @@ async function flash(root) {
           badge(total - known + ' cần ôn lại', 'warn') + '</div>' +
           (known < total ? button('Ôn lại thẻ cần ôn', 'data-retry', 'primary') : '')) + '</div>';
       root.querySelector('[data-retry]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
-        review = await openReview(id, true, review.id, reference);
+        review = await openReview(id, true, review.id, reference, focus);
         flipped = false;
         render(true);
       }));

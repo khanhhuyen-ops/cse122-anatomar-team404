@@ -22,7 +22,8 @@ function choices(db, teacherId, classId) {
     if (archivedAt || version?.state !== 'published' || !courseScope(version, classId) ||
       type === 'visual' && !courseScope(scopeFor(version), classId)) return [];
     const info = { type, organId: organId || version.organId, contentId: id, versionId: version.id, versionNumber: version.versionNumber,
-      systemId: version.systemId, title: version.title, kind: type === 'organ' ? 'theory' : type };
+      systemId: version.systemId, title: version.title, kind: type === 'organ' ? 'theory' : type,
+      relatedOrganIds: (version.cards || version.questions || version.annotations || []).map((entry) => entry.organId) };
     const resources = (version.resources || []).filter((entry) => courseScope(entry, classId));
     return [info, ...resources.map((entry) => ({ ...info, resourceId: entry.id,
       title: entry.title, kind: isModelResource(entry) ? 'model' : 'resource' }))];
@@ -106,7 +107,8 @@ export function saveAssignment(id, input, revision, send = false) {
       keys.add(row.key);
       const minimum = row.minimumScore === '' || candidate.type !== 'quiz' ? null : Number(row.minimumScore);
       check(minimum === null || Number.isInteger(minimum) && minimum >= 0 && minimum <= 100, 422, 'Điểm yêu cầu từ 0 đến 100.');
-      return { ...candidate, id: entry?.items.find((item) => itemKey(item) === row.key)?.id || crypto.randomUUID(),
+      const { relatedOrganIds, ...material } = candidate;
+      return { ...material, id: entry?.items.find((item) => itemKey(item) === row.key)?.id || crypto.randomUUID(),
         minimumScore: minimum };
     });
     if (!entry) {

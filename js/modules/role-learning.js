@@ -86,10 +86,11 @@ function history(db, studentId, classId) {
     return !scope || scope.visibility !== 'class' || scope.classIds.includes(classId);
   };
   const attempts = db.quizAttempts.filter((entry) => entry.studentId === studentId && entry.status === 'submitted' && inClass(entry))
-    .map(({ id, quizId, versionId, title, systemId, submittedAt, assignmentId, answers, result }) => ({
-      id, quizId, title, systemId, submittedAt, assignmentId, ...result,
+    .map(({ id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, answers, result }) => ({
+      id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, ...result,
+      versionNumber: pinned(db, versionId)?.versionNumber,
       outcomes: (pinned(db, versionId)?.questions || []).map((question) => ({
-        id: versionId + ':' + question.id, label: question.promptVi, correct: answers?.[question.id] === question.correctOptionId
+        id: versionId + ':' + question.id, label: question.promptVi, organId: question.organId, correct: answers?.[question.id] === question.correctOptionId
       }))
     }));
   const reviews = db.flashcardReviews.filter((entry) => entry.studentId === studentId && entry.status === 'completed' && inClass(entry))
@@ -155,7 +156,11 @@ export function studentDashboard() {
       .map(({ quizId, title, systemId }) => ({ quizId, title, systemId })),
     openReviews: db.flashcardReviews.filter((entry) => entry.studentId === user.id && entry.status === 'open' && !entry.assignmentId &&
       hasScope(db, user.id, pinned(db, entry.versionId)))
-      .map(({ groupId, title, systemId }) => ({ groupId, title, systemId })),
+      .map(({ groupId, title, systemId, focus }) => ({ groupId, title, systemId, focus })),
+    dueReviews: available(db, 'flash', user.id).flatMap((group) => {
+      const count = dueCards(db, user.id, pinned(db, group.versionId)).length;
+      return count ? [{ ...group, count }] : [];
+    }),
     memorized: db.memorizedMarkers.filter((entry) => entry.studentId === user.id && entry.active).map((entry) => entry.organId)
   }));
 }
@@ -185,7 +190,7 @@ function activePublication(db, type, id, studentId) {
 
 function quizView(db, attempt, reveal = false) {
   const data = pinned(db, attempt.versionId);
-  const questions = reveal ? data.questions : data.questions.map(({ id, promptVi, options }) => ({ id, promptVi, options }));
+  const questions = reveal ? data.questions : data.questions.map(({ id, kind, promptVi, options }) => ({ id, kind, promptVi, options }));
   return { ...attempt, questions };
 }
 
@@ -287,26 +292,44 @@ function reviewView(db, review) {
   return { ...review, cards: review.cardIds.map((id) => data.cards.find((card) => card.id === id)) };
 }
 
-export function openReview(groupId, start = false, retryId = '', reference = null) {
+function dueCards(db, studentId, version) {
+  const latest = new Map();
+  for (const review of db.flashcardReviews) {
+    if (review.studentId !== studentId || review.versionId !== version.id) continue;
+    for (const [id, known] of Object.entries(review.ratings)) {
+      const time = review.ratedAt?.[id] || review.updatedAt;
+      if (!latest.has(id) || latest.get(id).time <= time) latest.set(id, { known, time });
+    }
+  }
+  const today = Date.now();
+  return version.cards.filter(({ id }) => {
+    const rating = latest.get(id);
+    return rating && Date.parse(rating.time) + (rating.known ? 3 : 1) * 86_400_000 <= today;
+  });
+}
+
+export function openReview(groupId, start = false, retryId = '', reference = null, focus = '') {
   return withRole('student', (db, user) => {
     const assignedVersion = reference && assignedStudy(db, user, reference, 'flash', groupId, start);
+    focus = reference ? '' : focus;
     const existing = db.flashcardReviews.find((entry) => entry.studentId === user.id && entry.groupId === groupId &&
-      entry.status === 'open' && sameRun(entry, reference));
+      entry.status === 'open' && sameRun(entry, reference) && (entry.focus || '') === focus);
     if (existing) {
       if (!reference) checkStudyScope(db, user.id, existing.versionId);
       return reviewView(db, existing);
     }
     const previous = retryId && db.flashcardReviews.find((entry) => entry.id === retryId && entry.groupId === groupId &&
-      entry.studentId === user.id && entry.status === 'completed' && sameRun(entry, reference));
+      entry.studentId === user.id && entry.status === 'completed' && sameRun(entry, reference) && (entry.focus || '') === focus);
     check(!retryId || previous, 404, 'Không tìm thấy lượt ôn.');
     const data = assignedVersion || (previous ? pinned(db, previous.versionId) : activePublication(db, 'flash', groupId, user.id));
     checkStudyScope(db, user.id, data.id);
     if (!start) return null;
-    const cardIds = previous ? previous.cardIds.filter((id) => previous.ratings[id] === false) : data.cards.map(({ id }) => id);
+    const cards = focus === 'due' ? dueCards(db, user.id, data) : focus ? data.cards.filter((card) => card.organId === focus) : data.cards;
+    const cardIds = previous ? previous.cardIds.filter((id) => previous.ratings[id] === false) : cards.map(({ id }) => id);
     check(cardIds.length, 422, 'Không còn thẻ cần ôn lại.');
     if (reference) recordAssignmentProgress(db, user, reference);
     const review = record({ studentId: user.id, groupId, versionId: data.id, title: data.title, systemId: data.systemId,
-      status: 'open', index: 0, cardIds, ratings: {}, ...reference });
+      status: 'open', index: 0, cardIds, ratings: {}, focus, ...reference });
     db.flashcardReviews.push(review);
     return reviewView(db, review);
   }, start);
@@ -320,6 +343,7 @@ export function rateCard(id, cardId, known) {
     if (Object.hasOwn(review.ratings, cardId)) return reviewView(db, review);
     check(review.status === 'open' && review.cardIds[review.index] === cardId, 409, 'Thẻ đang ôn đã thay đổi.');
     review.ratings[cardId] = Boolean(known);
+    (review.ratedAt ??= {})[cardId] = now();
     review.index += 1;
     if (review.index === review.cardIds.length) {
       review.status = 'completed';

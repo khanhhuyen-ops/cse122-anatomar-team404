@@ -2,11 +2,12 @@ import { check } from '../api.js';
 import { contentPages, handleSuggestion, mediaTypes, proposalLabels, teacherProposals } from './role-content.js';
 import { table } from './assignment-pages.js';
 import * as ui from './role-ui.js';
+import { answerLessonQuestion, teacherLessonQuestions } from './lesson-questions.js';
 
 const { heading, esc, link, button, badge, empty, date, params, select, option, options, value, textarea, dialog } = ui;
 
 export async function proposals(root, user, paint) {
-  const data = await teacherProposals();
+  const [data, questions] = await Promise.all([teacherProposals(), teacherLessonQuestions()]);
   const selected = params.get('proposal');
   const status = params.get('status');
   const entry = data.entries.find((row) => row.id === selected);
@@ -20,7 +21,18 @@ export async function proposals(root, user, paint) {
       '<section class="panel">' + (rows.length ? table(['Cơ quan hoặc hệ', 'Người gửi', 'Lớp', 'Ngày gửi', 'Trạng thái', ''], rows.map((row) => [
         esc(row.requestedName), esc(row.sender || 'Tài khoản đã gỡ'), esc(row.classes.join(', ') || '—'), esc(date(row.createdAt)),
         badge(proposalLabels[row.stage]), link('teacher-proposals', 'Mở đề xuất', { proposal: row.id })
-      ])) : empty('Chưa có đề xuất phù hợp.')) + '</section>';
+      ])) : empty('Chưa có đề xuất phù hợp.')) + '</section>' + discussion(questions);
+    root.querySelectorAll('[data-reply-lesson]').forEach((control) => {
+      const question = questions.find((row) => row.id === control.dataset.replyLesson);
+      control.onclick = () => dialog('Trả lời sinh viên', '<p class="body-copy">' + esc(question.text) + '</p>' +
+        textarea('Phản hồi', 'response', '', 'required minlength="3" maxlength="1500" rows="4"') +
+        select('Học liệu đính kèm', 'related', option('', 'Không đính kèm') + options(question.materials, '', 'title')),
+      async (form) => {
+        await answerLessonQuestion(question.id, value(form, 'response'), value(form, 'related'));
+        return async () => { await paint(); ui.feedback('Đã gửi phản hồi.'); };
+      }, 'Gửi phản hồi');
+    });
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return;
   }
   const system = data.systems.find((system) => system.id === entry.systemId);
@@ -58,4 +70,14 @@ export async function proposals(root, user, paint) {
       return async () => { await paint(); ui.feedback('Đã cập nhật đề xuất.'); };
     }, 'Xác nhận');
   });
+}
+
+function discussion(questions) {
+  return '<section class="panel"><h2>Hỏi đáp bài cơ quan</h2>' + (questions.length ? questions.map((entry) =>
+    '<article class="preview-item" id="question-' + esc(entry.id) + '"><h3>' + esc(entry.title) + '</h3><small>' +
+    esc([entry.studentName, entry.className, 'Bản ' + (entry.versionNumber || '—'), date(entry.createdAt)].join(' · ')) +
+    '</small><p class="body-copy">' + esc(entry.text) + '</p>' +
+    (entry.answeredAt ? badge('Đã trả lời', 'good') + '<p class="body-copy">' + esc(entry.answer) + '</p>' :
+      entry.active ? button('Trả lời', 'data-reply-lesson="' + esc(entry.id) + '"') : badge('Lớp đã lưu trữ', 'muted')) +
+    '</article>').join('') : empty('Chưa có câu hỏi từ sinh viên.')) + '</section>';
 }

@@ -1,5 +1,6 @@
 
 import { check, getSession, now, record, withRole } from '../api.js';
+import { svgRegionIds } from './atlas-regions.js';
 import { getModelFile, removeModelFiles, storeModelFiles } from './model-uploads.js';
 
 const collections = { organ: 'organLessons', visual: 'visualLessons', quiz: 'quizzes', flash: 'flashcardGroups' };
@@ -277,10 +278,20 @@ function payload(db, user, type, input, sending, base, uploads) {
     check(!organId || belongs(db.organs.find((organ) => organ.id === organId), systemId), 422, 'Cơ quan phải thuộc hệ của bộ.');
     const common = { id: entry.id || crypto.randomUUID(), organId };
     if (type === 'flash') return { ...common, front: required(entry.front, 'mặt trước'), back: required(entry.back, 'mặt sau') };
-    const options = entry.options.map(({ id, label }) => ({ id, label: required(label, 'phương án ' + id) }));
-    check(options.length === 4 && new Set(options.map((option) => option.label.toLowerCase())).size === 4 &&
+    const svg = entry.kind === 'svg';
+    const options = entry.options.map(({ id, label, regionId }) => ({ id, label: required(label, 'phương án ' + id),
+      ...(svg ? { regionId } : {}) }));
+    check(options.length === 4 && new Set(options.map((option) => option.id)).size === 4 &&
+      new Set(options.map((option) => option.label.toLowerCase())).size === 4 &&
       options.some((option) => option.id === entry.correctOptionId), 422, 'Cần bốn phương án khác nhau và một đáp án đúng.');
-    return { ...common, promptVi: required(entry.promptVi, 'nội dung câu hỏi'), options,
+    if (svg) {
+      const regions = new Set(options.map((option) => option.regionId));
+      check(regions.size === options.length && [...regions].every((id) => svgRegionIds.has(id) &&
+        db.organs.some((organ) => organ.id === id && !organ.archivedAt)), 422, 'Chọn bốn vùng SVG khác nhau.');
+      common.organId = options.find((option) => option.id === entry.correctOptionId).regionId;
+      check(belongs(db.organs.find((organ) => organ.id === common.organId), systemId), 422, 'Vùng đúng phải thuộc hệ của bộ câu hỏi.');
+    }
+    return { ...common, ...(svg ? { kind: 'svg' } : {}), promptVi: required(entry.promptVi, 'nội dung câu hỏi'), options,
       correctOptionId: entry.correctOptionId, explanationVi: required(entry.explanationVi, 'giải thích') };
   });
   return { ...data, [type === 'quiz' ? 'questions' : 'cards']: rows };
@@ -555,7 +566,8 @@ export async function decideContent(requestId, approve, reason = '', confirmedOr
     const state = approve ? 'published' : 'rejected';
     const reviewReason = approve ? '' : required(reason, 'lý do từ chối');
     Object.assign(data, { state, reviewReason, updatedAt: now() });
-    Object.assign(request, { status: state, reviewedBy: user.id, decidedAt: now(), updatedAt: now(), reviewReason });
+    Object.assign(request, { status: state, comparedVersionId: entity.publishedVersionId || null,
+      reviewedBy: user.id, decidedAt: now(), updatedAt: now(), reviewReason });
     notify(db, entity.ownerId, 'moderation-' + state, request.id, { contentId: entity.id });
     if (!approve) {
       db.topicSuggestions.filter((entry) => entry.status === 'accepted' && entry.targetContentId === entity.id)

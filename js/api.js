@@ -414,6 +414,8 @@ const notificationMessages = {
   "suggestion-review": "Học liệu bạn đề xuất đang chờ duyệt.",
   "suggestion-transfer": "Đề xuất đã được chuyển đến quản trị viên.",
   "proposal-new": "Có đề xuất học liệu mới được giao cho bạn.",
+  "lesson-question": "Sinh viên có câu hỏi về bài cơ quan.",
+  "lesson-answer": "Giảng viên đã trả lời câu hỏi của bạn.",
   "assignment-assigned": "Bạn có nhiệm vụ học tập mới.",
   "assignment-reminder": "Giảng viên nhắc bạn tiếp tục nhiệm vụ học tập.",
   "moderation-published": "Học liệu của bạn đã được duyệt.",
@@ -426,6 +428,11 @@ function notificationPreview(notification) {
   if (notification.assignmentId) return {
     title: "Nhiệm vụ học tập", message: notificationMessages[notification.event],
     href: "student-dashboard.html?assignment=" + encodeURIComponent(notification.assignmentId)
+  };
+  if (['lesson-question', 'lesson-answer'].includes(notification.event)) return {
+    title: 'Hỏi đáp bài cơ quan', message: notificationMessages[notification.event],
+    href: (notification.event === 'lesson-question' ? 'teacher-proposals.html' : 'student-dashboard.html') +
+      '#question-' + encodeURIComponent(notification.entityId)
   };
   if (notification.event === "proposal-new") return {
     title: "Đề xuất học liệu", message: notificationMessages[notification.event],

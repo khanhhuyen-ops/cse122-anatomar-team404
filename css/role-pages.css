@@ -425,7 +425,8 @@ body.role-pages {
 .role-pages .body-atlas-canvas > svg { display: block; width: min(100%, 17rem); height: auto; }
 .role-pages .body-atlas-canvas > p { position: absolute; max-width: 22rem; margin: 0; padding: .75rem; }
 .role-pages .body-atlas svg a { cursor: pointer; }
-.role-pages .body-atlas svg a:is(:hover, :focus-visible, [aria-current]) > .organ {
+.role-pages .body-atlas svg a:is(:hover, :focus-visible, [aria-current]) > .organ,
+.role-pages .quiz-atlas svg g[data-choice][aria-current] > .organ {
   stroke: var(--primary);
   filter: drop-shadow(0 0 2px var(--primary));
 }
@@ -587,3 +588,6 @@ body.role-pages {
   .role-pages *, .role-pages *::before, .role-pages *::after { scroll-behavior: auto; }
 }
 .role-pages.reduce-motion * { scroll-behavior: auto; }
+
+.role-pages .quiz-atlas .body-atlas-canvas { max-width: 24rem; margin-inline: auto; }
+.role-pages .quiz-atlas .quiz-context { opacity: .18; pointer-events: none; }

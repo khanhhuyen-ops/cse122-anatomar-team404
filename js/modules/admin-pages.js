@@ -27,12 +27,14 @@ import {
   field,
   heading,
   link,
+  params,
   run,
   select,
   textarea,
 } from "./role-ui.js";
 import { modelOverview, modelViewer } from "./organ-model-media.js";
 import { teachingPreview } from "./teaching-preview.js";
+import { bindModerationComparisons, coverageTable, moderationHistory, needsRightsReview } from './admin-curriculum.js';
 
 const roleNames = { student: "Sinh viên", teacher: "Giảng viên", admin: "Quản trị viên" };
 const statusNames = { active: "Đang hoạt động", disabled: "Đã vô hiệu hóa" };
@@ -86,6 +88,8 @@ async function dashboard(root, _user, paint) {
       panel("Metadata tài nguyên", assets.length ? assets.map((asset) =>
         `<div class="record"><div><strong>${esc(asset.title || asset.id)}</strong><small>${esc(kindNames[asset.kind] || asset.kind)} · thiếu nguồn hoặc mô tả</small></div>${link("admin-model-library", "Cập nhật")}</div>`
       ).join("") : empty("Thư viện không có tài nguyên thiếu metadata.")) +
+      panel('Độ phủ học liệu theo hệ', coverageTable(data) +
+        link('admin-model-library', 'Xem tài nguyên chờ xác nhận', { rights: 'pending' })) +
       `<div class="actions">${link("admin-body-system-config", "Cấu hình hệ cơ quan", undefined, "primary")}
         ${link("admin-system-settings", "Cấu hình công khai")}</div>`;
   } catch (error) {
@@ -194,6 +198,7 @@ async function bodySystemConfig(root, _user, paint) {
     const data = await snapshot();
     root.innerHTML = heading("Cấu hình hệ cơ quan", "Quản lý danh mục, tên hiển thị, thứ tự và đề mục.",
       button("Thêm hệ", "data-add-system", "primary")) +
+      panel('Độ phủ học liệu theo hệ', coverageTable(data)) +
       `<section class="panel"><div class="section-heading"><h2>Danh mục hệ cơ quan</h2><p>${data.systems.filter((entry) => !entry.archivedAt).length} hệ đang hoạt động</p></div>
       <div data-system-list></div></section><section class="panel"><div class="section-heading"><h2>Đề mục</h2>
         <button type="button" data-add-subdivision>Thêm đề mục</button></div><div data-subdivision-list></div></section>`;
@@ -254,6 +259,8 @@ function assetDialog(asset, onSave) {
     ${field("Điều kiện giấy phép", "license", asset?.license || "", "text", "required")}
     ${field("Tên mesh (nếu là mô hình)", "meshName", asset?.meshName || "")}
     ${textarea("Mô tả thay thế", "altText", asset?.altText || "", "required rows=\"2\"")}
+    <label>Tình trạng xác nhận nguồn và giấy phép<select name="rightsStatus"><option value="pending">Chờ xác nhận</option>
+      <option value="confirmed"${asset?.rightsStatus === 'confirmed' ? ' selected' : ''}>Đã xác nhận</option></select></label>
     <label class="check"><input type="checkbox" name="publicUseAllowed"${asset?.publicUseAllowed ? " checked" : ""}> Được phép dùng công khai</label>
     ${asset ? `<label>Trạng thái<select name="status"><option value="ready"${asset.status === "ready" ? " selected" : ""}>Sẵn sàng</option><option value="archived"${asset.status === "archived" ? " selected" : ""}>Đã lưu trữ</option></select></label>` : ""}</div>`;
   dialog(asset ? "Cập nhật tài nguyên" : "Đăng ký tài nguyên", body, async (form) => {
@@ -274,13 +281,16 @@ async function modelLibrary(root, _user, paint) {
         <label>Loại<select data-asset-kind><option value="">Tất cả loại</option>${Object.entries(kindNames)
           .map(([value, label]) => `<option value="${value}">${esc(label)}</option>`).join("")}</select></label>
         <label>Trạng thái<select data-asset-status><option value="">Tất cả</option><option value="ready">Sẵn sàng</option><option value="archived">Đã lưu trữ</option></select></label>
+        <label class="check"><input type="checkbox" data-asset-rights> Chờ xác nhận nguồn hoặc giấy phép</label>
       </div><div data-asset-results></div></section>`;
+    root.querySelector('[data-asset-rights]').checked = params.get('rights') === 'pending';
     const results = root.querySelector("[data-asset-results]");
     const render = () => {
       const query = root.querySelector("[data-asset-search]").value.trim().toLocaleLowerCase("vi");
       const kind = root.querySelector("[data-asset-kind]").value;
       const status = root.querySelector("[data-asset-status]").value;
-      const assets = data.assets.filter((asset) => (!query || [asset.title, asset.path, asset.author].join(" ").toLocaleLowerCase("vi").includes(query)) &&
+      const pendingRights = root.querySelector('[data-asset-rights]').checked;
+      const assets = data.assets.filter((asset) => (!pendingRights || needsRightsReview(asset)) && (!query || [asset.title, asset.path, asset.author].join(" ").toLocaleLowerCase("vi").includes(query)) &&
         (!kind || asset.kind === kind) && (!status || asset.status === status));
       results.innerHTML = assets.length ? assets.map((asset) => {
         const missing = ["path", "sourceUrl", "author", "license", "altText"].filter((key) => !asset[key]);
@@ -288,6 +298,7 @@ async function modelLibrary(root, _user, paint) {
           <div><strong>${esc(asset.title || asset.id)}</strong><small>${esc(kindNames[asset.kind] || asset.kind)} · ${esc(asset.author || "Chưa rõ tác giả")}</small>
             <small>${esc(asset.path || "Thiếu tệp")} · ${esc(asset.license || "Thiếu giấy phép")}</small></div>
           ${badge(asset.status === "ready" ? "Sẵn sàng" : "Đã lưu trữ", asset.status === "ready" ? "good" : "muted")}
+          ${needsRightsReview(asset) ? badge('Chờ xác nhận nguồn hoặc giấy phép', 'warn') : badge('Nguồn và giấy phép đã xác nhận', 'good')}
           ${missing.length ? badge(`Thiếu: ${missing.join(", ")}`, "warn") : ""}
           <div class="actions"><button type="button" data-edit-asset="${esc(asset.id)}">Sửa metadata</button>
             ${asset.status === "ready" ? `<button type="button" class="danger-outline" data-archive-asset="${esc(asset.id)}">Lưu trữ</button>` : ""}</div>
@@ -349,7 +360,7 @@ async function reviewQueue(root, _user, paint) {
             ${version.annotations.map(({ labelVi }) => `<li>${esc(labelVi)}</li>`).join("")}</ul></details>` : ""}
           ${version?.questions ? `<p>${version.questions.length} câu hỏi</p>` : ""}
           ${version?.cards ? `<p>${version.cards.length} thẻ ghi nhớ</p>` : ""}</div>
-        <div class="actions"><button type="button" data-student-preview="${esc(request.id)}">Xem trước học liệu</button>
+        <div class="actions">${button('Đối chiếu phiên bản', `data-compare="${esc(request.id)}"`)}<button type="button" data-student-preview="${esc(request.id)}">Xem trước học liệu</button>
           <button type="button" class="primary" data-approve-content="${esc(request.id)}">Duyệt và xuất bản</button>
           <button type="button" class="danger-outline" data-reject-content="${esc(request.id)}">Từ chối</button></div>
       </article>`;
@@ -379,6 +390,8 @@ async function reviewQueue(root, _user, paint) {
       panel("Đã xử lý gần đây", data.suggestions.filter((entry) => entry.status !== "pending").slice(-5).reverse().map((entry) =>
         `<div class="record"><div><strong>${esc(entry.requestedName)}</strong><small>${esc(entry.responseVi || "Đã xử lý")}</small></div>${badge(entry.status === "accepted" ? "Đã tiếp nhận" : entry.status === "rejected" ? "Bị từ chối" : "Đã hoàn tất", entry.status === "accepted" ? "good" : entry.status === "rejected" ? "bad" : "info")}</div>`
       ).join("") || empty(waiting ? "Chưa có đề xuất đã xử lý." : "Hàng đợi hiện trống."));
+    root.insertAdjacentHTML('beforeend', moderationHistory(data));
+    bindModerationComparisons(root, data);
     root.querySelectorAll("[data-student-preview]").forEach((control) => control.onclick = () => {
       const request = queue.find((entry) => entry.id === control.dataset.studentPreview);
       const version = request.version;

@@ -96,7 +96,7 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   const id = entry?.id || crypto.randomUUID();
   const editKey = crypto.randomUUID();
   root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +
-    '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title, 'text', 'required maxlength="150"') +
+    '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title || (preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : ''), 'text', 'required maxlength="150"') +
     select('Lớp nhận nhiệm vụ', 'class', options(classes, classId, 'name'), 'required') + '</div>' +
     textarea('Mô tả và mục tiêu', 'description', entry?.description, 'rows="3"') + '<div class="grid two">' +
     field('Bắt đầu (tùy chọn)', 'startsAt', localTime(entry?.startsAt), 'datetime-local') +

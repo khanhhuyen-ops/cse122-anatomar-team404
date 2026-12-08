@@ -1,5 +1,6 @@
 
 import * as ui from './role-ui.js';
+import { svgRegionIds } from './atlas-regions.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { modelMeshNodes, modelUploadLimitMb, validateModelFile } from './model-uploads.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
@@ -226,7 +227,7 @@ async function report(root) {
     return;
   }
   const assignmentId = params.get('assignment');
-  const data = await teacherProgress(classId, studentId);
+  const [data, teaching] = await Promise.all([teacherProgress(classId, studentId), teacherAssignments()]);
   check(!systemId || data.systems.some((entry) => entry.id === systemId), 404, 'Không tìm thấy hệ cơ quan.');
   check(!assignmentId || data.assignments.some((entry) => entry.id === assignmentId), 404, 'Nhiệm vụ không thuộc lớp này.');
   const assignments = data.assignments.filter((entry) => !assignmentId || entry.id === assignmentId);
@@ -277,13 +278,34 @@ async function report(root) {
     };
   });
   const questions = new Map();
-  for (const row of rows) for (const attempt of row.attempts) for (const outcome of attempt.outcomes || []) {
-    const count = questions.get(outcome.id) || { label: outcome.label, wrong: 0, total: 0 };
-    count.total++;
-    if (!outcome.correct) count.wrong++;
-    questions.set(outcome.id, count);
+  for (const row of rows) {
+    const seen = new Set();
+    for (const attempt of row.attempts) {
+      const versionId = attempt.versionId || attempt.outcomes?.[0]?.id.split(':')[0] || attempt.quizId;
+      const run = JSON.stringify([versionId, attempt.assignmentId, attempt.itemId]);
+      if (seen.has(run)) continue;
+      seen.add(run);
+      for (const outcome of attempt.outcomes || []) {
+        const key = JSON.stringify([run, outcome.id]);
+        const count = questions.get(key) || { label: outcome.label, organId: outcome.organId, systemId: attempt.systemId,
+          title: attempt.title, versionNumber: attempt.versionNumber, assignmentId: attempt.assignmentId, wrong: 0, total: 0 };
+        count.total++;
+        if (!outcome.correct) count.wrong++;
+        questions.set(key, count);
+      }
+    }
   }
-  const missed = [...questions.values()].filter((entry) => entry.total >= 2 && entry.wrong > 0)
+  const choices = teaching.choices[classId] || [];
+  const followUp = (entry) => {
+    const scoped = choices.filter((choice) => choice.systemId === entry.systemId && !choice.resourceId);
+    const preferred = scoped.find((choice) => choice.type === 'organ' && choice.organId === entry.organId) ||
+      scoped.find((choice) => choice.type === 'flash' && choice.relatedOrganIds.includes(entry.organId)) ||
+      scoped.find((choice) => choice.type === 'flash') || scoped.find((choice) => choice.type === 'organ');
+    return preferred ? link('teacher-assignments', 'Soạn bài củng cố', {
+      new: '1', class: classId, type: preferred.type, material: preferred.contentId, followup: '1'
+    }) : '—';
+  };
+  const missed = [...questions.values()].filter((entry) => entry.wrong > 0)
     .sort((a, b) => b.wrong / b.total - a.wrong / a.total).slice(0, 5);
   root.insertAdjacentHTML('beforeend', article(data.className, '<dl class="facts">' + [
     ['Sinh viên', rows.length], ['Ghi nhớ trung bình', metrics.memorized === '—' ? 'Chưa có học liệu' : metrics.memorized],
@@ -296,8 +318,14 @@ async function report(root) {
       return [link('teacher-student-progress', row.displayName, { class: classId, student: row.studentId, system: systemId, assignment: assignmentId }),
         score.memorized, score.score, score.completion];
     }))) +
-    article('Câu hỏi thường trả lời sai', missed.length ? table(['Câu hỏi', 'Tỷ lệ sai', 'Số lượt'], missed.map((entry) =>
-      [esc(entry.label), percent(entry.wrong, entry.total), String(entry.total)])) : empty('Chưa đủ dữ liệu.')));
+    article('Câu hỏi thường trả lời sai', missed.length ?
+      '<p>Lấy lượt nộp cuối của mỗi sinh viên theo phiên bản bài và mục nhiệm vụ.</p>' +
+      table(['Câu hỏi và bài', 'Sai / đã nộp', 'Chưa nộp', 'Củng cố'], missed.map((entry) => [
+        esc(entry.label) + small([entry.title, entry.versionNumber && 'Bản ' + entry.versionNumber,
+          assignments.find((task) => task.id === entry.assignmentId)?.title || 'Tự học'].filter(Boolean).join(' · ')),
+        entry.wrong + '/' + entry.total + ' · ' + percent(entry.wrong, entry.total),
+        String(rows.length - entry.total), followUp(entry)
+      ])) : empty('Chưa có câu trả lời sai trong phạm vi đã chọn.')));
 }
 
 async function listing(root, type) {
@@ -475,8 +503,16 @@ function collectionEditor(type, row, index, data, system) {
   const organ = select('Cơ quan', 'rowOrgan', organChoices(data, system, row.organId, type === 'visual' ? 'Chọn cơ quan' : 'Không bắt buộc'));
   if (type === 'visual') return organ + field('Nhãn chú thích', 'labelVi', row.labelVi);
   if (type === 'flash') return organ + textarea('Mặt trước', 'front', row.front, 'rows="2"') + textarea('Mặt sau', 'back', row.back, 'rows="2"');
-  return organ + textarea('Câu hỏi', 'promptVi', row.promptVi, 'rows="2"') +
-    row.options.map((option) => field('Phương án ' + option.id, 'option' + option.id, option.label)).join('') +
+  const svg = row.kind === 'svg';
+  const regions = svg ? data.organs.filter((entry) => svgRegionIds.has(entry.id) && !entry.archivedAt) : [];
+  return select('Kiểu câu hỏi', 'questionKind', option('choice', 'Trắc nghiệm chữ', svg ? 'svg' : 'choice') +
+    option('svg', 'Định vị trên sơ đồ SVG', row.kind)) +
+    (svg ? '<p>Chọn bốn vùng khác nhau, nhập mô tả vị trí cho từng phương án và chọn đáp án thuộc hệ của bộ.</p>' : organ) +
+    textarea('Câu hỏi', 'promptVi', row.promptVi, 'rows="2"') +
+    row.options.map((choice) => '<div class="grid two">' +
+      (svg ? select('Vùng ' + choice.id, 'region' + choice.id, option('', 'Chọn vùng') +
+        options(regions, choice.regionId), 'required') : '') +
+      field('Phương án ' + choice.id, 'option' + choice.id, choice.label) + '</div>').join('') +
     select('Đáp án đúng', 'correct', option('', 'Chọn đáp án') + row.options.map(({ id }) => option(id, id, row.correctOptionId)).join('')) +
     textarea('Giải thích', 'explanationVi', row.explanationVi, 'rows="2"');
 }
@@ -594,8 +630,8 @@ async function editor(root, type, context = {}) {
         const organId = read('rowOrgan');
         if (type === 'visual') return { id: row.id, organId, labelVi: read('labelVi') };
         if (type === 'flash') return { id: row.id, organId, front: read('front'), back: read('back') };
-        return { id: row.id, organId, promptVi: read('promptVi'), explanationVi: read('explanationVi'), correctOptionId: read('correct'),
-          options: [...'ABCD'].map((id) => ({ id, label: read('option' + id) })) };
+        return { id: row.id, organId, kind: read('questionKind'), promptVi: read('promptVi'), explanationVi: read('explanationVi'), correctOptionId: read('correct'),
+          options: [...'ABCD'].map((id) => ({ id, label: read('option' + id), regionId: read('region' + id) })) };
       });
     };
     form.oninput = (event) => {
@@ -617,7 +653,7 @@ async function editor(root, type, context = {}) {
       if (event.target.name === 'visibility') {
         event.target.closest('[data-main-scope], [data-scope]').querySelector('[data-class-scope]').hidden = event.target.value !== 'class';
       }
-      if (['system', 'organ', 'kind'].includes(event.target.name)) {
+      if (['system', 'organ', 'kind', 'questionKind'].includes(event.target.name)) {
         saveInput();
         if (event.target.name === 'kind') draft.resources[Number(event.target.closest('[data-row]').dataset.row)].assetId = '';
         const changed = event.target.name;
