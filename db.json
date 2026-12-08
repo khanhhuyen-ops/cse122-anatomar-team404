@@ -6665,7 +6665,7 @@
       "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
       "publicUseAllowed": true,
       "meshName": "",
-      "status": "ready"
+      "status": "archived"
     },
     {
       "id": "asset.heart-model",
@@ -6826,6 +6826,9 @@
       "organId": "organ.stomach"
     }
   ],
+  "lessonQuestions": [],
+  "assignments": [],
+  "assignmentProgress": [],
   "visualLessons": [
     {
       "id": "visual.thorax",
@@ -7098,27 +7101,12 @@
       "classIds": [],
       "title": "Tim trong lồng ngực",
       "systemId": "circulatory",
-      "svg": {
-        "id": "asset.thorax.link",
-        "assetId": "asset.thorax",
-        "kind": "svg",
-        "title": "Sơ đồ lồng ngực",
-        "url": "../assets/organ-svg/thorax.svg",
-        "sourceUrl": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
-        "author": "AnatomAR, sơ đồ giản lược tham khảo OpenStax §19.1",
-        "license": "CC BY 4.0",
-        "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
-        "meshName": "",
-        "visibility": "public",
-        "classIds": []
-      },
+      "svg": null,
       "annotations": [
         {
           "id": "pin.heart",
           "organId": "organ.heart",
-          "labelVi": "Tim",
-          "x": 0.55,
-          "y": 0.55
+          "labelVi": "Tim"
         }
       ]
     },
@@ -7134,34 +7122,17 @@
       "classIds": [],
       "title": "Hai phổi",
       "systemId": "respiratory",
-      "svg": {
-        "id": "asset.thorax.link",
-        "assetId": "asset.thorax",
-        "kind": "svg",
-        "title": "Sơ đồ lồng ngực",
-        "url": "../assets/organ-svg/thorax.svg",
-        "sourceUrl": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
-        "author": "AnatomAR, sơ đồ giản lược tham khảo OpenStax §19.1",
-        "license": "CC BY 4.0",
-        "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
-        "meshName": "",
-        "visibility": "public",
-        "classIds": []
-      },
+      "svg": null,
       "annotations": [
         {
           "id": "pin.left",
           "organId": "organ.lung-left",
-          "labelVi": "Phổi trái",
-          "x": 0.68,
-          "y": 0.49
+          "labelVi": "Phổi trái"
         },
         {
           "id": "pin.right",
           "organId": "organ.lung-right",
-          "labelVi": "Phổi phải",
-          "x": 0.32,
-          "y": 0.49
+          "labelVi": "Phổi phải"
         }
       ]
     },

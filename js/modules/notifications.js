@@ -54,7 +54,7 @@ function renderNotifications() {
 
     const actions = document.createElement("div");
     actions.className = "notification-actions";
-    const targetPage = /^[a-z0-9-]+\.html$/i.test(notification.href || "")
+    const targetPage = /^[a-z0-9-]+\.html(?:\?[^#\s]*)?(?:#[\w%-]+)?$/i.test(notification.href || "")
       ? notification.href
       : "profile.html";
     const link = document.createElement("a");

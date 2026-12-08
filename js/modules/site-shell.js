@@ -60,7 +60,7 @@ function renderHeader(user) {
       </a>
       ${nav}
       ${isAuthPage ? authAction : user
-        ? `<div class="account-chip"><span data-account-name></span><span class="account-role">${roleLabels[user.role] || "Người dùng"}</span>${dashboard ? `<a class="text-link" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div>`
+        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
         : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
     </div>`;
 

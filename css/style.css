@@ -501,7 +501,7 @@ p {
 
 .site-header__inner {
   display: flex;
-  width: min(100% - 3rem, 1280px);
+  width: min(100% - 3rem, 1440px);
   min-height: 76px;
   align-items: center;
   gap: 1.25rem;
@@ -511,8 +511,10 @@ p {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 1.5vw, 1.35rem);
+  gap: 0.85rem;
   margin-left: auto;
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .site-nav a,
@@ -563,12 +565,48 @@ p {
   font-size: 0.875rem;
 }
 
-.account-role {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: var(--selected);
-  color: var(--primary);
+.account-identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.45;
+}
+
+.account-identity [data-account-name] {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account-role {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.account-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.account-actions .button,
+.account-actions .text-button {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.account-actions .text-button {
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.account-actions .text-button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
 }
 
 .notification-count {

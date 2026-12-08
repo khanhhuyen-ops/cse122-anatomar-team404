@@ -91,6 +91,13 @@ function mergeRecords(base, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
+  const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
+  if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
+      cachedDiagram.updatedAt === oldDiagram.updatedAt && !saved.contentVersions?.some((entry) =>
+        entry.resources?.some((resource) => resource.assetId === oldDiagram.id))) {
+    cachedDiagram.status = "archived";
+  }
   // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
   const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
@@ -237,7 +244,9 @@ export async function getPublicCatalog() {
       ...entry,
       version: db.contentVersions.find((version) => version.id === entry.publishedVersionId),
     }))
-    .filter((entry) => entry.version?.visibility === "public");
+    .filter((entry) => entry.version?.visibility === "public")
+    .map((entry) => ({ ...entry, version: { ...entry.version,
+      resources: (entry.version.resources || []).filter((resource) => resource.visibility === "public") } }));
   return {
     systems,
     organs,
@@ -401,17 +410,52 @@ const notificationMessages = {
   "suggestion-accept": "Đề xuất học liệu đã được tiếp nhận.",
   "suggestion-reject": "Đề xuất học liệu đã bị từ chối.",
   "suggestion-fulfilled": "Học liệu bạn đề xuất đã được xuất bản.",
+  "suggestion-drafting": "Giảng viên đang biên soạn học liệu bạn đề xuất.",
+  "suggestion-review": "Học liệu bạn đề xuất đang chờ duyệt.",
+  "suggestion-transfer": "Đề xuất đã được chuyển đến quản trị viên.",
+  "proposal-new": "Có đề xuất học liệu mới được giao cho bạn.",
+  "lesson-question": "Sinh viên có câu hỏi về bài cơ quan.",
+  "lesson-answer": "Giảng viên đã trả lời câu hỏi của bạn.",
+  "assignment-assigned": "Bạn có nhiệm vụ học tập mới.",
+  "assignment-reminder": "Giảng viên nhắc bạn tiếp tục nhiệm vụ học tập.",
   "moderation-published": "Học liệu của bạn đã được duyệt.",
   "moderation-rejected": "Học liệu của bạn cần chỉnh sửa trước khi xuất bản.",
+  "material-published": "Lớp của bạn có học liệu mới đã được duyệt.",
 };
 
 function notificationPreview(notification) {
   if (!notification.event) return {};
+  if (notification.assignmentId) return {
+    title: "Nhiệm vụ học tập", message: notificationMessages[notification.event],
+    href: "student-dashboard.html?assignment=" + encodeURIComponent(notification.assignmentId)
+  };
+  if (['lesson-question', 'lesson-answer'].includes(notification.event)) return {
+    title: 'Hỏi đáp bài cơ quan', message: notificationMessages[notification.event],
+    href: (notification.event === 'lesson-question' ? 'teacher-proposals.html' : 'student-dashboard.html') +
+      '#question-' + encodeURIComponent(notification.entityId)
+  };
+  if (notification.event === "proposal-new") return {
+    title: "Đề xuất học liệu", message: notificationMessages[notification.event],
+    href: "teacher-proposals.html?proposal=" + encodeURIComponent(notification.entityId)
+  };
+  if (notification.event === "material-published") {
+    const query = new URLSearchParams({ system: notification.systemId });
+    const where = { organ: "student-organ-model", visual: "student-system-view", quiz: "student-memory-quiz", flash: "student-flashcards" };
+    if (notification.contentType === "organ") query.set("organ", notification.organId);
+    if (notification.contentType === "quiz") query.set("quiz", notification.contentId);
+    if (notification.contentType === "flash") query.set("group", notification.contentId);
+    return { title: "Học liệu của lớp", message: notificationMessages[notification.event],
+      href: where[notification.contentType] + ".html?" + query };
+  }
   const suggestion = notification.event.startsWith("suggestion-");
+  const query = new URLSearchParams({ view: 'svg', ...(notification.systemId ? { system: notification.systemId } : {}),
+    ...(notification.organId ? { organ: notification.organId } : {}) });
   return {
     title: suggestion ? "Đề xuất học liệu" : "Duyệt học liệu",
     message: notificationMessages[notification.event] ?? "Có cập nhật mới về học liệu.",
-    href: suggestion ? "student-dashboard.html" : "teacher-dashboard.html",
+    href: notification.event === "suggestion-fulfilled" && notification.systemId ? "student-system-view.html?" + query :
+      suggestion ? "student-dashboard.html#requests" : notification.contentId ?
+        "teacher-library.html?q=" + encodeURIComponent(notification.contentId) : "teacher-dashboard.html",
   };
 }
 

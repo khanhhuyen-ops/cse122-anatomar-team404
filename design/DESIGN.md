@@ -27,20 +27,26 @@ UI/UX Pro Max gợi ý tương phản cao, sắc xanh y khoa, vùng chạm rộn
 | --- | --- | --- | --- |
 | Khách (Visitor) | X01 · Trang chủ công khai | Xem tổng quan các hệ, khám phá mô hình mẫu, gửi đề xuất chủ đề và xem trạng thái. | Hệ công khai, mô hình mẫu đã xuất bản, đề xuất của mình qua mã tra cứu. |
 | Sinh viên (Student) | S01 · Bảng điều khiển | Học theo hệ, khám phá mô hình, đánh dấu cơ quan đã thuộc, ôn thẻ, tự làm trắc nghiệm và xem tiến độ. | Học liệu đã xuất bản, dữ liệu học của mình. |
-| Giảng viên (Teacher) | T01 · Bảng điều khiển | Tạo và quản lý cơ quan/mô hình, dựng học liệu SVG, soạn trắc nghiệm và thẻ, quản lý lớp, xem tiến độ. | Học liệu mình phụ trách, danh sách lớp mình quản lý và tiến độ của sinh viên trong lớp. |
+| Giảng viên (Teacher) | T01 · Bảng điều khiển | Chọn cơ quan trên SVG toàn thân để biên tập lý thuyết, tài liệu đính kèm và bộ GLB có vị trí, chức năng riêng theo mesh. Soạn trắc nghiệm và thẻ, quản lý lớp, xem tiến độ. | Học liệu mình phụ trách, danh sách lớp mình quản lý và tiến độ của sinh viên trong lớp. |
 | Quản trị viên (Admin) | A01 · Bảng điều khiển | Thêm và phân quyền tài khoản, vô hiệu hóa, cấu hình hệ và đề mục, quản lý thư viện mô hình, xử lý học liệu và đề xuất. | Tài khoản, danh mục, nội dung chờ xử lý và cấu hình. |
 
 Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấp vai trò và trạng thái tài khoản theo phạm vi đề xuất trong luồng F11. Các tài khoản Quản trị viên dùng để trình diễn có sẵn trong dữ liệu mẫu. Sau khi đăng nhập, «Khu vực của tôi» luôn về dashboard của phiên hiện tại. Những tài liệu riêng của lớp và tài khoản được lọc theo quyền của bản ghi. [Hợp đồng dữ liệu mô phỏng](../.agents/skills/anatomar-design/references/mock-data.md).
+
+Sidebar giảng viên có nhóm «Giảng dạy» gồm Tổng quan, Lớp học, Nhiệm vụ và Tiến độ. Nhóm «Học liệu» gồm Kho học liệu, Biên soạn Atlas và Đề xuất. Trình soạn quiz và nhóm thẻ mở từ kho. Mock API kiểm tra chủ sở hữu và quyền lớp. Phiên bản nhiệm vụ giữ độc lập với phiên bản xuất bản mới.
 
 ## Bốn cách truyền đạt kiến thức (§11)
 
 | Cách | Màn hình | Cách thể hiện |
 | --- | --- | --- |
-| Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
+| Học liệu SVG | T05 · Học liệu SVG | Dùng chung SVG toàn thân. Chọn cơ quan trên hình hoặc trong danh mục để mở bài tương ứng, biên tập chức năng, cấu tạo và đính kèm tài liệu. Sơ đồ chú thích dùng cùng SVG và liên kết từng nhãn bằng ID cơ quan. |
 | Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Dùng chung trình xem Open Anatomy 3D. Đổi mẫu Nam/Nữ, bật/tắt từng lớp, xoay, dịch, thu phóng và chọn bộ phận đang hiện để xem vị trí và vai trò chính. |
-| Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Xoay, phóng to và đặt lại góc nhìn. Các mô hình có hoạt ảnh và bộ phận rời tự phát ở mức phân tách 0% nếu cài đặt cho phép chuyển động. Khi phân tách, rê hoặc chọn để hiện viền xanh nhạt, chọn để đọc vị trí và vai trò chính của bộ phận. |
+| Mô hình cơ quan và hoạt ảnh | T05 · Soạn học liệu, P02 · Mô hình mẫu, S03 · Mô hình cơ quan | T05 gom mô hình thư viện và tệp tải lên trong mục «Mô hình cơ quan 3D». Giảng viên tải nhiều GLB bộ phận và mô tả vị trí, chức năng theo từng mesh. Có thể kèm GLB nguyên vẹn cho mức 0% và hoạt ảnh. Trình xem dùng chung cho phép xoay, phóng to, tăng mức phân tách và chọn bộ phận để đọc mô tả. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
+
+Trắc nghiệm có thêm kiểu định vị trên SVG. Mỗi phương án ghép mô tả vị trí với một vùng có ID trong Atlas. Người học có thể chọn bằng hình hoặc bằng nhóm radio. Kết quả hiện vùng đúng và liên kết sang học liệu được phép xem. Thẻ đến hạn dùng đánh giá gần nhất trên phiên bản hiện hành. Lượt ôn theo lịch có dữ liệu riêng cho phần tiến độ của lượt.
+
+Giảng viên mở bản nháp củng cố từ báo cáo câu sai. Sinh viên hỏi theo bài cơ quan và lớp đang học. Quản trị viên xem trước và sau của phiên bản gửi duyệt, lịch sử quyết định, nhiệm vụ còn tham chiếu và độ phủ học liệu của từng hệ. Các luồng mở rộng dùng những màn hình hiện có trong bảng kiểm kê.
 
 ## Bố cục và hành vi chung
 
@@ -48,7 +54,7 @@ Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấ
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
 | Atlas X01 / S02 | Quan sát vị trí các bộ phận trên toàn thân | Vùng xem tối với điều khiển camera phía dưới. Thẻ sáng «Thông tin cấu trúc» nằm bên dưới, hiện tên, nhóm, vị trí và vai trò chính của bộ phận đã chọn. Khi vùng xem đủ rộng, bảng «Lớp hiển thị» nằm cạnh mô hình. Vùng hẹp có nút mở hộp thoại. |
-| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Sơ đồ toàn thân có ô bật/tắt từng hệ. Chọn hình đã gắn với cơ quan hoặc chọn trong danh mục. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. Sơ đồ học liệu của hệ mở trong mục riêng nếu có. |
+| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Sơ đồ toàn thân có ô bật/tắt từng hệ. Chọn hình đã gắn với cơ quan, chọn trong danh mục hoặc mở danh sách chú thích đã duyệt của hệ. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |
 | Dashboard | Xem tiến độ và việc cần xử lý | Số liệu có mẫu số hoặc kỳ thống kê, liên kết đến danh sách liên quan. |

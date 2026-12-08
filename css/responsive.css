@@ -33,7 +33,7 @@
   }
 }
 
-@media (max-width: 859px) {
+@media (max-width: 1279px) {
   .site-header__inner {
     width: calc(100% - 2rem);
     min-height: 68px;
@@ -89,7 +89,9 @@
     padding: 0.4rem 0 0.15rem;
     border-top: 1px solid var(--divider);
   }
+}
 
+@media (max-width: 859px) {
   .home-hero {
     width: calc(100% - 2rem);
     grid-template-columns: 1fr;
