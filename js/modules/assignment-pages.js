@@ -1,10 +1,11 @@
 import { check, newId } from '../api.js';
 import { assignmentAction, assignmentKinds, assignmentLabels, confirmAssignmentItem, itemKey, saveAssignment,
   teacherAssignments } from './role-assignments.js';
+import { textbookPracticeQuiz } from './textbook.js';
 import * as ui from './role-ui.js';
 
 const { esc, heading, link, href, field, textarea, select, option, options, params, button, badge, empty, date, value,
-  run, formError, dialog } = ui;
+  run, formError, dialog, filterText } = ui;
 const page = 'teacher-assignments';
 const studentPage = 'student-dashboard';
 
@@ -23,11 +24,20 @@ export function table(headers, rows) {
       cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 }
 
+function readingProgress(entry, student) {
+  const reading = entry.items.filter((item) => item.kind === 'reading');
+  if (!reading.length) return '—';
+  const rows = reading.flatMap((item) => student.rows.find((row) => row.itemId === item.id) || []);
+  const confirmed = rows.filter((row) => row.completedAt).length;
+  return confirmed + '/' + reading.length + ' xác nhận đọc' + (rows.length > confirmed ? ' · Đã mở bài đọc' : '');
+}
+
 export function teacherAssignmentRows(entries, groups = []) {
   return entries.length ? table(['Nhiệm vụ', 'Lớp', 'Hạn', 'Trạng thái', 'Hoàn thành', ''], entries.map((entry) => [
     esc(entry.title), esc(groups.find((group) => group.id === entry.classId)?.name || ''), esc(dateTime(entry.dueAt)),
     badge(assignmentLabels[entry.state], entry.state === 'active' ? 'good' : ''), entry.result ?
-      entry.result.completed + '/' + entry.result.total : entry.students.length ?
+      entry.result.completed + '/' + entry.result.total + (entry.items.some((item) => item.kind === 'reading') ?
+        '<br><small>' + esc(readingProgress(entry, entry.result)) + '</small>' : '') : entry.students.length ?
       entry.students.filter((student) => student.status === 'complete').length + '/' + entry.students.length : '—',
     link(page, 'Mở nhiệm vụ', { assignment: entry.id })
   ])) : empty('Chưa có nhiệm vụ.');
@@ -48,10 +58,12 @@ export async function assignments(root, _user, paint) {
   }
   if (entry) {
     const editable = group.status === 'open' && entry.status === 'assigned';
+    const hasReading = entry.items.some((item) => item.kind === 'reading');
     root.innerHTML = link(page, 'Tất cả nhiệm vụ', { class: entry.classId }) +
       heading(entry.title, group.name + ' · Hạn ' + dateTime(entry.dueAt), badge(assignmentLabels[entry.state])) +
       '<section class="panel"><h2>Mục tiêu và học liệu</h2><p class="body-copy">' + esc(entry.description) + '</p><ul>' +
       entry.items.map((item) => '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
+        (item.pages ? ' · ' + esc(item.pages) : '') +
         (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
         (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') + '</li>').join('') + '</ul>' +
       '<div class="actions">' +
@@ -59,8 +71,9 @@ export async function assignments(root, _user, paint) {
       (editable ? button('Điều chỉnh hạn', 'data-action="deadline"') + button('Nhắc sinh viên', 'data-action="remind"') +
         button('Đóng nhiệm vụ', 'data-action="close"') + button('Hủy nhiệm vụ', 'data-action="cancel"', 'danger-outline') : '') +
       '</div></section><section class="panel"><h2>Tiến độ từng sinh viên</h2>' +
-      (entry.students.length ? table(['Sinh viên', 'Tiến độ', 'Trạng thái', ''], entry.students.map((student) => [
+      (entry.students.length ? table(['Sinh viên', 'Tiến độ', ...(hasReading ? ['Bài đọc giáo trình'] : []), 'Trạng thái', ''], entry.students.map((student) => [
         esc(student.displayName), student.completed + '/' + student.total,
+        ...(hasReading ? [esc(readingProgress(entry, student))] : []),
         badge(progressLabels[student.status]) + (student.late ? badge('Quá hạn', 'warn') : ''),
         link('teacher-student-progress', 'Xem tiến độ', { class: entry.classId, student: student.id, assignment: entry.id })
       ])) : empty('Lớp chưa có thành viên.')) + '</section>';
@@ -74,8 +87,10 @@ export async function assignments(root, _user, paint) {
     });
     return;
   }
-  root.innerHTML = heading('Nhiệm vụ học tập', '', classes.length ?
-    link(page, 'Giao nhiệm vụ', { new: '1', class: selectedClass && classes.some((group) => group.id === selectedClass) ? selectedClass : '' }, 'primary') : '') +
+  const openClass = classes.some((group) => group.id === selectedClass) ? selectedClass : '';
+  root.innerHTML = heading('Nhiệm vụ học tập', '', classes.length ? '<div class="actions">' +
+    link(page, 'Giao nhiệm vụ', { new: '1', class: openClass }, 'primary') +
+    link(page, 'Giao bài đọc Tim', { new: '1', class: openClass, reading: '20' }) + '</div>' : '') +
     '<form class="filters"><label>Lớp<select name="class">' + option('', 'Tất cả lớp') + options(data.groups, selectedClass, 'name') +
     '</select></label><label>Trạng thái<select name="status">' + option('', 'Tất cả trạng thái') + Object.entries(assignmentLabels)
       .map(([key, label]) => option(key, label, params.get('status'))).join('') + '</select></label><button>Áp dụng</button></form>' +
@@ -92,16 +107,23 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   const classId = entry?.classId || classes.find((group) => group.id === selectedClass)?.id || classes[0].id;
   const preferred = data.choices[classId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
     (row.resourceId || '') === (params.get('resource') || ''));
-  const selected = new Map((entry?.items || (preferred ? [preferred] : [])).map((row) => [itemKey(row), row]));
+  const initialChoices = (groupId) => {
+    if (params.get('reading') !== '20') return preferred && groupId === classId ? [preferred] : [];
+    return (data.choices[groupId] || []).filter((row) => row.kind === 'reading' && row.resourceId === '20' ||
+      row.kind === 'quiz' && row.contentId === textbookPracticeQuiz);
+  };
+  const selected = new Map((entry?.items || initialChoices(classId)).map((row) => [itemKey(row), row]));
   const id = entry?.id || newId();
   const editKey = newId();
+  const defaultTitle = params.get('reading') === '20' ? 'Đọc giáo trình · Tim và hệ bạch huyết' :
+    preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '';
   root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +
-    '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title || (preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : ''), 'text', 'required maxlength="150"') +
+    '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title || defaultTitle, 'text', 'required maxlength="150"') +
     select('Lớp nhận nhiệm vụ', 'class', options(classes, classId, 'name'), 'required') + '</div>' +
     textarea('Mô tả và mục tiêu', 'description', entry?.description, 'rows="3"') + '<div class="grid two">' +
     field('Bắt đầu (tùy chọn)', 'startsAt', localTime(entry?.startsAt), 'datetime-local') +
     field('Hạn hoàn thành', 'dueAt', localTime(entry?.dueAt), 'datetime-local', 'required') + '</div>' +
-    '<fieldset><legend>Học liệu đã xuất bản</legend><div data-assignment-choices></div></fieldset>' + formError +
+    '<fieldset><legend>Học liệu và bài đọc</legend><div data-assignment-choices></div></fieldset>' + formError +
     '<div class="actions"><button type="submit" value="draft">Lưu bản nháp</button><button class="primary" type="submit" value="send">Giao nhiệm vụ</button>' +
     (entry ? button('Hủy bản nháp', 'data-cancel-draft', 'danger-outline') : '') + '</div></form>';
   const form = root.querySelector('form');
@@ -111,15 +133,36 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   window.addEventListener('beforeunload', leave);
   function render() {
     const available = data.choices[value(form, 'class')] || [];
-    list.innerHTML = available.length ? '<div class="assignment-choices">' + available.map((row, index) => {
+    const reading = available.filter((row) => row.kind === 'reading');
+    const materials = available.filter((row) => row.kind !== 'reading');
+    const choice = (row, index) => {
       const key = itemKey(row);
       const chosen = selected.get(key);
       return '<div><label class="check"><input type="checkbox" data-item-key="' + esc(key) + '"' + (chosen ? ' checked' : '') +
         '> <span>' + esc(assignmentKinds[row.kind] + ' · ' + row.title) + '</span></label>' +
+        (row.pages ? '<small>' + esc(row.pages) + '</small>' : '') +
         (chosen && chosen.versionId !== row.versionId ? '<small>Bỏ chọn rồi chọn lại để dùng phiên bản mới.</small>' : '') +
         (row.kind === 'quiz' ? '<div data-score="' + esc(key) + '"' + (chosen ? '' : ' hidden') + '>' +
           field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') + '</div>' : '') + '</div>';
-    }).join('') + '</div>' : empty('Lớp này chưa có học liệu phù hợp để giao.');
+    };
+    list.innerHTML = (reading.length ? '<details class="panel"' + (reading.some((row) => selected.has(itemKey(row))) ? ' open' : '') +
+      '><summary>Bài đọc từ giáo trình Giải phẫu người</summary>' +
+      field('Tìm bài đọc', 'readingQuery', '', 'search', 'data-reading-query placeholder="Ví dụ: Bài 20"') +
+      '<p data-no-reading hidden>Không có bài đọc phù hợp.</p><div class="assignment-choices" data-reading-list>' +
+      reading.map(choice).join('') + '</div></details>' : '') +
+      (materials.length ? '<div class="assignment-choices">' + materials.map(choice).join('') + '</div>' :
+        empty('Lớp này chưa có học liệu do bạn xuất bản.'));
+    const query = list.querySelector('[data-reading-query]');
+    if (query) {
+      query.oninput = () => {
+        const needle = filterText(query.value.trim());
+        const entries = [...list.querySelector('[data-reading-list]').children];
+        entries.forEach((entry) => {
+          entry.hidden = !filterText(entry.textContent).includes(needle) && !entry.querySelector('input').checked;
+        });
+        list.querySelector('[data-no-reading]').hidden = entries.some((entry) => !entry.hidden);
+      };
+    }
     list.onchange = (event) => {
       if (event.target.hasAttribute('data-item-key')) {
         const key = event.target.dataset.itemKey;
@@ -136,8 +179,12 @@ function editAssignment(root, data, classes, entry, selectedClass) {
       .querySelector('input[type=number]')?.value ?? '' };
   });
   render();
-  form.oninput = () => { dirty = true; };
-  form.querySelector('[name=class]').onchange = () => { selected.clear(); render(); };
+  form.oninput = (event) => { if (!event.target.hasAttribute('data-reading-query')) dirty = true; };
+  form.querySelector('[name=class]').onchange = () => {
+    selected.clear();
+    if (!entry) initialChoices(value(form, 'class')).forEach((row) => selected.set(itemKey(row), row));
+    render();
+  };
   form.onsubmit = (event) => {
     event.preventDefault();
     const control = event.submitter;
@@ -174,6 +221,7 @@ export function assignedHref(entry, assignment) {
   if (entry.type === 'quiz') return href('student-memory-quiz', { ...common, quiz: entry.contentId });
   if (entry.type === 'flash') return href('student-flashcards', { ...common, group: entry.contentId });
   if (entry.type === 'visual') return href('student-system-view', { ...common, view: 'svg' });
+  if (entry.type === 'reading') return href('student-system-view', { ...common, view: 'textbook', section: entry.resourceId });
   return href('student-organ-model', { ...common, organ: entry.organId, resource: entry.resourceId });
 }
 
@@ -197,8 +245,13 @@ export function studentAssignmentDetail(root, entry) {
     table(['Học liệu', 'Yêu cầu', 'Trạng thái', 'Thao tác'], entry.items.map((item) => {
       const row = entry.rows.find((row) => row.itemId === item.id);
       const outcome = row?.attemptId ? link('student-quiz-result', 'Kết quả ' + row.score + '/' + row.total, { attempt: row.attemptId }) : '';
-      return [esc(item.title), esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : ''),
-        badge(progressLabels[row?.completedAt ? 'complete' : row ? 'started' : 'new']),
+      const state = row?.completedAt ? 'complete' : row ? 'started' : 'new';
+      const status = item.kind === 'reading' ? {
+        complete: 'Đã xác nhận đọc', started: 'Đã mở bài đọc', new: 'Chưa mở bài đọc'
+      }[state] : progressLabels[state];
+      return [esc(item.title) + (item.pages ? '<br><small>' + esc(item.pages) + '</small>' : ''),
+        esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : ''),
+        badge(status),
         '<div class="actions">' + (readable ? '<a class="button secondary" href="' + esc(assignedHref(item, entry.id)) + '">' +
           (row && !row.completedAt ? 'Tiếp tục' : 'Mở học liệu') + '</a>' : '') + outcome + '</div>'];
     })) + '</section>';
@@ -210,7 +263,8 @@ export function assignmentBanner(data) {
   const manual = !['quiz', 'flash'].includes(assigned.kind);
   const active = assignment.status === 'assigned' && (!assignment.startsAt || Date.parse(assignment.startsAt) <= Date.now());
   return '<section class="panel assignment-banner"><h2>Nhiệm vụ · ' + esc(assignment.title) + '</h2>' +
-    '<p>Hạn ' + esc(dateTime(assignment.dueAt)) + (completed ? ' · Đã hoàn thành' : '') + '</p>' +
+    '<p>Hạn ' + esc(dateTime(assignment.dueAt)) + (completed ?
+      (assigned.kind === 'reading' ? ' · Đã xác nhận đọc' : ' · Đã hoàn thành') : '') + '</p>' +
     '<div class="actions">' + studentAssignmentLink(assignment.id) + (manual && active && !completed ?
       button(assigned.kind === 'model' ? 'Xác nhận đã khám phá' : 'Xác nhận đã đọc', 'data-confirm-assignment', 'primary') : '') +
     '</div></section>';

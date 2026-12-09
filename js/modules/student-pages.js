@@ -2,10 +2,11 @@
 import * as ui from './role-ui.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
-import { belongs, mediaTypes, proposalLabels, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
+import { belongs, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
+import { renderTextbook, textbookLink } from './textbook-pages.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
@@ -125,8 +126,9 @@ async function dashboard(root, user, paint) {
     link(resultPage, 'Xem kết quả', { attempt: acted.id }) : empty('Chưa có lượt làm.');
   const shown = [...personal.systems].sort((left, right) => right.total - left.total).slice(0, 4);
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
+    '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }) +
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +
-    button('Tham gia lớp', 'data-join', 'primary') + '</div>') +
+    button('Tham gia lớp', 'data-join', 'primary') + '</div></div>') +
     article('Nhiệm vụ được giao', studentAssignmentRows(assigned)) +
     article('Thẻ đến hạn ôn', personal.dueReviews.length ? personal.dueReviews.map((group) =>
       '<div class="record"><div><strong>' + esc(group.title) + '</strong>' + small(systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') + '</div>' +
@@ -180,7 +182,7 @@ function detailCard(data, system, organ) {
       esc(lesson.function) + '</dd></div></dl>' : '<p class="muted">Chưa có bài cơ quan bạn có thể mở.</p>') +
     '<div class="actions">' + (lesson ? organLink(lesson, system) +
       (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
-      button('Gửi đề xuất học liệu', 'data-request', 'primary')) + '</div></section>';
+      button('Gửi đề xuất học liệu', 'data-request', 'primary')) + textbookLink(system, organ, data.organs) + '</div></section>';
 }
 
 function svgAnnotations(visual, system, selected) {
@@ -191,9 +193,10 @@ function svgAnnotations(visual, system, selected) {
 
 function systemTabs(mode, system, organ) {
   return '<nav class="segmented" aria-label="Chế độ xem">' +
-    [['atlas', 'Atlas 3D'], ['svg', 'Sơ đồ SVG']].map(([view, label]) =>
+    [['atlas', 'Atlas 3D'], ['svg', 'Sơ đồ SVG'], ['textbook', 'Giáo trình']].map(([view, label]) =>
       '<a class="button ' + (view === mode ? 'selected' : 'secondary') + '"' +
-      (view === mode ? ' aria-current="page"' : '') + ' href="' + esc(href(viewPage, { view, system, organ })) + '">' +
+      (view === mode ? ' aria-current="page"' : '') + ' href="' + esc(href(viewPage,
+        view === 'textbook' ? { view } : { view, system, organ })) + '">' +
       label + '</a>').join('') + '</nav>';
 }
 
@@ -216,6 +219,10 @@ async function systems(root, user, paint) {
   const task = reference && await assignmentMaterial(reference);
   const system = params.get('system') || 'circulatory';
   const selectedId = params.get('organ');
+  if (task?.assigned.type === 'reading' || !task && params.get('view') === 'textbook') {
+    const data = await studentCatalog();
+    return renderTextbook(root, data, task, reference, paint);
+  }
   const mode = task ? 'svg' : params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   if (mode === 'atlas') {
     await atlas(root, system, selectedId);
@@ -267,6 +274,12 @@ async function systems(root, user, paint) {
 function resourceCredit(entry) {
   return '<p class="media-credit">' + esc(entry.author) + ' · ' + esc(entry.license) +
     (entry.sourceUrl ? ' · <a href="' + esc(entry.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Nguồn</a>' : '') + '</p>';
+}
+
+function studyReference(reference) {
+  const url = safeUrl(reference?.url);
+  return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(reference.label) + ' ↗</a></p>' : '';
 }
 
 function mediaCard(entry) {
@@ -336,6 +349,7 @@ async function organ(root, user, paint) {
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
+    (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
     content + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
@@ -533,7 +547,8 @@ async function result(root) {
         '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
         !chosen ? '' : chosen.id === expected.id ? 'good' : 'bad') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
         esc(chosen ? chosen.id + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
-        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' + reviewLinks);
+        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' +
+        studyReference(entry.reference) + reviewLinks);
     }).join('') + (params.get('review') === 'missed' && correct === total ? empty('Bạn đã trả lời đúng tất cả câu hỏi.') : '') + '</div>';
   root.querySelectorAll('[data-result-region]').forEach((container) => {
     const question = data.questions[Number(container.dataset.resultRegion)];
@@ -593,7 +608,7 @@ async function flash(root) {
     root.innerHTML = '<div class="study">' + list + heading(review.title, 'Thẻ ' + (review.index + 1) + ' / ' + total) +
       '<progress value="' + review.index + '" max="' + total + '" aria-label="Số thẻ đã đánh giá"></progress>' +
       '<section class="panel flash-card"><small>' + (flipped ? 'Mặt sau' : 'Mặt trước') + '</small><h2 tabindex="-1">' +
-      esc(flipped ? card.back : card.front) + '</h2></section><div class="actions">' +
+      esc(flipped ? card.back : card.front) + '</h2>' + (flipped ? studyReference(card.reference) : '') + '</section><div class="actions">' +
       button(flipped ? 'Xem mặt trước' : 'Hiện đáp án', 'data-flip aria-pressed="' + flipped + '"', flipped ? 'secondary' : 'primary') +
       (flipped ? button('Cần ôn lại', 'data-rate="false"') + button('Đã thuộc', 'data-rate="true"', 'primary') : '') +
       '</div></div>';

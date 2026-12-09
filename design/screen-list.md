@@ -38,9 +38,9 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn và câu hỏi của tôi | F04, F05, F06, F07, F16, F21, F22 | SV1 |
-| S02 | Quan sát vị trí và xem tổng quan bộ phận trên Atlas 3D. Chọn hệ, mở bài hoặc đề xuất học liệu từ tab Sơ đồ SVG | Học theo hệ · `student-system-view.html` | R/C · 3D có hover, tổng quan khi chọn bộ phận, bật/tắt lớp, đổi mẫu và thử tải lại. SVG toàn thân cho bật/tắt từng hệ, chọn cơ quan và mở danh mục, học liệu hoặc đề xuất | F02, F03, F05, F07 | SV1 |
-| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Đặt câu hỏi theo phiên bản và lớp | F02, F05, F06, F22 | SV2 |
+| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
+| S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mục lục giáo trình có lọc, mở PDF theo trang và xác nhận bài đọc được giao | F02, F03, F05, F07, F24 | SV1 |
+| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Chọn phương án bằng vùng SVG hoặc radio | F07, F20 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt, ôn theo cơ quan hoặc đến hạn | F06, F21 | SV1 |
 | S06 | Xem điểm, từng câu và giải thích | Kết quả trắc nghiệm · `student-quiz-result.html` (bổ sung) | R · Lọc câu sai/bỏ trống, xem vùng đúng, mở bài hoặc thẻ theo cơ quan | F07, F20, F21 | SV2 |
@@ -52,13 +52,13 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | T01 | Xem thống kê, tiến độ lớp và việc cần xử lý | Tổng quan giảng dạy · `teacher-dashboard.html` | R · Lớp, sinh viên, học liệu, đề xuất và nhiệm vụ | F04, F08, F15–F18 | SV2 |
 | T02 | Đường dẫn biên tập cũ | `teacher-anatomy-manage.html` chuyển tới T05 | Giữ tham số của bản ghi | F09, F10 | SV2 |
 | T03 | Tạo bộ câu hỏi theo hệ, sửa, xem thử, gửi duyệt | Soạn trắc nghiệm · `teacher-quiz-builder.html` | C/R/U · Soạn câu định vị với bốn vùng khác nhau, nháp, đang chờ, bị từ chối, đã xuất bản | F09, F10, F20 | SV2 |
-| T04 | Báo cáo lớp và chi tiết sinh viên, lọc hệ và nhiệm vụ | Tiến độ sinh viên · `teacher-student-progress.html` | R · Ghi nhớ, điểm, ôn thẻ. Thống kê câu sai theo lượt cuối và mở bài củng cố | F05, F08, F17, F21 | SV2 |
+| T04 | Báo cáo lớp và chi tiết sinh viên, lọc hệ và nhiệm vụ | Tiến độ sinh viên · `teacher-student-progress.html` | R · Ghi nhớ, điểm, ôn thẻ và xác nhận bài đọc. Thống kê câu sai theo lượt cuối và mở bài củng cố | F05, F08, F17, F21, F24 | SV2 |
 | T05 | Biên tập lý thuyết, sơ đồ chú thích và bộ GLB | Biên soạn Atlas · `teacher-visual-builder.html` | C/R/U/D (lưu trữ) · Vị trí giải phẫu dạng văn bản, ID cơ quan và cấu trúc, trình chiếu SVG/3D | F09, F10, F19 | SV2 |
 | T06 | Đường dẫn biên tập cũ | `teacher-organ-editor.html` chuyển tới T05 | Giữ tham số của bản ghi | F09, F10 | SV2 |
 | T07 | Tạo lớp, chỉnh thông tin, thành viên và lưu trữ | Quản lý lớp · `teacher-class-management.html` | C/R/U/D (lưu trữ) · Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ | F08, F16 | SV2 |
 | T08 | Soạn hoặc sửa thẻ, xem hai mặt và gửi duyệt | Soạn thẻ ghi nhớ · `teacher-flashcard-builder.html` (bổ sung) | C/R/U/D (lưu trữ) · Nháp, đang chờ, bị từ chối, đã xuất bản | F06, F09, F10 | SV2 |
 | T09 | Tìm, soạn, nhân bản, duyệt và giao học liệu của mình | Kho học liệu · `teacher-library.html` | C/R/U/D (lưu trữ) · Lọc theo tên, hệ, cơ quan, loại, trạng thái, phạm vi và ngày | F15, F16, F19 | SV2 |
-| T10 | Giao nhiệm vụ theo lớp và theo dõi thực hiện | Nhiệm vụ học tập · `teacher-assignments.html` | C/R/U/D (đóng/hủy) · Nháp, đã giao, hoạt động, đóng, hủy. Nhận học liệu gợi ý từ báo cáo | F16, F17, F21 | SV2 |
+| T10 | Giao nhiệm vụ theo lớp và theo dõi thực hiện | Nhiệm vụ học tập · `teacher-assignments.html` | C/R/U/D (đóng/hủy) · Chọn bài đọc theo khoảng trang và quiz đi kèm. Nháp, đã giao, hoạt động, đóng, hủy | F16, F17, F21, F24 | SV2 |
 | T11 | Tiếp nhận, chuyển và liên kết đề xuất được giao | Đề xuất học liệu · `teacher-proposals.html` | R/U · Đề xuất theo trạng thái. Trả lời câu hỏi của lớp và gắn bài liên quan | F03, F13, F18, F22 | SV2 |
 
 ## Quản trị viên

@@ -1,12 +1,13 @@
 import { check, newId, now, record, withRole } from '../api.js';
 import { contentLabels, hasScope, item, ownedClass, teacherMaterialIndex } from './role-content.js';
 import { isModelResource } from './organ-model-media.js';
+import { textbook, textbookPages, textbookSection, textbookSections } from './textbook.js';
 
 export const assignmentLabels = {
   draft: 'Bản nháp', assigned: 'Đã giao', active: 'Đang hoạt động', closed: 'Đã đóng', cancelled: 'Đã hủy'
 };
 export const assignmentKinds = { theory: 'Đọc tài liệu', model: 'Khám phá 3D', flash: 'Ôn thẻ', quiz: 'Làm trắc nghiệm',
-  visual: 'Đọc sơ đồ', resource: 'Đọc tài nguyên' };
+  visual: 'Đọc sơ đồ', resource: 'Đọc tài nguyên', reading: 'Đọc giáo trình' };
 
 export function assignmentState(entry, time = now()) {
   return entry.status === 'assigned' && (!entry.startsAt || entry.startsAt <= time) && entry.dueAt >= time ? 'active' : entry.status;
@@ -17,8 +18,14 @@ const courseScope = (scope, classId) => scope?.visibility !== 'class' || scope.c
 const scopeFor = (version) => version.atlasScope || version.svg;
 const itemKey = ({ type, contentId, resourceId }) => [type, contentId, resourceId || ''].join('|');
 
+const readingChoices = textbookSections.map((section) => ({
+  type: 'reading', kind: 'reading', contentId: textbook.id, versionId: textbook.versionId,
+  resourceId: section.id, systemId: section.systemIds[0] || '', systemIds: section.systemIds,
+  title: section.title, pages: textbookPages(section)
+}));
+
 function choices(db, teacherId, classId) {
-  return teacherMaterialIndex(db, teacherId).flatMap(({ id, type, organId, archivedAt, published: version }) => {
+  const materials = teacherMaterialIndex(db, teacherId).flatMap(({ id, type, organId, archivedAt, published: version }) => {
     if (archivedAt || version?.state !== 'published' || !courseScope(version, classId) ||
       type === 'visual' && !courseScope(scopeFor(version), classId)) return [];
     const info = { type, organId: organId || version.organId, contentId: id, versionId: version.id, versionNumber: version.versionNumber,
@@ -28,6 +35,7 @@ function choices(db, teacherId, classId) {
     return [info, ...resources.map((entry) => ({ ...info, resourceId: entry.id,
       title: entry.title, kind: isModelResource(entry) ? 'model' : 'resource' }))];
   });
+  return [...materials, ...readingChoices];
 }
 
 function progressOf(db, entry, studentId) {
@@ -160,6 +168,12 @@ export function studentAssignmentItem(db, user, reference, active = false) {
     409, 'Nhiệm vụ chưa mở hoặc đã đóng.');
   const assigned = assignment.items.find((entry) => entry.id === reference.itemId);
   check(assigned, 404, 'Học liệu không thuộc nhiệm vụ.');
+  if (assigned.type === 'reading') {
+    const section = textbookSection(assigned.resourceId);
+    check(section && assigned.contentId === textbook.id && assigned.versionId === textbook.versionId,
+      404, 'Phiên bản bài đọc hiện không khả dụng.');
+    return { assigned, assignment, version: textbook, resources: [], section };
+  }
   const entity = item(db, assigned.type, assigned.contentId);
   const version = db.contentVersions.find((entry) => entry.id === assigned.versionId && entry.contentId === entity.id && entry.state === 'published');
   check(version && !entity.archivedAt && hasScope(db, user.id, version) &&
@@ -171,9 +185,9 @@ export function studentAssignmentItem(db, user, reference, active = false) {
 
 export function assignmentMaterial(reference) {
   return withRole('student', (db, user) => {
-    const { assigned, assignment, version, resources } = studentAssignmentItem(db, user, reference);
+    const { assigned, assignment, version, resources, section } = studentAssignmentItem(db, user, reference);
     const { questions, cards, ...material } = version;
-    return { assigned, assignment, material: { ...material, id: assigned.contentId, resources, count: questions?.length || cards?.length },
+    return { assigned, assignment, section, material: { ...material, id: assigned.contentId, resources, count: questions?.length || cards?.length },
       progress: progressOf(db, assignment, user.id) };
   });
 }

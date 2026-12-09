@@ -1,3 +1,5 @@
+import { textbookPracticeQuiz } from "./modules/textbook.js";
+
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
 const SESSION_STORAGE_KEY = "anatomar.session.v1";
@@ -108,6 +110,22 @@ function mergeRecords(base, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  // Include the textbook sample in profiles that already have a mock snapshot.
+  const readingQuiz = seed.quizzes.find((entry) => entry.id === textbookPracticeQuiz);
+  const readingVersion = seed.contentVersions.find((entry) => entry.id === readingQuiz?.publishedVersionId);
+  for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
+    if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
+  }
+  // Add the new demo records once by ID without replacing changes already made in this profile.
+  for (const key of ["classes", "quizzes", "flashcardGroups", "contentVersions", "assignments",
+    "assignmentProgress", "quizAttempts", "flashcardReviews", "memorizedMarkers"]) {
+    const records = saved[key];
+    if (!Array.isArray(records)) continue;
+    const knownIds = new Set(records.map(({ id }) => id));
+    for (const fixture of seed[key]) {
+      if (fixture.id.startsWith("demo.") && !knownIds.has(fixture.id)) records.push(structuredClone(fixture));
+    }
+  }
   const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
   const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
   if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
