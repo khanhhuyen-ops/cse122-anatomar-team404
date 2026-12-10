@@ -214,10 +214,13 @@ function orderByIds(entries, ids) {
   return ordered;
 }
 
+const optionDisplayLetter = (index) => String.fromCharCode(65 + index);
+
 function quizView(db, attempt, reveal = false) {
   const data = pinned(db, attempt.versionId);
   const questions = orderByIds(data.questions, attempt.questionOrder).map((question) => {
-    const options = orderByIds(question.options, attempt.optionOrders?.[question.id]);
+    const options = orderByIds(question.options, attempt.optionOrders?.[question.id])
+      .map((option, optionIndex) => ({ ...option, displayLetter: optionDisplayLetter(optionIndex) }));
     return reveal
       ? { ...question, options }
       : { id: question.id, kind: question.kind, ...(question.kind === 'model3d' ? { organId: question.organId } : {}), promptVi: question.promptVi, options };

@@ -443,6 +443,8 @@ async function studyList(root, type) {
     (!sorted.length ? article('Bài ôn', empty('Không có bài ôn đã xuất bản trong hệ này.') + link(page, 'Xem tất cả hệ')) : '');
 }
 
+const optionLetter = (entry, index) => entry?.displayLetter || String.fromCharCode(65 + index);
+
 function quiz3dViewerMarkup(organName) {
   return '<div class="quiz-3d-stage">' +
     '<div class="quiz-3d-header">' +
@@ -489,8 +491,8 @@ async function quiz(root) {
     const organModel = isModel3d ? getOrgan3DParts(data, question.organId) : null;
     const answerFieldset = '<fieldset class="answer-list"><legend>' +
       (isModel3d ? 'Chọn cấu trúc tương ứng hoặc bấm trực tiếp trên mô hình 3D' : 'Chọn một đáp án') + '</legend>' +
-      question.options.map((entry) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
-        (answers[question.id] === entry.id ? ' checked' : '') + '><span class="answer-letter">' + esc(entry.id) + '</span>' +
+      question.options.map((entry, optionIndex) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
+        (answers[question.id] === entry.id ? ' checked' : '') + '><span class="answer-letter">' + esc(optionLetter(entry, optionIndex)) + '</span>' +
         esc(entry.label) + '</label>').join('') + '</fieldset>';
     const questionBody = isModel3d
       ? '<div class="quiz-3d-layout">' + quiz3dViewerMarkup(organModel?.nameVi) + '<div class="quiz-3d-options">' + answerFieldset + '</div></div>'
@@ -631,8 +633,12 @@ async function result(root) {
     '<button>Áp dụng</button></form>' + data.questions.map((entry, index) => {
       const isModel3d = entry.kind === 'model3d';
       const answer = data.answers[entry.id];
-      const chosen = entry.options.find((option) => option.id === answer);
-      const expected = entry.options.find((option) => option.id === entry.correctOptionId);
+      const chosenIndex = entry.options.findIndex((option) => option.id === answer);
+      const chosen = chosenIndex >= 0 ? entry.options[chosenIndex] : null;
+      const expectedIndex = entry.options.findIndex((option) => option.id === entry.correctOptionId);
+      const expected = expectedIndex >= 0 ? entry.options[expectedIndex] : null;
+      const chosenLetter = chosen ? optionLetter(chosen, chosenIndex) : '';
+      const expectedLetter = expected ? optionLetter(expected, expectedIndex) : '';
       const missed = answer !== entry.correctOptionId;
       if (!missed && params.get('review') === 'missed') return '';
       const lesson = catalog.lessons.find((item) => item.organId === entry.organId);
@@ -645,8 +651,8 @@ async function result(root) {
             (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') +
             (!lesson && !cards ? systemLink(data.systemId, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '');
       if (isModel3d) {
-        const chosenText = chosen ? chosen.id + ' · ' + chosen.label : 'Chưa trả lời';
-        const expectedText = expected ? expected.id + ' · ' + expected.label : getOrgan3DPartLabel(catalog, entry.organId, entry.structureId);
+        const chosenText = chosen ? chosenLetter + ' · ' + chosen.label : 'Chưa trả lời';
+        const expectedText = expected ? expectedLetter + ' · ' + expected.label : getOrgan3DPartLabel(catalog, entry.organId, entry.structureId);
         return article('Câu ' + (index + 1),
           '<details class="result-3d-details"><summary>Xem cấu trúc đúng trên mô hình 3D</summary>' +
           '<div class="quiz-3d-legend" aria-label="Chú thích màu mô hình 3D">' +
@@ -671,10 +677,10 @@ async function result(root) {
           studyReference(entry.reference) + reviewLinks);
       }
       return article('Câu ' + (index + 1), (entry.kind === 'svg' ? '<details><summary>Xem vị trí đúng trên sơ đồ</summary>' +
-        '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
-        !chosen ? '' : chosen.id === expected.id ? 'good' : 'bad') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
-        esc(chosen ? chosen.id + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
-        esc(expected.id + ' · ' + expected.label) + '</p><p>' + esc(entry.explanationVi) + '</p>' +
+        '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : missed ? 'Sai' : 'Đúng',
+        !chosen ? '' : missed ? 'bad' : 'good') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
+        esc(chosen ? chosenLetter + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
+        esc(expected ? expectedLetter + ' · ' + expected.label : '—') + '</p><p>' + esc(entry.explanationVi) + '</p>' +
         studyReference(entry.reference) + reviewLinks);
     }).join('') + (params.get('review') === 'missed' && correct === total ? empty('Bạn đã trả lời đúng tất cả câu hỏi.') : '') + '</div>';
   root.querySelectorAll('[data-result-region]').forEach((container) => {
@@ -683,7 +689,7 @@ async function result(root) {
       if (!container.parentElement.open || container.dataset.loaded) return;
       container.dataset.loaded = 'true';
       const expected = question.options.find((choice) => choice.id === question.correctOptionId);
-      mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, data.systemId, expected.regionId, () => '#', {
+      mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, data.systemId, expected?.regionId, () => '#', {
         choices: new Map(question.options.map((choice) => [choice.regionId, choice])), readOnly: true
       });
     });
