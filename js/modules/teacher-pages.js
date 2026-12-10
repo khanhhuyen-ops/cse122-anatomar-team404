@@ -58,13 +58,19 @@ function renderAtRiskBadges(item) {
 }
 
 const riskDate = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+const riskScore = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
 function renderAtRiskDetails(item) {
   const task = (entry) => entry.title + ' · ' + entry.completed + '/' + entry.total + ' mục · Hạn ' + riskDate.format(new Date(entry.dueAt));
   const lines = [
     ...item.overdueItems.map((entry) => 'Quá hạn · ' + task(entry)),
     ...item.dueSoonItems.map((entry) => (entry.within24h ? 'Còn ≤ 24 giờ · ' : 'Còn 24–48 giờ · ') + task(entry)),
-    ...item.lowQuizItems.map((entry) => 'Trắc nghiệm · ' + entry.title + ' · ' + entry.scorePercent + '% / ngưỡng ' + entry.threshold + '%')
+    ...item.lowQuizItems.map((entry) => {
+      const score = riskScore.format(entry.scorePercent);
+      const threshold = riskScore.format(entry.threshold);
+      const comparison = score === threshold ? 'Dưới ngưỡng ' + threshold + '%' : score + '% · Ngưỡng ' + threshold + '%';
+      return 'Trắc nghiệm · ' + entry.title + ' · ' + entry.correct + '/' + entry.total + ' câu đúng · ' + comparison;
+    })
   ];
   return '<div class="at-risk-detail">' + lines.map(small).join('') + '</div>';
 }
@@ -401,11 +407,13 @@ async function report(root) {
   });
   if (studentId) {
     const row = rows[0];
+    const levels = row.systems.filter((entry) => !systemId || entry.id === systemId);
+    const level = systemId ? levels[0] : row.aggregate;
+    const memorization = level ? '<p>Đã đánh dấu thuộc ' + level.known + ' cơ quan.</p>' :
+      empty('Chưa có dữ liệu ghi nhớ cho hệ này trong báo cáo đã chốt.');
     const studyAgain = [...new Set(row.attempts.flatMap((entry) =>
       (entry.outcomes || []).filter((outcome) => !outcome.correct).map((outcome) => outcome.label)))].slice(0, 5);
-    root.insertAdjacentHTML('beforeend', article(row.displayName,
-      '<p>Đã đánh dấu thuộc ' + (systemId ? row.systems.find((entry) => entry.id === systemId).known : row.aggregate.known) + ' cơ quan.</p>' +
-      row.systems.filter((entry) => !systemId || entry.id === systemId).map((entry) => progressLine(entry)).join('')) +
+    root.insertAdjacentHTML('beforeend', article(row.displayName, memorization + levels.map((entry) => progressLine(entry)).join('')) +
       article('Thẻ ghi nhớ và nội dung cần ôn', row.reviews.length ? table(['Nhóm thẻ', 'Đã thuộc', 'Cần ôn lại'], row.reviews.map((entry) =>
         [esc(entry.title), String(entry.known), String(entry.total - entry.known)])) : empty('Chưa có lượt ôn.')) +
       article('Lịch sử trắc nghiệm', row.attempts.length ? table(['Bài làm', 'Điểm', 'Ngày nộp'], row.attempts.map((entry) =>
@@ -664,6 +672,15 @@ function editorPreview(type, input, data) {
     text('Mặt sau', entry.back) + '</section>').join('') || empty('Chưa có thẻ.');
 }
 
+function resetQuizModelParts(question, previousModel) {
+  for (const choice of question.options) {
+    const previousPart = previousModel?.parts.find((part) => part.id === choice.structureId);
+    if (previousPart?.labelVi === choice.label) choice.label = '';
+    choice.structureId = '';
+  }
+  question.structureId = '';
+}
+
 function validateQuizDraft(draft, data) {
   draft.questions.forEach((question, index) => {
     if (question.kind !== 'model3d') return;
@@ -890,10 +907,10 @@ async function editor(root, type, context = {}) {
         const organ3d = organId ? getOrgan3DParts(data, organId) : null;
         const optInput = rowEl?.querySelector('[name=option' + letter + ']');
         const chosen = organ3d?.parts.find((part) => part.id === event.target.value);
-        if (optInput && chosen) {
+        if (optInput && organ3d) {
           const currentVal = optInput.value.trim();
           const isKnownPartLabel = organ3d.parts.some((part) => part.labelVi === currentVal);
-          if (!currentVal || isKnownPartLabel) optInput.value = chosen.labelVi;
+          if (!currentVal || isKnownPartLabel) optInput.value = chosen?.labelVi || '';
         }
         dirty = true;
       }
@@ -909,9 +926,8 @@ async function editor(root, type, context = {}) {
           const validOrgans = new Set(listSeparable3DOrgans(data, draft.systemId).map((item) => item.organId));
           for (const question of draft.questions) {
             if (question.kind === 'model3d' && question.organId && !validOrgans.has(question.organId)) {
+              resetQuizModelParts(question, getOrgan3DParts(data, question.organId));
               question.organId = '';
-              question.structureId = '';
-              question.options.forEach((opt) => { opt.structureId = ''; });
             }
           }
         }
@@ -920,15 +936,13 @@ async function editor(root, type, context = {}) {
           const question = draft.questions[rowIdx];
           if (question && !organs3d.some((item) => item.organId === question.organId)) {
             question.organId = organs3d.length === 1 ? organs3d[0].organId : '';
-            question.structureId = '';
-            question.options.forEach((opt) => { opt.structureId = ''; });
+            resetQuizModelParts(question);
           }
         }
         if (type === 'quiz' && event.target.name === 'rowOrgan' && rowIdx !== undefined && draft.questions[rowIdx]?.kind === 'model3d') {
           const question = draft.questions[rowIdx];
           if (question.organId !== prevOrganId) {
-            question.structureId = '';
-            question.options.forEach((opt) => { opt.structureId = ''; });
+            resetQuizModelParts(question, getOrgan3DParts(data, prevOrganId));
           }
         }
         const changed = event.target.name;

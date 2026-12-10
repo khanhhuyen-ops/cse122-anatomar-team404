@@ -21,9 +21,10 @@ function latestLowQuizAttempts(db, attempts) {
     const assigned = db.assignments.find((entry) => entry.id === attempt.assignmentId);
     const item = assigned?.items.find((entry) => entry.id === attempt.itemId);
     const threshold = item?.minimumScore ?? quizThreshold;
-    const score = 100 * attempt.result.correct / attempt.result.total;
-    return score < threshold ? [{
-      title: attempt.title, assignmentId: assigned?.id, scorePercent: Math.round(score), threshold
+    const { correct, total } = attempt.result;
+    const scorePercent = 100 * correct / total;
+    return scorePercent < threshold ? [{
+      title: attempt.title, assignmentId: assigned?.id, correct, total, scorePercent, threshold
     }] : [];
   });
 }

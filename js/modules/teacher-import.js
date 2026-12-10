@@ -410,17 +410,14 @@ function resolveCorrectOptionId(rawAnswer, options) {
   if (!text) return '';
   const upper = text.toUpperCase();
   if (OPTION_IDS.includes(upper)) return upper;
-
-  const letterMatch = upper.match(/^(?:PHUONG\s*AN\s*|DAP\s*AN\s*|OPTION\s*)?([ABCD])(?:[.):\s]|$)/);
-  if (letterMatch && OPTION_IDS.includes(letterMatch[1])) return letterMatch[1];
-
   if (/^[1-4]$/.test(text)) return OPTION_IDS[Number(text) - 1];
 
   const lower = text.toLowerCase();
-  const matchedByLabel = options.find((opt) => opt.label && opt.label.toLowerCase() === lower);
+  const matchedByLabel = options.find((opt) => opt.label.toLowerCase() === lower);
   if (matchedByLabel) return matchedByLabel.id;
 
-  return '';
+  const letterMatch = upper.match(/^(?:PHUONG\s*AN\s*|DAP\s*AN\s*|OPTION\s*)?([ABCD])(?:[.):\s]|$)/);
+  return letterMatch?.[1] || '';
 }
 
 function validateQuizRow(raw, options = {}) {
