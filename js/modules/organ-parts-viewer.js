@@ -156,6 +156,7 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   let hovered;
   let hoverFrame = 0;
   let press;
+  let pendingCamera = options.initialCamera ? structuredClone(options.initialCamera) : null;
   const raycaster = new T.Raycaster();
   const pointer = new T.Vector2();
   const center = bounds.getCenter(new T.Vector3());
@@ -283,6 +284,10 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       }
       say();
       update();
+      if (pendingCamera) {
+        viewer.setCameraState?.(pendingCamera);
+        pendingCamera = null;
+      }
       options.onReady?.(selection);
     } catch (error) {
       if (signal.aborted) return;
@@ -439,8 +444,37 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       if (!hideLabels && !reviewMode) showOverview();
       paintParts();
       viewer.render();
+    },
+    getState() {
+      return {
+        spread: slider.valueAsNumber,
+        camera: viewer.getCameraState?.() || null
+      };
+    },
+    applyState(state) {
+      if (!state || typeof state !== 'object') return false;
+      if (Number.isFinite(Number(state.spread))) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(state.spread))));
+        slider.value = String(clamped);
+        update();
+      }
+      if (state.camera && typeof state.camera === 'object') {
+        const snapshot = structuredClone(state.camera);
+        if (loading) {
+          pendingCamera = snapshot;
+        } else {
+          pendingCamera = null;
+        }
+        viewer.setCameraState?.(snapshot);
+      }
+      return true;
     }
   };
   update();
+  if (pendingCamera && !loading) {
+    viewer.setCameraState?.(pendingCamera);
+    pendingCamera = null;
+  }
   if (separated) options.onReady?.(selection);
+  return selection;
 }

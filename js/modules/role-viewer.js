@@ -12,6 +12,47 @@ const layerColors = { skin: '#6796a8', skeleton: '#e5d7be', muscles: '#b5463d', 
 const organColors = { heart: '#aa413b', lung_l: '#bd8176', lung_r: '#bd8176', brain: '#cc8f81',
   liver: '#884038', kidney_l: '#a35649', kidney_r: '#a35649', stomach: '#bc8a6d' };
 
+function validVec(value, length) {
+  return Array.isArray(value) && value.length === length &&
+    value.every((item) => typeof item === 'number' && Number.isFinite(item));
+}
+
+function cloneCameraState(state) {
+  if (!state || typeof state !== 'object') return null;
+  if (!validVec(state.position, 3) || !validVec(state.target, 3)) return null;
+  return {
+    position: state.position.map(Number),
+    target: state.target.map(Number),
+    quaternion: validVec(state.quaternion, 4) ? state.quaternion.map(Number) : null,
+    zoom: typeof state.zoom === 'number' && Number.isFinite(state.zoom) && state.zoom > 0 ? Number(state.zoom) : 1
+  };
+}
+
+function captureCameraState(camera, controls) {
+  if (!camera || !controls) return null;
+  return {
+    position: camera.position.toArray().map(Number),
+    target: controls.target.toArray().map(Number),
+    quaternion: camera.quaternion.toArray().map(Number),
+    zoom: Number(camera.zoom) || 1
+  };
+}
+
+function applyCameraState(camera, controls, render, state) {
+  const snapshot = cloneCameraState(state);
+  if (!camera || !controls || !snapshot) return false;
+  controls.target.fromArray(snapshot.target);
+  camera.position.fromArray(snapshot.position);
+  controls.update();
+  if (snapshot.quaternion) {
+    camera.quaternion.fromArray(snapshot.quaternion);
+  }
+  camera.zoom = snapshot.zoom;
+  camera.updateProjectionMatrix();
+  render?.();
+  return true;
+}
+
 let dependencies;
 function loadDependencies() {
   if (!dependencies) {
@@ -147,7 +188,9 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     }
     return {
       T, gltf, scene, host, canvas: renderer.domElement, camera, controls, render, dispose, animate,
-      bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels
+      bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels,
+      getCameraState: () => captureCameraState(camera, controls),
+      setCameraState: (state) => applyCameraState(camera, controls, render, state)
     };
   } catch (error) {
     dispose();
@@ -335,6 +378,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
   let hovered;
   let requested = 0;
   let hideHover = () => {};
+  let pendingCamera = cloneCameraState(options.initialCamera);
 
   function appearance() {
     const highlight = hovered || selected;
@@ -492,8 +536,13 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       if (openLayers) openLayers.disabled = false;
       if (clear) clear.disabled = false;
       const { T, camera, controls, canvas, host } = viewer;
-      const saved = settings.cameras[sex];
-      if (saved) {
+      const saved = pendingCamera || settings.cameras[sex];
+      if (pendingCamera) {
+        viewer.setCameraState(pendingCamera);
+        settings.cameras[sex] = { position: camera.position.toArray(), target: controls.target.toArray() };
+        store();
+        pendingCamera = null;
+      } else if (saved) {
         camera.position.fromArray(saved.position);
         controls.target.fromArray(saved.target);
         controls.update();
@@ -627,6 +676,40 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       hideHover();
       selectPart(match);
       return true;
+    },
+    getState() {
+      return {
+        sex: settings.sex,
+        layers: [...settings.layers],
+        camera: viewer?.getCameraState() || null
+      };
+    },
+    applyState(state) {
+      if (!state || typeof state !== 'object') return false;
+      if (Array.isArray(state.layers)) {
+        const validLayers = Object.keys(atlasLayers).filter((layer) => state.layers.includes(layer));
+        setLayers(validLayers);
+      }
+      const nextCamera = cloneCameraState(state.camera);
+      const targetSex = state.sex === 'female' ? 'female' : 'male';
+      if (targetSex !== settings.sex) {
+        pendingCamera = nextCamera;
+        load(targetSex);
+        return true;
+      }
+      if (nextCamera) {
+        if (viewer) {
+          viewer.setCameraState(nextCamera);
+          settings.cameras[settings.sex] = {
+            position: viewer.camera.position.toArray(),
+            target: viewer.controls.target.toArray()
+          };
+          store();
+        } else {
+          pendingCamera = nextCamera;
+        }
+      }
+      return true;
     }
   };
 }
@@ -721,8 +804,10 @@ export async function mountOrganModel(root, entry, options = {}) {
     const clips = viewer.gltf.animations;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
     if (modelParts) {
-      mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
-      return;
+      return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
+    }
+    if (options.initialCamera) {
+      viewer.setCameraState(options.initialCamera);
     }
     if (clips.length) {
       let stop;
@@ -736,6 +821,13 @@ export async function mountOrganModel(root, entry, options = {}) {
         play.textContent = stop ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
       };
     }
+    return {
+      getState: () => ({ spread: 0, camera: viewer.getCameraState() }),
+      applyState: (state) => {
+        if (state?.camera) return viewer.setCameraState(state.camera);
+        return false;
+      }
+    };
   } catch (error) {
     if (!root.isConnected) return;
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';

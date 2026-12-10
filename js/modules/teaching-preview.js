@@ -18,6 +18,22 @@ function buildLessonKey(version) {
   return 'default';
 }
 
+function validVec(value, length) {
+  return Array.isArray(value) && value.length === length &&
+    value.every((item) => typeof item === 'number' && Number.isFinite(item));
+}
+
+function sanitizeCamera(camera) {
+  if (!camera || typeof camera !== 'object') return null;
+  if (!validVec(camera.position, 3) || !validVec(camera.target, 3)) return null;
+  return {
+    position: camera.position.map(Number),
+    target: camera.target.map(Number),
+    quaternion: validVec(camera.quaternion, 4) ? camera.quaternion.map(Number) : null,
+    zoom: typeof camera.zoom === 'number' && Number.isFinite(camera.zoom) && camera.zoom > 0 ? Number(camera.zoom) : 1
+  };
+}
+
 function readPreset(storageKey) {
   try {
     const raw = localStorage.getItem(storageKey);
@@ -34,6 +50,7 @@ function readPreset(storageKey) {
       spread: Number.isFinite(Number(parsed.spread)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.spread)))) : 0,
       layers: Array.isArray(parsed.layers) ? parsed.layers.filter((id) => typeof id === 'string') : [],
       atlasSex: parsed.atlasSex === 'female' ? 'female' : 'male',
+      camera: sanitizeCamera(parsed.camera),
       savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : ''
     };
   } catch {
@@ -131,6 +148,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
   let lastQuizKey = '';
   let lastOrganPartSummary = null;
   let atlasController = null;
+  let organController = null;
 
   const setStatus = (message = '') => {
     if (!statusEl) return;
@@ -284,38 +302,13 @@ export function teachingPreview(version, data, { presentation = true, structureL
     });
   };
 
-  const applyAtlasState = (panel, preset) => {
-    const layerPanel = panel.querySelector('[data-atlas-layers]');
-    if (!layerPanel || layerPanel.disabled) return false;
-    if (Array.isArray(preset.layers)) {
-      layerPanel.querySelectorAll('input[type="checkbox"]').forEach((input) => {
-        input.checked = preset.layers.includes(input.value);
-      });
-      layerPanel.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    const targetSex = preset.atlasSex === 'female' ? 'female' : 'male';
-    const sexBtn = panel.querySelector('[data-model="' + targetSex + '"]');
-    if (sexBtn && sexBtn.getAttribute('aria-pressed') !== 'true') {
-      sexBtn.click();
-    }
-    return true;
-  };
-
-  const applyOrganSpread = (panel, spread) => {
-    const slider = panel.querySelector('input[data-organ-spread]');
-    if (!slider) return false;
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(spread) || 0)));
-    slider.value = String(clamped);
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-    return true;
-  };
-
   async function render(presetToApply = null) {
     const selected = display.value;
     if (lessonLink) lessonLink.hidden = true;
     resetQuiz();
     lastOrganPartSummary = null;
     atlasController = null;
+    organController = null;
     const panel = document.createElement('div');
     target.replaceChildren(panel);
     if (selected === 'svg') {
@@ -358,6 +351,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
           seedAtlasSession(presetToApply);
         }
         atlasController = mountAtlas(panel, 'Không tải được Atlas 3D. Chọn Sơ đồ SVG để tiếp tục.', {
+          initialCamera: presetToApply?.viewerType === 'atlas3d' ? presetToApply.camera : null,
           onSelect: (part, visible) => {
             pick(mapped[part?.key], version.systemId);
             syncActiveQuizTarget(
@@ -387,10 +381,12 @@ export function teachingPreview(version, data, { presentation = true, structureL
             );
           }
         };
-        if (presetToApply?.viewerType === 'organ3d' && Number.isFinite(presetToApply.spread)) {
-          organOptions.initialSpread = presetToApply.spread;
+        if (presetToApply?.viewerType === 'organ3d') {
+          if (Number.isFinite(presetToApply.spread)) organOptions.initialSpread = presetToApply.spread;
+          if (presetToApply.camera) organOptions.initialCamera = presetToApply.camera;
         }
-        await mountOrganModel(panel.querySelector('.viewer'), entry, organOptions);
+        const mountedOrgan = await mountOrganModel(panel.querySelector('.viewer'), entry, organOptions);
+        if (panel.isConnected) organController = mountedOrgan;
       }
     } catch {
       if (panel.isConnected) panel.textContent = 'Không mở được trình xem 3D. Chọn Sơ đồ SVG để tiếp tục.';
@@ -544,13 +540,15 @@ export function teachingPreview(version, data, { presentation = true, structureL
         spread: 0,
         layers,
         atlasSex: 'male',
+        camera: null,
         savedAt: new Date().toISOString()
       };
     }
     if (selected === 'atlas') {
-      const layers = Array.from(target.querySelectorAll('[data-atlas-layers] input[type="checkbox"]:checked'), (el) => el.value);
+      const atlasState = atlasController?.getState?.();
+      const layers = atlasState?.layers || Array.from(target.querySelectorAll('[data-atlas-layers] input[type="checkbox"]:checked'), (el) => el.value);
       const femaleBtn = target.querySelector('[data-model="female"]');
-      const atlasSex = femaleBtn?.getAttribute('aria-pressed') === 'true' ? 'female' : 'male';
+      const atlasSex = atlasState?.sex || (femaleBtn?.getAttribute('aria-pressed') === 'true' ? 'female' : 'male');
       return {
         version: 1,
         lessonKey,
@@ -558,13 +556,16 @@ export function teachingPreview(version, data, { presentation = true, structureL
         viewerValue: 'atlas',
         modelTitle: '',
         spread: 0,
-        layers,
+        layers: [...layers],
         atlasSex,
+        camera: sanitizeCamera(atlasState?.camera),
         savedAt: new Date().toISOString()
       };
     }
+    const organState = organController?.getState?.();
     const slider = target.querySelector('input[data-organ-spread]');
-    const spread = slider ? Math.max(0, Math.min(100, Math.round(slider.valueAsNumber || 0))) : 0;
+    const rawSpread = Number.isFinite(organState?.spread) ? organState.spread : (slider ? slider.valueAsNumber : 0);
+    const spread = Math.max(0, Math.min(100, Math.round(rawSpread || 0)));
     const modelEntry = models[Number(selected)];
     return {
       version: 1,
@@ -575,6 +576,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
       spread,
       layers: [],
       atlasSex: 'male',
+      camera: sanitizeCamera(organState?.camera),
       savedAt: new Date().toISOString()
     };
   }
@@ -627,12 +629,23 @@ export function teachingPreview(version, data, { presentation = true, structureL
       const panel = target.firstElementChild;
       if (preset.viewerType === 'svg' && panel) {
         applySvgLayers(panel, preset.layers);
-      } else if (preset.viewerType === 'atlas3d' && panel) {
-        if (!applyAtlasState(panel, preset)) {
+      } else if (preset.viewerType === 'atlas3d') {
+        if (atlasController) {
+          atlasController.applyState({
+            sex: preset.atlasSex,
+            layers: preset.layers,
+            camera: preset.camera
+          });
+        } else {
           await render(preset);
         }
-      } else if (preset.viewerType === 'organ3d' && panel) {
-        if (!applyOrganSpread(panel, preset.spread)) {
+      } else if (preset.viewerType === 'organ3d') {
+        if (organController) {
+          organController.applyState({
+            spread: preset.spread,
+            camera: preset.camera
+          });
+        } else {
           await render(preset);
         }
       }
