@@ -2,6 +2,7 @@
 import { check, getSession, newId, now, record, withRole } from '../api.js';
 import { svgRegionIds } from './atlas-regions.js';
 import { getModelFile, removeModelFiles, storeModelFiles } from './model-uploads.js';
+import { bundledModelsByOrgan } from './organ-parts-data.js';
 
 const collections = { organ: 'organLessons', visual: 'visualLessons', quiz: 'quizzes', flash: 'flashcardGroups' };
 export const mediaTypes = { image: 'Minh họa 2D', model: 'Mô hình 3D', pdf: 'PDF', video: 'Video', animation: 'Hoạt ảnh', svg: 'Sơ đồ SVG', theory: 'Lý thuyết' };
@@ -85,6 +86,39 @@ export function studentCatalog() {
       ...entry, stage: proposalStage(db, entry)
     }))
   }));
+}
+
+export function getOrgan3DParts(data, organId) {
+  const model = bundledModelsByOrgan.get(organId);
+  if (!model) return null;
+  const organ = data.organs.find((entry) => entry.id === organId);
+  return {
+    organId,
+    nameVi: organ?.nameVi || model.name,
+    modelEntry: { kind: 'model', url: model.url, title: model.name, sourceUrl: model.source },
+    parts: model.parts.map(([id, labelVi]) => ({ id, labelVi }))
+  };
+}
+
+export function listSeparable3DOrgans(data, systemId = '') {
+  const organs = (data?.organs || []).filter((entry) => !entry.archivedAt && (!systemId || belongs(entry, systemId)));
+  const seen = new Set();
+  const result = [];
+  for (const organ of organs) {
+    if (seen.has(organ.id)) continue;
+    const info = getOrgan3DParts(data, organ.id);
+    if (info && info.parts.length >= 4) {
+      seen.add(organ.id);
+      result.push(info);
+    }
+  }
+  return result;
+}
+
+export function getOrgan3DPartLabel(data, organId, structureId) {
+  if (!structureId) return '';
+  const info = getOrgan3DParts(data, organId);
+  return info?.parts.find((part) => part.id === structureId)?.labelVi || structureId;
 }
 
 function owned(db, type, id, user) {
@@ -279,8 +313,13 @@ function payload(db, user, type, input, sending, base, uploads) {
     const common = { id: entry.id || newId(), organId };
     if (type === 'flash') return { ...common, front: required(entry.front, 'mặt trước'), back: required(entry.back, 'mặt sau') };
     const svg = entry.kind === 'svg';
-    const options = entry.options.map(({ id, label, regionId }) => ({ id, label: required(label, 'phương án ' + id),
-      ...(svg ? { regionId } : {}) }));
+    const model3d = entry.kind === 'model3d';
+    const options = entry.options.map(({ id, label, regionId, structureId }) => ({
+      id,
+      label: required(label, 'phương án ' + id),
+      ...(svg ? { regionId } : {}),
+      ...(model3d ? { structureId: String(structureId ?? '').trim() } : {})
+    }));
     check(options.length === 4 && new Set(options.map((option) => option.id)).size === 4 &&
       new Set(options.map((option) => option.label.toLowerCase())).size === 4 &&
       options.some((option) => option.id === entry.correctOptionId), 422, 'Cần bốn phương án khác nhau và một đáp án đúng.');
@@ -291,8 +330,24 @@ function payload(db, user, type, input, sending, base, uploads) {
       common.organId = options.find((option) => option.id === entry.correctOptionId).regionId;
       check(belongs(db.organs.find((organ) => organ.id === common.organId), systemId), 422, 'Vùng đúng phải thuộc hệ của bộ câu hỏi.');
     }
-    return { ...common, ...(svg ? { kind: 'svg' } : {}), promptVi: required(entry.promptVi, 'nội dung câu hỏi'), options,
-      correctOptionId: entry.correctOptionId, explanationVi: required(entry.explanationVi, 'giải thích') };
+    if (model3d) {
+      const modelInfo = getOrgan3DParts(db, organId);
+      check(modelInfo && db.organs.some((organ) => organ.id === organId && !organ.archivedAt),
+        422, 'Chọn cơ quan đang sử dụng có mô hình 3D phân tách.');
+      const validIds = new Set(modelInfo.parts.map((part) => part.id));
+      const structureIds = new Set(options.map((option) => option.structureId));
+      check(structureIds.size === options.length && [...structureIds].every((id) => validIds.has(id)),
+        422, 'Chọn bốn cấu trúc 3D khác nhau thuộc mô hình của cơ quan.');
+      common.structureId = options.find((option) => option.id === entry.correctOptionId).structureId;
+    }
+    return {
+      ...common,
+      ...(svg ? { kind: 'svg' } : model3d ? { kind: 'model3d' } : {}),
+      promptVi: required(entry.promptVi, 'nội dung câu hỏi'),
+      options,
+      correctOptionId: entry.correctOptionId,
+      explanationVi: required(entry.explanationVi, 'giải thích')
+    };
   });
   return { ...data, [type === 'quiz' ? 'questions' : 'cards']: rows };
 }

@@ -35,11 +35,19 @@ function styleParts(viewer, tint, group, parts, uploaded) {
   const size = bounds.getSize(new T.Vector3());
   const height = uploaded ? Math.max(size.x, size.y, size.z) : size.y;
   // Draw only the back faces of the expanded shell. The original mesh covers its interior.
-  const outlineMaterial = new T.MeshBasicMaterial({ color: tint, side: T.BackSide, toneMapped: false });
-  outlineMaterial.onBeforeCompile = (shader) => {
-    shader.uniforms.expansion = { value: height * .012 };
-    shader.vertexShader = 'uniform float expansion;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * expansion;');
+  const makeOutlineMaterial = (color) => {
+    const material = new T.MeshBasicMaterial({ color, side: T.BackSide, toneMapped: false });
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.expansion = { value: height * .012 };
+      shader.vertexShader = 'uniform float expansion;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * expansion;');
+    };
+    return material;
+  };
+  const outlineMaterials = {
+    default: makeOutlineMaterial(tint),
+    correct: makeOutlineMaterial(new T.Color('#22c55e')),
+    wrong: makeOutlineMaterial(new T.Color('#ef4444'))
   };
   parts.forEach((part, index) => {
     if (uploaded) {
@@ -52,10 +60,10 @@ function styleParts(viewer, tint, group, parts, uploaded) {
       part.displacement = direction.normalize().multiplyScalar(height * (.6 + .12 * (index % 3)));
     }
     part.outlines = part.meshes.map((mesh) => {
-      const outline = uploaded ? mesh.clone(false) : new T.Mesh(mesh.geometry, outlineMaterial);
+      const outline = uploaded ? mesh.clone(false) : new T.Mesh(mesh.geometry, outlineMaterials.default);
       if (uploaded) {
         outline.userData = {};
-        outline.material = outlineMaterial;
+        outline.material = outlineMaterials.default;
         outline.matrix.identity();
         outline.matrixAutoUpdate = false;
         mesh.userData.organPart = part;
@@ -65,7 +73,7 @@ function styleParts(viewer, tint, group, parts, uploaded) {
       return outline;
     });
   });
-  return { group, parts, meshes: parts.flatMap((part) => part.meshes) };
+  return { group, parts, meshes: parts.flatMap((part) => part.meshes), outlineMaterials };
 }
 
 export function mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options = {}) {
@@ -73,23 +81,34 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   const { label, name, parts, source, note } = modelParts;
   const assembled = Boolean(gltf.uploadedParts);
   const uploaded = Boolean(modelParts.load);
+  const quizMode = Boolean(options.quizMode);
+  const reviewMode = Boolean(options.reviewMode);
+  const interactiveMode = quizMode || reviewMode;
+  const hideLabels = options.hideLabels ?? quizMode;
+  const allowedSet = options.allowedPartIds ? new Set(options.allowedPartIds) : null;
+  const initialSpread = Number.isFinite(options.initialSpread)
+    ? Math.max(0, Math.min(100, Math.round(options.initialSpread)))
+    : (quizMode ? 45 : reviewMode ? 55 : 0);
   const overviews = new Map(parts.map(([id, label, , position, role, reference = source, structureId]) =>
     [id, { label, position, role, reference, structureId }]));
-  stage.closest('.viewer')?.classList.add('organ-parts-viewer');
+  const viewerRoot = stage.closest('.viewer');
+  viewerRoot?.classList.add('organ-parts-viewer');
+  if (quizMode) viewerRoot?.classList.add('organ-parts-quiz');
+  if (reviewMode) viewerRoot?.classList.add('organ-parts-review');
   const tools = document.createElement('div');
   tools.className = 'organ-parts-controls';
   tools.innerHTML = `
     <label class="organ-spread">
-      <span>Mức phân tách <span data-organ-part-percent aria-hidden="true">0%</span></span>
-      <input type="range" min="0" max="100" step="1" value="0" aria-label="Mức phân tách" data-organ-spread>
+      <span>Mức phân tách <span data-organ-part-percent aria-hidden="true">${initialSpread}%</span></span>
+      <input type="range" min="0" max="100" step="1" value="${initialSpread}" aria-label="Mức phân tách" data-organ-spread>
     </label>
-    <label class="organ-part-select">${esc(label)}
+    <label class="organ-part-select"${hideLabels || reviewMode ? ' hidden' : ''}>${esc(label)}
       <select data-organ-part><option value="">Chọn bộ phận</option>${parts.map(([id, name]) =>
         `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select>
     </label>
     <p role="status" class="organ-parts-status" hidden></p>
-    ${options.presentation && gltf.animations.length ? button('Phát hoạt ảnh', 'data-teach-play aria-pressed="false"') : ''}
-    ${note ? `<p class="organ-parts-status">${esc(note)}</p>` : ''}`;
+    ${!interactiveMode && options.presentation && gltf.animations.length ? button('Phát hoạt ảnh', 'data-teach-play aria-pressed="false"') : ''}
+    ${!interactiveMode && note ? `<p class="organ-parts-status">${esc(note)}</p>` : ''}`;
   controls.after(tools);
   const details = document.createElement('div');
   details.setAttribute('aria-live', 'polite');
@@ -117,10 +136,19 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   reticle.setAttribute('aria-hidden', 'true');
   host.append(tooltip, reticle);
   canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', `${name} 3D. Dùng Enter để chọn tại tâm khi các bộ phận đang tách.`);
+  canvas.setAttribute('aria-label', quizMode
+    ? `${name} 3D. Kéo để xoay, điều chỉnh mức phân tách và bấm chọn cấu trúc hoặc dùng danh sách phương án bên dưới.`
+    : reviewMode
+      ? `${name} 3D ở chế độ xem lại kết quả. Cấu trúc đúng được tô nổi bật.`
+      : `${name} 3D. Dùng Enter để chọn tại tâm khi các bộ phận đang tách.`);
 
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const tint = new T.Color(getComputedStyle(stage).getPropertyValue('--atlas-selection').trim());
+  const tint = new T.Color(getComputedStyle(stage).getPropertyValue('--atlas-selection').trim() || '#0f766e');
+  const correctColor = new T.Color('#22c55e');
+  const wrongColor = new T.Color('#ef4444');
+  let selectedId = options.selectedPartId || '';
+  const correctId = options.correctPartId || '';
+  if (selectedId) select.value = selectedId;
   let contextLost = false;
   let stopAnimation;
   let separated = assembled ? styleParts(viewer, tint, gltf.scene, gltf.uploadedParts, true) : undefined;
@@ -138,7 +166,7 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   let playRequested = !play;
 
   function playback() {
-    const active = slider.valueAsNumber === 0 && (play ? playRequested : !preference.matches && !document.body.classList.contains('reduce-motion')) &&
+    const active = !interactiveMode && slider.valueAsNumber === 0 && (play ? playRequested : !preference.matches && !document.body.classList.contains('reduce-motion')) &&
       !document.hidden && !contextLost;
     if (active && !stopAnimation && gltf.animations.length) stopAnimation = viewer.animate(gltf.animations[0]);
     if (!active && stopAnimation) {
@@ -165,13 +193,24 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
 
   function paintParts() {
     for (const part of separated?.parts || []) {
-      const selected = select.value === part.id;
-      const highlight = selected || hovered === part;
-      part.outlines.forEach((outline) => { outline.visible = highlight; });
+      const isCorrect = reviewMode && Boolean(correctId) && part.id === correctId;
+      const isWrong = reviewMode && Boolean(selectedId) && part.id === selectedId && part.id !== correctId;
+      const isSelected = !reviewMode && selectedId === part.id;
+      const isHovered = hovered === part;
+      const highlight = isCorrect || isWrong || isSelected || isHovered;
+      const outlineMat = isCorrect ? separated.outlineMaterials.correct
+        : isWrong ? separated.outlineMaterials.wrong
+        : separated.outlineMaterials.default;
+      part.outlines.forEach((outline) => {
+        outline.material = outlineMat;
+        outline.visible = highlight;
+      });
       if (uploaded) continue;
+      const emissiveColor = isCorrect ? correctColor : isWrong ? wrongColor : tint;
+      const emissiveStrength = isCorrect ? .5 : isWrong ? .48 : isSelected ? .42 : isHovered ? .22 : 0;
       for (const mesh of part.meshes) {
         for (const material of [mesh.material].flat()) {
-          material.emissive?.copy(tint).multiplyScalar(selected ? .42 : highlight ? .22 : 0);
+          material.emissive?.copy(emissiveColor).multiplyScalar(emissiveStrength);
         }
       }
     }
@@ -187,7 +226,11 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   }
 
   function showOverview() {
-    const summary = overviews.get(select.value);
+    if (hideLabels || reviewMode) {
+      overview.hidden = true;
+      return;
+    }
+    const summary = overviews.get(selectedId);
     options.onSelect?.(summary);
     overview.hidden = !summary;
     if (!summary) return;
@@ -240,12 +283,16 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       }
       say();
       update();
-    } catch {
+      options.onReady?.(selection);
+    } catch (error) {
       if (signal.aborted) return;
-      const requested = slider.valueAsNumber > 0;
-      slider.value = '0';
+      const requested = slider.valueAsNumber > 0 || interactiveMode;
+      if (!interactiveMode) slider.value = '0';
       update();
-      if (requested) say('Chưa tải được các bộ phận. Kéo thanh phân tách để thử lại.');
+      if (requested) {
+        say('Chưa tải được các bộ phận. Kéo thanh phân tách để thử lại.');
+      }
+      options.onError?.(error);
     } finally {
       loading = false;
     }
@@ -253,10 +300,11 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
 
   function update() {
     const value = slider.valueAsNumber;
-    const active = Boolean(value && separated);
+    const active = Boolean(separated && (interactiveMode || value));
     percent.textContent = `${value}%`;
     slider.setAttribute('aria-valuetext', value ? `${value}%` : `0%, ${name} nguyên vẹn`);
-    if (!value) {
+    if (!interactiveMode && !value) {
+      selectedId = '';
       select.value = '';
       say();
       showOverview();
@@ -273,14 +321,35 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
     playback();
     if (active || assembled) paintParts();
     frameParts();
-    if (value && !separated) prepareParts();
+    if ((value || interactiveMode) && !separated && !loading) prepareParts();
   }
 
   function choose(part) {
-    select.value = part?.id || '';
+    if (reviewMode) {
+      if (part) options.onPick?.(part.id, { isAllowed: !allowedSet || allowedSet.has(part.id), part });
+      return;
+    }
+    if (quizMode) {
+      if (!part) return;
+      const isAllowed = !allowedSet || allowedSet.has(part.id);
+      if (isAllowed) {
+        selectedId = part.id;
+        select.value = part.id;
+        say();
+        paintParts();
+        viewer.render();
+      } else {
+        say('Cấu trúc này không nằm trong 4 phương án đang xét. Hãy chọn vùng khác hoặc dùng danh sách phương án bên dưới.');
+      }
+      options.onPick?.(part.id, { isAllowed, part });
+      return;
+    }
+    selectedId = part?.id || '';
+    select.value = selectedId;
     showOverview();
     paintParts();
     viewer.render();
+    if (part) options.onPick?.(part.id, { isAllowed: true, part });
   }
 
   function pick(x, y, rect) {
@@ -307,7 +376,8 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       hovered = part;
       renderHover();
     }
-    placeTooltip(tooltip, part, x, y, rect);
+    if (hideLabels) tooltip.hidden = true;
+    else placeTooltip(tooltip, part, x, y, rect);
   });
   canvas.addEventListener('pointerdown', (event) => {
     clearHover();
@@ -327,11 +397,12 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   canvas.addEventListener('webglcontextlost', () => {
     contextLost = true;
     playback();
+    options.onError?.(new Error('WebGL context lost'));
   });
   canvas.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       clearHover();
-      if (separated?.group.visible) choose(undefined);
+      if (!interactiveMode && separated?.group.visible) choose(undefined);
     }
     if (event.key !== 'Enter' || !separated?.group.visible) return;
     const rect = canvas.getBoundingClientRect();
@@ -353,11 +424,23 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
 
   slider.addEventListener('input', update);
   select.addEventListener('change', () => {
-    if (select.value && !slider.valueAsNumber) slider.value = '55';
+    selectedId = select.value;
+    if (selectedId && !slider.valueAsNumber) slider.value = '55';
     say();
     showOverview();
     update();
   });
   controls.querySelector('[data-reset]').addEventListener('click', frameParts);
+  const selection = {
+    setSelected(partId = '') {
+      selectedId = partId || '';
+      select.value = selectedId;
+      if (!interactiveMode && selectedId && !slider.valueAsNumber) slider.value = '55';
+      if (!hideLabels && !reviewMode) showOverview();
+      paintParts();
+      viewer.render();
+    }
+  };
   update();
+  if (separated) options.onReady?.(selection);
 }

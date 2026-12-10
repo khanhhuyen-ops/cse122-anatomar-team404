@@ -78,14 +78,16 @@ export function joinClass(code) {
   }, true);
 }
 
+export function studyInClass(db, entry, classId) {
+  if (!classId) return true;
+  if (entry.assignmentId) return db.assignments.some((assignment) => assignment.id === entry.assignmentId && assignment.classId === classId);
+  const scope = pinned(db, entry.versionId);
+  return !scope || scope.visibility !== 'class' || scope.classIds.includes(classId);
+}
+
 function history(db, studentId, classId) {
-  const inClass = (entry) => {
-    if (!classId) return true;
-    if (entry.assignmentId) return db.assignments.some((assignment) => assignment.id === entry.assignmentId && assignment.classId === classId);
-    const scope = pinned(db, entry.versionId);
-    return !scope || scope.visibility !== 'class' || scope.classIds.includes(classId);
-  };
-  const attempts = db.quizAttempts.filter((entry) => entry.studentId === studentId && entry.status === 'submitted' && inClass(entry))
+  const attempts = db.quizAttempts.filter((entry) =>
+    entry.studentId === studentId && entry.status === 'submitted' && studyInClass(db, entry, classId))
     .map(({ id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, answers, result }) => ({
       id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, ...result,
       versionNumber: pinned(db, versionId)?.versionNumber,
@@ -93,7 +95,8 @@ function history(db, studentId, classId) {
         id: versionId + ':' + question.id, label: question.promptVi, organId: question.organId, correct: answers?.[question.id] === question.correctOptionId
       }))
     }));
-  const reviews = db.flashcardReviews.filter((entry) => entry.studentId === studentId && entry.status === 'completed' && inClass(entry))
+  const reviews = db.flashcardReviews.filter((entry) =>
+    entry.studentId === studentId && entry.status === 'completed' && studyInClass(db, entry, classId))
     .map(({ id, title, systemId, updatedAt, cardIds, ratings, assignmentId }) => ({
       id, title, systemId, updatedAt, assignmentId, total: cardIds.length, known: Object.values(ratings).filter(Boolean).length
     }));
@@ -119,13 +122,16 @@ function progress(db, studentId, classId) {
   };
 }
 
+export function classProgressRows(db, group) {
+  if (group.status === 'archived' && group.snapshot) return group.snapshot;
+  return group.studentIds.map((id) => ({ studentId: id, displayName: studentName(db, id), ...progress(db, id, group.id) }));
+}
+
 export function teacherProgress(classId, studentId) {
   return withRole('teacher', (db, user) => {
     const entry = ownedClass(db, user, classId);
     check(!studentId || entry.studentIds.includes(studentId), 404, 'Sinh viên không thuộc lớp này.');
-    const rows = entry.status === 'archived' && entry.snapshot ? entry.snapshot : entry.studentIds.map((id) => ({
-      studentId: id, displayName: studentName(db, id), ...progress(db, id, classId)
-    }));
+    const rows = classProgressRows(db, entry);
     return {
       rows: studentId ? rows.filter((row) => row.studentId === studentId) : rows,
       students: rows.map(({ studentId, displayName }) => ({ id: studentId, displayName })),
@@ -190,7 +196,9 @@ function activePublication(db, type, id, studentId) {
 
 function quizView(db, attempt, reveal = false) {
   const data = pinned(db, attempt.versionId);
-  const questions = reveal ? data.questions : data.questions.map(({ id, kind, promptVi, options }) => ({ id, kind, promptVi, options }));
+  const questions = reveal ? data.questions : data.questions.map(({ id, kind, organId, promptVi, options }) => ({
+    id, kind, ...(kind === 'model3d' ? { organId } : {}), promptVi, options
+  }));
   return { ...attempt, questions };
 }
 

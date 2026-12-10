@@ -591,3 +591,191 @@ body.role-pages {
 
 .role-pages .quiz-atlas .body-atlas-canvas { max-width: 24rem; margin-inline: auto; }
 .role-pages .quiz-atlas .quiz-context { opacity: .18; pointer-events: none; }
+
+.role-pages .study:has(.quiz-3d-layout) { width: min(100%, 66rem); }
+.role-pages .quiz-3d-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: .75rem;
+}
+.role-pages .quiz-3d-stage,
+.role-pages .quiz-3d-options {
+  display: grid;
+  gap: .6rem;
+  align-content: start;
+  min-width: 0;
+}
+.role-pages .quiz-3d-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .75rem;
+}
+.role-pages .quiz-3d-hint { color: var(--ink-muted); font-size: .84rem; }
+.role-pages .quiz-3d-fallback { margin: .25rem 0 0; }
+.role-pages .quiz-3d-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.1rem;
+  margin: .35rem 0 .65rem;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.role-pages .legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+.role-pages .legend-swatch {
+  display: inline-block;
+  width: .85rem;
+  height: .85rem;
+  border-radius: 50%;
+  border: 1px solid var(--divider);
+}
+.role-pages .legend-correct .legend-swatch { background: #22c55e; border-color: #15803d; }
+.role-pages .legend-wrong .legend-swatch { background: #ef4444; border-color: #b91c1c; }
+.role-pages .result-3d-details {
+  margin: .45rem 0 .8rem;
+  padding: .45rem .75rem .75rem;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-panel);
+  background: var(--page);
+}
+.role-pages .result-3d-summary { display: grid; gap: .45rem; margin: .65rem 0; }
+.role-pages .result-answer-row {
+  padding: .55rem .75rem;
+  border-radius: var(--radius-control);
+  border-left: 4px solid var(--divider);
+  background: var(--surface-muted);
+}
+.role-pages .result-highlight-correct {
+  background: var(--success-bg);
+  color: var(--success-ink);
+  border-left-color: var(--primary);
+}
+.role-pages .result-highlight-wrong {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-left-color: var(--danger);
+}
+.role-pages .result-answer-blank {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  border-left-color: var(--warning-ink);
+}
+@media (max-width: 850px) {
+  .role-pages .quiz-3d-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .role-pages .quiz-3d-viewer { padding: .7rem; }
+  .role-pages .quiz-3d-viewer.organ-parts-viewer :is(.viewer-canvas, .viewer-stage) {
+    min-height: 15rem;
+    height: clamp(15rem, 62vw, 20rem);
+  }
+  .role-pages .quiz-3d-viewer .viewer-controls { gap: .35rem; }
+  .role-pages .quiz-3d-viewer .viewer-controls button { padding-inline: .55rem; font-size: .8rem; }
+  .role-pages .quiz-3d-viewer .camera-full { display: none; }
+  .role-pages .quiz-3d-viewer .camera-short { display: inline; }
+  .role-pages .result-3d-details { padding: .45rem .55rem .65rem; }
+}
+
+/* Teacher analytics: at-risk warning panel, quick filters, badges & bulk import */
+.role-pages [data-at-risk-slot],
+.role-pages .at-risk-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+.role-pages .at-risk-panel.has-risks {
+  border-left: 4px solid var(--warning-ink);
+}
+.role-pages .at-risk-panel .section-heading {
+  align-items: center;
+  margin-bottom: .75rem;
+}
+.role-pages .at-risk-panel .section-heading .actions {
+  margin-top: 0;
+  max-width: 100%;
+}
+.role-pages .at-risk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  margin-bottom: .85rem;
+}
+.role-pages .at-risk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  max-width: 100%;
+}
+.role-pages .at-risk-filters button {
+  min-height: 44px;
+  font-size: .84rem;
+}
+.role-pages .at-risk-class-filter {
+  width: min(100%, 16rem);
+  margin: 0;
+}
+.role-pages [data-at-risk-list] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.role-pages .at-risk-panel .teaching-table {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.role-pages .at-risk-panel .teaching-table th[scope="row"] {
+  white-space: nowrap;
+}
+.role-pages .at-risk-panel .teaching-table th[scope="row"] small {
+  white-space: nowrap;
+}
+.role-pages .at-risk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+.role-pages .at-risk-detail {
+  display: grid;
+  gap: .25rem;
+  min-width: 13rem;
+}
+.role-pages .at-risk-detail small {
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.role-pages .editor-row-actions {
+  justify-content: flex-start;
+  margin-top: .75rem;
+}
+.role-pages .bulk-import-dialog { width: min(62rem, calc(100% - 1.5rem)); }
+.role-pages .bulk-import-dialog :is(.import-samples, [data-import-summary]) { justify-content: flex-start; }
+.role-pages .bulk-import-dialog .import-samples { margin-bottom: .75rem; }
+.role-pages dialog [data-import-preview] .teaching-table {
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  max-height: 22rem;
+  overflow: auto;
+  margin-top: .75rem;
+}
+.role-pages .bulk-import-dialog .import-row-error { margin: 0; padding: .4rem .55rem; font-size: .82rem; }
+.role-pages dialog [data-import-summary] {
+  gap: .4rem;
+}
+@media (max-width: 680px) {
+  .role-pages .at-risk-panel .section-heading {
+    align-items: start;
+  }
+  .role-pages .at-risk-class-filter {
+    width: 100%;
+  }
+  .role-pages .at-risk-filters button {
+    flex: 1 1 auto;
+  }
+  .role-pages .at-risk-panel .teaching-table table {
+    min-width: 36.5rem;
+  }
+}

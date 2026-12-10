@@ -68,6 +68,9 @@
 .compact-viewer :is(.viewer-canvas, .viewer-stage) { min-height: 15rem; height: 17rem; }
 
 .compact-viewer.organ-parts-viewer :is(.viewer-canvas, .viewer-stage) { height: clamp(18rem, 33vw, 25rem); }
+.quiz-3d-viewer.organ-parts-viewer :is(.viewer-canvas, .viewer-stage) { min-height: 17rem; height: clamp(18rem, 34vw, 25rem); }
+.quiz-3d-viewer .organ-parts-controls { grid-template-columns: minmax(0, 1fr); }
+.quiz-3d-viewer .viewer-controls { margin-top: .65rem; }
 .organ-parts-viewer .viewer-canvas { overflow: hidden; }
 .organ-parts-viewer canvas { cursor: grab; }
 .organ-parts-viewer canvas:active { cursor: grabbing; }

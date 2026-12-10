@@ -2,7 +2,7 @@
 import * as ui from './role-ui.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
-import { belongs, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
+import { belongs, getOrgan3DPartLabel, getOrgan3DParts, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
@@ -418,6 +418,20 @@ async function studyList(root, type) {
     (!sorted.length ? article('Bài ôn', empty('Không có bài ôn đã xuất bản trong hệ này.') + link(page, 'Xem tất cả hệ')) : '');
 }
 
+function quiz3dViewerMarkup(organName) {
+  return '<div class="quiz-3d-stage">' +
+    '<div class="quiz-3d-header">' +
+    badge('Định vị 3D · ' + (organName || 'Mô hình 3D'), 'info') +
+    '<small class="quiz-3d-hint">Xoay, kéo mức phân tách và bấm trực tiếp vào cấu trúc 3D hoặc chọn phương án bên cạnh.</small>' +
+    '</div>' +
+    '<div class="viewer compact-viewer quiz-3d-viewer" data-quiz-3d-viewer>' +
+    '<div class="viewer-stage" data-organ-stage><p role="status">Đang tải mô hình 3D…</p></div>' +
+    '<div class="viewer-controls" data-organ-controls></div>' +
+    '</div>' +
+    '<p class="quiz-3d-fallback notice" data-quiz-3d-fallback hidden role="status"></p>' +
+    '</div>';
+}
+
 async function quiz(root) {
   const id = params.get('quiz');
   if (!id) return studyList(root, 'quiz');
@@ -446,12 +460,19 @@ async function quiz(root) {
     const { questions, index, answers } = attempt;
     const question = questions[index];
     const answered = Object.keys(answers).length;
-    root.innerHTML = '<div class="study">' + list + heading(attempt.title, 'Câu ' + (index + 1) + ' / ' + questions.length) +
-      '<progress value="' + answered + '" max="' + questions.length + '" aria-label="Số câu đã trả lời"></progress>' +
-      '<section class="panel"><h2 tabindex="-1">' + esc(question.promptVi) + '</h2>' + (question.kind === 'svg' ? bodyAtlasMarkup() : '') + '<fieldset class="answer-list"><legend>Chọn một đáp án</legend>' +
+    const isModel3d = question.kind === 'model3d';
+    const organModel = isModel3d ? getOrgan3DParts(data, question.organId) : null;
+    const answerFieldset = '<fieldset class="answer-list"><legend>' +
+      (isModel3d ? 'Chọn cấu trúc tương ứng hoặc bấm trực tiếp trên mô hình 3D' : 'Chọn một đáp án') + '</legend>' +
       question.options.map((entry) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
         (answers[question.id] === entry.id ? ' checked' : '') + '><span class="answer-letter">' + esc(entry.id) + '</span>' +
-        esc(entry.label) + '</label>').join('') + '</fieldset>' +
+        esc(entry.label) + '</label>').join('') + '</fieldset>';
+    const questionBody = isModel3d
+      ? '<div class="quiz-3d-layout">' + quiz3dViewerMarkup(organModel?.nameVi) + '<div class="quiz-3d-options">' + answerFieldset + '</div></div>'
+      : (question.kind === 'svg' ? bodyAtlasMarkup() : '') + answerFieldset;
+    root.innerHTML = '<div class="study">' + list + heading(attempt.title, 'Câu ' + (index + 1) + ' / ' + questions.length) +
+      '<progress value="' + answered + '" max="' + questions.length + '" aria-label="Số câu đã trả lời"></progress>' +
+      '<section class="panel"><h2 tabindex="-1">' + esc(question.promptVi) + '</h2>' + questionBody +
       '<div class="actions">' + button('Quay lại', 'data-previous' + (!index ? ' disabled' : '')) +
       button('Tiếp theo', 'data-next' + (index === questions.length - 1 ? ' disabled' : '')) +
       button('Kiểm tra và nộp', 'data-submit', 'primary') + '</div></section>' +
@@ -460,6 +481,7 @@ async function quiz(root) {
         (answers[entry.id] ? ', đã trả lời"' : ', bỏ trống"') + (number === index ? ' aria-current="step"' : ''),
       answers[entry.id] ? 'selected' : 'secondary')).join('') + '</div></details></div>';
     if (focus) root.querySelector('h2')?.focus();
+    let viewerApi = null;
     const change = (control, next) => run(control, async () => {
       attempt = await updateQuiz(attempt.id, next);
       render(true);
@@ -467,6 +489,7 @@ async function quiz(root) {
     root.querySelectorAll('[name=answer]').forEach((input) => {
       input.onchange = () => run(input, async () => {
         attempt = await updateQuiz(attempt.id, index, question.id, input.value);
+        if (!input.isConnected) return;
         const summary = root.querySelector('summary');
         const count = Object.keys(attempt.answers).length;
         summary.textContent = 'Danh sách câu hỏi · ' + count + '/' + questions.length + ' đã trả lời';
@@ -480,7 +503,12 @@ async function quiz(root) {
         });
         feedback('Đã lưu đáp án.');
       }).then(() => {
+        if (!input.isConnected) return;
         root.querySelectorAll('[name=answer]').forEach((choice) => { choice.checked = attempt.answers[question.id] === choice.value; });
+        if (isModel3d) {
+          const activeOption = question.options.find((entry) => entry.id === attempt.answers[question.id]);
+          viewerApi?.setSelected(activeOption?.structureId || '');
+        }
       });
     });
     if (question.kind === 'svg') {
@@ -493,6 +521,49 @@ async function quiz(root) {
           input?.click();
         }
       });
+    } else if (isModel3d) {
+      const viewerHost = root.querySelector('[data-quiz-3d-viewer]');
+      const fallbackEl = root.querySelector('[data-quiz-3d-fallback]');
+      const showFallback = (message) => {
+        if (!fallbackEl) return;
+        fallbackEl.textContent = message || 'Không thể hiển thị mô hình 3D (WebGL không khả dụng hoặc lỗi tải tệp). Bạn vẫn có thể chọn đáp án ở danh sách phương án.';
+        fallbackEl.hidden = false;
+      };
+      if (!organModel || !question.options.every((choice) => organModel.parts.some((part) => part.id === choice.structureId))) {
+        if (viewerHost) viewerHost.hidden = true;
+        showFallback('Mô hình 3D cho cơ quan này hiện chưa khả dụng. Vui lòng chọn đáp án ở danh sách phương án.');
+      } else if (viewerHost) {
+        const allowedPartIds = question.options.map((choice) => choice.structureId).filter(Boolean);
+        const selectedOption = question.options.find((choice) => choice.id === attempt.answers[question.id]);
+        import('./role-viewer.js').then(({ mountOrganModel }) => {
+          if (!viewerHost.isConnected) return;
+          return mountOrganModel(viewerHost, organModel.modelEntry, {
+            quizMode: true,
+            hideLabels: true,
+            initialSpread: 45,
+            allowedPartIds,
+            selectedPartId: selectedOption?.structureId || '',
+            onReady: (api) => {
+              if (!viewerHost.isConnected) return;
+              fallbackEl.hidden = true;
+              viewerApi = api;
+              const current = question.options.find((choice) => choice.id === attempt.answers[question.id]);
+              if (current?.structureId) api.setSelected(current.structureId);
+            },
+            onPick: (partId) => {
+              if (!viewerHost.isConnected) return;
+              const matched = question.options.find((choice) => choice.structureId === partId);
+              const input = [...root.querySelectorAll('[name=answer]')].find((entry) => entry.value === matched?.id);
+              if (input && !input.checked) input.click();
+            },
+            onError: () => {
+              if (viewerHost.isConnected) showFallback();
+            }
+          });
+        }).catch(() => {
+          if (viewerHost.isConnected) showFallback();
+        });
+      }
     }
     root.querySelector('[data-previous]').onclick = (event) => change(event.currentTarget, index - 1);
     root.querySelector('[data-next]').onclick = (event) => change(event.currentTarget, index + 1);
@@ -533,6 +604,7 @@ async function result(root) {
     '<form method="get" class="filters"><input type="hidden" name="attempt" value="' + esc(data.id) + '">' +
     select('Hiển thị', 'review', option('', 'Tất cả câu') + option('missed', 'Câu sai hoặc bỏ trống', params.get('review'))) +
     '<button>Áp dụng</button></form>' + data.questions.map((entry, index) => {
+      const isModel3d = entry.kind === 'model3d';
       const answer = data.answers[entry.id];
       const chosen = entry.options.find((option) => option.id === answer);
       const expected = entry.options.find((option) => option.id === entry.correctOptionId);
@@ -540,9 +612,39 @@ async function result(root) {
       if (!missed && params.get('review') === 'missed') return '';
       const lesson = catalog.lessons.find((item) => item.organId === entry.organId);
       const cards = catalog.groups.some((item) => item.systemId === data.systemId && item.relatedOrganIds.includes(entry.organId));
-      const reviewLinks = missed ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan') : '') +
-        (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') +
-        (!lesson && !cards ? systemLink(data.systemId, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '';
+      const reviewLinks = isModel3d
+        ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan 3D', { tab: 'model' }) :
+            systemLink(data.systemId, 'Xem lại hệ cơ quan', entry.organId)) +
+          (missed && cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') + '</div>'
+        : (missed ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan') : '') +
+            (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') +
+            (!lesson && !cards ? systemLink(data.systemId, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '');
+      if (isModel3d) {
+        const chosenText = chosen ? chosen.id + ' · ' + chosen.label : 'Chưa trả lời';
+        const expectedText = expected ? expected.id + ' · ' + expected.label : getOrgan3DPartLabel(catalog, entry.organId, entry.structureId);
+        return article('Câu ' + (index + 1),
+          '<details class="result-3d-details"><summary>Xem cấu trúc đúng trên mô hình 3D</summary>' +
+          '<div class="quiz-3d-legend" aria-label="Chú thích màu mô hình 3D">' +
+          '<span class="legend-item legend-correct"><span class="legend-swatch" aria-hidden="true"></span>Đáp án đúng</span>' +
+          (chosen && missed ? '<span class="legend-item legend-wrong"><span class="legend-swatch" aria-hidden="true"></span>Lựa chọn của bạn</span>' : '') +
+          '</div>' +
+          '<div class="viewer compact-viewer quiz-3d-viewer" data-result-model="' + index + '">' +
+          '<div class="viewer-stage" data-organ-stage><p role="status">Đang tải mô hình 3D…</p></div>' +
+          '<div class="viewer-controls" data-organ-controls></div>' +
+          '</div>' +
+          '<p class="quiz-3d-fallback notice" data-result-3d-fallback hidden role="status"></p>' +
+          '</details>' +
+          badge(!chosen ? 'Chưa trả lời' : chosen.id === expected?.id ? 'Đúng' : 'Sai', !chosen ? 'warn' : chosen.id === expected?.id ? 'good' : 'bad') +
+          '<h3>' + esc(entry.promptVi) + '</h3>' +
+          '<div class="result-3d-summary">' +
+          '<p class="result-answer-row ' + (!chosen ? 'result-answer-blank' : missed ? 'result-highlight-wrong' : 'result-highlight-correct') + '">' +
+          '<strong>Cấu trúc bạn chọn:</strong> ' + esc(chosenText) + '</p>' +
+          '<p class="result-answer-row result-highlight-correct">' +
+          '<strong>Cấu trúc đúng:</strong> ' + esc(expectedText) + '</p>' +
+          '</div>' +
+          '<p class="body-copy">' + esc(entry.explanationVi) + '</p>' +
+          studyReference(entry.reference) + reviewLinks);
+      }
       return article('Câu ' + (index + 1), (entry.kind === 'svg' ? '<details><summary>Xem vị trí đúng trên sơ đồ</summary>' +
         '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : chosen.id === expected.id ? 'Đúng' : 'Sai',
         !chosen ? '' : chosen.id === expected.id ? 'good' : 'bad') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
@@ -558,6 +660,43 @@ async function result(root) {
       const expected = question.options.find((choice) => choice.id === question.correctOptionId);
       mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, data.systemId, expected.regionId, () => '#', {
         choices: new Map(question.options.map((choice) => [choice.regionId, choice])), readOnly: true
+      });
+    });
+  });
+  root.querySelectorAll('[data-result-model]').forEach((viewerHost) => {
+    const details = viewerHost.closest('details');
+    const question = data.questions[Number(viewerHost.dataset.resultModel)];
+    details?.addEventListener('toggle', () => {
+      if (!details.open || viewerHost.dataset.loaded) return;
+      viewerHost.dataset.loaded = 'true';
+      const fallbackEl = details.querySelector('[data-result-3d-fallback]');
+      const showFallback = (message) => {
+        if (!fallbackEl) return;
+        fallbackEl.textContent = message || 'Không thể hiển thị mô hình 3D. Bạn vẫn có thể xem đáp án đúng và giải thích bằng văn bản bên dưới.';
+        fallbackEl.hidden = false;
+      };
+      const organModel = getOrgan3DParts(catalog, question.organId);
+      if (!organModel || !question.options.every((choice) => organModel.parts.some((part) => part.id === choice.structureId))) {
+        viewerHost.hidden = true;
+        showFallback('Mô hình 3D của cơ quan này hiện chưa khả dụng.');
+        return;
+      }
+      const chosenOpt = question.options.find((choice) => choice.id === data.answers[question.id]);
+      const expectedOpt = question.options.find((choice) => choice.id === question.correctOptionId);
+      import('./role-viewer.js').then(({ mountOrganModel }) => {
+        if (!viewerHost.isConnected) return;
+        return mountOrganModel(viewerHost, organModel.modelEntry, {
+          reviewMode: true,
+          initialSpread: 55,
+          selectedPartId: chosenOpt?.structureId || '',
+          correctPartId: expectedOpt?.structureId || question.structureId || '',
+          onReady: () => { fallbackEl.hidden = true; },
+          onError: () => {
+            if (viewerHost.isConnected) showFallback();
+          }
+        });
+      }).catch(() => {
+        if (viewerHost.isConnected) showFallback();
       });
     });
   });

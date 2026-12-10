@@ -692,9 +692,11 @@ export async function mountOrganModel(root, entry, options = {}) {
       };
     }
   } catch (error) {
+    if (!root.isConnected) return;
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
     stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';
     stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry, options);
+    options.onError?.(error);
   }
 }

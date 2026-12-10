@@ -38,21 +38,21 @@ function choices(db, teacherId, classId) {
   return [...materials, ...readingChoices];
 }
 
-function progressOf(db, entry, studentId) {
+export function assignmentStudentProgress(db, entry, studentId, time = now()) {
   const rows = db.assignmentProgress.filter((row) => row.assignmentId === entry.id && row.studentId === studentId);
   const completed = entry.items.flatMap((item) => rows.find((row) => row.itemId === item.id && row.completedAt) || []);
   const completedAt = entry.items.length && completed.length === entry.items.length ?
     completed.map((row) => row.completedAt).sort().at(-1) : null;
   const status = completedAt ? 'complete' : rows.length ? 'started' : 'new';
   return { rows, completed: completed.length, total: entry.items.length, status, completedAt,
-    late: status === 'complete' ? completedAt > entry.dueAt : entry.status !== 'draft' && overdue(entry, now()) };
+    late: status === 'complete' ? completedAt > entry.dueAt : entry.status !== 'draft' && overdue(entry, time) };
 }
 
 export function assignmentReports(db, group) {
   return db.assignments.filter((entry) => entry.classId === group.id && entry.status !== 'draft').map((entry) => ({
     ...entry, state: assignmentState(entry), students: group.studentIds.map((id) => ({
       id, displayName: db.users.find((user) => user.id === id)?.displayName || 'Tài khoản đã gỡ',
-      ...progressOf(db, entry, id)
+      ...assignmentStudentProgress(db, entry, id)
     }))
   }));
 }
@@ -79,14 +79,22 @@ function timeInput(value, message, optional = false) {
   return time.toISOString();
 }
 
+const vietnamDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+export const studyDay = (isoDate) => vietnamDay.format(new Date(isoDate));
+
+function notifyStudent(db, studentId, message, time) {
+  const day = time && studyDay(time);
+  const alreadySent = db.notifications.some((notice) => notice.recipientId === studentId &&
+    (message.assignmentId ? notice.event === message.event && notice.assignmentId === message.assignmentId :
+      notice.reminderKey === message.reminderKey) && (!day || notice.createdAt && studyDay(notice.createdAt) === day));
+  if (alreadySent) return false;
+  db.notifications.push(record({ ...message, recipientId: studentId, readAt: null, ...(time ? { createdAt: time } : {}) }));
+  return true;
+}
+
 function tell(db, entry, group, event) {
-  const date = now().slice(0, 10);
-  for (const id of group.studentIds) {
-    if (!db.notifications.some((notice) => notice.recipientId === id && notice.event === event &&
-      notice.assignmentId === entry.id && (event !== 'assignment-reminder' || notice.createdAt.slice(0, 10) === date))) {
-      db.notifications.push(record({ recipientId: id, event, assignmentId: entry.id, readAt: null }));
-    }
-  }
+  const time = event === 'assignment-reminder' ? now() : null;
+  for (const id of group.studentIds) notifyStudent(db, id, { event, assignmentId: entry.id }, time);
 }
 
 export function saveAssignment(id, input, revision, send = false) {
@@ -156,7 +164,7 @@ export function studentAssignments() {
     const group = db.classes.find((group) => group.id === entry.classId && group.studentIds.includes(user.id));
     if (!group || entry.status === 'draft' || entry.status === 'cancelled' && !entry.assignedAt) return [];
     return [{ ...entry, className: group.name, state: assignmentState(entry), readOnly: group.status !== 'open',
-      ...progressOf(db, entry, user.id) }];
+      ...assignmentStudentProgress(db, entry, user.id) }];
   }));
 }
 
@@ -188,7 +196,7 @@ export function assignmentMaterial(reference) {
     const { assigned, assignment, version, resources, section } = studentAssignmentItem(db, user, reference);
     const { questions, cards, ...material } = version;
     return { assigned, assignment, section, material: { ...material, id: assigned.contentId, resources, count: questions?.length || cards?.length },
-      progress: progressOf(db, assignment, user.id) };
+      progress: assignmentStudentProgress(db, assignment, user.id) };
   });
 }
 
@@ -219,6 +227,29 @@ export function confirmAssignmentItem(reference, done) {
     check(!done || !['quiz', 'flash'].includes(assigned.kind), 422, 'Hoàn thành lượt làm hoặc lượt ôn để ghi nhận kết quả.');
     return recordAssignmentProgress(db, user, reference, { confirmed: done });
   }, true);
+}
+
+export function queueStudyReminders(db, teacher, targets, time) {
+  let sent = 0;
+  let skipped = 0;
+  for (const { studentId, classId, assignmentIds } of targets) {
+    const group = ownedClass(db, teacher, classId);
+    if (group.status !== 'open' || !group.studentIds.includes(studentId)) continue;
+    const assignments = db.assignments.filter((entry) => entry.classId === classId && assignmentIds.includes(entry.id) &&
+      entry.status === 'assigned' && (!entry.startsAt || entry.startsAt <= time));
+    const messages = assignments.length ? assignments.map(({ id }) => ({ event: 'assignment-reminder', assignmentId: id })) : [{
+      reminderKey: 'class:' + group.id,
+      kind: 'study-reminder',
+      title: 'Nhắc nhở ôn tập',
+      message: 'Giảng viên nhắc bạn ôn tập và xem lại kết quả trắc nghiệm trong lớp ' + group.name + '.',
+      href: 'student-dashboard.html'
+    }];
+    for (const message of messages) {
+      if (notifyStudent(db, studentId, message, time)) sent += 1;
+      else skipped += 1;
+    }
+  }
+  return { sent, skipped };
 }
 
 export { itemKey };
