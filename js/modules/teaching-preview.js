@@ -305,6 +305,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
       const { mountAtlas, mountOrganModel } = await import('./role-viewer.js');
       if (!panel.isConnected) return;
       if (selected === 'atlas') {
+        panel.classList.add('atlas');
         if (presetToApply?.viewerType === 'atlas3d') {
           seedAtlasSession(presetToApply);
         }
