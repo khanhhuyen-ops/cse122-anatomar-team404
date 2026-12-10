@@ -1,7 +1,9 @@
 
 import { button, esc } from './role-ui.js';
-import { getOrganParts } from './organ-parts-data.js';
+import { resolveOrganModel } from './organ-parts-data.js';
 import { mountOrganParts } from './organ-parts-viewer.js';
+import { getModelFile, validateModelFile } from './model-uploads.js';
+import { check } from '../api.js';
 
 const base = 'https://esm.sh/three@0.180.0';
 const source = 'https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/';
@@ -47,14 +49,20 @@ function disposeModels(root) {
 async function viewport(stage, url, configure, prepare = () => {}) {
   const [T, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await loadDependencies();
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url);
+  const gltf = typeof url === 'function' ? await url(T, (path) => loader.loadAsync(path)) : await loader.loadAsync(url);
   if (!stage.isConnected) {
     disposeModels(gltf.scene);
     return null;
   }
   const host = document.createElement('div');
   host.className = 'viewer-canvas';
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (error) {
+    disposeModels(gltf.scene);
+    throw error;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
   renderer.domElement.setAttribute('aria-label', 'Mô hình giải phẫu 3D. Dùng các nút bên dưới để xoay và thu phóng.');
   const scene = new T.Scene();
@@ -86,7 +94,9 @@ async function viewport(stage, url, configure, prepare = () => {}) {
   const render = () => renderer.render(scene, camera);
   try {
     prepare(T, gltf.scene);
-    const bounds = new T.Box3().setFromObject(gltf.scene);
+    const bounds = new T.Box3();
+    if (gltf.uploadedParts) gltf.uploadedParts.forEach((part) => bounds.expandByObject(part.model));
+    else bounds.setFromObject(gltf.scene);
     const { target, distance } = configure(T, gltf, bounds);
     controls.target.copy(target);
     camera.position.copy(target);
@@ -229,7 +239,7 @@ function placeTooltip(tooltip, part, x, y, rect) {
   tooltip.style.top = Math.max(4, y - height - 10) + 'px';
 }
 
-export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.') {
+export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.', options = {}) {
   root.innerHTML = `
     <section class="viewer atlas-viewer" aria-label="Mô hình 3D toàn thân">
       <div class="viewer-heading">
@@ -356,6 +366,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     if (info?.source) overviewSource.href = info.source;
     else overviewSource.removeAttribute('href');
     appearance();
+    options.onSelect?.(part);
   }
 
   clear.onclick = () => {
@@ -575,13 +586,71 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
   load(settings.sex);
 }
 
-export async function mountOrganModel(root, entry) {
+async function loadUploadedFile(entry, loadModel) {
+  const file = entry.file || await getModelFile(entry.upload.id);
+  check(file, 404, 'Tệp GLB không còn trong trình duyệt này. Bạn vẫn có thể đọc phần mô tả.');
+  if (entry.file) await validateModelFile(file);
+  const url = URL.createObjectURL(file);
+  try {
+    return await loadModel(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function loadUploadedParts(T, loadModel, files) {
+  const group = new T.Group();
+  const parts = [];
+  try {
+    for (const file of files) {
+      const gltf = await loadUploadedFile(file, loadModel);
+      gltf.scene.visible = false;
+      group.add(gltf.scene);
+      gltf.scene.updateMatrixWorld(true);
+      const mapped = new Map(file.meshes.map(({ nodeIndex, name, sourceName }) => {
+        const model = new T.Group();
+        group.add(model);
+        return [nodeIndex, { id: file.id + ':' + nodeIndex, labelVi: name || sourceName, model, meshes: [] }];
+      }));
+      const geometry = [];
+      gltf.scene.traverse((object) => { if (object.isMesh) geometry.push(object); });
+      for (const mesh of geometry.reverse()) {
+        let node = mesh;
+        while (node && gltf.parser.associations.get(node)?.nodes === undefined) node = node.parent;
+        const part = mapped.get(gltf.parser.associations.get(node)?.nodes);
+        if (!part) continue;
+        mesh.matrix.copy(mesh.matrixWorld);
+        mesh.matrixAutoUpdate = false;
+        part.model.add(mesh);
+        part.meshes.push(mesh);
+      }
+      check([...mapped.values()].every((part) => part.meshes.length), 422, 'Một số mesh trong GLB không tải được.');
+      parts.push(...mapped.values());
+    }
+    return { scene: group, animations: [], uploadedParts: parts };
+  } catch (error) {
+    disposeModels(group);
+    throw error;
+  }
+}
+
+export async function mountOrganModel(root, entry, options = {}) {
   const stage = root.querySelector('[data-organ-stage]');
   const controls = root.querySelector('[data-organ-controls]');
   stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
   try {
-    const modelParts = entry.meshName ? undefined : getOrganParts(entry.url);
-    const viewer = await viewport(stage, entry.url, (T, gltf, fit) => {
+    const hasWhole = Boolean(entry.file || entry.upload?.id);
+    const uploadedParts = entry.partFiles?.length ? {
+      name: entry.title || 'Cơ quan', label: 'Bộ phận',
+      source: entry.sourceUrl,
+      parts: entry.partFiles.flatMap((file) => file.meshes.map((mesh) =>
+        [file.id + ':' + mesh.nodeIndex, mesh.name || mesh.sourceName, null, mesh.modelLocation, mesh.modelFunction, entry.sourceUrl, mesh.structureId])),
+      load: (T, loadModel) => loadUploadedParts(T, loadModel, entry.partFiles)
+    } : undefined;
+    const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url) : null;
+    const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
+    const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
+    const viewer = await viewport(stage, load, (T, gltf, fit) => {
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
         if (!selected) throw new Error('Mesh missing');
@@ -594,7 +663,7 @@ export async function mountOrganModel(root, entry) {
       const distance = Math.max(size.x, size.y, size.z) * 2.7 || 1;
       return { target: fit.getCenter(new T.Vector3()), distance };
     }, (T, model) => {
-      if (!entry.url.startsWith(source)) return;
+      if (!entry.url?.startsWith(source)) return;
       model.traverse((mesh) => {
         if (mesh.isMesh && organColors[mesh.name]) {
           mesh.material = new T.MeshStandardMaterial({ color: organColors[mesh.name], roughness: .7 });
@@ -603,10 +672,11 @@ export async function mountOrganModel(root, entry) {
     });
     if (!viewer) return;
     stage.querySelector('p').remove();
+    if (bundled?.staticPreview) viewer.gltf.animations = [];
     const clips = viewer.gltf.animations;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
     if (modelParts) {
-      mountOrganParts(viewer, stage, controls, modelParts, placeTooltip);
+      mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
       return;
     }
     if (clips.length) {
@@ -621,10 +691,11 @@ export async function mountOrganModel(root, entry) {
         play.textContent = stop ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
       };
     }
-  } catch {
-    stage.innerHTML = '<div><p role="status">Không tải được mô hình 3D. Bạn vẫn có thể đọc lý thuyết.</p>' +
+  } catch (error) {
+    const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
+    stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';
-    stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry);
+    stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry, options);
   }
 }
 

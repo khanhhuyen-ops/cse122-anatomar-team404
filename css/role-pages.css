@@ -117,6 +117,25 @@ body.role-pages {
 }
 .role-pages .role-sidebar nav a:hover { background: var(--surface-muted); }
 .role-pages .role-sidebar nav [aria-current=page] { background: var(--selected); color: var(--primary); font-weight: 700; }
+.role-pages .sidebar-nav-group { display: grid; gap: .15rem; }
+.role-pages .sidebar-nav-group + .sidebar-nav-group { margin-top: .65rem; }
+.role-pages .sidebar-nav-group > span { padding-inline: .65rem; color: var(--ink-muted); font-size: .8rem; font-weight: 700; }
+.role-pages [data-collapse-sidebar] { font-size: .8rem; padding-inline: .55rem; }
+@media (min-width: 851px) {
+  body.role-pages.sidebar-collapsed { --sidebar: 4.5rem; }
+  .role-pages.sidebar-collapsed .role-sidebar nav a { justify-content: center; padding-inline: .4rem; }
+  .role-pages.sidebar-collapsed .role-sidebar nav a > span,
+  .role-pages.sidebar-collapsed .sidebar-account > div,
+  .role-pages.sidebar-collapsed .sidebar-label,
+  .role-pages.sidebar-collapsed .sidebar-nav-group > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .role-pages.sidebar-collapsed .role-sidebar .brand { overflow: hidden; white-space: nowrap; text-indent: 4rem; }
+  .role-pages.sidebar-collapsed .role-sidebar .brand span { margin-left: -4rem; }
+}
+@media (max-width: 850px) {
+  .role-pages [data-collapse-sidebar] { display: none; }
+}
 .role-pages .sidebar-account {
   display: flex;
   align-items: center;
@@ -297,6 +316,20 @@ body.role-pages {
 .role-pages dialog::backdrop { background: #101f2a80; }
 .role-pages dialog h2, .role-pages dialog p { margin-bottom: .7rem; }
 .role-pages dialog .actions { justify-content: flex-end; margin-top: .8rem; }
+.role-pages .teaching-viewer {
+  width: calc(100vw - 1rem); max-width: 82rem; max-height: calc(100dvh - 1rem); padding: clamp(.65rem, 2vw, 1.6rem);
+}
+.role-pages .teaching-controls { align-items: end; justify-content: start; }
+.role-pages .teaching-viewer .body-atlas { margin-block: .75rem; }
+.role-pages .teaching-viewer .body-atlas-canvas > svg { width: min(100%, 27rem); max-height: 65dvh; }
+.role-pages .teaching-viewer [data-organ-stage], .role-pages .teaching-viewer [data-organ-stage] .viewer-canvas {
+  height: clamp(18rem, 56dvh, 38rem);
+}
+.role-pages .teaching-hide-names :is(.atlas-tooltip, [data-atlas-selection], .organ-part-select, [data-organ-part-overview] h3,
+  [data-teach-text] .preview-item h3, [data-teach-selected]),
+.role-pages .teaching-hide-descriptions :is([data-atlas-overview], [data-organ-part-overview] .atlas-overview, [data-teach-text]) {
+  display: none !important;
+}
 .role-pages .statistic { display: grid; gap: .4rem; align-content: start; text-decoration: none; color: var(--ink); }
 .role-pages .statistic > strong { font-size: 2rem; line-height: 1; }
 .role-pages .statistic:hover { border-color: var(--primary); }
@@ -333,7 +366,7 @@ body.role-pages {
 .role-pages .editor-row legend { padding: 0 .35rem; }
 .role-pages .editor-row h3, .role-pages [data-live-preview] h3 { margin-bottom: .55rem; }
 .role-pages .editor-aside { position: sticky; top: calc(var(--header) + 1rem); }
-.role-pages .editor-aside [data-live-preview] { margin-top: 1rem; }
+.role-pages .editor-aside:has([data-live-preview]) { position: static; }
 .role-pages .editor-aside .actions > * { flex: auto; }
 .role-pages .anatomy-tree [data-organ-list] { max-height: 29rem; overflow-y: auto; margin-top: .5rem; padding: .15rem; }
 .role-pages .anatomy-tree details { border-top: 1px solid var(--divider); }
@@ -392,39 +425,62 @@ body.role-pages {
 .role-pages .body-atlas-canvas > svg { display: block; width: min(100%, 17rem); height: auto; }
 .role-pages .body-atlas-canvas > p { position: absolute; max-width: 22rem; margin: 0; padding: .75rem; }
 .role-pages .body-atlas svg a { cursor: pointer; }
-.role-pages .body-atlas svg a:is(:hover, :focus-visible, [aria-current]) > .organ {
+.role-pages .body-atlas svg a:is(:hover, :focus-visible, [aria-current]) > .organ,
+.role-pages .quiz-atlas svg g[data-choice][aria-current] > .organ {
   stroke: var(--primary);
   filter: drop-shadow(0 0 2px var(--primary));
+}
+.role-pages .svg-workspace {
+  display: grid;
+  grid-template-columns: minmax(20rem, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.role-pages .svg-workspace-atlas { position: sticky; top: calc(var(--header) + 1rem); }
+.role-pages .svg-workspace-atlas .body-atlas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
+.role-pages .svg-workspace-atlas .body-atlas fieldset { grid-template-columns: minmax(0, 1fr); }
+.role-pages .svg-workspace-atlas .body-atlas-canvas > svg { width: min(100%, 15rem); max-height: 30rem; }
+.role-pages .svg-organ-choices { display: grid; gap: .65rem; margin: 1rem 0; }
+.role-pages .svg-workspace-document { min-width: 0; }
+.role-pages .svg-workspace-document .editor-grid { grid-template-columns: minmax(0, 1fr); }
+.role-pages .svg-workspace-document .editor-aside { position: static; }
+.role-pages .svg-workspace-legacy { margin-top: 1.25rem; }
+.role-pages .document-attachment { margin: .75rem 0; }
+.role-pages .document-attachment summary { padding: .65rem; border-radius: var(--radius-control); background: var(--surface-muted); cursor: pointer; font-weight: 600; }
+.role-pages .document-attachment .editor-row { margin-top: .65rem; }
+.role-pages .model-upload-section { margin-block: 1rem; padding-block: .85rem; border-block: 1px solid var(--divider); }
+.role-pages .model-upload-section h3 { margin-bottom: .45rem; }
+.role-pages .model-upload-section p { margin-bottom: .65rem; }
+.role-pages .model-file-name { overflow-wrap: anywhere; }
+.role-pages .model-file-actions { margin-bottom: .65rem; }
+.role-pages .model-part-file > summary { overflow-wrap: anywhere; }
+.role-pages .organ-part-overview dd { white-space: pre-line; }
+.role-pages .teaching-table { max-width: 100%; overflow-x: auto; }
+.role-pages .teaching-table table { width: 100%; border-collapse: collapse; }
+.role-pages .teaching-table :is(th, td) {
+  padding: .65rem; border-bottom: 1px solid var(--divider); text-align: left; vertical-align: top;
+}
+.role-pages .teaching-table th[scope="col"] { background: var(--surface-muted); white-space: nowrap; }
+.role-pages .teaching-table .badge { margin: .1rem; }
+.role-pages .assignment-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; }
+.role-pages .assignment-choices > div { padding: .5rem; border: 1px solid var(--divider); border-radius: 8px; }
+.role-pages .assignment-banner { border-left: 4px solid var(--primary); }
+@media (max-width: 1100px) {
+  .role-pages .svg-workspace { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .svg-workspace-atlas { position: static; }
+}
+@media (max-width: 479px) {
+  .role-pages .svg-workspace-atlas .body-atlas { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .svg-workspace-atlas .body-atlas fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 62rem) {
   .role-pages .body-atlas { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); }
   .role-pages .body-atlas fieldset { grid-template-columns: minmax(0, 1fr); }
 }
-.role-pages .diagram {
-  position: relative;
-  margin: 0 auto;
-  border-radius: 10px;
-  background: var(--surface-muted);
-  overflow: hidden;
-}
-.role-pages .diagram img { display: block; width: 100%; min-height: 5rem; }
-.role-pages .hotspot, .role-pages a.hotspot {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--primary);
-  border-radius: 50%;
-  background: #f3f8faed;
-  color: var(--primary);
-  font-weight: 700;
-  padding: 0;
-  text-decoration: none;
-  touch-action: none;
-}
-.role-pages .hotspot:hover, .role-pages .hotspot[aria-current] { background: var(--primary); color: white; }
+.role-pages .diagram-editor-atlas { margin-bottom: 1rem; min-width: 0; }
+.role-pages .diagram-editor-atlas .body-atlas { grid-template-columns: minmax(0, 1fr); margin-block: .65rem; }
+.role-pages .diagram-editor-atlas .body-atlas fieldset { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+.role-pages .diagram-editor-atlas .body-atlas-canvas > svg { width: min(100%, 13rem); }
 .role-pages .media-credit { margin-top: .55rem; font-size: .8rem; color: var(--ink-muted); }
 .role-pages .lesson-image { display: block; width: 100%; height: auto; border: 1px solid var(--divider); border-radius: 8px; }
 .role-pages .lesson-video { width: 100%; border-radius: 8px; background: var(--atlas-stage); }
@@ -743,6 +799,8 @@ body.role-pages {
 }
 @media (max-width: 680px) {
   .role-pages .grid.two, .role-pages .grid.three, .role-pages .atlas-grid, .role-pages .dashboard-grid, .role-pages .editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .grid.teaching-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .role-pages .teaching-statistics .statistic { padding: .8rem; }
   .role-pages .anatomy-tree [data-organ-list] { max-height: 19rem; }
   .role-pages .record { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .role-pages .record > :last-child:not(:first-child) { grid-column: auto; }
@@ -777,3 +835,6 @@ body.role-pages {
   .role-pages *, .role-pages *::before, .role-pages *::after { scroll-behavior: auto; }
 }
 .role-pages.reduce-motion * { scroll-behavior: auto; }
+
+.role-pages .quiz-atlas .body-atlas-canvas { max-width: 24rem; margin-inline: auto; }
+.role-pages .quiz-atlas .quiz-context { opacity: .18; pointer-events: none; }

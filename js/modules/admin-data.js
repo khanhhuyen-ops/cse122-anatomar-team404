@@ -52,6 +52,7 @@ export function adminSnapshot() {
     contentOwners: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
       .map((entry) => ({ contentId: entry.id, ownerId: entry.ownerId })),
     contentVersions: db.contentVersions,
+    assignments: db.assignments,
   }));
 }
 
@@ -239,6 +240,7 @@ export async function saveLibraryAsset(input, id = "") {
       license: required(input.license, "điều kiện giấy phép"),
       altText: required(input.altText, "mô tả thay thế"),
       publicUseAllowed: Boolean(input.publicUseAllowed),
+      rightsStatus: input.rightsStatus === 'confirmed' ? 'confirmed' : 'pending',
       meshName: String(input.meshName || "").trim(),
       status: input.status === "archived" ? "archived" : "ready",
       updatedAt: now(),
@@ -295,7 +297,7 @@ export async function savePublicSettings(input) {
 export async function decidePublicSuggestion(id, action, responseVi = "") {
   return withRole("admin", (db, user) => {
     const suggestion = db.topicSuggestions.find((entry) => entry.id === id);
-    check(suggestion?.status === "pending", 409, "Đề xuất đã được xử lý hoặc không còn tồn tại.");
+    check(suggestion?.status === "pending" && !suggestion.assigneeId, 409, "Đề xuất đã được xử lý hoặc đang do giảng viên phụ trách.");
     check(["accept", "reject"].includes(action), 422, "Quyết định không hợp lệ.");
     const response = String(responseVi || "").trim();
     check(action !== "reject" || response.length >= 5, 422, "Lý do từ chối cần có ít nhất 5 ký tự.");

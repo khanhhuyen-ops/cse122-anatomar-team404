@@ -1,4 +1,5 @@
 import { belongs } from './role-content.js';
+import { atlasOrganIds } from './atlas-regions.js';
 
 const source = new URL('../../assets/organ-svg/body_atlas.svg', import.meta.url);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -17,25 +18,15 @@ const layers = {
 };
 const systemId = (layer) => layer === 'cardiovascular' ? 'circulatory' : layer;
 
-// Paired shapes share a catalog entry when the catalog describes both sides together.
-const organIds = {
-  skin: 'tissue.skin', skull: 'bone.cranium', spine: 'bone.vertebral-column', rib: 'bone.rib',
-  humerus: 'bone.humerus', radius: 'bone.radius', ulna: 'bone.ulna', femur: 'bone.femur',
-  tibia: 'bone.tibia', fibula: 'bone.fibula', deltoid: 'muscle.deltoid', biceps: 'muscle.biceps-brachii',
-  quadriceps: 'muscle.quadriceps', calf: 'muscle.gastrocnemius', brain: 'organ.brain',
-  spinal_cord: 'structure.spinal-cord', trachea: 'organ.trachea', right_lung: 'organ.lung-right',
-  left_lung: 'organ.lung-left', aorta: 'vessel.aorta', heart: 'organ.heart', esophagus: 'organ.esophagus',
-  liver: 'organ.liver', stomach: 'organ.stomach', gallbladder: 'organ.gallbladder', pancreas: 'organ.pancreas',
-  large_intestine: 'organ.large-intestine', small_intestine: 'organ.small-intestine',
-  right_kidney: 'organ.kidney-right', left_kidney: 'organ.kidney-left', right_ureter: 'organ.ureter',
-  left_ureter: 'organ.ureter', bladder: 'organ.bladder', pituitary: 'organ.pituitary',
-  thyroid: 'organ.thyroid', right_adrenal: 'organ.adrenal', left_adrenal: 'organ.adrenal',
-  spleen: 'organ.spleen', thymus: 'organ.thymus', lymph: 'structure.lymph-node'
-};
+export function bodyAtlasMarkup({ canvasFirst = false } = {}) {
+  const controls = '<fieldset hidden><legend>Hệ hiển thị</legend></fieldset>';
+  const canvas = '<div class="body-atlas-canvas" data-svg-atlas-canvas><p role="status" data-svg-atlas-status>Đang tải sơ đồ…</p></div>';
+  return '<div class="body-atlas" data-svg-atlas>' + (canvasFirst ? canvas + controls : controls + canvas) + '</div>';
+}
 
-function visibleLayers(activeSystem) {
+function visibleLayers(activeSystem, storageKey) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(layerKey));
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
     if (Array.isArray(saved)) return new Set(saved.filter((id) => Object.hasOwn(layers, id)));
   } catch {
     // The atlas can still be used if browser storage is unavailable.
@@ -43,7 +34,7 @@ function visibleLayers(activeSystem) {
   return new Set(Object.keys(layers).filter((id) => id === 'integumentary' || systemId(id) === activeSystem));
 }
 
-export async function mountBodyAtlas(root, data, activeSystem, selectedId, organHref) {
+export async function mountBodyAtlas(root, data, activeSystem, selectedId, organHref, options = {}) {
   if (!root) return;
   const status = root.querySelector('[data-svg-atlas-status]');
   try {
@@ -62,7 +53,14 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
     if (!layerGroups.size) throw new Error('Atlas has no layers');
     const organs = new Map(data.organs.map((organ) => [organ.id, organ]));
     const systems = new Map(data.systems.map((system) => [system.id, system.nameVi]));
-    const visible = visibleLayers(activeSystem);
+    const storageKey = options.storageKey || layerKey;
+    const choices = options.choices;
+    const visible = choices ? new Set(layerGroups.keys()) : visibleLayers(activeSystem, storageKey);
+    if (choices) root.classList.add('quiz-atlas');
+    if (options.revealActiveLayer) {
+      visible.add('integumentary');
+      for (const id of Object.keys(layers)) if (systemId(id) === activeSystem) visible.add(id);
+    }
     const controls = root.querySelector('fieldset');
 
     for (const [id, label] of Object.entries(layers)) {
@@ -84,14 +82,29 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
       for (const shape of group.querySelectorAll('.organ[id]')) {
         const key = shape.id.replace(/^rib_(?:left|right)_\d+$/, 'rib')
           .replace(/^lymph_\d+_\d+$/, 'lymph').replace(/_(left|right)$/, '');
-        const organ = organs.get(organIds[key]);
+        const organ = organs.get(atlasOrganIds[key]);
+        const choice = choices?.get(organ?.id);
+        if (choices && !choice) {
+          shape.classList.add('quiz-context');
+          shape.querySelector('title')?.remove();
+          continue;
+        }
         if (!systems.has(system) || !belongs(organ, system)) continue;
-        const link = document.createElementNS(svgNS, 'a');
-        link.setAttribute('href', organHref(system, organ.id));
-        link.setAttribute('aria-label', organ.nameVi);
-        if (system === activeSystem && organ.id === selectedId) link.setAttribute('aria-current', 'true');
+        const link = document.createElementNS(svgNS, options.readOnly ? 'g' : 'a');
+        if (options.readOnly) link.setAttribute('role', 'img');
+        else link.setAttribute('href', organHref(system, organ.id));
+        link.dataset.organId = organ.id;
+        link.setAttribute('aria-label', choice ? choice.id + ' · ' + choice.label : organ.nameVi);
+        if (choice) link.dataset.choice = choice.id;
+        if ((choices || system === activeSystem) && organ.id === selectedId) link.setAttribute('aria-current', 'true');
+        if (options.onOrgan) {
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            options.onOrgan(system, organ);
+          });
+        }
         const title = shape.querySelector('title');
-        if (title) title.textContent = organ.nameVi;
+        if (title) title.textContent = choice ? choice.id + ' · ' + choice.label : organ.nameVi;
         shape.replaceWith(link);
         link.append(shape);
       }
@@ -101,7 +114,7 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
     canvas.prepend(svg);
     status.textContent = 'Chọn hệ để hiển thị trên sơ đồ.';
     status.hidden = visible.size > 0;
-    controls.hidden = false;
+    controls.hidden = Boolean(choices);
     controls.addEventListener('change', (event) => {
       const { value, checked } = event.target;
       layerGroups.get(value).toggleAttribute('hidden', !checked);
@@ -109,12 +122,13 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
       else visible.delete(value);
       status.hidden = visible.size > 0;
       try {
-        sessionStorage.setItem(layerKey, JSON.stringify([...visible]));
+        sessionStorage.setItem(storageKey, JSON.stringify([...visible]));
       } catch {
         // The current diagram keeps the choices even if storage is unavailable.
       }
     });
   } catch {
-    status.textContent = 'Không tải được sơ đồ. Bạn vẫn có thể chọn cơ quan trong danh mục.';
+    status.textContent = options.choices ? 'Không tải được sơ đồ. Các phương án dạng văn bản vẫn hiển thị.' :
+      'Không tải được sơ đồ. Bạn vẫn có thể chọn cơ quan trong danh mục.';
   }
 }

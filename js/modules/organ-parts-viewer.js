@@ -1,4 +1,7 @@
-async function loadParts(viewer, tint, modelParts) {
+import { button, esc } from './role-ui.js';
+import { safeUrl } from './role-content.js';
+
+async function loadParts(viewer, modelParts) {
   const { T, bounds, loadModel, disposeModels, signal, scene } = viewer;
   const group = new T.Group();
   const height = bounds.getSize(new T.Vector3()).y;
@@ -23,7 +26,14 @@ async function loadParts(viewer, tint, modelParts) {
   }
   group.visible = false;
   scene.add(group);
-  const parts = results.map((result) => result.value);
+  return { group, parts: results.map((result) => result.value) };
+}
+
+function styleParts(viewer, tint, group, parts, uploaded) {
+  const { T, bounds } = viewer;
+  const center = bounds.getCenter(new T.Vector3());
+  const size = bounds.getSize(new T.Vector3());
+  const height = uploaded ? Math.max(size.x, size.y, size.z) : size.y;
   // Draw only the back faces of the expanded shell. The original mesh covers its interior.
   const outlineMaterial = new T.MeshBasicMaterial({ color: tint, side: T.BackSide, toneMapped: false });
   outlineMaterial.onBeforeCompile = (shader) => {
@@ -31,22 +41,40 @@ async function loadParts(viewer, tint, modelParts) {
     shader.vertexShader = 'uniform float expansion;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * expansion;');
   };
-  for (const part of parts) {
+  parts.forEach((part, index) => {
+    if (uploaded) {
+      part.bounds = new T.Box3().setFromObject(part.model);
+      const direction = part.bounds.getCenter(new T.Vector3()).sub(center);
+      if (direction.length() < height * .1) {
+        const angle = index * 2.4;
+        direction.set(Math.cos(angle), Math.sin(angle), .2);
+      }
+      part.displacement = direction.normalize().multiplyScalar(height * (.6 + .12 * (index % 3)));
+    }
     part.outlines = part.meshes.map((mesh) => {
-      const outline = new T.Mesh(mesh.geometry, outlineMaterial);
+      const outline = uploaded ? mesh.clone(false) : new T.Mesh(mesh.geometry, outlineMaterial);
+      if (uploaded) {
+        outline.userData = {};
+        outline.material = outlineMaterial;
+        outline.matrix.identity();
+        outline.matrixAutoUpdate = false;
+        mesh.userData.organPart = part;
+      }
       outline.visible = false;
       mesh.add(outline);
       return outline;
     });
-  }
+  });
   return { group, parts, meshes: parts.flatMap((part) => part.meshes) };
 }
 
-export function mountOrganParts(viewer, stage, controls, modelParts, placeTooltip) {
+export function mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options = {}) {
   const { T, gltf, host, canvas, camera, bounds, distance, signal } = viewer;
   const { label, name, parts, source, note } = modelParts;
-  const overviews = new Map(parts.map(([id, label, , position, role, reference = source]) =>
-    [id, { label, position, role, reference }]));
+  const assembled = Boolean(gltf.uploadedParts);
+  const uploaded = Boolean(modelParts.load);
+  const overviews = new Map(parts.map(([id, label, , position, role, reference = source, structureId]) =>
+    [id, { label, position, role, reference, structureId }]));
   stage.closest('.viewer')?.classList.add('organ-parts-viewer');
   const tools = document.createElement('div');
   tools.className = 'organ-parts-controls';
@@ -55,12 +83,13 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       <span>Mức phân tách <span data-organ-part-percent aria-hidden="true">0%</span></span>
       <input type="range" min="0" max="100" step="1" value="0" aria-label="Mức phân tách" data-organ-spread>
     </label>
-    <label class="organ-part-select">${label}
+    <label class="organ-part-select">${esc(label)}
       <select data-organ-part><option value="">Chọn bộ phận</option>${parts.map(([id, name]) =>
-        `<option value="${id}">${name}</option>`).join('')}</select>
+        `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select>
     </label>
     <p role="status" class="organ-parts-status" hidden></p>
-    ${note ? `<p class="organ-parts-status">${note}</p>` : ''}`;
+    ${options.presentation && gltf.animations.length ? button('Phát hoạt ảnh', 'data-teach-play aria-pressed="false"') : ''}
+    ${note ? `<p class="organ-parts-status">${esc(note)}</p>` : ''}`;
   controls.after(tools);
   const details = document.createElement('div');
   details.setAttribute('aria-live', 'polite');
@@ -69,8 +98,8 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       <h3></h3>
       <div class="atlas-overview">
         <dl><div><dt>Vị trí</dt><dd data-organ-part-position></dd></div>
-            <div><dt>Vai trò chính</dt><dd data-organ-part-role></dd></div></dl>
-        <a target="_blank" rel="noopener noreferrer">Nguồn tổng quan · OpenStax ↗</a>
+            <div><dt>${uploaded ? 'Chức năng' : 'Vai trò chính'}</dt><dd data-organ-part-role></dd></div></dl>
+        <a target="_blank" rel="noopener noreferrer" hidden>${uploaded ? 'Nguồn mô hình ↗' : 'Nguồn tổng quan · OpenStax ↗'}</a>
       </div>
     </section>`;
   tools.after(details);
@@ -94,7 +123,7 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   const tint = new T.Color(getComputedStyle(stage).getPropertyValue('--atlas-selection').trim());
   let contextLost = false;
   let stopAnimation;
-  let separated;
+  let separated = assembled ? styleParts(viewer, tint, gltf.scene, gltf.uploadedParts, true) : undefined;
   let loading = false;
   let hovered;
   let hoverFrame = 0;
@@ -105,16 +134,29 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   const origin = new T.Vector3();
   const corner = new T.Vector3();
   const inverse = new T.Quaternion();
+  const play = tools.querySelector('[data-teach-play]');
+  let playRequested = !play;
 
   function playback() {
-    const active = slider.valueAsNumber === 0 && !preference.matches && !document.body.classList.contains('reduce-motion') &&
+    const active = slider.valueAsNumber === 0 && (play ? playRequested : !preference.matches && !document.body.classList.contains('reduce-motion')) &&
       !document.hidden && !contextLost;
     if (active && !stopAnimation && gltf.animations.length) stopAnimation = viewer.animate(gltf.animations[0]);
     if (!active && stopAnimation) {
       stopAnimation();
       stopAnimation = undefined;
     }
+    if (play) {
+      play.textContent = active ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
+      play.setAttribute('aria-pressed', String(active));
+    }
   }
+  if (play) play.onclick = () => {
+    playRequested = !stopAnimation;
+    if (playRequested && slider.valueAsNumber) {
+      slider.value = '0';
+      update();
+    } else playback();
+  };
 
   function say(message = '') {
     status.textContent = message;
@@ -126,6 +168,7 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
       const selected = select.value === part.id;
       const highlight = selected || hovered === part;
       part.outlines.forEach((outline) => { outline.visible = highlight; });
+      if (uploaded) continue;
       for (const mesh of part.meshes) {
         for (const material of [mesh.material].flat()) {
           material.emissive?.copy(tint).multiplyScalar(selected ? .42 : highlight ? .22 : 0);
@@ -145,12 +188,16 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
 
   function showOverview() {
     const summary = overviews.get(select.value);
+    options.onSelect?.(summary);
     overview.hidden = !summary;
     if (!summary) return;
     overview.querySelector('h3').textContent = summary.label;
-    overview.querySelector('[data-organ-part-position]').textContent = summary.position;
-    overview.querySelector('[data-organ-part-role]').textContent = summary.role;
-    overview.querySelector('a').href = summary.reference;
+    overview.querySelector('[data-organ-part-position]').textContent = summary.position || 'Chưa có mô tả.';
+    overview.querySelector('[data-organ-part-role]').textContent = summary.role || 'Chưa có mô tả.';
+    const reference = overview.querySelector('a');
+    const url = safeUrl(summary.reference);
+    reference.hidden = !url;
+    if (url) reference.href = url;
   }
 
   function frameParts() {
@@ -178,8 +225,19 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
     if (loading) return;
     loading = true;
     try {
-      separated = await loadParts(viewer, tint, modelParts);
-      if (signal.aborted) return;
+      if (uploaded) {
+        const loaded = await modelParts.load(T, viewer.loadModel);
+        if (signal.aborted) {
+          viewer.disposeModels(loaded.scene);
+          return;
+        }
+        viewer.scene.add(loaded.scene);
+        separated = styleParts(viewer, tint, loaded.scene, loaded.uploadedParts, true);
+      } else {
+        const loaded = await loadParts(viewer, modelParts);
+        if (signal.aborted) return;
+        separated = styleParts(viewer, tint, loaded.group, loaded.parts, false);
+      }
       say();
       update();
     } catch {
@@ -205,15 +263,15 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
     }
     hovered = undefined;
     tooltip.hidden = true;
-    gltf.scene.visible = !active;
+    gltf.scene.visible = assembled || !active;
     if (separated) {
-      separated.group.visible = active;
+      separated.group.visible = assembled || active;
       for (const part of separated.parts) {
         part.model.position.copy(part.displacement).multiplyScalar(value / 100);
       }
     }
     playback();
-    if (active) paintParts();
+    if (active || assembled) paintParts();
     frameParts();
     if (value && !separated) prepareParts();
   }

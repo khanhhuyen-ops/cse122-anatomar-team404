@@ -1,12 +1,7 @@
 
-import { check, now, record, withRole } from '../api.js';
-import { available, belongs, hasScope, item } from './role-content.js';
-
-function ownedClass(db, user, id) {
-  const entry = db.classes.find((group) => group.id === id && group.teacherId === user.id);
-  check(entry, 404, 'Không tìm thấy lớp bạn phụ trách.');
-  return entry;
-}
+import { check, newId, now, record, withRole } from '../api.js';
+import { available, belongs, hasScope, item, ownedClass, teacherMaterialIndex } from './role-content.js';
+import { assignmentReports, recordAssignmentProgress, studentAssignmentItem } from './role-assignments.js';
 
 function studentName(db, id) {
   return db.users.find((entry) => entry.id === id)?.displayName || 'Tài khoản đã gỡ';
@@ -34,13 +29,15 @@ function changeMember(group, studentId, add) {
 export function updateClass(action, id, input = {}) {
   return withRole('teacher', (db, user) => {
     if (action === 'create') {
+      if (id && db.classes.some((group) => group.id === id)) return ownedClass(db, user, id);
       const name = input.name.trim();
       check(name, 422, 'Nhập tên lớp.');
       let joinCode;
       do {
-        joinCode = 'GP-' + crypto.randomUUID().slice(0, 8).toUpperCase();
+        joinCode = 'GP-' + newId().slice(0, 8).toUpperCase();
       } while (db.classes.some((entry) => entry.joinCode === joinCode));
-      const entry = record({ name, joinCode, teacherId: user.id, studentIds: [], status: 'open' });
+      const entry = record({ name, joinCode, teacherId: user.id, studentIds: [], status: 'open', ...(id ? { id } : {}) });
+      entry.description = (input.description || '').trim();
       db.classes.push(entry);
       return entry;
     }
@@ -49,11 +46,13 @@ export function updateClass(action, id, input = {}) {
     if (action === 'rename') {
       check(input.name.trim(), 422, 'Nhập tên lớp.');
       entry.name = input.name.trim();
+      if (input.description !== undefined) entry.description = input.description.trim();
     } else if (action === 'archive') {
       entry.archivedAt = now();
       entry.snapshot = entry.studentIds.map((studentId) => ({
-        studentId, displayName: studentName(db, studentId), ...progress(db, studentId)
+        studentId, displayName: studentName(db, studentId), ...progress(db, studentId, entry.id)
       }));
+      entry.assignmentSnapshot = assignmentReports(db, entry);
       entry.status = 'archived';
     } else if (action === 'add' || action === 'remove') {
       if (action === 'add') check(db.users.some((student) => student.id === input.studentId &&
@@ -79,41 +78,63 @@ export function joinClass(code) {
   }, true);
 }
 
-function history(db, studentId) {
-  const attempts = (Array.isArray(db?.quizAttempts) ? db.quizAttempts : [])
-    .filter((entry) => entry?.studentId === studentId && entry.status === 'submitted')
-    .map(({ id, quizId, title, systemId, submittedAt, result }) => ({ id, quizId, title, systemId, submittedAt, ...result }));
-  const reviews = (Array.isArray(db?.flashcardReviews) ? db.flashcardReviews : [])
-    .filter((entry) => entry?.studentId === studentId && entry.status === 'completed')
-    .map(({ id, title, systemId, updatedAt, cardIds, ratings }) => ({
-      id, title, systemId, updatedAt, total: cardIds.length, known: Object.values(ratings).filter(Boolean).length
+function history(db, studentId, classId) {
+  const attemptsData = Array.isArray(db?.quizAttempts) ? db.quizAttempts : [];
+  const reviewsData = Array.isArray(db?.flashcardReviews) ? db.flashcardReviews : [];
+  const inClass = (entry) => {
+    if (!classId) return true;
+    if (entry.assignmentId) return (Array.isArray(db?.assignments) ? db.assignments : [])
+      .some((assignment) => assignment?.id === entry.assignmentId && assignment.classId === classId);
+    const scope = pinned(db, entry.versionId);
+    return !scope || scope.visibility !== 'class' ||
+      (Array.isArray(scope.classIds) && scope.classIds.includes(classId));
+  };
+  const attempts = attemptsData.filter((entry) =>
+    entry?.studentId === studentId && entry.status === 'submitted' && inClass(entry))
+    .map(({ id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, answers, result }) => {
+      const version = pinned(db, versionId);
+      return {
+        id, quizId, versionId, title, systemId, submittedAt, assignmentId, itemId, ...(result || {}),
+        versionNumber: version?.versionNumber,
+        outcomes: (Array.isArray(version?.questions) ? version.questions : []).map((question) => ({
+          id: versionId + ':' + question.id, label: question.promptVi, organId: question.organId,
+          correct: answers?.[question.id] === question.correctOptionId
+        }))
+      };
+    });
+  const reviews = reviewsData.filter((entry) =>
+    entry?.studentId === studentId && entry.status === 'completed' && inClass(entry))
+    .map(({ id, title, systemId, updatedAt, cardIds, ratings, assignmentId }) => ({
+      id, title, systemId, updatedAt, assignmentId,
+      total: Array.isArray(cardIds) ? cardIds.length : 0,
+      known: Object.values(ratings && typeof ratings === 'object' ? ratings : {}).filter(Boolean).length
     }));
   return {
-    attempts: attempts.sort((left, right) => right.submittedAt.localeCompare(left.submittedAt)),
-    reviews: reviews.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+    attempts: attempts.sort((left, right) => (right.submittedAt || '').localeCompare(left.submittedAt || '')),
+    reviews: reviews.sort((left, right) => (right.updatedAt || '').localeCompare(left.updatedAt || ''))
   };
 }
 
-function progress(db, studentId) {
-  const memorized = new Set((Array.isArray(db?.memorizedMarkers) ? db.memorizedMarkers : [])
-    .filter((entry) => entry?.studentId === studentId && entry.active)
-    .map((entry) => entry.organId));
+function progress(db, studentId, classId) {
   const systems = (Array.isArray(db?.bodySystems) ? db.bodySystems : [])
     .filter((system) => system && !system.archivedAt && system.isPublic !== false)
     .sort((left, right) => (left.order || 0) - (right.order || 0));
-  const systemIds = new Set(systems.map((system) => system.id));
   const organs = (Array.isArray(db?.organs) ? db.organs : []).filter((organ) => organ && !organ.archivedAt &&
-    (Array.isArray(organ.systemIds) ? organ.systemIds : (organ.systemId ? [organ.systemId] : []))
-      .some((systemId) => systemIds.has(systemId)));
+    systems.some((system) => belongs(organ, system.id)));
   const ids = [...new Set(organs.map((organ) => organ.id))];
-  const count = (organIds) => ({ total: organIds.length, known: organIds.filter((id) => memorized.has(id)).length });
+  const memorized = new Set((Array.isArray(db?.memorizedMarkers) ? db.memorizedMarkers : [])
+    .filter((entry) => entry?.studentId === studentId && entry.active)
+    .map((entry) => entry.organId));
+  const count = (organIds) => ({
+    total: organIds.length, known: organIds.filter((id) => memorized.has(id)).length
+  });
   return {
     aggregate: count(ids),
     systems: systems.map((system) => ({
       id: system.id, nameVi: system.nameVi,
-      ...count(ids.filter((id) => belongs(db.organs.find((organ) => organ.id === id), system.id)))
+      ...count(ids.filter((id) => belongs(organs.find((organ) => organ.id === id), system.id)))
     })),
-    ...history(db, studentId)
+    ...history(db, studentId, classId)
   };
 }
 
@@ -121,32 +142,29 @@ export function teacherProgress(classId, studentId) {
   return withRole('teacher', (db, user) => {
     const entry = ownedClass(db, user, classId);
     check(!studentId || entry.studentIds.includes(studentId), 404, 'Sinh viên không thuộc lớp này.');
-    const rows = entry.status === 'archived' ? entry.snapshot : entry.studentIds.map((id) => ({
-      studentId: id, displayName: studentName(db, id), ...progress(db, id)
+    const rows = entry.status === 'archived' && entry.snapshot ? entry.snapshot : entry.studentIds.map((id) => ({
+      studentId: id, displayName: studentName(db, id), ...progress(db, id, classId)
     }));
     return {
       rows: studentId ? rows.filter((row) => row.studentId === studentId) : rows,
-      students: rows.map(({ studentId, displayName }) => ({ id: studentId, displayName })),
-      systems: db.bodySystems
-        .filter((system) => !system.archivedAt)
+      students: rows.map(({ studentId: id, displayName }) => ({ id, displayName })),
+      systems: (Array.isArray(db.bodySystems) ? db.bodySystems : [])
+        .filter((system) => system && !system.archivedAt && system.isPublic !== false)
         .sort((left, right) => (left.order || 0) - (right.order || 0)),
-      archivedAt: entry.archivedAt
+      archivedAt: entry.archivedAt,
+      className: entry.name,
+      assignments: entry.assignmentSnapshot || assignmentReports(db, entry)
     };
   });
 }
 
 export function teacherDashboard() {
   return withRole('teacher', (db, user) => ({
-    classes: db.classes.filter((entry) => entry.teacherId === user.id)
-      .map(({ id, name, status, studentIds }) => ({ id, name, status, count: studentIds.length })),
-    pending: db.moderationRequests.filter((entry) => entry.submittedBy === user.id && entry.status === 'pending')
-      .map((entry) => ({ ...entry, title: db.contentVersions.find((version) => version.id === entry.versionId)?.title })),
-    suggestions: db.topicSuggestions.filter((entry) => entry.assigneeId === user.id)
-      .map((entry) => ({ ...entry, displayName: entry.requesterId ? studentName(db, entry.requesterId) : 'Khách' })),
-    lessons: db.organLessons.filter((entry) => entry.ownerId === user.id && !entry.archivedAt)
-      .map((entry) => ({ ...entry, title: db.contentVersions.findLast((data) => data.contentId === entry.id)?.title })),
-    visuals: db.visualLessons.filter((entry) => entry.ownerId === user.id && !entry.archivedAt)
-      .map((entry) => ({ ...entry, title: db.contentVersions.findLast((data) => data.contentId === entry.id)?.title }))
+    classes: db.classes.filter((entry) => entry.teacherId === user.id && entry.status === 'open').map((group) => ({
+      ...group, rows: group.studentIds.map((id) => progress(db, id, group.id)), assignments: assignmentReports(db, group)
+    })),
+    materials: teacherMaterialIndex(db, user.id).filter((entry) => !entry.archivedAt),
+    suggestions: db.topicSuggestions.filter((entry) => entry.assigneeId === user.id && entry.source !== 'visitor')
   }));
 }
 
@@ -158,14 +176,19 @@ export function studentDashboard() {
       .map(({ id, name, teacherId, status }) => ({
       id, name, status, teacher: studentName(db, teacherId)
     })),
+
     openQuizzes: (Array.isArray(db?.quizAttempts) ? db.quizAttempts : [])
-      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' &&
-      hasScope(db, user.id, pinned(db, entry.versionId)))
+      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' && !entry.assignmentId &&
+        hasScope(db, user.id, pinned(db, entry.versionId)))
       .map(({ quizId, title, systemId }) => ({ quizId, title, systemId })),
     openReviews: (Array.isArray(db?.flashcardReviews) ? db.flashcardReviews : [])
-      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' &&
-      hasScope(db, user.id, pinned(db, entry.versionId)))
-      .map(({ groupId, title, systemId }) => ({ groupId, title, systemId })),
+      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' && !entry.assignmentId &&
+        hasScope(db, user.id, pinned(db, entry.versionId)))
+      .map(({ groupId, title, systemId, focus }) => ({ groupId, title, systemId, focus })),
+    dueReviews: available(db, 'flash', user.id).flatMap((group) => {
+      const count = dueCards(db, user.id, pinned(db, group.versionId)).length;
+      return count ? [{ ...group, count }] : [];
+    }),
     memorized: (Array.isArray(db?.memorizedMarkers) ? db.memorizedMarkers : [])
       .filter((entry) => entry?.studentId === user.id && entry.active).map((entry) => entry.organId)
   }));
@@ -175,10 +198,8 @@ export function markOrgan(organId, active) {
   return withRole('student', (db, user) => {
     const systems = (Array.isArray(db?.bodySystems) ? db.bodySystems : [])
       .filter((system) => system && !system.archivedAt && system.isPublic !== false);
-    const systemIds = new Set(systems.map((system) => system.id));
     const organ = (Array.isArray(db?.organs) ? db.organs : []).find((entry) => entry?.id === organId &&
-      !entry.archivedAt && (Array.isArray(entry.systemIds) ? entry.systemIds : [entry.systemId])
-        .some((systemId) => systemIds.has(systemId)));
+      !entry.archivedAt && systems.some((system) => belongs(entry, system.id)));
     check(organ, 404, 'Cơ quan không còn khả dụng.');
     let marker = db.memorizedMarkers.find((entry) => entry.organId === organId && entry.studentId === user.id);
     if (!marker) {
@@ -202,7 +223,7 @@ function activePublication(db, type, id, studentId) {
 
 function quizView(db, attempt, reveal = false) {
   const data = pinned(db, attempt.versionId);
-  const questions = reveal ? data.questions : data.questions.map(({ id, promptVi, options }) => ({ id, promptVi, options }));
+  const questions = reveal ? data.questions : data.questions.map(({ id, kind, promptVi, options }) => ({ id, kind, promptVi, options }));
   return { ...attempt, questions };
 }
 
@@ -210,18 +231,37 @@ function checkStudyScope(db, studentId, versionId) {
   check(hasScope(db, studentId, pinned(db, versionId)), 404, 'Bài ôn không còn thuộc phạm vi của lớp bạn.');
 }
 
-export function openQuiz(quizId, start = false) {
+const studyReference = (entry) => entry.assignmentId ? { assignmentId: entry.assignmentId, itemId: entry.itemId } : null;
+const sameRun = (entry, reference) => entry.assignmentId === reference?.assignmentId && entry.itemId === reference?.itemId;
+
+function assignedStudy(db, user, reference, type, contentId, write) {
+  const { assigned, version } = studentAssignmentItem(db, user, reference, write);
+  check(assigned.type === type && assigned.contentId === contentId, 404, 'Học liệu không khớp nhiệm vụ.');
+  return version;
+}
+
+function checkAttemptScope(db, user, entry, type, id) {
+  const reference = studyReference(entry);
+  if (reference) return assignedStudy(db, user, reference, type, id, true);
+  checkStudyScope(db, user.id, entry.versionId);
+  return pinned(db, entry.versionId);
+}
+
+export function openQuiz(quizId, start = false, reference = null) {
   return withRole('student', (db, user) => {
-    const existing = db.quizAttempts.find((entry) => entry.studentId === user.id && entry.quizId === quizId && entry.status === 'open');
+    const assignedVersion = reference && assignedStudy(db, user, reference, 'quiz', quizId, start);
+    const existing = db.quizAttempts.find((entry) => entry.studentId === user.id && entry.quizId === quizId &&
+      entry.status === 'open' && sameRun(entry, reference));
     if (existing) {
-      checkStudyScope(db, user.id, existing.versionId);
+      if (!reference) checkStudyScope(db, user.id, existing.versionId);
       return quizView(db, existing);
     }
-    const data = activePublication(db, 'quiz', quizId, user.id);
+    const data = assignedVersion || activePublication(db, 'quiz', quizId, user.id);
     if (!start) return null;
+    if (reference) recordAssignmentProgress(db, user, reference);
     const attempt = record({
       studentId: user.id, quizId, versionId: data.id, title: data.title, systemId: data.systemId,
-      answers: {}, index: 0, status: 'open'
+      answers: {}, index: 0, status: 'open', ...reference
     });
     db.quizAttempts.push(attempt);
     return quizView(db, attempt);
@@ -237,8 +277,7 @@ function ownAttempt(db, user, id) {
 export function updateQuiz(id, index, questionId, optionId) {
   return withRole('student', (db, user) => {
     const attempt = ownAttempt(db, user, id);
-    checkStudyScope(db, user.id, attempt.versionId);
-    const { questions } = pinned(db, attempt.versionId);
+    const { questions } = checkAttemptScope(db, user, attempt, 'quiz', attempt.quizId);
     check(attempt.status === 'open', 409, 'Lượt làm đã nộp.');
     check(Number.isInteger(index) && index >= 0 && index < questions.length, 422, 'Câu hỏi không hợp lệ.');
     if (questionId) {
@@ -254,9 +293,10 @@ export function submitQuiz(id) {
   return withRole('student', (db, user) => {
     const attempt = ownAttempt(db, user, id);
     if (attempt.status === 'submitted') return attempt.id;
-    checkStudyScope(db, user.id, attempt.versionId);
-    const { questions } = pinned(db, attempt.versionId);
+    const { questions } = checkAttemptScope(db, user, attempt, 'quiz', attempt.quizId);
     const correct = questions.filter((question) => attempt.answers[question.id] === question.correctOptionId).length;
+    const reference = studyReference(attempt);
+    if (reference) recordAssignmentProgress(db, user, reference, { attemptId: attempt.id, correct, total: questions.length });
     Object.assign(attempt, { status: 'submitted', result: { correct, total: questions.length }, updatedAt: now(), submittedAt: now() });
     return attempt.id;
   }, true);
@@ -266,9 +306,17 @@ export function quizResult(id) {
   return withRole('student', (db, user) => {
     const attempt = ownAttempt(db, user, id);
     check(attempt.status === 'submitted', 404, 'Kết quả có sau khi nộp bài.');
-    return { ...quizView(db, attempt, true),
-      retryAvailable: available(db, 'quiz', user.id).some((entry) => entry.id === attempt.quizId)
-    };
+    const reference = studyReference(attempt);
+    let retryAvailable = false;
+    if (reference) {
+      try {
+        assignedStudy(db, user, reference, 'quiz', attempt.quizId, true);
+        retryAvailable = true;
+      } catch (error) {
+        if (![404, 409].includes(error.status)) throw error;
+      }
+    } else retryAvailable = available(db, 'quiz', user.id).some((entry) => entry.id === attempt.quizId);
+    return { ...quizView(db, attempt, true), retryAvailable };
   });
 }
 
@@ -277,23 +325,44 @@ function reviewView(db, review) {
   return { ...review, cards: review.cardIds.map((id) => data.cards.find((card) => card.id === id)) };
 }
 
-export function openReview(groupId, start = false, retryId = '') {
+function dueCards(db, studentId, version) {
+  const latest = new Map();
+  for (const review of db.flashcardReviews) {
+    if (review.studentId !== studentId || review.versionId !== version.id) continue;
+    for (const [id, known] of Object.entries(review.ratings)) {
+      const time = review.ratedAt?.[id] || review.updatedAt;
+      if (!latest.has(id) || latest.get(id).time <= time) latest.set(id, { known, time });
+    }
+  }
+  const today = Date.now();
+  return version.cards.filter(({ id }) => {
+    const rating = latest.get(id);
+    return rating && Date.parse(rating.time) + (rating.known ? 3 : 1) * 86_400_000 <= today;
+  });
+}
+
+export function openReview(groupId, start = false, retryId = '', reference = null, focus = '') {
   return withRole('student', (db, user) => {
-    const existing = db.flashcardReviews.find((entry) => entry.studentId === user.id && entry.groupId === groupId && entry.status === 'open');
+    const assignedVersion = reference && assignedStudy(db, user, reference, 'flash', groupId, start);
+    focus = reference ? '' : focus;
+    const existing = db.flashcardReviews.find((entry) => entry.studentId === user.id && entry.groupId === groupId &&
+      entry.status === 'open' && sameRun(entry, reference) && (entry.focus || '') === focus);
     if (existing) {
-      checkStudyScope(db, user.id, existing.versionId);
+      if (!reference) checkStudyScope(db, user.id, existing.versionId);
       return reviewView(db, existing);
     }
     const previous = retryId && db.flashcardReviews.find((entry) => entry.id === retryId && entry.groupId === groupId &&
-      entry.studentId === user.id && entry.status === 'completed');
+      entry.studentId === user.id && entry.status === 'completed' && sameRun(entry, reference) && (entry.focus || '') === focus);
     check(!retryId || previous, 404, 'Không tìm thấy lượt ôn.');
-    const data = previous ? pinned(db, previous.versionId) : activePublication(db, 'flash', groupId, user.id);
+    const data = assignedVersion || (previous ? pinned(db, previous.versionId) : activePublication(db, 'flash', groupId, user.id));
     checkStudyScope(db, user.id, data.id);
     if (!start) return null;
-    const cardIds = previous ? previous.cardIds.filter((id) => previous.ratings[id] === false) : data.cards.map(({ id }) => id);
+    const cards = focus === 'due' ? dueCards(db, user.id, data) : focus ? data.cards.filter((card) => card.organId === focus) : data.cards;
+    const cardIds = previous ? previous.cardIds.filter((id) => previous.ratings[id] === false) : cards.map(({ id }) => id);
     check(cardIds.length, 422, 'Không còn thẻ cần ôn lại.');
+    if (reference) recordAssignmentProgress(db, user, reference);
     const review = record({ studentId: user.id, groupId, versionId: data.id, title: data.title, systemId: data.systemId,
-      status: 'open', index: 0, cardIds, ratings: {} });
+      status: 'open', index: 0, cardIds, ratings: {}, focus, ...reference });
     db.flashcardReviews.push(review);
     return reviewView(db, review);
   }, start);
@@ -303,12 +372,17 @@ export function rateCard(id, cardId, known) {
   return withRole('student', (db, user) => {
     const review = db.flashcardReviews.find((entry) => entry.id === id && entry.studentId === user.id);
     check(review, 404, 'Không tìm thấy lượt ôn.');
-    checkStudyScope(db, user.id, review.versionId);
+    checkAttemptScope(db, user, review, 'flash', review.groupId);
     if (Object.hasOwn(review.ratings, cardId)) return reviewView(db, review);
     check(review.status === 'open' && review.cardIds[review.index] === cardId, 409, 'Thẻ đang ôn đã thay đổi.');
     review.ratings[cardId] = Boolean(known);
+    (review.ratedAt ??= {})[cardId] = now();
     review.index += 1;
-    if (review.index === review.cardIds.length) review.status = 'completed';
+    if (review.index === review.cardIds.length) {
+      review.status = 'completed';
+      const reference = studyReference(review);
+      if (reference) recordAssignmentProgress(db, user, reference, { reviewId: review.id });
+    }
     review.updatedAt = now();
     return reviewView(db, review);
   }, true);

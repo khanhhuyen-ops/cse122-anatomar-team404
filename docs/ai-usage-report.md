@@ -268,3 +268,42 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Mở Hệ da trong trình duyệt với cơ quan `tissue.skin`; xác nhận thẻ chi tiết hiển thị mô tả Da, liên kết chi tiết, danh mục 10 cơ quan đều ghi “Có bài học chi tiết” thay vì “Chưa có bài”. Mở trang chi tiết Da; xác nhận vị trí, chức năng, cấu tạo và nút “Đánh dấu đã thuộc”. Bấm đánh dấu; xác nhận nút đổi thành “Bỏ dấu đã thuộc”, rồi quay Dashboard xác nhận Hệ da cập nhật từ 0/10 thành 1/10. Tiêm cơ quan mới `organ.test-new` vào localStorage; xác nhận S02 hiển thị mô tả mới, trang chi tiết mở được và nút đánh dấu xuất hiện. Dọn cơ quan và marker kiểm thử khỏi localStorage trình duyệt. Không ghi nhận lỗi Console trong các lần kiểm tra. `git diff --check` đã chạy thành công.
 - **Điều học được**. Cơ quan danh mục và bài học xuất bản là hai dữ liệu khác nhau. Nút đánh dấu và tổng tiến độ phải dựa trên danh mục cơ quan công khai; bài chuyên sâu xuất hiện nếu có, fallback xuất hiện nếu chưa có để không tạo màn hình trống.
 - **Còn chờ nhóm**. Kiểm tra sau luồng Admin sửa mô tả/ràng buộc hệ bằng HTTP server thật, reload và đăng nhập lại bằng tài khoản Sinh viên; rà tài nguyên 3D/SVG theo nguồn và giấy phép thực tế.
+## 2026-12-06 · Tái cấu trúc phân hệ Giảng viên
+
+- **Công cụ**. Codex, PowerShell, Python HTTP Server, Node.js, Playwright và Microsoft Edge.
+- **Prompt chính**. Rà repository và triển khai lần lượt các phase cho điều hướng, kho học liệu, Atlas, lớp, nhiệm vụ, tiến độ, đề xuất, kiểm duyệt và trình chiếu.
+- **Phần AI sinh**. Thêm T09–T11. Cập nhật dashboard, lớp, tiến độ, biểu mẫu Atlas và phiên bản học liệu. Tái sử dụng các màn sinh viên, mock store, thông báo và viewer hiện có. Bổ sung dữ liệu nhiệm vụ và tiến độ, ghim phiên bản, kiểm tra quyền sở hữu và lớp. Cập nhật đặc tả và hướng dẫn demo.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu, dữ liệu mẫu và các thay đổi đã staged trước khi triển khai. Chưa ghi nhận chỉnh sửa thủ công của các chức năng trong lượt này.
+- **Cách kiểm chứng**. Dùng Edge thử tạo lớp, thêm sinh viên, giao bốn loại học liệu, lưu và duyệt phiên bản mới, mở đúng phiên bản ghim, hoàn thành nhiệm vụ và xem báo cáo. Thử phân quyền lớp, ngưỡng quiz và lượt học tự do, đóng và lưu trữ, nhắc nhở, lỗi lưu và gửi lại, lý do từ chối, nhân bản và chuyển hướng. Thử vòng đề xuất đến xuất bản và thông báo. Kiểm tra trình chiếu Tim, hồi quy sáu mô hình mẫu, SVG lỗi và dữ liệu lưu cũ. Chạy kiểm tra cú pháp, JSON và `git diff --check`.
+- **Điều học được**. Ghim phiên bản và gắn ID nhiệm vụ vào lượt làm cho phép giữ kết quả đối chiếu được khi phiên bản xuất bản thay đổi. Quyền lớp phải được kiểm tra lại khi sinh viên mở và ghi tiến độ, vì thành viên có thể thay đổi sau khi giao.
+- **Còn chờ nhóm**. Thử thiết bị cảm ứng thật, xác nhận giấy phép SVG, ghi video minh chứng và kiểm tra quyền phía máy chủ nếu dự án có backend.
+
+## 2026-12-08 · Ôn tập, hỏi đáp và kiểm duyệt AnatomAR
+
+- **Công cụ**. Codex, PowerShell, Node.js, Chromium headless, Python và Git.
+- **Prompt chính**. Bổ sung các tính năng đã đề xuất vào web hiện tại, tự tạo nhánh riêng và commit.
+- **Phần AI sinh**. Thêm định vị bằng SVG và radio, ôn câu sai theo cơ quan, lịch ôn thẻ, giao củng cố từ tiến độ lớp, hỏi đáp theo bài và lớp, đối chiếu và lịch sử duyệt, bảng độ phủ và theo dõi xác nhận giấy phép. Cập nhật đặc tả, luồng, bảng kiểm kê và kịch bản demo.
+- **Phần nhóm tự sửa**. Nhóm cung cấp dữ liệu và tài nguyên sẵn có. Chưa ghi nhận chỉnh sửa thủ công trong lượt triển khai.
+- **Cách kiểm chứng**. Chạy Chromium với hồ sơ tạm qua máy chủ HTTP cục bộ. Kiểm tra soạn và duyệt câu SVG, chọn vùng, chọn radio bằng bàn phím, tính điểm, lọc câu sai, mở bài liên quan, ôn một thẻ đến hạn, hỏi và trả lời qua Thông báo, mở bản nháp củng cố, xem bản sửa và nhiệm vụ ghim bản cũ, lịch sử duyệt, độ phủ và lọc giấy phép. Thử ở 390 px và desktop, kiểm tra lượt nộp cũ giữ bài và điểm ban đầu sau duyệt. Chạy kiểm tra cú pháp JS, JSON và diff.
+- **Điều học được**. Các vòng ôn, giao bài và kiểm duyệt cần tham chiếu cùng ID cơ quan và phiên bản. Tính khả dụng của tài liệu đính kèm phải được kiểm tra lại khi hiển thị.
+- **Còn chờ nhóm**. Thử cảm ứng trên thiết bị thật, xác nhận nguồn của SVG và GLB phần rời đã có, cập nhật minh chứng Figma và quay video OBS của các màn hình liên quan.
+
+## 2026-12-08 · Lớp học demo và bộ ôn tập cho 11 hệ
+
+- **Công cụ**. Codex, PowerShell, Python, PyMuPDF, Node.js, Chromium headless và OpenStax.
+- **Prompt chính**. Tạo thêm tài khoản demo sinh viên và lớp học với các tiến độ khác nhau để demo với giảng viên. Tạo quiz và thẻ ghi nhớ cho từng hệ từ nguồn tham khảo. Ghi vào báo cáo sử dụng AI.
+- **Phần AI sinh**. Thêm tám tài khoản sinh viên, hai lớp, hai nhiệm vụ và lịch sử bài đọc, trắc nghiệm, thẻ, dấu ghi nhớ trong `db.json`. Soạn 11 bộ quiz và 11 bộ thẻ gồm 44 câu và 44 thẻ, mỗi mục có nguồn. Hiện liên kết nguồn ở giải thích quiz và mặt sau thẻ. Nạp các bản ghi demo mới theo ID khi trình duyệt đã có dữ liệu lưu.
+- **Phần nhóm tự sửa**. Nhóm cung cấp giáo trình PDF, cấu trúc dữ liệu và phạm vi demo. Chưa ghi nhận chỉnh sửa thủ công sau lượt triển khai.
+- **Cách kiểm chứng**. Đối chiếu kiến thức với văn bản các trang được trích trong giáo trình và các mục OpenStax về da và bạch huyết. Kiểm tra ID cơ quan, đủ 11 hệ, bốn phương án riêng và một đáp án cho từng câu. Thử tám tài khoản, lớp đúng quyền, đúng hạn, nộp muộn, quá hạn, lượt quiz dưới ngưỡng và lượt ôn dở. Dùng Chromium kiểm tra báo cáo lớp, tiếp tục ôn và nguồn trên đáp án ở 390 px. Kiểm tra hồ sơ trình duyệt có dữ liệu từ trước, cú pháp JavaScript và diff. [Giáo trình](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view) · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)
+- **Điều học được**. Mỗi lượt làm cần ghi phiên bản học liệu và mục nhiệm vụ. Ba chỉ số hoàn thành nhiệm vụ, điểm quiz và số thẻ tự đánh giá thể hiện các việc khác nhau.
+- **Còn chờ nhóm**. Giảng viên hoặc người phụ trách chuyên môn rà lại thuật ngữ và độ khó trước khi dùng trong lớp thật. Chọn kịch bản D1 hoặc D2 để quay video OBS.
+
+## 2026-12-10 · Hợp nhất thay đổi nhánh feat/admin-detail và origin/dev
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và bộ kiểm tra dự án sẵn có.
+- **Prompt chính**. Giải quyết mọi xung đột sau khi gộp `origin/dev` vào `feat/admin-detail`, giữ các chi tiết Admin, dữ liệu giải phẫu, đồng bộ học liệu/tiến độ và các tính năng lớp học, nhiệm vụ, hỏi đáp, kho học liệu từ hai nhánh.
+- **Phần AI sinh**. Hợp nhất catalog fallback công khai với API kho học liệu và quan hệ `memberships`; gộp lịch sử, tiến độ danh mục và báo cáo lớp/nhiệm vụ; phục hồi một renderer Dashboard Sinh viên có đầy đủ giáo trình, nhiệm vụ, lịch sử và hỏi đáp; để bài cơ quan fallback vẫn mở được khi chưa có phiên bản xuất bản cho hỏi đáp; kết hợp chi tiết, preview, duyệt/từ chối và lịch sử moderation ở A05. Cập nhật bảng kiểm kê để giữ nghiệp vụ Admin chi tiết và các trạng thái/độ phủ từ `origin/dev`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu không bỏ chức năng hợp lệ của hai nhánh. Chưa ghi nhận chỉnh sửa thủ công độc lập sau khi AI tạo phần hợp nhất.
+- **Cách kiểm chứng**. Đã rà stage 2/stage 3, tìm marker trên toàn repository, phân tích 3 tệp JSON và nhập các module JavaScript liên quan trong trình duyệt. Smoke test sinh viên xác nhận 11 hệ công khai, 10 cơ quan Hệ da, bài Biểu bì có kiến thức/nút đánh dấu, tiến độ đổi 0/10 → 1/10 rồi hoàn nguyên 0/10; A05 và dashboard Giảng viên tải được. Các trang thử không có lỗi Console. Chạy `git diff --check` sau khi xóa dòng trắng thừa; môi trường không có Node.js nên chưa chạy lệnh cú pháp Node hoặc Markdown linter.
+- **Điều học được**. Xung đột ghép tự động có thể không còn marker nhưng vẫn để lại các hàm khai báo trùng hoặc nội dung cắt dở. Cần xác minh theo cả cú pháp và luồng chức năng, không chỉ tìm dấu `<<<<<<<`.
+- **Còn chờ nhóm**. Thử A05 với hàng chờ có nội dung thực để kiểm tra duyệt/từ chối, so sánh phiên bản và xem trước GLB; kiểm tra Admin lưu dữ liệu rồi đăng xuất/đăng nhập lại bằng tài khoản khác. Rà Console các màn hình còn lại và chạy bộ lint/parser dự án nếu có trên môi trường nhóm.

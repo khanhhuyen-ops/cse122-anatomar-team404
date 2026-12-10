@@ -9,22 +9,25 @@ Thiết kế theo [yêu cầu dữ liệu §§10, 13](../../AnatomAR-project-req
 | `users` | `id`, tên, email mẫu, vai trò, trạng thái hoạt động/vô hiệu hóa, tùy chọn hiển thị | Chủ tài khoản xem và sửa tên/tùy chọn. Quản trị viên tạo và quản lý tài khoản mẫu. |
 | `bodySystems` | Tên, tóm tắt, thứ tự, đề mục, SVG minh họa và trạng thái | Khách xem hệ được công khai. Sinh viên xem hệ xuất bản. Quản trị viên tạo, sửa và lưu trữ. |
 | `organs` | Hệ, tên và tên gọi khác, vị trí, chức năng, cấu trúc, tọa độ SVG, tài sản và nguồn | Khách xem mẫu trong cấu hình. Sinh viên xem bản đã xuất bản. Giảng viên soạn bản mình phụ trách; quản trị viên duyệt. |
-| `organModels` | Mã cơ quan, loại tệp GLB/SVG/ảnh, đường dẫn, nguồn, giấy phép, văn bản thay thế và metadata xem | Cấu hình và lưu trữ qua A04. T06 chọn hoặc đề nghị liên kết tài nguyên. P02/S03 đọc tài nguyên của nội dung đang hiển thị. |
+| `organModels` | Mã cơ quan, loại tệp GLB/SVG/ảnh, đường dẫn, nguồn, giấy phép, văn bản thay thế và metadata xem | A04 quản lý thư viện. T05 chọn tài nguyên thư viện hoặc tải GLB. P02/S03 đọc tài nguyên có quyền truy cập. |
 | `quizQuestions` | Hệ, bộ câu hỏi, thứ tự, nội dung, lựa chọn, đáp án đúng và giải thích | Giảng viên soạn. Sinh viên nhận nội dung bài và lựa chọn, xem đáp án sau khi nộp. |
 | `quizAttempts` | Sinh viên, hệ, mã bài, bản câu hỏi cố định, đáp án đã chọn, trạng thái và kết quả | Sinh viên tạo, cập nhật khi nháp, nộp và xem lượt của mình. Giảng viên xem qua báo cáo lớp. |
 | `flashcards` | Hệ, cơ quan liên quan nếu có, nhóm, thứ tự, gợi nhớ, đáp án, metadata hình và trạng thái | Giảng viên soạn. Sinh viên đọc thẻ đã xuất bản. |
 | `memorizedMarkers` | Mã sinh viên, mã cơ quan, thời điểm đánh dấu và trạng thái hoạt động nếu lưu lịch sử | Sinh viên xem, đánh dấu và bỏ dấu của mình. Giảng viên đọc số liệu qua báo cáo lớp mình. |
 
-Thực thể giải phẫu dùng ID duy nhất, ổn định qua 3D, SVG, danh sách và chi tiết. Metadata đề xuất gồm `id`, `nameVi`, `systemId`, `descriptionVi`, `parentId` nếu là cấu trúc con, vị trí, chức năng và nguồn khi có. Tọa độ `x` và `y` chuẩn hóa theo `viewBox` chỉ dùng trong sơ đồ SVG. Mỗi phiên bản mô hình khai báo lớp hiển thị, ánh xạ node/mesh/primitive hoặc vùng tam giác đã xác minh → ID thực thể, góc mặc định và clip nếu có. Nhiều mesh có thể trỏ cùng ID. `layerId` thuộc mô hình, `systemId` thuộc thực thể. T04 và S01 đọc cùng dữ liệu hiệu lực. [Kiểm tra GLB và ví dụ ánh xạ](viewer-3d.md#ánh-xạ-hình-học-và-kiểm-tra-tài-nguyên).
+Thực thể giải phẫu dùng ID ổn định qua 3D, SVG, danh sách và chi tiết. Nhãn SVG tham chiếu `organId`. Metadata mesh của GLB gồm ID tệp, chỉ số node và `structureId` tùy chọn trỏ tới cơ quan hoặc cấu trúc con. Asset GLB lưu Blob bằng IndexedDB. `location` trong phiên bản học liệu là nội dung mô tả vị trí giải phẫu. [Kiểm tra GLB và ví dụ ánh xạ](viewer-3d.md#ánh-xạ-hình-học-và-kiểm-tra-tài-nguyên).
 
 ## Dữ liệu bổ trợ đề xuất
 
 | Tập dữ liệu | Công dụng |
 | --- | --- |
 | `classes` | Tên lớp, giảng viên phụ trách, danh sách ID sinh viên, trạng thái mở/lưu trữ. |
+| `organLessons`, `visualLessons`, `quizzes`, `flashcardGroups` | ID ổn định, `ownerId`, `publishedVersionId`, dấu lưu trữ. T09 là danh sách tổng hợp các bản ghi này. |
+| `contentVersions` | ID phiên bản, trạng thái, tác giả qua bản ghi gốc, phạm vi, nội dung và tài nguyên. `students` dùng chung cho sinh viên. `class` cần thành viên lớp đang mở. `public` giữ tương thích với mẫu cũ và cấu hình A06. |
+| `assignments` | Lớp, mục tiêu, thời điểm bắt đầu, hạn, trạng thái và các mục có ID riêng. Mỗi mục ghim ID học liệu, phiên bản, tài nguyên nếu có và ngưỡng quiz tùy chọn. |
+| `assignmentProgress` | Tối đa một bản ghi cho mỗi nhiệm vụ, mục và sinh viên. Ghi nhận mốc hoàn thành và ID lượt quiz hoặc ôn thẻ nếu có. |
 | `quizzes` | Nhóm các câu hỏi theo hệ, phiên bản, tiêu đề và quy trình xuất bản. |
 | `flashcardReviews` | Lượt ôn theo sinh viên/hệ, vị trí đang xem, đánh giá từng thẻ và thời điểm hoàn thành. |
-| `visualLessons` | Sơ đồ/học liệu SVG theo hệ, mẫu SVG, danh sách chú thích, liên kết mô hình và phiên bản. |
 | `moderationRequests` | Loại nội dung, người gửi, bản cần duyệt, quyết định, lý do và thời điểm xử lý. |
 | `topicSuggestions` | Loại chủ đề, tên, lý do, trạng thái và phản hồi. Đề xuất công khai có mã tra cứu. Đề xuất từ S02 tham chiếu sinh viên, cơ quan, hệ và người nhận theo phạm vi phụ trách hoặc hàng đợi quản trị viên. |
 | `notifications` | Người nhận, hành động, bản ghi đích và thời điểm đọc. |
@@ -38,7 +41,8 @@ Thực thể giải phẫu dùng ID duy nhất, ổn định qua 3D, SVG, danh s
 | Lớp | Mở → Lưu trữ. Một sinh viên chỉ xuất hiện một lần trong mỗi lớp. Lớp lưu trữ và báo cáo giữ ở chế độ chỉ đọc. |
 | Học liệu | Bản nháp → Đang chờ → Đã xuất bản hoặc Bị từ chối. Sửa bản bị từ chối rồi gửi bản mới. Hủy gửi khi đang chờ trả phiên bản về nháp, yêu cầu duyệt ghi «Đã hủy». Phiên bản xuất bản trước tiếp tục xuất hiện đến khi bản mới được duyệt. |
 | Danh mục và tài nguyên | Nháp → Đang sử dụng/Đã xuất bản → Đã lưu trữ. Chặn lưu trữ khi còn nội dung xuất bản hoặc mẫu công khai đang tham chiếu. Giữ tham chiếu lịch sử phục vụ kết quả đã lưu. |
-| Đề xuất | Đang chờ → Đã chấp nhận hoặc Bị từ chối. Chỉ nhận một quyết định cho mỗi phiên bản. Tra cứu bằng mã trả nội dung và phản hồi dành cho khách. |
+| Đề xuất | Giữ `status` gốc cho tra cứu. T11 suy ra `stage` từ học liệu liên kết và bản đang biên tập. Khi bị từ chối duyệt, quay lại biên soạn. Khi đủ phạm vi và đã xuất bản, ghi hoàn thành. |
+| Nhiệm vụ | Lưu nháp → giao → đóng hoặc hủy. Khi đến thời điểm bắt đầu và còn trong hạn hiển thị đang hoạt động. Quá hạn tính riêng. Các lượt quiz/thẻ theo nhiệm vụ ghi cả `assignmentId` và `itemId`. |
 | Trắc nghiệm | Đang làm → Đã nộp. Chỉ một bản nháp đang mở cho mỗi sinh viên và bài. Sau nộp, giữ bộ câu hỏi và kết quả của lượt. «Làm lại» tạo lượt riêng. |
 | Ôn thẻ | Đang ôn → Hoàn thành khi đã đánh giá mọi thẻ trong lượt. Mỗi đánh giá là «Đã thuộc» hoặc «Cần ôn lại». Lượt «Ôn lại thẻ cần ôn» dùng tập thẻ chưa thuộc của lượt vừa xong. |
 | Dấu ghi nhớ | Không có dấu ↔ Đã thuộc, duy nhất nhận diện theo cặp sinh viên–cơ quan. Dấu của cơ quan đã lưu trữ vẫn giữ trong lịch sử và tạm rời mẫu số hiện hành. |

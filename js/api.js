@@ -1,3 +1,5 @@
+import { textbookPracticeQuiz } from "./modules/textbook.js";
+
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
 const SESSION_STORAGE_KEY = "anatomar.session.v1";
@@ -20,18 +22,35 @@ export function check(condition, status, message) {
 }
 
 export const now = () => new Date().toISOString();
-export const record = (values) => ({ id: crypto.randomUUID(), createdAt: now(), updatedAt: now(), ...values });
+export const record = (values) => ({ id: newId(), createdAt: now(), updatedAt: now(), ...values });
+
+function hex(bytes) {
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+export function newId() {
+  const browserCrypto = globalThis.crypto;
+  if (typeof browserCrypto?.randomUUID === "function") return browserCrypto.randomUUID();
+
+  check(typeof browserCrypto?.getRandomValues === "function", 503, "Trình duyệt không hỗ trợ tạo mã cho bản demo.");
+  const bytes = browserCrypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const value = hex(bytes);
+  return [value.slice(0, 8), value.slice(8, 12), value.slice(12, 16), value.slice(16, 20), value.slice(20)].join("-");
+}
 
 async function hashPassword(password) {
-  if (!globalThis.crypto || !globalThis.crypto.subtle) {
-    throw new Error("Trình duyệt không hỗ trợ mã hóa mật khẩu cho bản demo.");
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    // Use the same digest for local mock accounts when the demo runs over HTTP.
+    const { default: Sha256 } = await import("./vendor/sha256.js");
+    return Sha256.hash(password);
   }
 
   const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  const digest = await subtle.digest("SHA-256", bytes);
+  return hex(new Uint8Array(digest));
 }
 
 function readStoredUsers() {
@@ -145,6 +164,29 @@ function reconcileSharedKnowledge(seed, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  // Include the textbook sample in profiles that already have a mock snapshot.
+  const readingQuiz = seed.quizzes.find((entry) => entry.id === textbookPracticeQuiz);
+  const readingVersion = seed.contentVersions.find((entry) => entry.id === readingQuiz?.publishedVersionId);
+  for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
+    if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
+  }
+  // Add the new demo records once by ID without replacing changes already made in this profile.
+  for (const key of ["classes", "quizzes", "flashcardGroups", "contentVersions", "assignments",
+    "assignmentProgress", "quizAttempts", "flashcardReviews", "memorizedMarkers"]) {
+    const records = saved[key];
+    if (!Array.isArray(records)) continue;
+    const knownIds = new Set(records.map(({ id }) => id));
+    for (const fixture of seed[key]) {
+      if (fixture.id.startsWith("demo.") && !knownIds.has(fixture.id)) records.push(structuredClone(fixture));
+    }
+  }
+  const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
+  const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
+  if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
+      cachedDiagram.updatedAt === oldDiagram.updatedAt && !saved.contentVersions?.some((entry) =>
+        entry.resources?.some((resource) => resource.assetId === oldDiagram.id))) {
+    cachedDiagram.status = "archived";
+  }
   // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
   const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
@@ -208,7 +250,7 @@ export async function createManagedUser({ name, email, role, password }) {
 
   const timestamp = now();
   const user = {
-    id: `user-${crypto.randomUUID()}`,
+    id: `user-${newId()}`,
     name: name.trim(),
     email: normalizedEmail,
     role,
@@ -286,7 +328,9 @@ export async function getPublicCatalog() {
       ...entry,
       version: db.contentVersions.find((version) => version.id === entry.publishedVersionId),
     }))
-    .filter((entry) => entry.version?.visibility === "public");
+    .filter((entry) => entry.version?.visibility === "public")
+    .map((entry) => ({ ...entry, version: { ...entry.version,
+      resources: (entry.version.resources || []).filter((resource) => resource.visibility === "public") } }));
   return {
     systems,
     organs,
@@ -319,7 +363,7 @@ export async function submitPublicSuggestion({ topicType, systemId, organId, req
   const saved = readStoredObject(ROLE_DATABASE_KEY);
   let trackingCode;
   do {
-    trackingCode = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    trackingCode = newId().replace(/-/g, "").slice(0, 8).toUpperCase();
   } while (db.topicSuggestions.some((entry) => entry.trackingCode === trackingCode));
   const suggestion = record({
     source: "visitor",
@@ -371,7 +415,7 @@ export async function registerStudent({ name, email, password }) {
 
   const timestamp = new Date().toISOString();
   const user = {
-    id: `user-${crypto.randomUUID()}`,
+    id: `user-${newId()}`,
     name: name.trim(),
     email: normalizedEmail,
     role: "student",
@@ -450,17 +494,52 @@ const notificationMessages = {
   "suggestion-accept": "Đề xuất học liệu đã được tiếp nhận.",
   "suggestion-reject": "Đề xuất học liệu đã bị từ chối.",
   "suggestion-fulfilled": "Học liệu bạn đề xuất đã được xuất bản.",
+  "suggestion-drafting": "Giảng viên đang biên soạn học liệu bạn đề xuất.",
+  "suggestion-review": "Học liệu bạn đề xuất đang chờ duyệt.",
+  "suggestion-transfer": "Đề xuất đã được chuyển đến quản trị viên.",
+  "proposal-new": "Có đề xuất học liệu mới được giao cho bạn.",
+  "lesson-question": "Sinh viên có câu hỏi về bài cơ quan.",
+  "lesson-answer": "Giảng viên đã trả lời câu hỏi của bạn.",
+  "assignment-assigned": "Bạn có nhiệm vụ học tập mới.",
+  "assignment-reminder": "Giảng viên nhắc bạn tiếp tục nhiệm vụ học tập.",
   "moderation-published": "Học liệu của bạn đã được duyệt.",
   "moderation-rejected": "Học liệu của bạn cần chỉnh sửa trước khi xuất bản.",
+  "material-published": "Lớp của bạn có học liệu mới đã được duyệt.",
 };
 
 function notificationPreview(notification) {
   if (!notification.event) return {};
+  if (notification.assignmentId) return {
+    title: "Nhiệm vụ học tập", message: notificationMessages[notification.event],
+    href: "student-dashboard.html?assignment=" + encodeURIComponent(notification.assignmentId)
+  };
+  if (['lesson-question', 'lesson-answer'].includes(notification.event)) return {
+    title: 'Hỏi đáp bài cơ quan', message: notificationMessages[notification.event],
+    href: (notification.event === 'lesson-question' ? 'teacher-proposals.html' : 'student-dashboard.html') +
+      '#question-' + encodeURIComponent(notification.entityId)
+  };
+  if (notification.event === "proposal-new") return {
+    title: "Đề xuất học liệu", message: notificationMessages[notification.event],
+    href: "teacher-proposals.html?proposal=" + encodeURIComponent(notification.entityId)
+  };
+  if (notification.event === "material-published") {
+    const query = new URLSearchParams({ system: notification.systemId });
+    const where = { organ: "student-organ-model", visual: "student-system-view", quiz: "student-memory-quiz", flash: "student-flashcards" };
+    if (notification.contentType === "organ") query.set("organ", notification.organId);
+    if (notification.contentType === "quiz") query.set("quiz", notification.contentId);
+    if (notification.contentType === "flash") query.set("group", notification.contentId);
+    return { title: "Học liệu của lớp", message: notificationMessages[notification.event],
+      href: where[notification.contentType] + ".html?" + query };
+  }
   const suggestion = notification.event.startsWith("suggestion-");
+  const query = new URLSearchParams({ view: 'svg', ...(notification.systemId ? { system: notification.systemId } : {}),
+    ...(notification.organId ? { organ: notification.organId } : {}) });
   return {
     title: suggestion ? "Đề xuất học liệu" : "Duyệt học liệu",
     message: notificationMessages[notification.event] ?? "Có cập nhật mới về học liệu.",
-    href: suggestion ? "student-dashboard.html" : "teacher-dashboard.html",
+    href: notification.event === "suggestion-fulfilled" && notification.systemId ? "student-system-view.html?" + query :
+      suggestion ? "student-dashboard.html#requests" : notification.contentId ?
+        "teacher-library.html?q=" + encodeURIComponent(notification.contentId) : "teacher-dashboard.html",
   };
 }
 
@@ -562,7 +641,7 @@ export async function withRole(role, operation, write = false) {
   const result = operation(db, user);
   if (write) {
     const { users: accountData, anatomySources, anatomicalRelationships, visualLayers,
-      anatomyReferenceAssets, anatomyReferenceAuditPath, anatomyPrototypeBindings, ...mutable } = db;
+      anatomyReferenceAssets, anatomyPrototypeBindings, ...mutable } = db;
     localStorage.setItem(ROLE_DATABASE_KEY, JSON.stringify(mutable));
   }
   return result;

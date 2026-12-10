@@ -118,30 +118,40 @@ const stomachParts = [
 
 const approximateParts = 'Các vùng tách là hình minh họa gần đúng.';
 const illustrations = [
-  ['heart', 'Tim', 'Bộ phận của tim', heartSource, heartParts, ['heart_full_animated.glb']],
+  ['heart', 'Tim', 'Bộ phận của tim', heartSource, heartParts, 'heart_full_animated.glb'],
   ['brain', 'Não', 'Bộ phận của não', openStax + '13-2-the-central-nervous-system', brainParts,
-    ['brain_full_animated.glb', 'brain_full_static.glb'], 'Tín hiệu thần kinh được minh họa bằng hoạt ảnh.'],
+    'brain_full_animated.glb', 'Tín hiệu thần kinh được minh họa bằng hoạt ảnh.'],
   ['lung', 'Phổi', 'Phổi và đường thở', openStax + '22-1-organs-and-structures-of-the-respiratory-system', lungParts,
-    ['lungs_textured_full_animated.glb', 'lungs_textured_full_static.glb']],
+    'lungs_textured_full_animated.glb'],
   ['kidney', 'Thận', 'Bộ phận của thận', openStax + '25-3-gross-anatomy-of-the-kidney', kidneyParts,
-    ['kidney_full_animated.glb'], 'Hoạt ảnh minh họa dòng máu và đường đi của nước tiểu.'],
+    'kidney_full_animated.glb', 'Hoạt ảnh minh họa dòng máu và đường đi của nước tiểu.'],
   ['stomach', 'Dạ dày', 'Dạ dày và đoạn nối', openStax + '23-4-the-stomach', stomachParts,
-    ['stomach_full_animated.glb']]
+    'stomach_full_animated.glb']
 ];
 
 const modelsByUrl = new Map();
-for (const [directory, name, label, source, parts, files, animationNote] of illustrations) {
+for (const [directory, name, label, source, parts, file, animationNote] of illustrations) {
   const folder = new URL(directory + '/', models);
   const note = directory === 'heart' ? '' : [approximateParts, animationNote].filter(Boolean).join(' ');
-  for (const file of files) {
-    modelsByUrl.set(new URL(file, folder).href, { folder, name, label, source, parts, note });
-  }
+  modelsByUrl.set(new URL(file, folder).href, { folder, name, label, source, parts, note });
 }
 
-// The original stomach shares the coordinate system of its segmented export.
-modelsByUrl.set(new URL('human-stomach.glb', models).href,
-  modelsByUrl.get(new URL('stomach/stomach_full_animated.glb', models).href));
+// Saved lessons can still refer to filenames used before the active models were selected.
+const retiredModels = new Map([
+  ['human-heart-cross-section-3d-model-glb-2k.glb', 'heart/heart_full_animated.glb', false],
+  ['human-stomach.glb', 'stomach/stomach_full_animated.glb', true],
+  ['brain/brain_full_static.glb', 'brain/brain_full_animated.glb', true],
+  ['lung/lungs_textured_full_static.glb', 'lung/lungs_textured_full_animated.glb', true]
+].map(([oldFile, activeFile, staticPreview]) => [
+  new URL(oldFile, models).href, { url: new URL(activeFile, models).href, staticPreview }
+]));
 
-export function getOrganParts(url) {
-  return modelsByUrl.get(new URL(url, document.baseURI).href);
+export function resolveOrganModel(url) {
+  const absoluteUrl = new URL(url, document.baseURI);
+  const retired = retiredModels.get(absoluteUrl.href.split(/[?#]/, 1)[0]);
+  return {
+    url: retired?.url || url,
+    staticPreview: retired?.staticPreview,
+    parts: modelsByUrl.get(retired?.url || absoluteUrl.href)
+  };
 }

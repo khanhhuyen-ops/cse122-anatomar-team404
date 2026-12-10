@@ -104,6 +104,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 - [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
 - Quản trị viên đăng nhập bằng `admin@anatomar.vn` / `AnatomAR123!` hoặc `admin@anatomar.test` / `AnatomAR-demo`; trang đăng nhập chuyển đến dashboard theo vai trò.
+- Giảng viên mở [Biên soạn Atlas](http://localhost:8000/pages/teacher-visual-builder.html), bật hệ trên sơ đồ toàn thân và chọn cơ quan để biên tập tên, vị trí giải phẫu, chức năng, cấu tạo, nguồn và tài liệu đính kèm. Lưu bản nháp hoặc gửi duyệt. Đường dẫn quản lý và biên tập cũ tự chuyển hướng về đây. Tài liệu bản demo lưu trong trình duyệt hiện tại.
 - Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
 - Atlas công khai ở Trang chủ và tab Atlas của Sinh viên dùng chung mô hình Nam/Nữ, lớp hiển thị và camera theo từng mẫu trong cùng tab. Atlas và trình xem cơ quan tải Three.js phiên bản ghim 0.180.0. Atlas tải mô hình toàn thân từ nguồn HTTPS, còn mô hình mặt cắt Tim được phục vụ cùng website. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
 - Đăng ký, đổi mật khẩu và dữ liệu nghiệp vụ mẫu lưu cục bộ trong trình duyệt. Mỗi tab dùng phiên mô phỏng riêng.
@@ -124,7 +125,36 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 ## Điểm ghép với các màn hình khác
 
 - X02 và các trang vai trò dùng chung tài khoản và phiên trong `js/api.js`. Trang đăng nhập xác định liên kết tiếp tục theo vai trò và trang đích `next` được phép. Các trang vai trò nối tới hồ sơ, cài đặt, thông báo và trang lỗi dùng chung.
-- A04 đăng ký tài nguyên sẵn sàng trong `organModels`. T06 và T05 chọn ID từ thư viện hoặc khai báo URL HTTPS có tác giả, nguồn và điều kiện sử dụng. Mỗi tài nguyên có phạm vi riêng. Phạm vi lớp cần ít nhất một lớp đang mở của giảng viên. Khi nhập URL ngoài, đơn vị lưu trữ chịu trách nhiệm cấp quyền truy cập tệp.
+- A04 đăng ký tài nguyên sẵn sàng trong `organModels`. T05 chọn ID từ thư viện hoặc khai báo URL HTTPS cho tài liệu đính kèm có tác giả, nguồn và điều kiện sử dụng. Phạm vi lớp cần ít nhất một lớp đang mở của giảng viên. Khi nhập URL ngoài, đơn vị lưu trữ chịu trách nhiệm cấp quyền truy cập tệp.
+- Sơ đồ chú thích trong T05 và tab Sơ đồ SVG của S02 dùng chung `assets/organ-svg/body_atlas.svg`. Mỗi chú thích liên kết trực tiếp với ID cơ quan. Các nhãn đã soạn xuất hiện trong danh sách chú thích của hệ sau khi duyệt.
+- [Kho học liệu](http://localhost:8000/pages/teacher-library.html), [Nhiệm vụ học tập](http://localhost:8000/pages/teacher-assignments.html) và [Đề xuất học liệu](http://localhost:8000/pages/teacher-proposals.html) là các mục mới của Giảng viên. Dùng cùng địa chỉ web và hồ sơ trình duyệt khi đổi tài khoản demo. [Hướng dẫn kiểm tra phân hệ Giảng viên](docs/teacher-refactor-report.md).
+- Trong T05, chọn cơ quan rồi bấm «Thêm bộ mô hình 3D (.glb)». Chọn nhiều tệp GLB bộ phận dùng chung hệ tọa độ, gốc và tỷ lệ. Giảng viên nhập vị trí và chức năng của từng mesh. GLB nguyên vẹn là tùy chọn để hiển thị ở mức phân tách 0% và phát hoạt ảnh có sẵn. Tệp GLB 2.0 có dữ liệu nhúng, tối đa 100 MB mỗi tệp, lưu bằng IndexedDB trong cùng hồ sơ trình duyệt và địa chỉ web. Sau khi duyệt, sinh viên được cấp quyền dùng thanh phân tách và chọn từng mesh ở tab «Mô hình 3D».
 - A05 dùng `moderationQueue()`, `decideContent(requestId, approve, reason, confirmedOrganId?)`, `archivePublished(type, id)` và `confirmPublishedSuggestion(id)` từ `js/modules/role-content.js`. T01 chỉ xử lý đề xuất đang được giao. Đề xuất chưa có giảng viên phụ trách hệ thuộc hàng đợi A05.
 - X07 ghép thông báo mẫu với thông báo nghiệp vụ theo tài khoản, rồi kiểm tra lại quyền ở trang đích. Kết quả quiz dùng `attempt`. Bài cơ quan dùng `system`, `organ` và tùy chọn `resource`. Atlas và sơ đồ dùng chung ID danh mục.
 - Kho mock dùng `anatomar.mock.v1` trong `localStorage` và `anatomar.session.v1` trong `sessionStorage`. Nghiệm thu dữ liệu mô phỏng dùng một tab ghi tại một thời điểm. Khi triển khai thật, cần kiểm tra phiên và quyền tải tài nguyên ở máy chủ.
+
+### Demo ôn tập, hỏi đáp và duyệt phiên bản
+
+- Giảng viên vào T03, tạo bộ theo hệ Tuần hoàn. Thêm kiểu «Định vị trên sơ đồ SVG», chọn Tim làm vùng đúng, thêm ba vùng khác và mô tả vị trí. Gửi A05 duyệt. Sinh viên mở bộ đã duyệt ở S04, chọn trên hình hoặc bằng radio. Sau nộp, S06 mở vùng đúng và liên kết ôn theo cơ quan. Thẻ đã đánh giá xuất hiện ở mục đến hạn của S01 sau 1 ngày nếu cần ôn lại hoặc 3 ngày nếu đã thuộc.
+- Sinh viên vào bài Tim ở S03, bấm «Hỏi giảng viên» và chọn lớp mẫu. Giảng viên đọc, trả lời và chọn bài đính kèm tại T11. Sinh viên mở phản hồi từ Thông báo. T04 có nút «Soạn bài củng cố» cạnh câu sai nếu lớp có học liệu phù hợp.
+- Quản trị viên mở «Đối chiếu phiên bản» tại A05, xem nội dung thay đổi và nhiệm vụ còn dùng bản trước, rồi kiểm tra quyết định trong lịch sử. A01/A03 hiển thị độ phủ học liệu theo hệ. A04 lọc trạng thái xác nhận nguồn và giấy phép. Dùng cùng hồ sơ trình duyệt và địa chỉ web khi đổi vai trò.
+
+### Demo giao bài đọc giáo trình
+
+- Bản PDF cục bộ đặt tại `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf`. Mục lục có 45 mục, mỗi mục dùng chung tệp 516 trang. Bài 20 «Tim và hệ bạch huyết» ở trang in 210–221, tương ứng trang PDF 214–225 của bản này. [Nguồn giáo trình](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view)
+- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Khi tệp cục bộ chưa có, trang hiện bản tham khảo trên Drive và số trang cần đến.
+- Giảng viên mở T10 và chọn «Giao bài đọc Tim» để điền sẵn Bài 20 và quiz mẫu 3 câu nếu quiz thuộc phạm vi giao của lớp. Các bài khác chọn trong «Bài đọc từ giáo trình Giải phẫu người». Chọn lớp và hạn trước khi giao.
+- Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Việc phát hành bản PDF cần được xác nhận theo điều kiện chia sẻ của tài liệu.
+
+### Demo lớp học có tiến độ mẫu
+
+Đăng nhập giảng viên bằng `teacher@anatomar.test`. Tài khoản sinh viên là `demo.sv01@anatomar.test` đến `demo.sv08@anatomar.test`. Các tài khoản demo này dùng mật khẩu `AnatomAR-demo`.
+
+| Lớp | Sinh viên mẫu | Kịch bản trình bày |
+| --- | --- | --- |
+| [Demo D1 · Tuần hoàn](http://localhost:8000/pages/teacher-student-progress.html?class=demo.class.d1&assignment=demo.assignment.circulatory) | SV01–SV04 | SV01 hoàn thành 3/3 mục. SV02 đã đọc, quiz lần cuối đạt 2/4 và ôn dở ở thẻ 3. SV03 mới mở bài. SV04 chưa bắt đầu. |
+| [Demo D2 · Tiêu hóa](http://localhost:8000/pages/teacher-assignments.html?assignment=demo.assignment.digestive) | SV05–SV08 | SV05 hoàn thành muộn. SV06 hoàn thành đúng hạn. SV07 xác nhận đọc nhưng quiz dưới ngưỡng. SV08 chưa bắt đầu. Hạn mẫu là 23:59 ngày 06/12/2026 giờ Việt Nam. |
+
+Mỗi nhiệm vụ gồm bài đọc giáo trình, một quiz và một bộ thẻ. Quiz được giao yêu cầu ít nhất 75%. Số cơ quan sinh viên tự đánh dấu đã thuộc, tỷ lệ làm quiz và số thẻ tự đánh giá là các chỉ số riêng trên báo cáo tiến độ. Các lượt làm và đánh giá có sẵn là dữ liệu giả lập để trình diễn.
+
+Sinh viên vào «Trắc nghiệm» và «Thẻ ghi nhớ», lọc theo hệ để xem 11 bộ mỗi loại. Mỗi bộ có 4 câu hoặc 4 thẻ. Các bộ ôn tập được soạn riêng cho demo. Nguồn tham khảo hiện ở đáp án và mặt sau thẻ. [Giải phẫu người, ĐH Y Hà Nội, NXB Y học, 2006](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view) · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)

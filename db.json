@@ -6642,7 +6642,6 @@
       "meshNodes": 1
     }
   ],
-  "anatomyReferenceAuditPath": "assets/data/anatomy-source-audit.csv",
   "anatomyPrototypeBindings": [
     {
       "surfaces": [
@@ -6796,6 +6795,86 @@
       "name": "Quản trị mẫu",
       "isActive": true,
       "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.01",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Minh Anh",
+      "email": "demo.sv01@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.02",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Hoàng Phúc",
+      "email": "demo.sv02@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.03",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Yến Ngọc",
+      "email": "demo.sv03@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.04",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Đức Hưng",
+      "email": "demo.sv04@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.05",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Gia Linh",
+      "email": "demo.sv05@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.06",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Khánh Minh",
+      "email": "demo.sv06@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.07",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Thảo Vy",
+      "email": "demo.sv07@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
+    },
+    {
+      "id": "demo.student.08",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "name": "Bảo Nam",
+      "email": "demo.sv08@anatomar.test",
+      "role": "student",
+      "isActive": true,
+      "passwordHash": "dd0317a07ed70dc06f96597c4997200a09a8a7a3d408047da694596740c8ccf1"
     }
   ],
   "classes": [
@@ -6855,6 +6934,38 @@
       "joinCode": "GP-B2-5VQG",
       "studentIds": [],
       "status": "open"
+    },
+    {
+      "id": "demo.class.d1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "teacherId": "teacher.ma",
+      "name": "Demo D1 · Tuần hoàn",
+      "description": "Bài đọc Tim, trắc nghiệm và thẻ ghi nhớ. Có bốn mức tham gia.",
+      "joinCode": "GP-D1-4R7M",
+      "studentIds": [
+        "demo.student.01",
+        "demo.student.02",
+        "demo.student.03",
+        "demo.student.04"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "demo.class.d2",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "teacherId": "teacher.ma",
+      "name": "Demo D2 · Tiêu hóa",
+      "description": "Bài đọc Dạ dày, ruột non và tụy. Có lượt nộp đúng hạn, nộp muộn và quá hạn.",
+      "joinCode": "GP-D2-6K9Q",
+      "studentIds": [
+        "demo.student.05",
+        "demo.student.06",
+        "demo.student.07",
+        "demo.student.08"
+      ],
+      "status": "open"
     }
   ],
   "organModels": [
@@ -6886,7 +6997,7 @@
       "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
       "publicUseAllowed": true,
       "meshName": "",
-      "status": "ready"
+      "status": "archived"
     },
     {
       "id": "asset.heart-model",
@@ -7047,6 +7158,263 @@
       "organId": "organ.stomach"
     }
   ],
+  "lessonQuestions": [],
+  "assignments": [
+    {
+      "id": "demo.assignment.circulatory",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "title": "Đọc và ôn · Bài 20 · Tim và hệ bạch huyết",
+      "classId": "demo.class.d1",
+      "description": "Đọc phần được giao, xác nhận đã đọc, đạt tối thiểu 75% trắc nghiệm và đánh giá cả bốn thẻ.",
+      "startsAt": null,
+      "assignedAt": "2026-12-01T02:00:00.000Z",
+      "dueAt": "2027-01-31T16:59:00.000Z",
+      "items": [
+        {
+          "id": "demo.assignment.circulatory.reading",
+          "type": "reading",
+          "kind": "reading",
+          "contentId": "anatomy-textbook",
+          "versionId": "anatomy-textbook.yhn-2006.v1",
+          "resourceId": "20",
+          "systemId": "circulatory",
+          "systemIds": [
+            "circulatory",
+            "lymphatic"
+          ],
+          "title": "Bài 20 · Tim và hệ bạch huyết",
+          "pages": "Trang in 210–221 · Trang PDF 214–225",
+          "minimumScore": null
+        },
+        {
+          "id": "demo.assignment.circulatory.quiz",
+          "type": "quiz",
+          "kind": "quiz",
+          "contentId": "demo.quiz.circulatory",
+          "versionId": "demo.quiz.circulatory.v1",
+          "versionNumber": 1,
+          "systemId": "circulatory",
+          "title": "Vòng tuần hoàn và cấu trúc tim · Quiz",
+          "minimumScore": 75
+        },
+        {
+          "id": "demo.assignment.circulatory.flash",
+          "type": "flash",
+          "kind": "flash",
+          "contentId": "demo.flash.circulatory",
+          "versionId": "demo.flash.circulatory.v1",
+          "versionNumber": 1,
+          "systemId": "circulatory",
+          "title": "Vòng tuần hoàn và cấu trúc tim · Thẻ ghi nhớ",
+          "minimumScore": null
+        }
+      ],
+      "status": "assigned"
+    },
+    {
+      "id": "demo.assignment.digestive",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "title": "Đọc và ôn · Bài 23 · Dạ dày, ruột non và tụy",
+      "classId": "demo.class.d2",
+      "description": "Đọc phần được giao, xác nhận đã đọc, đạt tối thiểu 75% trắc nghiệm và đánh giá cả bốn thẻ.",
+      "startsAt": null,
+      "assignedAt": "2026-12-01T02:00:00.000Z",
+      "dueAt": "2026-12-06T16:59:00.000Z",
+      "items": [
+        {
+          "id": "demo.assignment.digestive.reading",
+          "type": "reading",
+          "kind": "reading",
+          "contentId": "anatomy-textbook",
+          "versionId": "anatomy-textbook.yhn-2006.v1",
+          "resourceId": "23",
+          "systemId": "digestive",
+          "systemIds": [
+            "digestive"
+          ],
+          "title": "Bài 23 · Dạ dày, ruột non và tụy",
+          "pages": "Trang in 244–252 · Trang PDF 248–256",
+          "minimumScore": null
+        },
+        {
+          "id": "demo.assignment.digestive.quiz",
+          "type": "quiz",
+          "kind": "quiz",
+          "contentId": "demo.quiz.digestive",
+          "versionId": "demo.quiz.digestive.v1",
+          "versionNumber": 1,
+          "systemId": "digestive",
+          "title": "Ống tiêu hóa và đường dẫn dịch tụy · Quiz",
+          "minimumScore": 75
+        },
+        {
+          "id": "demo.assignment.digestive.flash",
+          "type": "flash",
+          "kind": "flash",
+          "contentId": "demo.flash.digestive",
+          "versionId": "demo.flash.digestive.v1",
+          "versionNumber": 1,
+          "systemId": "digestive",
+          "title": "Ống tiêu hóa và đường dẫn dịch tụy · Thẻ ghi nhớ",
+          "minimumScore": null
+        }
+      ],
+      "status": "assigned"
+    }
+  ],
+  "assignmentProgress": [
+    {
+      "id": "demo.assignment.circulatory.demo.student.01.0",
+      "createdAt": "2026-12-04T01:00:00.000Z",
+      "updatedAt": "2026-12-04T01:00:00.000Z",
+      "studentId": "demo.student.01",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.reading",
+      "completedAt": "2026-12-04T01:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.01.1",
+      "createdAt": "2026-12-04T03:00:00.000Z",
+      "updatedAt": "2026-12-04T03:00:00.000Z",
+      "studentId": "demo.student.01",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.quiz",
+      "attemptId": "demo.attempt.01.circulatory",
+      "score": 4,
+      "total": 4,
+      "completedAt": "2026-12-04T03:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.01.2",
+      "createdAt": "2026-12-04T04:00:00.000Z",
+      "updatedAt": "2026-12-04T04:00:00.000Z",
+      "studentId": "demo.student.01",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.flash",
+      "completedAt": "2026-12-04T04:00:00.000Z",
+      "reviewId": "demo.review.01.circulatory"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.02.0",
+      "createdAt": "2026-12-05T01:00:00.000Z",
+      "updatedAt": "2026-12-05T01:00:00.000Z",
+      "studentId": "demo.student.02",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.reading",
+      "completedAt": "2026-12-05T01:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.02.1",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.02",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.quiz",
+      "attemptId": "demo.attempt.02.circulatory",
+      "score": 2,
+      "total": 4
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.02.2",
+      "createdAt": "2026-12-05T04:00:00.000Z",
+      "updatedAt": "2026-12-05T04:00:00.000Z",
+      "studentId": "demo.student.02",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.flash"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.03.0",
+      "createdAt": "2026-12-06T01:00:00.000Z",
+      "updatedAt": "2026-12-06T01:00:00.000Z",
+      "studentId": "demo.student.03",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.reading"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.05.0",
+      "createdAt": "2026-12-07T01:00:00.000Z",
+      "updatedAt": "2026-12-07T01:00:00.000Z",
+      "studentId": "demo.student.05",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.reading",
+      "completedAt": "2026-12-07T01:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.05.1",
+      "createdAt": "2026-12-07T03:00:00.000Z",
+      "updatedAt": "2026-12-07T03:00:00.000Z",
+      "studentId": "demo.student.05",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz",
+      "attemptId": "demo.attempt.05.digestive",
+      "score": 3,
+      "total": 4,
+      "completedAt": "2026-12-07T03:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.05.2",
+      "createdAt": "2026-12-07T04:00:00.000Z",
+      "updatedAt": "2026-12-07T04:00:00.000Z",
+      "studentId": "demo.student.05",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.flash",
+      "completedAt": "2026-12-07T04:00:00.000Z",
+      "reviewId": "demo.review.05.digestive"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.06.0",
+      "createdAt": "2026-12-05T01:00:00.000Z",
+      "updatedAt": "2026-12-05T01:00:00.000Z",
+      "studentId": "demo.student.06",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.reading",
+      "completedAt": "2026-12-05T01:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.06.1",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.06",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz",
+      "attemptId": "demo.attempt.06.digestive",
+      "score": 4,
+      "total": 4,
+      "completedAt": "2026-12-05T03:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.06.2",
+      "createdAt": "2026-12-05T04:00:00.000Z",
+      "updatedAt": "2026-12-05T04:00:00.000Z",
+      "studentId": "demo.student.06",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.flash",
+      "completedAt": "2026-12-05T04:00:00.000Z",
+      "reviewId": "demo.review.06.digestive"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.07.0",
+      "createdAt": "2026-12-05T01:00:00.000Z",
+      "updatedAt": "2026-12-05T01:00:00.000Z",
+      "studentId": "demo.student.07",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.reading",
+      "completedAt": "2026-12-05T01:00:00.000Z"
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.07.1",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.07",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz",
+      "attemptId": "demo.attempt.07.digestive",
+      "score": 1,
+      "total": 4
+    }
+  ],
   "visualLessons": [
     {
       "id": "visual.thorax",
@@ -7066,6 +7434,14 @@
     }
   ],
   "quizzes": [
+    {
+      "id": "quiz.textbook-heart",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "updatedAt": "2026-12-08T00:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "quiz.textbook-heart.v1",
+      "archivedAt": null
+    },
     {
       "id": "quiz.heart",
       "createdAt": "2026-11-29T02:00:00.000Z",
@@ -7088,6 +7464,94 @@
       "updatedAt": "2026-11-29T02:00:00.000Z",
       "ownerId": "teacher.ma",
       "publishedVersionId": "quiz.liver.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.integumentary",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.integumentary.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.skeletal",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.skeletal.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.muscular",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.muscular.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.nervous",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.nervous.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.endocrine",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.endocrine.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.circulatory",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.circulatory.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.lymphatic",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.lymphatic.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.respiratory",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.respiratory.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.digestive",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.digestive.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.urinary",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.urinary.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.quiz.reproductive",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.quiz.reproductive.v1",
       "archivedAt": null
     }
   ],
@@ -7114,6 +7578,94 @@
       "updatedAt": "2026-11-29T02:00:00.000Z",
       "ownerId": "teacher.ma",
       "publishedVersionId": "flash.liver.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.integumentary",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.integumentary.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.skeletal",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.skeletal.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.muscular",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.muscular.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.nervous",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.nervous.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.endocrine",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.endocrine.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.circulatory",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.circulatory.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.lymphatic",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.lymphatic.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.respiratory",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.respiratory.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.digestive",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.digestive.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.urinary",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.urinary.v1",
+      "archivedAt": null
+    },
+    {
+      "id": "demo.flash.reproductive",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "demo.flash.reproductive.v1",
       "archivedAt": null
     }
   ],
@@ -7319,27 +7871,12 @@
       "classIds": [],
       "title": "Tim trong lồng ngực",
       "systemId": "circulatory",
-      "svg": {
-        "id": "asset.thorax.link",
-        "assetId": "asset.thorax",
-        "kind": "svg",
-        "title": "Sơ đồ lồng ngực",
-        "url": "../assets/organ-svg/thorax.svg",
-        "sourceUrl": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
-        "author": "AnatomAR, sơ đồ giản lược tham khảo OpenStax §19.1",
-        "license": "CC BY 4.0",
-        "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
-        "meshName": "",
-        "visibility": "public",
-        "classIds": []
-      },
+      "svg": null,
       "annotations": [
         {
           "id": "pin.heart",
           "organId": "organ.heart",
-          "labelVi": "Tim",
-          "x": 0.55,
-          "y": 0.55
+          "labelVi": "Tim"
         }
       ]
     },
@@ -7355,34 +7892,71 @@
       "classIds": [],
       "title": "Hai phổi",
       "systemId": "respiratory",
-      "svg": {
-        "id": "asset.thorax.link",
-        "assetId": "asset.thorax",
-        "kind": "svg",
-        "title": "Sơ đồ lồng ngực",
-        "url": "../assets/organ-svg/thorax.svg",
-        "sourceUrl": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
-        "author": "AnatomAR, sơ đồ giản lược tham khảo OpenStax §19.1",
-        "license": "CC BY 4.0",
-        "altText": "Sơ đồ nhìn từ trước với hai phổi và tim.",
-        "meshName": "",
-        "visibility": "public",
-        "classIds": []
-      },
+      "svg": null,
       "annotations": [
         {
           "id": "pin.left",
           "organId": "organ.lung-left",
-          "labelVi": "Phổi trái",
-          "x": 0.68,
-          "y": 0.49
+          "labelVi": "Phổi trái"
         },
         {
           "id": "pin.right",
           "organId": "organ.lung-right",
-          "labelVi": "Phổi phải",
-          "x": 0.32,
-          "y": 0.49
+          "labelVi": "Phổi phải"
+        }
+      ]
+    },
+    {
+      "id": "quiz.textbook-heart.v1",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "updatedAt": "2026-12-08T00:00:00.000Z",
+      "contentType": "quiz",
+      "contentId": "quiz.textbook-heart",
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "title": "Kiểm tra bài đọc giáo trình · Bài 20",
+      "systemId": "circulatory",
+      "questions": [
+        {
+          "id": "q.textbook-heart.location",
+          "organId": "organ.heart",
+          "promptVi": "Vị trí nào mô tả đúng tương quan của tim với phổi và cơ hoành?",
+          "options": [
+            { "id": "A", "label": "Giữa hai phổi, dưới cơ hoành" },
+            { "id": "B", "label": "Giữa hai phổi, trên cơ hoành" },
+            { "id": "C", "label": "Phía ngoài phổi phải, trên cơ hoành" },
+            { "id": "D", "label": "Phía ngoài phổi trái, dưới cơ hoành" }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Tim nằm giữa hai phổi và trên cơ hoành. Xem Bài 20, trang in 214 (trang PDF 218)."
+        },
+        {
+          "id": "q.textbook-heart.venous-return",
+          "organId": "organ.heart",
+          "promptVi": "Buồng tim nào nhận máu từ tĩnh mạch chủ trên và tĩnh mạch chủ dưới?",
+          "options": [
+            { "id": "A", "label": "Tâm thất trái" },
+            { "id": "B", "label": "Tâm nhĩ trái" },
+            { "id": "C", "label": "Tâm thất phải" },
+            { "id": "D", "label": "Tâm nhĩ phải" }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Hai tĩnh mạch chủ đổ vào tâm nhĩ phải. Xem Bài 20, trang in 216 (trang PDF 220)."
+        },
+        {
+          "id": "q.textbook-heart.supply",
+          "organId": "organ.heart",
+          "promptVi": "Cặp động mạch nào cấp máu trực tiếp cho tim?",
+          "options": [
+            { "id": "A", "label": "Động mạch vành phải và trái" },
+            { "id": "B", "label": "Động mạch cảnh chung phải và trái" },
+            { "id": "C", "label": "Động mạch dưới đòn phải và trái" },
+            { "id": "D", "label": "Động mạch thận phải và trái" }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Tim được cấp máu bởi động mạch vành phải và trái. Xem Bài 20, trang in 219 (trang PDF 223)."
         }
       ]
     },
@@ -7603,6 +8177,2052 @@
           "back": "Mật."
         }
       ]
+    },
+    {
+      "id": "demo.quiz.integumentary.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.integumentary",
+      "contentType": "quiz",
+      "title": "Da và các cấu trúc phụ · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.integumentary.q1",
+          "organId": "tissue.epidermis",
+          "promptVi": "Lớp nào nằm ở bề mặt ngoài của da?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Biểu bì"
+            },
+            {
+              "id": "B",
+              "label": "Bì"
+            },
+            {
+              "id": "C",
+              "label": "Mô dưới da"
+            },
+            {
+              "id": "D",
+              "label": "Mạc sâu"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Biểu bì phủ bên ngoài lớp bì.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.quiz.integumentary.q2",
+          "organId": "tissue.dermis",
+          "promptVi": "Trong hai lớp chính của da, lớp nào chứa mạch máu và nang lông?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Lớp sừng"
+            },
+            {
+              "id": "B",
+              "label": "Lớp bì"
+            },
+            {
+              "id": "C",
+              "label": "Biểu bì"
+            },
+            {
+              "id": "D",
+              "label": "Lớp trong của bản móng"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Lớp bì chứa mạch máu và các phần phụ như nang lông.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.quiz.integumentary.q3",
+          "organId": "tissue.epidermis",
+          "promptVi": "Da dày kiểu có lớp sáng tập trung ở vùng nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Da đầu và trán"
+            },
+            {
+              "id": "B",
+              "label": "Mặt lưng bàn tay và bàn chân"
+            },
+            {
+              "id": "C",
+              "label": "Lòng bàn tay và lòng bàn chân"
+            },
+            {
+              "id": "D",
+              "label": "Mặt trước ngực và bụng"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Lớp sáng là một lớp bổ sung trong biểu bì ở lòng bàn tay và lòng bàn chân.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.quiz.integumentary.q4",
+          "organId": "organ.sebaceous-gland",
+          "promptVi": "Tuyến bã tiết chất nào ra bề mặt da hoặc vào nang lông?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Sắc tố melanin"
+            },
+            {
+              "id": "B",
+              "label": "Mồ hôi loãng"
+            },
+            {
+              "id": "C",
+              "label": "Keratin của bản móng"
+            },
+            {
+              "id": "D",
+              "label": "Chất bã giàu lipid"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Chất bã giúp bôi trơn da và lông.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.2",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "integumentary"
+    },
+    {
+      "id": "demo.flash.integumentary.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.integumentary",
+      "contentType": "flash",
+      "title": "Da và các cấu trúc phụ · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.integumentary.card1",
+          "organId": "tissue.skin",
+          "front": "Nêu hai lớp chính của da từ nông đến sâu.",
+          "back": "Biểu bì, rồi đến lớp bì.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.flash.integumentary.card2",
+          "organId": "tissue.epidermis",
+          "front": "Biểu bì có mạch máu đi bên trong không?",
+          "back": "Biểu bì không có mạch máu. Mạch máu nằm ở lớp bì bên dưới.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.flash.integumentary.card3",
+          "organId": "tissue.subcutis",
+          "front": "Lớp dưới da nằm ở đâu và thường giàu mô gì?",
+          "back": "Ngay dưới lớp bì, thường có mô liên kết lỏng lẻo và mô mỡ.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+          }
+        },
+        {
+          "id": "demo.flash.integumentary.card4",
+          "organId": "organ.sweat-gland",
+          "front": "Mồ hôi từ tuyến eccrine giúp tản nhiệt bằng cách nào?",
+          "back": "Mồ hôi bốc hơi trên bề mặt da, giúp cơ thể mất nhiệt.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 5.2",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "integumentary"
+    },
+    {
+      "id": "demo.quiz.skeletal.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.skeletal",
+      "contentType": "quiz",
+      "title": "Xương trục và xương các chi · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.skeletal.q1",
+          "organId": "bone.sternum",
+          "promptVi": "Bộ ba nào mô tả đúng các phần của xương ức từ trên xuống?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Thân ức, cán ức, mỏm mũi kiếm"
+            },
+            {
+              "id": "B",
+              "label": "Cán ức, thân ức, mỏm mũi kiếm"
+            },
+            {
+              "id": "C",
+              "label": "Mỏm mũi kiếm, thân ức, cán ức"
+            },
+            {
+              "id": "D",
+              "label": "Cán ức, mỏm mũi kiếm, thân ức"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Cán ức nằm trên thân ức, còn mỏm mũi kiếm nằm ở đầu dưới.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 407",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.skeletal.q2",
+          "organId": "bone.radius",
+          "promptVi": "Cặp xương nào tạo bộ xương cẳng tay?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Xương cánh tay và xương quay"
+            },
+            {
+              "id": "B",
+              "label": "Xương chày và xương mác"
+            },
+            {
+              "id": "C",
+              "label": "Xương quay và xương trụ"
+            },
+            {
+              "id": "D",
+              "label": "Xương đòn và xương vai"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Cẳng tay có xương quay và xương trụ.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 413",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.skeletal.q3",
+          "organId": "bone.femur",
+          "promptVi": "Chỏm xương đùi tiếp khớp với cấu trúc nào để tạo khớp háng?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ổ chảo của xương vai"
+            },
+            {
+              "id": "B",
+              "label": "Lồi cầu trong xương chày"
+            },
+            {
+              "id": "C",
+              "label": "Khuyết ròng rọc xương trụ"
+            },
+            {
+              "id": "D",
+              "label": "Ổ cối của xương chậu"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Ổ cối đón chỏm xương đùi tại khớp háng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 427",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.skeletal.q4",
+          "organId": "bone.femur",
+          "promptVi": "Trong một xương dài điển hình, phần giữa hai đầu được gọi là gì?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Thân xương"
+            },
+            {
+              "id": "B",
+              "label": "Sụn khớp"
+            },
+            {
+              "id": "C",
+              "label": "Màng xương"
+            },
+            {
+              "id": "D",
+              "label": "Diện khớp"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Xương dài có một thân và hai đầu. Ở thân xương có ổ tủy.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 13",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "skeletal"
+    },
+    {
+      "id": "demo.flash.skeletal.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.skeletal",
+      "contentType": "flash",
+      "title": "Xương trục và xương các chi · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.skeletal.card1",
+          "organId": "bone.sternum",
+          "front": "Góc ức nằm ở chỗ nối nào?",
+          "back": "Chỗ nối giữa cán ức và thân ức.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 407",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.skeletal.card2",
+          "organId": "bone.radius",
+          "front": "Kể tên hai xương cẳng tay.",
+          "back": "Xương quay và xương trụ.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 413",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.skeletal.card3",
+          "organId": "bone.clavicle",
+          "front": "Hai xương thuộc đai vai là gì?",
+          "back": "Xương đòn và xương vai.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 413",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.skeletal.card4",
+          "organId": "bone.femur",
+          "front": "Xương nào là xương dài nhất cơ thể?",
+          "back": "Xương đùi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 429",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "skeletal"
+    },
+    {
+      "id": "demo.quiz.muscular.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.muscular",
+      "contentType": "quiz",
+      "title": "Cơ vân, cơ hoành và cơ chi · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.muscular.q1",
+          "organId": "muscle.biceps-brachii",
+          "promptVi": "Cơ nhị đầu cánh tay giúp thực hiện động tác nào ở khuỷu?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Duỗi cẳng tay"
+            },
+            {
+              "id": "B",
+              "label": "Dạng ngón tay"
+            },
+            {
+              "id": "C",
+              "label": "Gấp cẳng tay"
+            },
+            {
+              "id": "D",
+              "label": "Duỗi cổ tay"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Cơ nhị đầu nằm ở ngăn trước cánh tay và góp phần gấp khuỷu.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 71",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.muscular.q2",
+          "organId": "muscle.diaphragm",
+          "promptVi": "Cơ nào tạo vách ngăn cơ bắp giữa khoang ngực và ổ bụng?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Cơ ngang bụng"
+            },
+            {
+              "id": "B",
+              "label": "Cơ thẳng bụng"
+            },
+            {
+              "id": "C",
+              "label": "Cơ thang"
+            },
+            {
+              "id": "D",
+              "label": "Cơ hoành"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Cơ hoành nằm dưới khoang ngực và trên ổ bụng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 51",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.muscular.q3",
+          "organId": "muscle.quadriceps",
+          "promptVi": "Động tác chung của nhóm cơ tứ đầu đùi tại khớp gối là gì?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Duỗi gối"
+            },
+            {
+              "id": "B",
+              "label": "Gấp gối"
+            },
+            {
+              "id": "C",
+              "label": "Xoay thân"
+            },
+            {
+              "id": "D",
+              "label": "Gấp gan chân"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Nhóm cơ tứ đầu ở trước đùi tạo lực duỗi cẳng chân tại gối.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 85",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.muscular.q4",
+          "organId": "muscle.biceps-brachii",
+          "promptVi": "Phần nào thường nối bụng cơ vân với vị trí bám xương?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Sụn khớp"
+            },
+            {
+              "id": "B",
+              "label": "Gân"
+            },
+            {
+              "id": "C",
+              "label": "Bao hoạt dịch"
+            },
+            {
+              "id": "D",
+              "label": "Dây chằng trong khớp"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Gân truyền lực từ phần co rút của cơ đến điểm bám.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 24",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "muscular"
+    },
+    {
+      "id": "demo.flash.muscular.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.muscular",
+      "contentType": "flash",
+      "title": "Cơ vân, cơ hoành và cơ chi · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.muscular.card1",
+          "organId": "muscle.biceps-brachii",
+          "front": "Hai cơ gấp khuỷu được mô tả trong ngăn trước cánh tay là gì?",
+          "back": "Cơ cánh tay ở sâu và cơ nhị đầu cánh tay ở nông.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 71",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.muscular.card2",
+          "organId": "muscle.quadriceps",
+          "front": "Cơ tứ đầu đùi có bao nhiêu đầu?",
+          "back": "Bốn đầu, gồm cơ thẳng đùi và ba cơ rộng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 84",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.muscular.card3",
+          "organId": "muscle.diaphragm",
+          "front": "Cơ hoành ngăn cách hai khoang nào?",
+          "back": "Khoang ngực và ổ bụng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 51",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.muscular.card4",
+          "organId": "muscle.quadriceps",
+          "front": "Trong nhóm tứ đầu, cơ nào còn tham gia gấp đùi?",
+          "back": "Cơ thẳng đùi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 85",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "muscular"
+    },
+    {
+      "id": "demo.quiz.nervous.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.nervous",
+      "contentType": "quiz",
+      "title": "Não, tủy sống và các mốc thần kinh · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.nervous.q1",
+          "organId": "structure.brainstem",
+          "promptVi": "Thân não gồm những phần nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đại não, gian não và tiểu não"
+            },
+            {
+              "id": "B",
+              "label": "Gian não, cầu não và tủy sống"
+            },
+            {
+              "id": "C",
+              "label": "Tiểu não, hành não và đại não"
+            },
+            {
+              "id": "D",
+              "label": "Trung não, cầu não và hành não"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Thân não gồm ba phần: trung não, cầu não và hành não.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 327",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.nervous.q2",
+          "organId": "structure.spinal-ganglion",
+          "promptVi": "Rễ nào của thần kinh sống có hạch gai?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Rễ sau"
+            },
+            {
+              "id": "B",
+              "label": "Rễ trước"
+            },
+            {
+              "id": "C",
+              "label": "Nhánh trước"
+            },
+            {
+              "id": "D",
+              "label": "Nhánh sau"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Hạch gai nằm trên rễ sau và chứa thân tế bào thần kinh cảm giác.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 324",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.nervous.q3",
+          "organId": "organ.brain",
+          "promptVi": "Rãnh trung tâm của bán cầu đại não phân cách hai thùy nào ở mặt ngoài?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Thùy đỉnh và thùy chẩm"
+            },
+            {
+              "id": "B",
+              "label": "Thùy trán và thùy đỉnh"
+            },
+            {
+              "id": "C",
+              "label": "Thùy thái dương và thùy chẩm"
+            },
+            {
+              "id": "D",
+              "label": "Thùy trán và thùy thái dương"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Thùy trán nằm trước và thùy đỉnh nằm sau rãnh trung tâm.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 356",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.nervous.q4",
+          "organId": "structure.brainstem",
+          "promptVi": "Phần nào ở đầu dưới của thân não liên tiếp với tủy sống?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Cầu não"
+            },
+            {
+              "id": "B",
+              "label": "Trung não"
+            },
+            {
+              "id": "C",
+              "label": "Hành não"
+            },
+            {
+              "id": "D",
+              "label": "Gian não"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Đầu dưới hành não chuyển tiếp vào tủy sống.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 328",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "nervous"
+    },
+    {
+      "id": "demo.flash.nervous.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.nervous",
+      "contentType": "flash",
+      "title": "Não, tủy sống và các mốc thần kinh · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.nervous.card1",
+          "organId": "structure.spinal-cord",
+          "front": "Rễ sau dẫn tín hiệu theo hướng nào?",
+          "back": "Dẫn tín hiệu cảm giác về tủy sống.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 325",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.nervous.card2",
+          "organId": "structure.brainstem",
+          "front": "Phần nào của thân não nằm giữa trung não và hành não?",
+          "back": "Cầu não.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 329",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.nervous.card3",
+          "organId": "organ.brain",
+          "front": "Thùy trán nằm ở phía nào của rãnh trung tâm?",
+          "back": "Ở phía trước rãnh trung tâm.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 356",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.nervous.card4",
+          "organId": "structure.spinal-ganglion",
+          "front": "Hạch gai là tên gọi khác của hạch nào?",
+          "back": "Hạch rễ sau của thần kinh sống.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 324",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "nervous"
+    },
+    {
+      "id": "demo.quiz.endocrine.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.endocrine",
+      "contentType": "quiz",
+      "title": "Vị trí các tuyến nội tiết · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.endocrine.q1",
+          "organId": "organ.pituitary",
+          "promptVi": "Hố yên của xương bướm chứa tuyến nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tuyến yên"
+            },
+            {
+              "id": "B",
+              "label": "Tuyến tùng"
+            },
+            {
+              "id": "C",
+              "label": "Tuyến giáp"
+            },
+            {
+              "id": "D",
+              "label": "Tuyến thượng thận"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Tuyến yên nằm trong hố yên, dưới vùng hạ đồi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 384",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.endocrine.q2",
+          "organId": "organ.thyroid",
+          "promptVi": "Tuyến giáp nằm ở tương quan nào với đường thở vùng cổ?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Sau thực quản ngang ngực"
+            },
+            {
+              "id": "B",
+              "label": "Trước thanh quản và phần trên khí quản"
+            },
+            {
+              "id": "C",
+              "label": "Dưới cơ hoành sát thận"
+            },
+            {
+              "id": "D",
+              "label": "Trong hố yên của xương bướm"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Tuyến giáp nằm ở phần trước cổ, liên quan thanh quản và khí quản trên.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 385",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.endocrine.q3",
+          "organId": "organ.parathyroid",
+          "promptVi": "Các tuyến cận giáp thường bám ở vị trí nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mặt trước các thùy tuyến giáp"
+            },
+            {
+              "id": "B",
+              "label": "Bề mặt trên của tuyến thượng thận"
+            },
+            {
+              "id": "C",
+              "label": "Mặt sau các thùy tuyến giáp"
+            },
+            {
+              "id": "D",
+              "label": "Đáy hố yên"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Các tuyến cận giáp là những khối nhỏ liên quan mặt sau các thùy tuyến giáp.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 385",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.endocrine.q4",
+          "organId": "organ.adrenal",
+          "promptVi": "Tuyến thượng thận nằm sát vùng nào của thận?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Cực dưới"
+            },
+            {
+              "id": "B",
+              "label": "Mép ngoài đài thận"
+            },
+            {
+              "id": "C",
+              "label": "Thành niệu quản đoạn chậu"
+            },
+            {
+              "id": "D",
+              "label": "Cực trên"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Mỗi tuyến thượng thận nằm ở phía trên thận cùng bên.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 385",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "endocrine"
+    },
+    {
+      "id": "demo.flash.endocrine.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.endocrine",
+      "contentType": "flash",
+      "title": "Vị trí các tuyến nội tiết · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.endocrine.card1",
+          "organId": "organ.pituitary",
+          "front": "Tuyến yên liên hệ với vùng hạ đồi qua cấu trúc nào?",
+          "back": "Cuống tuyến yên, còn gọi là phễu.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 384",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.endocrine.card2",
+          "organId": "organ.thyroid",
+          "front": "Phần nào nối hai thùy tuyến giáp?",
+          "back": "Eo tuyến giáp.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 385",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.endocrine.card3",
+          "organId": "organ.parathyroid",
+          "front": "Mỗi thùy tuyến giáp thường liên quan mấy tuyến cận giáp?",
+          "back": "Thường hai, gồm một tuyến trên và một tuyến dưới.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 385",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.endocrine.card4",
+          "organId": "organ.adrenal",
+          "front": "Hai phần chính trên mặt cắt tuyến thượng thận là gì?",
+          "back": "Vỏ ở ngoại vi và tủy ở trung tâm.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 386",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "endocrine"
+    },
+    {
+      "id": "demo.quiz.circulatory.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.circulatory",
+      "contentType": "quiz",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.circulatory.q1",
+          "organId": "structure.right-ventricle",
+          "promptVi": "Buồng tim nào đưa máu vào vòng tuần hoàn phổi?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tâm thất trái"
+            },
+            {
+              "id": "B",
+              "label": "Tâm thất phải"
+            },
+            {
+              "id": "C",
+              "label": "Tâm nhĩ phải"
+            },
+            {
+              "id": "D",
+              "label": "Tâm nhĩ trái"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Máu rời tâm thất phải qua đường động mạch phổi để đến phổi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 200",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.circulatory.q2",
+          "organId": "structure.mitral-valve",
+          "promptVi": "Van hai lá nằm giữa hai buồng nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tâm nhĩ phải và tâm thất phải"
+            },
+            {
+              "id": "B",
+              "label": "Tâm thất trái và động mạch chủ"
+            },
+            {
+              "id": "C",
+              "label": "Tâm nhĩ trái và tâm thất trái"
+            },
+            {
+              "id": "D",
+              "label": "Tâm thất phải và động mạch phổi"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Van hai lá là van nhĩ–thất bên trái.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 216",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.circulatory.q3",
+          "organId": "structure.right-atrium",
+          "promptVi": "Nút xoang nhĩ nằm trong thành buồng nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tâm nhĩ trái"
+            },
+            {
+              "id": "B",
+              "label": "Tâm thất phải"
+            },
+            {
+              "id": "C",
+              "label": "Tâm thất trái"
+            },
+            {
+              "id": "D",
+              "label": "Tâm nhĩ phải"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Nút xoang nhĩ ở thành tâm nhĩ phải, gần lỗ tĩnh mạch chủ trên.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 218",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.circulatory.q4",
+          "organId": "vessel.portal-hepatic",
+          "promptVi": "Tĩnh mạch cửa đưa máu từ các tạng tiêu hóa tới cơ quan nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Gan"
+            },
+            {
+              "id": "B",
+              "label": "Phổi"
+            },
+            {
+              "id": "C",
+              "label": "Thận"
+            },
+            {
+              "id": "D",
+              "label": "Não"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Hệ cửa đưa máu từ nhiều tạng tiêu hóa tới gan trước khi trở về tuần hoàn chung.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 208",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "circulatory"
+    },
+    {
+      "id": "demo.flash.circulatory.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.circulatory",
+      "contentType": "flash",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.circulatory.card1",
+          "organId": "structure.left-atrium",
+          "front": "Máu từ phổi trở về buồng tim nào?",
+          "back": "Tâm nhĩ trái, qua các tĩnh mạch phổi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 200",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.circulatory.card2",
+          "organId": "structure.tricuspid-valve",
+          "front": "Van ba lá nằm giữa hai buồng nào?",
+          "back": "Tâm nhĩ phải và tâm thất phải.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 216",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.circulatory.card3",
+          "organId": "structure.right-atrium",
+          "front": "Mốc gần nút xoang nhĩ ở thành tâm nhĩ phải là gì?",
+          "back": "Lỗ đổ của tĩnh mạch chủ trên.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 218",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.circulatory.card4",
+          "organId": "vessel.portal-hepatic",
+          "front": "Tĩnh mạch cửa nhận hai nguồn chính nào tại chỗ hợp lưu?",
+          "back": "Tĩnh mạch mạc treo tràng trên và tĩnh mạch tỳ.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 208",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "circulatory"
+    },
+    {
+      "id": "demo.quiz.lymphatic.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.lymphatic",
+      "contentType": "quiz",
+      "title": "Đường bạch huyết và cơ quan lympho · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.lymphatic.q1",
+          "organId": "organ.thymus",
+          "promptVi": "Cơ quan nào là nơi tế bào lympho T trưởng thành?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Lách"
+            },
+            {
+              "id": "B",
+              "label": "Hạch bạch huyết"
+            },
+            {
+              "id": "C",
+              "label": "Tuyến ức"
+            },
+            {
+              "id": "D",
+              "label": "Amidan khẩu cái"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Tế bào T non đi từ tủy xương đến tuyến ức để tiếp tục trưởng thành.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.quiz.lymphatic.q2",
+          "organId": "structure.lymph-node",
+          "promptVi": "Hạch bạch huyết lọc chủ yếu dịch nào khi dịch đi qua hạch?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Dịch não tủy"
+            },
+            {
+              "id": "B",
+              "label": "Dịch khớp"
+            },
+            {
+              "id": "C",
+              "label": "Dịch mật"
+            },
+            {
+              "id": "D",
+              "label": "Bạch huyết"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Các hạch nằm dọc mạch bạch huyết và tiếp nhận dòng bạch huyết đi qua.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.quiz.lymphatic.q3",
+          "organId": "organ.spleen",
+          "promptVi": "Cơ quan lympho nào giúp lọc máu và loại bỏ hồng cầu già?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Lách"
+            },
+            {
+              "id": "B",
+              "label": "Tuyến ức"
+            },
+            {
+              "id": "C",
+              "label": "Amidan khẩu cái"
+            },
+            {
+              "id": "D",
+              "label": "Hạch bạch huyết ngực"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Lách tiếp xúc với máu tuần hoàn và giữ lại các hồng cầu đã già.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.quiz.lymphatic.q4",
+          "organId": "vessel.thoracic-duct",
+          "promptVi": "Ống dẫn nào thu nhận bạch huyết của phần lớn cơ thể?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ống bạch huyết phải"
+            },
+            {
+              "id": "B",
+              "label": "Ống ngực"
+            },
+            {
+              "id": "C",
+              "label": "Ống tụy chính"
+            },
+            {
+              "id": "D",
+              "label": "Ống mật chủ"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Ống ngực dẫn lưu phần lớn cơ thể. Ống bạch huyết phải phụ trách vùng trên bên phải.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "lymphatic"
+    },
+    {
+      "id": "demo.flash.lymphatic.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.lymphatic",
+      "contentType": "flash",
+      "title": "Đường bạch huyết và cơ quan lympho · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.lymphatic.card1",
+          "organId": "structure.lymph-node",
+          "front": "Dịch mô được gọi là gì sau khi vào mao mạch bạch huyết?",
+          "back": "Bạch huyết.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.flash.lymphatic.card2",
+          "organId": "organ.thymus",
+          "front": "Hai cơ quan lympho nguyên phát là gì?",
+          "back": "Tủy xương đỏ và tuyến ức.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.flash.lymphatic.card3",
+          "organId": "organ.spleen",
+          "front": "Lách lọc dòng dịch nào, khác với hạch bạch huyết?",
+          "back": "Lách lọc máu. Hạch bạch huyết lọc bạch huyết.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        },
+        {
+          "id": "demo.flash.lymphatic.card4",
+          "organId": "vessel.right-lymphatic-duct",
+          "front": "Ống bạch huyết phải dẫn lưu những vùng nào?",
+          "back": "Phần phải đầu và cổ, chi trên phải và phần phải của ngực.",
+          "reference": {
+            "label": "OpenStax Anatomy and Physiology 2e · mục 21.1",
+            "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "lymphatic"
+    },
+    {
+      "id": "demo.quiz.respiratory.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.respiratory",
+      "contentType": "quiz",
+      "title": "Phế quản, thùy phổi và màng phổi · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.respiratory.q1",
+          "organId": "structure.right-main-bronchus",
+          "promptVi": "So với phế quản chính trái, phế quản chính phải có đặc điểm nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Hẹp hơn, dài hơn và dốc hơn"
+            },
+            {
+              "id": "B",
+              "label": "Rộng hơn, dài hơn và nằm ngang hơn"
+            },
+            {
+              "id": "C",
+              "label": "Hẹp hơn, ngắn hơn và nằm ngang hơn"
+            },
+            {
+              "id": "D",
+              "label": "Rộng hơn, ngắn hơn và dốc hơn"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Phế quản chính phải có lòng rộng, đường đi ngắn và gần thẳng đứng hơn bên trái.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 187",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.respiratory.q2",
+          "organId": "organ.lung-right",
+          "promptVi": "Phổi phải có những thùy nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Thùy trên, thùy giữa và thùy dưới"
+            },
+            {
+              "id": "B",
+              "label": "Thùy trên và thùy dưới"
+            },
+            {
+              "id": "C",
+              "label": "Thùy trên và thùy giữa"
+            },
+            {
+              "id": "D",
+              "label": "Thùy trước, thùy sau và thùy trong"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Khe ngang và khe chếch chia phổi phải thành ba thùy.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 192",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.respiratory.q3",
+          "organId": "organ.lung-left",
+          "promptVi": "Phổi trái có bao nhiêu thùy giải phẫu?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một thùy"
+            },
+            {
+              "id": "B",
+              "label": "Hai thùy"
+            },
+            {
+              "id": "C",
+              "label": "Ba thùy"
+            },
+            {
+              "id": "D",
+              "label": "Bốn thùy"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Phổi trái có thùy trên và thùy dưới, phân cách bởi khe chếch.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 192",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.respiratory.q4",
+          "organId": "organ.lungs",
+          "promptVi": "Lá màng phổi nào phủ sát bề mặt phổi và đi vào các khe liên thùy?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Lá thành"
+            },
+            {
+              "id": "B",
+              "label": "Màng ngoài tim xơ"
+            },
+            {
+              "id": "C",
+              "label": "Lá tạng"
+            },
+            {
+              "id": "D",
+              "label": "Màng trong tim"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Lá tạng dính sát bề mặt phổi và lách vào các khe của phổi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 195",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "respiratory"
+    },
+    {
+      "id": "demo.flash.respiratory.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.respiratory",
+      "contentType": "flash",
+      "title": "Phế quản, thùy phổi và màng phổi · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.respiratory.card1",
+          "organId": "structure.left-main-bronchus",
+          "front": "Phế quản chính trái có đường đi thế nào so với bên phải?",
+          "back": "Dài hơn và ít thẳng đứng hơn.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 188",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.respiratory.card2",
+          "organId": "organ.lung-right",
+          "front": "Hai khe nào chia phổi phải thành các thùy?",
+          "back": "Khe ngang và khe chếch.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 192",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.respiratory.card3",
+          "organId": "organ.lung-left",
+          "front": "Tên hai thùy của phổi trái là gì?",
+          "back": "Thùy trên và thùy dưới.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 192",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.respiratory.card4",
+          "organId": "organ.lungs",
+          "front": "Khoang màng phổi nằm giữa những lớp nào?",
+          "back": "Giữa lá thành và lá tạng của màng phổi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 195",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "respiratory"
+    },
+    {
+      "id": "demo.quiz.digestive.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.digestive",
+      "contentType": "quiz",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.digestive.q1",
+          "organId": "organ.stomach",
+          "promptVi": "Lỗ môn vị nối dạ dày với đoạn nào của ruột?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tá tràng"
+            },
+            {
+              "id": "B",
+              "label": "Hỗng tràng"
+            },
+            {
+              "id": "C",
+              "label": "Hồi tràng"
+            },
+            {
+              "id": "D",
+              "label": "Manh tràng"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Lỗ môn vị ở đầu ra dạ dày và thông với tá tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 245",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.digestive.q2",
+          "organId": "organ.small-intestine",
+          "promptVi": "Thứ tự các đoạn ruột non theo chiều đi từ dạ dày là gì?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Hỗng tràng, tá tràng, hồi tràng"
+            },
+            {
+              "id": "B",
+              "label": "Tá tràng, hỗng tràng, hồi tràng"
+            },
+            {
+              "id": "C",
+              "label": "Tá tràng, hồi tràng, hỗng tràng"
+            },
+            {
+              "id": "D",
+              "label": "Hồi tràng, hỗng tràng, tá tràng"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Tá tràng tiếp nối dạ dày, sau đó là hỗng tràng và hồi tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 248",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.digestive.q3",
+          "organId": "structure.pancreatic-duct",
+          "promptVi": "Ống tụy chính dẫn dịch tụy về phía đoạn ruột nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Hồi tràng"
+            },
+            {
+              "id": "B",
+              "label": "Kết tràng lên"
+            },
+            {
+              "id": "C",
+              "label": "Tá tràng"
+            },
+            {
+              "id": "D",
+              "label": "Trực tràng"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Ống tụy đi dọc tuyến và dẫn dịch tụy vào tá tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 252",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.digestive.q4",
+          "organId": "structure.appendix",
+          "promptVi": "Gốc ruột thừa thông với phần nào của ruột già?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Kết tràng ngang"
+            },
+            {
+              "id": "B",
+              "label": "Kết tràng xuống"
+            },
+            {
+              "id": "C",
+              "label": "Trực tràng"
+            },
+            {
+              "id": "D",
+              "label": "Manh tràng"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Lỗ ruột thừa nằm trong manh tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 264",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "digestive"
+    },
+    {
+      "id": "demo.flash.digestive.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.digestive",
+      "contentType": "flash",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.digestive.card1",
+          "organId": "organ.stomach",
+          "front": "Kể bốn phần chính của dạ dày.",
+          "back": "Tâm vị, đáy vị, thân vị và phần môn vị.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 244",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.digestive.card2",
+          "organId": "structure.duodenum",
+          "front": "Đoạn đầu của ruột non ngay sau môn vị là gì?",
+          "back": "Tá tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 248",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.digestive.card3",
+          "organId": "structure.jejunum",
+          "front": "Phần nào nối tiếp tá tràng tại góc tá–hỗng tràng?",
+          "back": "Hỗng tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 249",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.digestive.card4",
+          "organId": "organ.large-intestine",
+          "front": "Phần đầu của ruột già ở vùng hố chậu phải là gì?",
+          "back": "Manh tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 263",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "digestive"
+    },
+    {
+      "id": "demo.quiz.urinary.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.urinary",
+      "contentType": "quiz",
+      "title": "Thận, niệu quản và bàng quang · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.urinary.q1",
+          "organId": "organ.kidney-right",
+          "promptVi": "Ở tương quan thông thường, thận phải nằm thế nào so với thận trái?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Hơi cao hơn"
+            },
+            {
+              "id": "B",
+              "label": "Hơi thấp hơn"
+            },
+            {
+              "id": "C",
+              "label": "Nằm dưới thận trái trong cùng hố thận"
+            },
+            {
+              "id": "D",
+              "label": "Nằm trước thận trái trên đường giữa"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Thận phải thường ở thấp hơn thận trái một ít.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 282",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.urinary.q2",
+          "organId": "structure.renal-pelvis",
+          "promptVi": "Cấu trúc nào thu nước tiểu từ các đài thận lớn trước khi tiếp với niệu quản?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Vỏ thận"
+            },
+            {
+              "id": "B",
+              "label": "Bao xơ thận"
+            },
+            {
+              "id": "C",
+              "label": "Bể thận"
+            },
+            {
+              "id": "D",
+              "label": "Động mạch thận"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Các đài lớn đổ vào bể thận; bể thận tiếp nối với niệu quản.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 287",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.urinary.q3",
+          "organId": "organ.ureter",
+          "promptVi": "Niệu quản đưa nước tiểu từ bể thận tới đâu?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Niệu đạo"
+            },
+            {
+              "id": "B",
+              "label": "Tĩnh mạch thận"
+            },
+            {
+              "id": "C",
+              "label": "Ống dẫn tinh"
+            },
+            {
+              "id": "D",
+              "label": "Bàng quang"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Niệu quản đẩy nước tiểu tới bàng quang nhờ nhu động.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 289",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.urinary.q4",
+          "organId": "organ.bladder",
+          "promptVi": "Cổ bàng quang tiếp nối với ống nào?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Niệu đạo"
+            },
+            {
+              "id": "B",
+              "label": "Niệu quản"
+            },
+            {
+              "id": "C",
+              "label": "Ống dẫn tinh"
+            },
+            {
+              "id": "D",
+              "label": "Ống phóng tinh"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Cổ bàng quang mở vào niệu đạo qua lỗ niệu đạo trong.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 293",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "urinary"
+    },
+    {
+      "id": "demo.flash.urinary.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.urinary",
+      "contentType": "flash",
+      "title": "Thận, niệu quản và bàng quang · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.urinary.card1",
+          "organId": "structure.renal-cortex",
+          "front": "Hai vùng nhu mô chính của thận là gì?",
+          "back": "Vỏ thận và tủy thận.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 286",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.urinary.card2",
+          "organId": "structure.renal-pelvis",
+          "front": "Nêu thứ tự đường dẫn tiểu từ đài thận nhỏ đến bàng quang.",
+          "back": "Đài nhỏ → đài lớn → bể thận → niệu quản → bàng quang.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 287",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.urinary.card3",
+          "organId": "organ.ureter",
+          "front": "Cơ chế nào đẩy nước tiểu dọc theo niệu quản?",
+          "back": "Nhu động của thành niệu quản.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 289",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.urinary.card4",
+          "organId": "organ.bladder",
+          "front": "Lỗ niệu đạo trong nằm ở phần nào của bàng quang?",
+          "back": "Ở cổ bàng quang.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 293",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "urinary"
+    },
+    {
+      "id": "demo.quiz.reproductive.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.quiz.reproductive",
+      "contentType": "quiz",
+      "title": "Các cấu trúc sinh dục nam và nữ · Quiz",
+      "questions": [
+        {
+          "id": "demo.quiz.reproductive.q1",
+          "organId": "organ.epididymis",
+          "promptVi": "Mào tinh nằm dọc theo phần nào của tinh hoàn?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Bờ trước"
+            },
+            {
+              "id": "B",
+              "label": "Mặt trong gần giữa"
+            },
+            {
+              "id": "C",
+              "label": "Bờ sau bên"
+            },
+            {
+              "id": "D",
+              "label": "Mặt trước sát đường giữa"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Mào tinh áp dọc bờ sau bên của tinh hoàn.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 297",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.reproductive.q2",
+          "organId": "organ.seminal-vesicle",
+          "promptVi": "Tuyến tinh nằm giữa hai cơ quan nào trong tiểu khung nam?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Bàng quang và khớp mu"
+            },
+            {
+              "id": "B",
+              "label": "Trực tràng và xương cùng"
+            },
+            {
+              "id": "C",
+              "label": "Thận và bàng quang"
+            },
+            {
+              "id": "D",
+              "label": "Bàng quang và trực tràng"
+            }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Hai tuyến tinh nằm phía sau bàng quang và phía trước trực tràng.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 300",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.reproductive.q3",
+          "organId": "organ.uterine-tube",
+          "promptVi": "Phần giãn rộng của vòi tử cung được gọi là gì?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Bóng vòi"
+            },
+            {
+              "id": "B",
+              "label": "Eo vòi"
+            },
+            {
+              "id": "C",
+              "label": "Đoạn tử cung"
+            },
+            {
+              "id": "D",
+              "label": "Cổ tử cung"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Bóng vòi là phần giãn rộng của vòi tử cung.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 306",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.quiz.reproductive.q4",
+          "organId": "structure.cervix-uterus",
+          "promptVi": "Phần hình trụ phía dưới thân tử cung được gọi là gì?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đáy tử cung"
+            },
+            {
+              "id": "B",
+              "label": "Cổ tử cung"
+            },
+            {
+              "id": "C",
+              "label": "Sừng tử cung"
+            },
+            {
+              "id": "D",
+              "label": "Bóng vòi"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Cổ tử cung là phần hẹp phía dưới thân tử cung.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 306",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "reproductive"
+    },
+    {
+      "id": "demo.flash.reproductive.v1",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "contentId": "demo.flash.reproductive",
+      "contentType": "flash",
+      "title": "Các cấu trúc sinh dục nam và nữ · Thẻ ghi nhớ",
+      "cards": [
+        {
+          "id": "demo.flash.reproductive.card1",
+          "organId": "organ.epididymis",
+          "front": "Mào tinh thuộc đường dẫn nào?",
+          "back": "Đường dẫn tinh. Mào tinh tiếp với ống dẫn tinh ở phía đuôi.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 298",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.reproductive.card2",
+          "organId": "organ.seminal-vesicle",
+          "front": "Tuyến tinh ở phía nào của bàng quang?",
+          "back": "Phía sau bàng quang.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 300",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.reproductive.card3",
+          "organId": "organ.ovary",
+          "front": "Những cơ quan đôi nào thuộc nhóm sinh dục trong của nữ?",
+          "back": "Hai buồng trứng và hai vòi tử cung.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 304",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        },
+        {
+          "id": "demo.flash.reproductive.card4",
+          "organId": "structure.cervix-uterus",
+          "front": "Hai phần lớn của tử cung theo mô tả trong bài là gì?",
+          "back": "Thân tử cung ở trên và cổ tử cung ở dưới.",
+          "reference": {
+            "label": "Giải phẫu người, ĐH Y Hà Nội · tr. in 306",
+            "url": "https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view"
+          }
+        }
+      ],
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "students",
+      "classIds": [],
+      "systemId": "reproductive"
     }
   ],
   "topicSuggestions": [
@@ -7631,10 +10251,668 @@
       "organId": "organ.heart",
       "active": true,
       "markedAt": "2026-11-29T02:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.01.organ.heart",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.01",
+      "organId": "organ.heart",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.01.organ.liver",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.01",
+      "organId": "organ.liver",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.02.organ.heart",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.02",
+      "organId": "organ.heart",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.05.organ.liver",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.05",
+      "organId": "organ.liver",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.06.organ.heart",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.06",
+      "organId": "organ.heart",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "id": "demo.marker.06.organ.liver",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "updatedAt": "2026-12-05T00:00:00.000Z",
+      "studentId": "demo.student.06",
+      "organId": "organ.liver",
+      "active": true,
+      "markedAt": "2026-12-05T00:00:00.000Z"
     }
   ],
-  "quizAttempts": [],
-  "flashcardReviews": [],
+  "quizAttempts": [
+    {
+      "id": "demo.attempt.01.circulatory",
+      "createdAt": "2026-12-04T03:00:00.000Z",
+      "updatedAt": "2026-12-04T03:00:00.000Z",
+      "studentId": "demo.student.01",
+      "quizId": "demo.quiz.circulatory",
+      "versionId": "demo.quiz.circulatory.v1",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Quiz",
+      "systemId": "circulatory",
+      "status": "submitted",
+      "submittedAt": "2026-12-04T03:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.circulatory.q1": "B",
+        "demo.quiz.circulatory.q2": "C",
+        "demo.quiz.circulatory.q3": "D",
+        "demo.quiz.circulatory.q4": "A"
+      },
+      "result": {
+        "correct": 4,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.quiz"
+    },
+    {
+      "id": "demo.attempt.02.circulatory.earlier",
+      "createdAt": "2026-12-05T02:00:00.000Z",
+      "updatedAt": "2026-12-05T02:00:00.000Z",
+      "studentId": "demo.student.02",
+      "quizId": "demo.quiz.circulatory",
+      "versionId": "demo.quiz.circulatory.v1",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Quiz",
+      "systemId": "circulatory",
+      "status": "submitted",
+      "submittedAt": "2026-12-05T02:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.circulatory.q1": "B",
+        "demo.quiz.circulatory.q2": "A",
+        "demo.quiz.circulatory.q3": "A",
+        "demo.quiz.circulatory.q4": "B"
+      },
+      "result": {
+        "correct": 1,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.quiz"
+    },
+    {
+      "id": "demo.attempt.02.circulatory",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.02",
+      "quizId": "demo.quiz.circulatory",
+      "versionId": "demo.quiz.circulatory.v1",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Quiz",
+      "systemId": "circulatory",
+      "status": "submitted",
+      "submittedAt": "2026-12-05T03:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.circulatory.q1": "B",
+        "demo.quiz.circulatory.q2": "C",
+        "demo.quiz.circulatory.q3": "A",
+        "demo.quiz.circulatory.q4": "B"
+      },
+      "result": {
+        "correct": 2,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.quiz"
+    },
+    {
+      "id": "demo.attempt.05.digestive",
+      "createdAt": "2026-12-07T03:00:00.000Z",
+      "updatedAt": "2026-12-07T03:00:00.000Z",
+      "studentId": "demo.student.05",
+      "quizId": "demo.quiz.digestive",
+      "versionId": "demo.quiz.digestive.v1",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Quiz",
+      "systemId": "digestive",
+      "status": "submitted",
+      "submittedAt": "2026-12-07T03:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.digestive.q1": "A",
+        "demo.quiz.digestive.q2": "B",
+        "demo.quiz.digestive.q3": "C",
+        "demo.quiz.digestive.q4": "A"
+      },
+      "result": {
+        "correct": 3,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz"
+    },
+    {
+      "id": "demo.attempt.06.digestive",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.06",
+      "quizId": "demo.quiz.digestive",
+      "versionId": "demo.quiz.digestive.v1",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Quiz",
+      "systemId": "digestive",
+      "status": "submitted",
+      "submittedAt": "2026-12-05T03:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.digestive.q1": "A",
+        "demo.quiz.digestive.q2": "B",
+        "demo.quiz.digestive.q3": "C",
+        "demo.quiz.digestive.q4": "D"
+      },
+      "result": {
+        "correct": 4,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz"
+    },
+    {
+      "id": "demo.attempt.07.digestive",
+      "createdAt": "2026-12-05T03:00:00.000Z",
+      "updatedAt": "2026-12-05T03:00:00.000Z",
+      "studentId": "demo.student.07",
+      "quizId": "demo.quiz.digestive",
+      "versionId": "demo.quiz.digestive.v1",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Quiz",
+      "systemId": "digestive",
+      "status": "submitted",
+      "submittedAt": "2026-12-05T03:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.digestive.q1": "A",
+        "demo.quiz.digestive.q2": "A",
+        "demo.quiz.digestive.q3": "A",
+        "demo.quiz.digestive.q4": "A"
+      },
+      "result": {
+        "correct": 1,
+        "total": 4
+      },
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.quiz"
+    },
+    {
+      "id": "demo.attempt.01.respiratory",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.01",
+      "quizId": "demo.quiz.respiratory",
+      "versionId": "demo.quiz.respiratory.v1",
+      "title": "Phế quản, thùy phổi và màng phổi · Quiz",
+      "systemId": "respiratory",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.respiratory.q1": "D",
+        "demo.quiz.respiratory.q2": "A",
+        "demo.quiz.respiratory.q3": "B",
+        "demo.quiz.respiratory.q4": "A"
+      },
+      "result": {
+        "correct": 3,
+        "total": 4
+      }
+    },
+    {
+      "id": "demo.attempt.02.skeletal",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.02",
+      "quizId": "demo.quiz.skeletal",
+      "versionId": "demo.quiz.skeletal.v1",
+      "title": "Xương trục và xương các chi · Quiz",
+      "systemId": "skeletal",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.skeletal.q1": "B",
+        "demo.quiz.skeletal.q2": "C",
+        "demo.quiz.skeletal.q3": "A",
+        "demo.quiz.skeletal.q4": "B"
+      },
+      "result": {
+        "correct": 2,
+        "total": 4
+      }
+    },
+    {
+      "id": "demo.attempt.03.nervous",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.03",
+      "quizId": "demo.quiz.nervous",
+      "versionId": "demo.quiz.nervous.v1",
+      "title": "Não, tủy sống và các mốc thần kinh · Quiz",
+      "systemId": "nervous",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.nervous.q1": "D",
+        "demo.quiz.nervous.q2": "B",
+        "demo.quiz.nervous.q3": "A",
+        "demo.quiz.nervous.q4": "A"
+      },
+      "result": {
+        "correct": 1,
+        "total": 4
+      }
+    },
+    {
+      "id": "demo.attempt.05.urinary",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.05",
+      "quizId": "demo.quiz.urinary",
+      "versionId": "demo.quiz.urinary.v1",
+      "title": "Thận, niệu quản và bàng quang · Quiz",
+      "systemId": "urinary",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.urinary.q1": "B",
+        "demo.quiz.urinary.q2": "C",
+        "demo.quiz.urinary.q3": "D",
+        "demo.quiz.urinary.q4": "A"
+      },
+      "result": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    {
+      "id": "demo.attempt.06.endocrine",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.06",
+      "quizId": "demo.quiz.endocrine",
+      "versionId": "demo.quiz.endocrine.v1",
+      "title": "Vị trí các tuyến nội tiết · Quiz",
+      "systemId": "endocrine",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.endocrine.q1": "A",
+        "demo.quiz.endocrine.q2": "B",
+        "demo.quiz.endocrine.q3": "C",
+        "demo.quiz.endocrine.q4": "A"
+      },
+      "result": {
+        "correct": 3,
+        "total": 4
+      }
+    },
+    {
+      "id": "demo.attempt.07.reproductive",
+      "createdAt": "2026-12-06T06:00:00.000Z",
+      "updatedAt": "2026-12-06T06:00:00.000Z",
+      "studentId": "demo.student.07",
+      "quizId": "demo.quiz.reproductive",
+      "versionId": "demo.quiz.reproductive.v1",
+      "title": "Các cấu trúc sinh dục nam và nữ · Quiz",
+      "systemId": "reproductive",
+      "status": "submitted",
+      "submittedAt": "2026-12-06T06:00:00.000Z",
+      "index": 3,
+      "answers": {
+        "demo.quiz.reproductive.q1": "C",
+        "demo.quiz.reproductive.q2": "D",
+        "demo.quiz.reproductive.q3": "B",
+        "demo.quiz.reproductive.q4": "A"
+      },
+      "result": {
+        "correct": 2,
+        "total": 4
+      }
+    }
+  ],
+  "flashcardReviews": [
+    {
+      "id": "demo.review.01.circulatory",
+      "createdAt": "2026-12-04T04:00:00.000Z",
+      "updatedAt": "2026-12-04T04:00:00.000Z",
+      "studentId": "demo.student.01",
+      "groupId": "demo.flash.circulatory",
+      "versionId": "demo.flash.circulatory.v1",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Thẻ ghi nhớ",
+      "systemId": "circulatory",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.circulatory.card1",
+        "demo.flash.circulatory.card2",
+        "demo.flash.circulatory.card3",
+        "demo.flash.circulatory.card4"
+      ],
+      "ratings": {
+        "demo.flash.circulatory.card1": true,
+        "demo.flash.circulatory.card2": true,
+        "demo.flash.circulatory.card3": false,
+        "demo.flash.circulatory.card4": true
+      },
+      "ratedAt": {
+        "demo.flash.circulatory.card1": "2026-12-04T04:00:00.000Z",
+        "demo.flash.circulatory.card2": "2026-12-04T04:00:00.000Z",
+        "demo.flash.circulatory.card3": "2026-12-04T04:00:00.000Z",
+        "demo.flash.circulatory.card4": "2026-12-04T04:00:00.000Z"
+      },
+      "focus": "",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.flash"
+    },
+    {
+      "id": "demo.review.02.circulatory",
+      "createdAt": "2026-12-05T04:00:00.000Z",
+      "updatedAt": "2026-12-05T04:00:00.000Z",
+      "studentId": "demo.student.02",
+      "groupId": "demo.flash.circulatory",
+      "versionId": "demo.flash.circulatory.v1",
+      "title": "Vòng tuần hoàn và cấu trúc tim · Thẻ ghi nhớ",
+      "systemId": "circulatory",
+      "status": "open",
+      "index": 2,
+      "cardIds": [
+        "demo.flash.circulatory.card1",
+        "demo.flash.circulatory.card2",
+        "demo.flash.circulatory.card3",
+        "demo.flash.circulatory.card4"
+      ],
+      "ratings": {
+        "demo.flash.circulatory.card1": true,
+        "demo.flash.circulatory.card2": false
+      },
+      "ratedAt": {
+        "demo.flash.circulatory.card1": "2026-12-05T04:00:00.000Z",
+        "demo.flash.circulatory.card2": "2026-12-05T04:00:00.000Z"
+      },
+      "focus": "",
+      "assignmentId": "demo.assignment.circulatory",
+      "itemId": "demo.assignment.circulatory.flash"
+    },
+    {
+      "id": "demo.review.05.digestive",
+      "createdAt": "2026-12-07T04:00:00.000Z",
+      "updatedAt": "2026-12-07T04:00:00.000Z",
+      "studentId": "demo.student.05",
+      "groupId": "demo.flash.digestive",
+      "versionId": "demo.flash.digestive.v1",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Thẻ ghi nhớ",
+      "systemId": "digestive",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.digestive.card1",
+        "demo.flash.digestive.card2",
+        "demo.flash.digestive.card3",
+        "demo.flash.digestive.card4"
+      ],
+      "ratings": {
+        "demo.flash.digestive.card1": false,
+        "demo.flash.digestive.card2": true,
+        "demo.flash.digestive.card3": true,
+        "demo.flash.digestive.card4": false
+      },
+      "ratedAt": {
+        "demo.flash.digestive.card1": "2026-12-07T04:00:00.000Z",
+        "demo.flash.digestive.card2": "2026-12-07T04:00:00.000Z",
+        "demo.flash.digestive.card3": "2026-12-07T04:00:00.000Z",
+        "demo.flash.digestive.card4": "2026-12-07T04:00:00.000Z"
+      },
+      "focus": "",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.flash"
+    },
+    {
+      "id": "demo.review.06.digestive",
+      "createdAt": "2026-12-05T04:00:00.000Z",
+      "updatedAt": "2026-12-05T04:00:00.000Z",
+      "studentId": "demo.student.06",
+      "groupId": "demo.flash.digestive",
+      "versionId": "demo.flash.digestive.v1",
+      "title": "Ống tiêu hóa và đường dẫn dịch tụy · Thẻ ghi nhớ",
+      "systemId": "digestive",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.digestive.card1",
+        "demo.flash.digestive.card2",
+        "demo.flash.digestive.card3",
+        "demo.flash.digestive.card4"
+      ],
+      "ratings": {
+        "demo.flash.digestive.card1": true,
+        "demo.flash.digestive.card2": true,
+        "demo.flash.digestive.card3": true,
+        "demo.flash.digestive.card4": false
+      },
+      "ratedAt": {
+        "demo.flash.digestive.card1": "2026-12-05T04:00:00.000Z",
+        "demo.flash.digestive.card2": "2026-12-05T04:00:00.000Z",
+        "demo.flash.digestive.card3": "2026-12-05T04:00:00.000Z",
+        "demo.flash.digestive.card4": "2026-12-05T04:00:00.000Z"
+      },
+      "focus": "",
+      "assignmentId": "demo.assignment.digestive",
+      "itemId": "demo.assignment.digestive.flash"
+    },
+    {
+      "id": "demo.review.01.respiratory",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.01",
+      "groupId": "demo.flash.respiratory",
+      "versionId": "demo.flash.respiratory.v1",
+      "title": "Phế quản, thùy phổi và màng phổi · Thẻ ghi nhớ",
+      "systemId": "respiratory",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.respiratory.card1",
+        "demo.flash.respiratory.card2",
+        "demo.flash.respiratory.card3",
+        "demo.flash.respiratory.card4"
+      ],
+      "ratings": {
+        "demo.flash.respiratory.card1": true,
+        "demo.flash.respiratory.card2": false,
+        "demo.flash.respiratory.card3": true,
+        "demo.flash.respiratory.card4": true
+      },
+      "ratedAt": {
+        "demo.flash.respiratory.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.respiratory.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.respiratory.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.respiratory.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    },
+    {
+      "id": "demo.review.02.skeletal",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.02",
+      "groupId": "demo.flash.skeletal",
+      "versionId": "demo.flash.skeletal.v1",
+      "title": "Xương trục và xương các chi · Thẻ ghi nhớ",
+      "systemId": "skeletal",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.skeletal.card1",
+        "demo.flash.skeletal.card2",
+        "demo.flash.skeletal.card3",
+        "demo.flash.skeletal.card4"
+      ],
+      "ratings": {
+        "demo.flash.skeletal.card1": true,
+        "demo.flash.skeletal.card2": false,
+        "demo.flash.skeletal.card3": false,
+        "demo.flash.skeletal.card4": true
+      },
+      "ratedAt": {
+        "demo.flash.skeletal.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.skeletal.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.skeletal.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.skeletal.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    },
+    {
+      "id": "demo.review.03.nervous",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.03",
+      "groupId": "demo.flash.nervous",
+      "versionId": "demo.flash.nervous.v1",
+      "title": "Não, tủy sống và các mốc thần kinh · Thẻ ghi nhớ",
+      "systemId": "nervous",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.nervous.card1",
+        "demo.flash.nervous.card2",
+        "demo.flash.nervous.card3",
+        "demo.flash.nervous.card4"
+      ],
+      "ratings": {
+        "demo.flash.nervous.card1": false,
+        "demo.flash.nervous.card2": true,
+        "demo.flash.nervous.card3": false,
+        "demo.flash.nervous.card4": false
+      },
+      "ratedAt": {
+        "demo.flash.nervous.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.nervous.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.nervous.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.nervous.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    },
+    {
+      "id": "demo.review.05.urinary",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.05",
+      "groupId": "demo.flash.urinary",
+      "versionId": "demo.flash.urinary.v1",
+      "title": "Thận, niệu quản và bàng quang · Thẻ ghi nhớ",
+      "systemId": "urinary",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.urinary.card1",
+        "demo.flash.urinary.card2",
+        "demo.flash.urinary.card3",
+        "demo.flash.urinary.card4"
+      ],
+      "ratings": {
+        "demo.flash.urinary.card1": true,
+        "demo.flash.urinary.card2": true,
+        "demo.flash.urinary.card3": true,
+        "demo.flash.urinary.card4": true
+      },
+      "ratedAt": {
+        "demo.flash.urinary.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.urinary.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.urinary.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.urinary.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    },
+    {
+      "id": "demo.review.06.endocrine",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.06",
+      "groupId": "demo.flash.endocrine",
+      "versionId": "demo.flash.endocrine.v1",
+      "title": "Vị trí các tuyến nội tiết · Thẻ ghi nhớ",
+      "systemId": "endocrine",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.endocrine.card1",
+        "demo.flash.endocrine.card2",
+        "demo.flash.endocrine.card3",
+        "demo.flash.endocrine.card4"
+      ],
+      "ratings": {
+        "demo.flash.endocrine.card1": false,
+        "demo.flash.endocrine.card2": true,
+        "demo.flash.endocrine.card3": true,
+        "demo.flash.endocrine.card4": true
+      },
+      "ratedAt": {
+        "demo.flash.endocrine.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.endocrine.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.endocrine.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.endocrine.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    },
+    {
+      "id": "demo.review.07.reproductive",
+      "createdAt": "2026-12-06T07:00:00.000Z",
+      "updatedAt": "2026-12-06T07:00:00.000Z",
+      "studentId": "demo.student.07",
+      "groupId": "demo.flash.reproductive",
+      "versionId": "demo.flash.reproductive.v1",
+      "title": "Các cấu trúc sinh dục nam và nữ · Thẻ ghi nhớ",
+      "systemId": "reproductive",
+      "status": "completed",
+      "index": 4,
+      "cardIds": [
+        "demo.flash.reproductive.card1",
+        "demo.flash.reproductive.card2",
+        "demo.flash.reproductive.card3",
+        "demo.flash.reproductive.card4"
+      ],
+      "ratings": {
+        "demo.flash.reproductive.card1": false,
+        "demo.flash.reproductive.card2": true,
+        "demo.flash.reproductive.card3": true,
+        "demo.flash.reproductive.card4": false
+      },
+      "ratedAt": {
+        "demo.flash.reproductive.card1": "2026-12-06T07:00:00.000Z",
+        "demo.flash.reproductive.card2": "2026-12-06T07:00:00.000Z",
+        "demo.flash.reproductive.card3": "2026-12-06T07:00:00.000Z",
+        "demo.flash.reproductive.card4": "2026-12-06T07:00:00.000Z"
+      },
+      "focus": ""
+    }
+  ],
   "moderationRequests": [],
   "publicSettings": {
     "featuredSystemIds": [
@@ -7691,6 +10969,78 @@
       "createdAt": "2026-11-29T08:00:00.000Z",
       "isRead": false,
       "href": "profile.html"
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.01",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.01",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.circulatory",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.02",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.02",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.circulatory",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.03",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.03",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.circulatory",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.circulatory.demo.student.04",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.04",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.circulatory",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.05",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.05",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.digestive",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.06",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.06",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.digestive",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.07",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.07",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.digestive",
+      "readAt": null
+    },
+    {
+      "id": "demo.assignment.digestive.demo.student.08",
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "updatedAt": "2026-12-01T02:00:00.000Z",
+      "recipientId": "demo.student.08",
+      "event": "assignment-assigned",
+      "assignmentId": "demo.assignment.digestive",
+      "readAt": null
     }
   ]
 }
