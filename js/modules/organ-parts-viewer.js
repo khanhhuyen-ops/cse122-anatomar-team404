@@ -90,7 +90,7 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
     ? Math.max(0, Math.min(100, Math.round(options.initialSpread)))
     : (quizMode ? 45 : reviewMode ? 55 : 0);
   const overviews = new Map(parts.map(([id, label, , position, role, reference = source, structureId]) =>
-    [id, { label, position, role, reference, structureId }]));
+    [id, { id, label, position, role, reference, structureId }]));
   const viewerRoot = stage.closest('.viewer');
   viewerRoot?.classList.add('organ-parts-viewer');
   if (quizMode) viewerRoot?.classList.add('organ-parts-quiz');

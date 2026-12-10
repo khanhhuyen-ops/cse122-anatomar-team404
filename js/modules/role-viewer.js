@@ -373,7 +373,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       else overviewSource.removeAttribute('href');
     }
     appearance();
-    options.onSelect?.(part);
+    options.onSelect?.(part, Boolean(part && settings.layers.includes(part.system)));
   }
 
   if (clear) {
@@ -422,6 +422,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     viewer?.dispose();
     viewer = null;
     surfaces = [];
+    options.onSelect?.(undefined, false);
     if (layerPanel) layerPanel.disabled = true;
     if (openLayers) openLayers.disabled = true;
     if (clear) clear.disabled = true;
@@ -600,6 +601,34 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     control.onclick = () => { if (settings.sex !== control.dataset.model) load(control.dataset.model); };
   });
   load(settings.sex);
+
+  return {
+    isReady: () => Boolean(viewer && surfaces.length),
+    getVisibleParts() {
+      const seen = new Map();
+      const nonSkinVisible = surfaces.some((mesh) => mesh.visible && mesh.userData.part?.system !== 'skin');
+      for (const mesh of surfaces) {
+        if (!mesh.visible) continue;
+        const part = mesh.userData.part;
+        if (!part?.key) continue;
+        if (nonSkinVisible && part.system === 'skin') continue;
+        if (!seen.has(part.key)) seen.set(part.key, part);
+      }
+      return [...seen.values()];
+    },
+    selectPartByKey(key) {
+      if (!key) {
+        hideHover();
+        selectPart(undefined);
+        return false;
+      }
+      const match = surfaces.find((mesh) => mesh.visible && mesh.userData.part?.key === key)?.userData.part;
+      if (!match) return false;
+      hideHover();
+      selectPart(match);
+      return true;
+    }
+  };
 }
 
 async function loadUploadedFile(entry, loadModel) {

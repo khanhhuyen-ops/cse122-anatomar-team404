@@ -130,7 +130,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
   let activeQuiz = null;
   let lastQuizKey = '';
   let lastOrganPartSummary = null;
-  let lastAtlasPart = null;
+  let atlasController = null;
 
   const setStatus = (message = '') => {
     if (!statusEl) return;
@@ -170,12 +170,12 @@ export function teachingPreview(version, data, { presentation = true, structureL
     }
   };
 
-  const renderQuizPrompt = (promptText) => {
+  const renderQuizPrompt = (promptText, showReveal = true) => {
     if (!quizPanel) return;
     quizPanel.classList.remove('is-revealed');
     quizPanel.innerHTML = '<strong>Đố nhanh tại lớp</strong><p>' + esc(promptText) + '</p>';
     quizPanel.hidden = false;
-    if (revealBtn) revealBtn.hidden = false;
+    if (revealBtn) revealBtn.hidden = !showReveal;
   };
 
   const renderQuizAnswer = (answer) => {
@@ -224,6 +224,42 @@ export function teachingPreview(version, data, { presentation = true, structureL
       location,
       role
     };
+  };
+
+  const buildOrganPartAnswer = (part, fallbackLabel = '') => {
+    const posText = part?.position || '';
+    const roleText = part?.role || '';
+    return {
+      name: part?.label || fallbackLabel,
+      latin: '',
+      systemName: '',
+      location: posText === 'Chưa có mô tả.' ? '' : posText,
+      role: roleText === 'Chưa có mô tả.' ? '' : roleText
+    };
+  };
+
+  const buildAtlasPartAnswer = (part) => ({
+    name: part?.labelVi || part?.key || '',
+    latin: '',
+    systemName: '',
+    location: part?.overview?.position || '',
+    role: part?.overview?.role || ''
+  });
+
+  const syncActiveQuizTarget = (mode, targetId, key, answer, promptText) => {
+    if (activeQuiz?.mode !== mode || activeQuiz.targetId === targetId) return;
+    if (activeQuiz.revealed) {
+      resetQuiz();
+      return;
+    }
+    if (!targetId || !answer) {
+      activeQuiz = { mode, targetId: '', key: '', revealed: false, answer: null };
+      renderQuizPrompt('Bộ phận đang đố đã bị bỏ chọn. Hãy bấm «Đố ngẫu nhiên 1 bộ phận» hoặc chọn lại một bộ phận trên hình.', false);
+      return;
+    }
+    lastQuizKey = key;
+    activeQuiz = { mode, targetId, key, revealed: false, answer };
+    renderQuizPrompt(promptText, true);
   };
 
   const pick = (id, fallbackSystem) => {
@@ -279,7 +315,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
     if (lessonLink) lessonLink.hidden = true;
     resetQuiz();
     lastOrganPartSummary = null;
-    lastAtlasPart = null;
+    atlasController = null;
     const panel = document.createElement('div');
     target.replaceChildren(panel);
     if (selected === 'svg') {
@@ -292,8 +328,20 @@ export function teachingPreview(version, data, { presentation = true, structureL
               else link.removeAttribute('aria-current');
             });
             pick(organ.id, system);
+            syncActiveQuizTarget(
+              'svg',
+              organ.id,
+              'svg:' + organ.id,
+              resolveSvgOrganAnswer(organ.id, system),
+              'Hãy quan sát bộ phận đang được đánh dấu trên sơ đồ SVG, gọi tên và nêu chức năng chính.'
+            );
           } });
       if (!panel.isConnected) return;
+      panel.querySelector('fieldset')?.addEventListener('change', () => {
+        const selected = [...panel.querySelectorAll('a[data-organ-id][aria-current="true"]')]
+          .find((region) => !region.closest('g[hidden]'));
+        if (!selected) syncActiveQuizTarget('svg', '');
+      });
       if (presetToApply?.viewerType === 'svg') {
         applySvgLayers(panel, presetToApply.layers);
       }
@@ -309,24 +357,16 @@ export function teachingPreview(version, data, { presentation = true, structureL
         if (presetToApply?.viewerType === 'atlas3d') {
           seedAtlasSession(presetToApply);
         }
-        mountAtlas(panel, 'Không tải được Atlas 3D. Chọn Sơ đồ SVG để tiếp tục.', {
-          onSelect: (part) => {
-            lastAtlasPart = part || null;
+        atlasController = mountAtlas(panel, 'Không tải được Atlas 3D. Chọn Sơ đồ SVG để tiếp tục.', {
+          onSelect: (part, visible) => {
             pick(mapped[part?.key], version.systemId);
-            if (activeQuiz?.mode === 'atlas-manual' && part) {
-              activeQuiz = {
-                mode: 'atlas-manual',
-                key: 'atlas:' + part.key,
-                answer: {
-                  name: part.labelVi || part.key,
-                  latin: '',
-                  systemName: '',
-                  location: part.overview?.position || '',
-                  role: part.overview?.role || ''
-                }
-              };
-              renderQuizPrompt('Đã chọn một bộ phận trên Atlas 3D. Hãy mời sinh viên gọi tên và nêu vai trò chính, sau đó bấm «Công bố đáp án».');
-            }
+            syncActiveQuizTarget(
+              'atlas3d',
+              visible ? part.key : '',
+              visible ? 'atlas:' + part.key : '',
+              visible ? buildAtlasPartAnswer(part) : null,
+              'Hãy quan sát bộ phận đang được tô sáng trên Atlas 3D, gọi tên và nêu vai trò chính.'
+            );
           }
         });
       } else {
@@ -337,6 +377,14 @@ export function teachingPreview(version, data, { presentation = true, structureL
           onSelect: (part) => {
             lastOrganPartSummary = part || null;
             pick(part?.structureId, version.systemId);
+            const partId = part?.id || panel.querySelector('select[data-organ-part]')?.value || '';
+            syncActiveQuizTarget(
+              'organ3d',
+              part ? partId : '',
+              part && partId ? 'organ3d:' + selected + ':' + partId : '',
+              part ? buildOrganPartAnswer(part) : null,
+              'Hãy quan sát bộ phận đang được tô sáng trên mô hình 3D, gọi tên và nêu chức năng chính.'
+            );
           }
         };
         if (presetToApply?.viewerType === 'organ3d' && Number.isFinite(presetToApply.spread)) {
@@ -381,7 +429,9 @@ export function teachingPreview(version, data, { presentation = true, structureL
 
       activeQuiz = {
         mode: 'svg',
+        targetId: chosen.organId,
         key: chosen.key,
+        revealed: false,
         answer: resolveSvgOrganAnswer(chosen.organId, version.systemId)
       };
       renderQuizPrompt('Hãy quan sát bộ phận đang được đánh dấu trên sơ đồ SVG, gọi tên và nêu chức năng chính.');
@@ -389,29 +439,31 @@ export function teachingPreview(version, data, { presentation = true, structureL
     }
 
     if (selected === 'atlas') {
-      setHideState(true, true);
-      if (lastAtlasPart) {
-        activeQuiz = {
-          mode: 'atlas-manual',
-          key: 'atlas:' + lastAtlasPart.key,
-          answer: {
-            name: lastAtlasPart.labelVi || lastAtlasPart.key,
-            latin: '',
-            systemName: '',
-            location: lastAtlasPart.overview?.position || '',
-            role: lastAtlasPart.overview?.role || ''
-          }
-        };
-        renderQuizPrompt('Đã bật chế độ ẩn tên và mô tả cho bộ phận đang chọn trên Atlas 3D. Bấm «Công bố đáp án» khi sẵn sàng.');
-      } else {
-        activeQuiz = { mode: 'atlas-manual', key: '', answer: null };
-        if (revealBtn) revealBtn.hidden = true;
-        if (quizPanel) {
-          quizPanel.classList.remove('is-revealed');
-          quizPanel.innerHTML = '<strong>Đố nhanh trên Atlas 3D</strong><p>Atlas 3D toàn thân chưa hỗ trợ chọn ngẫu nhiên tự động. Đã bật ẩn tên và mô tả — hãy bấm chọn trực tiếp một bộ phận trên mô hình, hoặc chuyển sang Sơ đồ SVG / Mô hình cơ quan 3D để đố ngẫu nhiên.</p>';
-          quizPanel.hidden = false;
-        }
+      if (!atlasController?.isReady?.()) {
+        resetQuiz();
+        setStatus('Atlas 3D đang tải. Vui lòng chờ tải xong rồi bấm «Đố ngẫu nhiên 1 bộ phận».');
+        return;
       }
+      const visibleParts = atlasController.getVisibleParts();
+      if (!visibleParts.length) {
+        resetQuiz();
+        setStatus('Chưa có bộ phận nào đang hiển thị trên Atlas 3D. Hãy bật ít nhất một lớp giải phẫu để bắt đầu đố nhanh.');
+        return;
+      }
+      const candidates = visibleParts.map((part) => ({ key: 'atlas:' + part.key, part }));
+      const chosen = pickRandomCandidate(candidates, lastQuizKey);
+      lastQuizKey = chosen.key;
+
+      setHideState(true, true);
+      activeQuiz = {
+        mode: 'atlas3d',
+        targetId: chosen.part.key,
+        key: chosen.key,
+        revealed: false,
+        answer: buildAtlasPartAnswer(chosen.part)
+      };
+      atlasController.selectPartByKey(chosen.part.key);
+      renderQuizPrompt('Hãy quan sát bộ phận đang được tô sáng trên Atlas 3D, gọi tên và nêu vai trò chính.');
       return;
     }
 
@@ -441,24 +493,29 @@ export function teachingPreview(version, data, { presentation = true, structureL
 
     lastOrganPartSummary = null;
     setHideState(true, true);
+    activeQuiz = {
+      mode: 'organ3d',
+      targetId: chosen.id,
+      key: chosen.key,
+      revealed: false,
+      answer: { name: chosen.label, latin: '', systemName: '', location: '', role: '' }
+    };
     partSelect.value = chosen.id;
     partSelect.dispatchEvent(new Event('change', { bubbles: true }));
 
     const overviewEl = target.querySelector('[data-organ-part-overview]');
-    const posText = lastOrganPartSummary?.position || overviewEl?.querySelector('[data-organ-part-position]')?.textContent?.trim() || '';
-    const roleText = lastOrganPartSummary?.role || overviewEl?.querySelector('[data-organ-part-role]')?.textContent?.trim() || '';
-    const nameText = lastOrganPartSummary?.label || chosen.label;
-
+    const resolvedPart = lastOrganPartSummary || {
+      id: chosen.id,
+      label: chosen.label,
+      position: overviewEl?.querySelector('[data-organ-part-position]')?.textContent?.trim() || '',
+      role: overviewEl?.querySelector('[data-organ-part-role]')?.textContent?.trim() || ''
+    };
     activeQuiz = {
       mode: 'organ3d',
-      key: chosen.key,
-      answer: {
-        name: nameText,
-        latin: '',
-        systemName: '',
-        location: posText === 'Chưa có mô tả.' ? '' : posText,
-        role: roleText === 'Chưa có mô tả.' ? '' : roleText
-      }
+      targetId: resolvedPart.id || chosen.id,
+      key: 'organ3d:' + selected + ':' + (resolvedPart.id || chosen.id),
+      revealed: false,
+      answer: buildOrganPartAnswer(resolvedPart, chosen.label)
     };
     renderQuizPrompt('Hãy quan sát bộ phận đang được tô sáng trên mô hình 3D, gọi tên và nêu chức năng chính.');
   }
@@ -468,6 +525,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
       setStatus('Chưa có câu đố nào đang chờ công bố đáp án.');
       return;
     }
+    activeQuiz.revealed = true;
     setHideState(false, false);
     renderQuizAnswer(activeQuiz.answer);
     setStatus('');
