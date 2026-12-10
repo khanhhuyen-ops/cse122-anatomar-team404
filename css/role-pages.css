@@ -545,6 +545,241 @@ body.role-pages {
 .role-pages .admin-setting-row > label:last-child { font-size: .75rem; }
 .role-pages .admin-user-row { grid-template-columns: minmax(10rem, 1fr) auto auto auto minmax(12rem, auto); }
 .role-pages .record.admin-user-row > .actions { grid-column: auto; }
+.role-pages .admin-statistic { min-height: 8.5rem; border-top: 3px solid var(--primary); }
+.role-pages .grid.admin-statistics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.role-pages .admin-statistic:nth-child(2) { border-top-color: var(--info-ink); }
+.role-pages .admin-statistic:nth-child(3) { border-top-color: var(--warning-ink); }
+.role-pages .admin-statistic:nth-child(4) { border-top-color: var(--violet-ink); }
+.role-pages .admin-dashboard-record { grid-template-columns: minmax(0, 1fr) auto; }
+.role-pages .admin-dashboard-record button { justify-self: end; }
+.role-pages .admin-detail-dialog { width: min(58rem, calc(100% - 1.5rem)); overflow: hidden; }
+.role-pages .admin-detail-dialog form { max-height: calc(90dvh - 2.7rem); overflow-y: auto; }
+.role-pages .admin-scroll-dialog form { overscroll-behavior: contain; }
+.role-pages .admin-detail-dialog .admin-detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin: .2rem 0 1rem;
+}
+.role-pages .admin-detail-list > div {
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-detail-list dt { color: var(--ink-muted); font-size: .78rem; font-weight: 700; }
+.role-pages .admin-detail-list dd { margin: .15rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.role-pages .admin-detail-dialog h3 { margin: 1rem 0 .45rem; }
+.role-pages .admin-detail-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1rem; }
+.role-pages .admin-asset-preview { min-width: 0; margin: 0 0 1rem; }
+.role-pages .admin-asset-preview > img {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  object-fit: contain;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-asset-preview video { width: 100%; max-height: 22rem; border-radius: 10px; background: var(--atlas-stage); }
+.role-pages .admin-model-stage {
+  display: grid;
+  min-height: 17rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--atlas-stage);
+  color: var(--atlas-ink);
+}
+.role-pages .admin-model-stage .viewer-canvas { width: 100%; height: 17rem; }
+.role-pages .admin-preview-controls { margin-top: .5rem; }
+.role-pages .admin-preview-controls button { min-height: 40px; }
+.role-pages .admin-document-preview {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 8rem;
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-document-preview > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.25rem;
+  height: 5rem;
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error-ink);
+  font-size: .9rem;
+  font-weight: 800;
+}
+.role-pages .admin-document-preview > div { display: grid; gap: .35rem; min-width: 0; }
+.role-pages .admin-related-list { display: grid; gap: .4rem; margin: .45rem 0 1rem; padding-left: 1.3rem; }
+.role-pages .admin-related-list li { padding: .35rem 0; overflow-wrap: anywhere; }
+.role-pages .admin-related-list li > span { display: block; color: var(--ink-muted); font-size: .85rem; }
+.role-pages .admin-system-detail > section, .role-pages .admin-organ-editor {
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--divider);
+}
+.role-pages .admin-system-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--selected);
+}
+.role-pages .admin-system-intro h3 { margin: .15rem 0 .4rem; }
+.role-pages .admin-system-intro h3 small { display: block; margin-top: .15rem; color: var(--ink-muted); font-size: .8rem; font-weight: 400; }
+.role-pages .admin-system-intro p { margin: 0; white-space: pre-line; }
+.role-pages .admin-system-eyebrow { color: var(--primary); font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+.role-pages .admin-system-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6rem;
+  margin-top: .8rem;
+}
+.role-pages .admin-system-metrics > div {
+  display: grid;
+  gap: .15rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-system-metrics strong { color: var(--primary); font-size: 1.35rem; }
+.role-pages .admin-system-metrics span, .role-pages .admin-system-updated { color: var(--ink-muted); font-size: .82rem; }
+.role-pages .admin-system-updated { margin: .5rem 0; text-align: right; }
+.role-pages .admin-system-detail h3 { margin: .15rem 0 .55rem; }
+.role-pages .admin-system-topic-list, .role-pages .admin-system-organ-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .65rem;
+}
+.role-pages .admin-system-topic-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-system-topic-card > div { display: grid; gap: .1rem; }
+.role-pages .admin-system-topic-card small, .role-pages .admin-system-topic-card > span { color: var(--ink-muted); font-size: .8rem; }
+.role-pages .admin-system-organ-card {
+  min-width: 0;
+  padding: .8rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.role-pages .admin-system-organ-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .6rem;
+}
+.role-pages .admin-system-organ-card h4 { margin: 0; }
+.role-pages .admin-system-organ-card header small, .role-pages .admin-organ-resource-list small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: .78rem;
+}
+.role-pages .admin-system-organ-card > p { margin: .55rem 0; white-space: pre-line; }
+.role-pages .admin-system-organ-card h5 { margin: .7rem 0 .35rem; }
+.role-pages .admin-system-organ-card h5 span { color: var(--ink-muted); font-weight: 400; }
+.role-pages .admin-system-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.role-pages .admin-system-tags > span {
+  padding: .2rem .5rem;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--primary);
+  font-size: .75rem;
+}
+.role-pages .admin-organ-resource-list { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.role-pages .admin-organ-resource-list > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .45rem 0;
+  border-top: 1px solid var(--divider);
+}
+.role-pages .admin-organ-resource-list > li > div { min-width: 0; overflow-wrap: anywhere; }
+.role-pages .admin-organ-resource-list a { font-size: .8rem; }
+.role-pages .admin-organ-topics, .role-pages .admin-system-summary-hint,
+.role-pages .admin-organ-editor .section-heading p, .role-pages .admin-organ-note {
+  color: var(--ink-muted);
+  font-size: .82rem;
+}
+.role-pages .admin-organ-editor .section-heading { align-items: center; }
+.role-pages .admin-organ-editor .section-heading h3 { margin: 0 0 .2rem; }
+.role-pages .admin-organ-editor .section-heading p { margin: 0; }
+.role-pages .admin-organ-edit-list { display: grid; gap: .65rem; }
+.role-pages .admin-organ-edit-row {
+  display: grid;
+  gap: .65rem;
+  padding: .75rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.role-pages .admin-organ-edit-row.is-excluded { opacity: .7; }
+.role-pages .admin-organ-edit-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.role-pages .admin-organ-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.role-pages .admin-organ-edit-fields .admin-organ-description, .role-pages .admin-organ-edit-fields .admin-organ-topics { grid-column: 1 / -1; }
+.role-pages .admin-organ-edit-fields .admin-organ-topics { margin: 0; }
+.role-pages .admin-review-detail > section { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--divider); }
+.role-pages .admin-review-svg { display: block; max-width: 100%; max-height: 22rem; margin: .5rem auto; border: 1px solid var(--divider); border-radius: 8px; }
+.role-pages .admin-setting-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .6rem 0;
+  border-top: 1px solid var(--divider);
+}
+.role-pages .admin-setting-card-main { min-width: 0; }
+.role-pages .admin-setting-card-main .check { font-weight: 400; }
+.role-pages .admin-setting-card-main > small { margin-left: 1.55rem; }
+.role-pages .admin-order { font-size: .76rem; }
+.role-pages .admin-order input { min-height: 40px; }
+.role-pages .admin-settings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding: .75rem;
+  border-radius: 10px;
+  background: var(--selected);
+  color: var(--primary);
+}
+.role-pages .admin-settings-summary > span { flex: 1 1 8rem; }
+.role-pages .admin-settings-summary strong { font-size: 1.25rem; }
+.role-pages .admin-settings-help { margin: 0 0 .55rem; color: var(--ink-muted); font-size: .86rem; }
+.role-pages .admin-settings-actions {
+  position: sticky;
+  bottom: .4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+  padding: .75rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px #101f2a12;
+}
+.role-pages .admin-settings-actions [role="status"] { color: var(--ink-muted); font-size: .86rem; }
 
 @media (max-width: 1050px) {
   body.role-pages { --sidebar: 11.7rem; }
@@ -575,6 +810,18 @@ body.role-pages {
   .role-pages .admin-config-item .actions, .role-pages .admin-review-item .actions { justify-content: flex-start; }
   .role-pages .admin-user-row { grid-template-columns: minmax(0, 1fr) auto; }
   .role-pages .record.admin-user-row > .actions { grid-column: 1 / -1; }
+  .role-pages .admin-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .admin-detail-dialog .admin-detail-list { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .admin-system-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .role-pages .admin-system-intro { display: grid; }
+  .role-pages .admin-system-updated { text-align: left; }
+  .role-pages .admin-organ-edit-fields { grid-template-columns: minmax(0, 1fr); }
+  .role-pages .admin-organ-edit-fields .admin-organ-description, .role-pages .admin-organ-edit-fields .admin-organ-topics { grid-column: auto; }
+  .role-pages .admin-organ-editor .section-heading { align-items: flex-start; }
+  .role-pages .admin-setting-card { grid-template-columns: minmax(0, 1fr) 6rem; }
+  .role-pages .admin-setting-card > .badge, .role-pages .admin-setting-card > .actions { grid-column: 1 / -1; }
+  .role-pages .admin-settings-actions { position: static; align-items: start; }
+  .role-pages .admin-settings-actions .actions { width: 100%; }
   .role-pages .heading .join-summary { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 340px) {

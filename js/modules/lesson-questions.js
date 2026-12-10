@@ -28,10 +28,12 @@ function describe(db, question) {
 
 export function studentLessonQuestions(organId, reference) {
   return withRole('student', (db, student) => {
-    const context = organId && lessonVersion(db, student, organId, reference);
-    const classes = context ? eligibleClasses(db, student, context.version, context.classId) : [];
     const lessons = available(db, 'organ', student.id);
-    const questions = (db.lessonQuestions || []).filter((entry) => entry.studentId === student.id && (!organId || entry.organId === organId))
+    const hasLesson = !organId || reference || lessons.some((lesson) => lesson.organId === organId);
+    const context = organId && hasLesson ? lessonVersion(db, student, organId, reference) : null;
+    const classes = context ? eligibleClasses(db, student, context.version, context.classId) : [];
+    const questions = (db.lessonQuestions || []).filter((entry) => entry.studentId === student.id &&
+      (!organId || hasLesson && entry.organId === organId))
       .map((entry) => ({ ...describe(db, entry), related: lessons.find((lesson) => lesson.id === entry.relatedId) })).reverse();
     return { classes, questions };
   });

@@ -49,9 +49,95 @@ export function adminSnapshot() {
     },
     publishedContent: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
       .filter((entry) => entry.publishedVersionId && !entry.archivedAt),
+    contentOwners: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
+      .map((entry) => ({ contentId: entry.id, ownerId: entry.ownerId })),
     contentVersions: db.contentVersions,
     assignments: db.assignments,
   }));
+}
+
+function saveSystemOrgans(db, systemId, submittedOrgans) {
+  const currentOrgans = db.organs.filter((organ) =>
+    (organ.systemIds || [organ.systemId]).includes(systemId));
+  const currentById = new Map(currentOrgans.map((organ) => [organ.id, organ]));
+  const submittedIds = new Set();
+  const includedNames = [];
+
+  submittedOrgans.forEach((entry) => {
+    if (entry.id) {
+      check(currentById.has(entry.id), 409, "Danh sách cơ quan đã thay đổi. Tải lại trang rồi thử lại.");
+      check(!submittedIds.has(entry.id), 422, "Một cơ quan bị gửi lặp trong danh sách.");
+      submittedIds.add(entry.id);
+    }
+    if (entry.included && !(entry.id && currentById.get(entry.id).archivedAt)) {
+      includedNames.push(required(entry.nameVi, "tên cơ quan").toLocaleLowerCase("vi"));
+    }
+  });
+  check(currentOrgans.every((organ) => submittedIds.has(organ.id)), 409,
+    "Danh sách cơ quan đã thay đổi. Tải lại trang rồi thử lại.");
+  check(new Set(includedNames).size === includedNames.length, 409,
+    "Tên cơ quan bị trùng trong hệ. Hãy đổi tên trước khi lưu.");
+
+  const subdivisions = db.systemSubdivisions.filter((entry) =>
+    entry.systemId === systemId && !entry.archivedAt);
+  const updates = submittedOrgans.filter((entry) => entry.id).map((entry) => {
+    const organ = currentById.get(entry.id);
+    if (organ.archivedAt) return { organ, values: null };
+    const systemIds = [...new Set(organ.systemIds || [organ.systemId])];
+    const memberships = [...(organ.memberships || [])];
+    if (entry.included) {
+      const nameVi = required(entry.nameVi, "tên cơ quan");
+      const membershipExists = memberships.some((membership) => membership.systemId === systemId);
+      if (!membershipExists) memberships.push({ systemId, role: "primary" });
+      return {
+        organ,
+        values: {
+          nameVi,
+          nameEn: String(entry.nameEn || "").trim(),
+          descriptionVi: String(entry.descriptionVi || "").trim(),
+          systemIds: systemIds.includes(systemId) ? systemIds : [...systemIds, systemId],
+          memberships,
+        },
+      };
+    }
+    const remainingSystemIds = systemIds.filter((id) => id !== systemId);
+    return {
+      organ,
+      values: {
+        systemId: remainingSystemIds.includes(organ.systemId) ? organ.systemId : remainingSystemIds[0] || "",
+        systemIds: remainingSystemIds,
+        memberships: memberships.filter((membership) => membership.systemId !== systemId),
+      },
+    };
+  });
+
+  const additions = submittedOrgans.filter((entry) => !entry.id && entry.included).map((entry) => {
+    const subdivisionId = String(entry.subdivisionId || "").trim();
+    check(!subdivisionId || subdivisions.some((subdivision) => subdivision.id === subdivisionId),
+      422, "Đề mục của cơ quan mới không thuộc hệ đang sửa.");
+    const baseId = `organ.${slug(entry.nameVi) || crypto.randomUUID()}`;
+    const organId = db.organs.some((organ) => organ.id === baseId)
+      ? `${baseId}.${crypto.randomUUID().slice(0, 8)}` : baseId;
+    return record({
+      id: organId,
+      kind: "organ",
+      nameVi: required(entry.nameVi, "tên cơ quan"),
+      nameEn: String(entry.nameEn || "").trim(),
+      descriptionVi: String(entry.descriptionVi || "").trim(),
+      systemId,
+      systemIds: [systemId],
+      memberships: [{
+        systemId,
+        ...(subdivisionId ? { subdivisionId } : {}),
+        role: "primary",
+      }],
+    });
+  });
+
+  updates.forEach(({ organ, values }) => {
+    if (values) Object.assign(organ, values, { updatedAt: now() });
+  });
+  db.organs.push(...additions);
 }
 
 export async function saveBodySystem(input, id = "") {
@@ -73,6 +159,7 @@ export async function saveBodySystem(input, id = "") {
     };
     if (existing) Object.assign(existing, values);
     else db.bodySystems.push(record({ id: systemId, sourceIds: [], ...values }));
+    if (Array.isArray(input.organs)) saveSystemOrgans(db, systemId, input.organs);
     db.publicSettings = db.publicSettings || { featuredSystemIds: [], featuredOrganIds: [], featuredAssetIds: [] };
     const featuredSystems = new Set(db.publicSettings.featuredSystemIds || []);
     if (values.isPublic) featuredSystems.add(systemId);
@@ -195,6 +282,9 @@ export async function savePublicSettings(input) {
     check(assetIds.every((id) => db.organModels.some((entry) =>
       entry.id === id && entry.status === "ready" && entry.publicUseAllowed)),
     422, "Mẫu chỉ được dùng tài nguyên sẵn sàng và cho phép công khai.");
+    db.bodySystems.filter((entry) => !entry.archivedAt).forEach((entry) => {
+      entry.isPublic = systemIds.includes(entry.id);
+    });
     db.publicSettings = {
       featuredSystemIds: systemIds,
       featuredOrganIds: organIds,

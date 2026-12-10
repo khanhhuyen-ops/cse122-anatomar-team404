@@ -71,7 +71,7 @@ function classMaterials(data, classId) {
   const assigned = (entry) => entry?.visibility === 'class' && entry.classIds.includes(classId);
   const withResources = data.lessons.flatMap((lesson) => {
     if (assigned(lesson)) return [{ label: lesson.title, view: organLink(lesson, lesson.systemId), type: 'Bài cơ quan' }];
-    return lesson.resources.filter(assigned).map((item) => ({
+    return (Array.isArray(lesson.resources) ? lesson.resources : []).filter(assigned).map((item) => ({
       label: item.title, view: organLink(lesson, lesson.systemId, 'Mở tài nguyên', { resource: item.id }), type: mediaTypes[item.kind]
     }));
   });
@@ -94,7 +94,49 @@ function questionHistory(entries) {
 }
 
 async function dashboard(root, user, paint) {
-  const [personal, data, assigned, discussion] = await Promise.all([studentDashboard(), studentCatalog(), studentAssignments(), studentLessonQuestions()]);
+  let personal;
+  let data;
+  let assigned;
+  let discussion;
+  let loadWarning = '';
+  try {
+    [personal, data, assigned, discussion] = await Promise.all([
+      studentDashboard(), studentCatalog(), studentAssignments(), studentLessonQuestions()
+    ]);
+  } catch (error) {
+    if ([401, 403].includes(error?.status)) throw error;
+    loadWarning = '<p class="form-message" role="status">Một phần dữ liệu chưa tải được. Bạn vẫn có thể mở danh mục học liệu hoặc thử tải lại trang.</p>';
+    personal = {
+      classes: [], openQuizzes: [], openReviews: [], dueReviews: [], memorized: [],
+      attempts: [], reviews: [], aggregate: { total: 0, known: 0 }, systems: []
+    };
+    data = { systems: [], organs: [], lessons: [], visuals: [], quizzes: [], groups: [], suggestions: [] };
+    assigned = [];
+    discussion = { questions: [] };
+  }
+  personal = {
+    ...personal,
+    classes: Array.isArray(personal?.classes) ? personal.classes : [],
+    openQuizzes: Array.isArray(personal?.openQuizzes) ? personal.openQuizzes : [],
+    openReviews: Array.isArray(personal?.openReviews) ? personal.openReviews : [],
+    memorized: Array.isArray(personal?.memorized) ? personal.memorized : [],
+    attempts: Array.isArray(personal?.attempts) ? personal.attempts : [],
+    reviews: Array.isArray(personal?.reviews) ? personal.reviews : [],
+    systems: Array.isArray(personal?.systems) ? personal.systems : [],
+    dueReviews: Array.isArray(personal?.dueReviews) ? personal.dueReviews : [],
+  };
+  data = {
+    ...data,
+    systems: Array.isArray(data?.systems) ? data.systems : [],
+    organs: Array.isArray(data?.organs) ? data.organs : [],
+    lessons: Array.isArray(data?.lessons) ? data.lessons : [],
+    visuals: Array.isArray(data?.visuals) ? data.visuals : [],
+    quizzes: Array.isArray(data?.quizzes) ? data.quizzes : [],
+    groups: Array.isArray(data?.groups) ? data.groups : [],
+    suggestions: Array.isArray(data?.suggestions) ? data.suggestions : [],
+  };
+  assigned = Array.isArray(assigned) ? assigned : [];
+  discussion = { ...discussion, questions: Array.isArray(discussion?.questions) ? discussion.questions : [] };
   if (params.has('assignment')) {
     const entry = assigned.find((row) => row.id === params.get('assignment'));
     check(entry, 404, 'Không tìm thấy nhiệm vụ của lớp bạn tham gia.');
@@ -124,26 +166,29 @@ async function dashboard(root, user, paint) {
   const acted = personal.attempts[0];
   const recent = acted ? '<strong>' + esc(acted.title) + '</strong>' + small(acted.correct + '/' + acted.total + ' câu đúng') +
     link(resultPage, 'Xem kết quả', { attempt: acted.id }) : empty('Chưa có lượt làm.');
-  const shown = [...personal.systems].sort((left, right) => right.total - left.total).slice(0, 4);
+  const orderedSystems = [...personal.systems].sort((left, right) =>
+    (data.systems.find((system) => system.id === left.id)?.order || 0) -
+    (data.systems.find((system) => system.id === right.id)?.order || 0));
+  const systemCards = personal.systems.filter((entry) => entry?.id).map((entry) =>
+    '<article class="panel system-card"><h3 class="system-label ' + (systemTheme[entry.id] || '') + '">' +
+    ui.icon('layers') + esc(entry.nameVi) + '</h3><p class="card-metadata">' + Number(entry.known || 0) + '/' +
+    Number(entry.total || 0) + ' cơ quan đã thuộc</p>' + systemLink(entry.id, 'Tiếp tục →') + '</article>').join('');
+  const progressRows = orderedSystems.map((entry) => progressLine(entry, systemTheme[entry.id])).join('');
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
     '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }) +
+    '</div>' + loadWarning +
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +
-    button('Tham gia lớp', 'data-join', 'primary') + '</div></div>') +
+    button('Tham gia lớp', 'data-join', 'primary') + '</div>') +
     article('Nhiệm vụ được giao', studentAssignmentRows(assigned)) +
     article('Thẻ đến hạn ôn', personal.dueReviews.length ? personal.dueReviews.map((group) =>
       '<div class="record"><div><strong>' + esc(group.title) + '</strong>' + small(systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') + '</div>' +
       link(flashPage, 'Ôn thẻ đến hạn', { group: group.id, system: group.systemId, focus: 'due' }) + '</div>').join('') :
       empty('Chưa có thẻ đến hạn. Thẻ cần ôn lại đến hạn sau 1 ngày, thẻ đã thuộc sau 3 ngày.')) +
-    '<div class="dashboard-grid">' + article('Tiến độ theo hệ', small('Số cơ quan đã thuộc trên tổng cơ quan có học liệu.') +
-      shown.map((entry) => progressLine(entry, systemTheme[entry.id])).join('') +
-      '<details><summary>Tất cả hệ cơ quan</summary>' + personal.systems.filter((entry) => !shown.includes(entry))
-        .map((entry) => progressLine(entry, systemTheme[entry.id])).join('') + '</details>') +
+    '<div class="dashboard-grid">' + article('Tiến độ theo hệ', small('Số cơ quan đã thuộc trên tổng số cơ quan trong từng hệ.') +
+    (progressRows || empty('Chưa có hệ cơ quan công khai.'))) +
     '<div class="stack">' + article('Học tiếp', learnNext, 'continue') + article('Lần ôn gần nhất', recent) + '</div></div>' +
     '<section><div class="section-heading"><h2>Học liệu theo hệ</h2>' + link(viewPage, 'Xem tất cả →') + '</div><div class="grid three">' +
-    personal.systems.filter((entry) => entry.total).slice(0, 3).map((entry) =>
-      '<article class="panel system-card"><h3 class="system-label ' + (systemTheme[entry.id] || '') + '">' +
-      ui.icon('layers') + esc(entry.nameVi) + '</h3><p class="card-metadata">' + entry.known + '/' + entry.total +
-      ' cơ quan đã thuộc</p>' + systemLink(entry.id, 'Tiếp tục →') + '</article>').join('') + '</div></section>' +
+    (systemCards || empty('Chưa có hệ cơ quan công khai.')) + '</div></section>' +
     '<div class="grid two"><section class="panel" id="my-classes"><h2>Lớp của tôi</h2>' + (personal.classes.map((entry) =>
       '<div class="record"><div><strong>' + esc(entry.name) + '</strong>' + small(entry.teacher) + '</div>' +
       link('student-dashboard', 'Học liệu của lớp', { class: entry.id }) + '</div>').join('') ||
@@ -176,11 +221,13 @@ async function dashboard(root, user, paint) {
 function detailCard(data, system, organ) {
   if (!organ) return article('Thông tin cấu trúc', empty('Chọn một cơ quan trên sơ đồ hoặc trong danh mục.'));
   const lesson = data.lessons.find((entry) => entry.organId === organ.id);
+  const description = lesson?.descriptionVi || lesson?.anatomy || organ.descriptionVi || 'Thông tin cơ quan đang được bổ sung.';
   return '<section class="panel structure-card"><small>' + esc(systemName(data, system)) + '</small><h2 class="literary">' +
     esc(organ.nameVi) + '</h2>' +
+    '<p class="body-copy">' + esc(description) + '</p>' +
     (lesson ? '<dl class="facts"><div><dt>Vị trí</dt><dd>' + esc(lesson.location) + '</dd></div><div><dt>Chức năng</dt><dd>' +
-      esc(lesson.function) + '</dd></div></dl>' : '<p class="muted">Chưa có bài cơ quan bạn có thể mở.</p>') +
-    '<div class="actions">' + (lesson ? organLink(lesson, system) +
+      esc(lesson.function) + '</dd></div></dl>' : '') +
+    '<div class="actions">' + (lesson ? organLink(lesson, system, 'Mở bài học chi tiết') +
       (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
       button('Gửi đề xuất học liệu', 'data-request', 'primary')) + textbookLink(system, organ, data.organs) + '</div></section>';
 }
@@ -254,7 +301,7 @@ async function systems(root, user, paint) {
       const hasLesson = data.lessons.some((lesson) => lesson.organId === entry.id);
       return '<a href="' + esc(href(viewPage, { system, organ: entry.id, view: 'svg' })) + '"' +
         (entry.id === selectedId ? ' aria-current="true"' : '') + '>' + esc(entry.nameVi) +
-        small(hasLesson ? 'Có học liệu' : 'Chưa có bài') + '</a>';
+        small(hasLesson ? 'Có bài học chi tiết' : 'Chưa có bài') + '</a>';
     }).join('');
     list.innerHTML = '<div class="organ-links">' + (anchors || empty('Không có cấu trúc khớp tìm kiếm.')) + '</div>';
   }
@@ -311,26 +358,31 @@ async function organ(root, user, paint) {
   const catalogOrgan = data.organs.find((entry) => entry.id === id);
   const system = params.get('system') || lesson.systemId;
   check(belongs(catalogOrgan, system), 404, 'Cơ quan không thuộc hệ đã chọn.');
+
   const resourceId = task ? task.assigned.resourceId : params.get('resource');
-  const resource = lesson.resources.find((entry) => entry.id === resourceId);
+  const lessonResources = Array.isArray(lesson.resources) ? lesson.resources : [];
+  const resource = lessonResources.find((entry) => entry?.id === resourceId);
   check(!resourceId || resource, 404, 'Tài nguyên hiện không khả dụng.');
   const active = resource?.kind || (task ? 'theory' : params.get('tab')) || 'theory';
   const backView = params.get('view') === 'atlas' ? 'atlas' : 'svg';
   const tabs = [['theory', 'Lý thuyết'], ['image', 'Minh họa 2D'], ['pdf', 'Tài liệu PDF'], ['model', 'Mô hình 3D'],
     ['video', 'Video / Hoạt ảnh'], ['study', 'Ôn tập'], ['questions', 'Hỏi đáp'], ['requests', 'Yêu cầu của tôi']];
   const activeTab = active === 'animation' ? 'video' : active === 'svg' ? 'image' : active;
-  const assets = resource ? [resource] : lesson.resources.filter((entry) =>
-    entry.kind === activeTab || activeTab === 'video' && entry.kind === 'animation' || activeTab === 'image' && entry.kind === 'svg');
+  const assets = resource ? [resource] : lessonResources.filter((entry) =>
+    entry?.kind === activeTab || activeTab === 'video' && entry?.kind === 'animation' || activeTab === 'image' && entry?.kind === 'svg');
   const common = { system, organ: id, view: backView };
   const memorized = personal.memorized.includes(id);
   let content;
   if (activeTab === 'theory') {
     const structures = data.organs.filter((entry) => entry.parentId === id);
+    const lessonResources = Array.isArray(lesson.resources) ? lesson.resources : [];
+    const lessonImage = lessonResources.find((entry) => entry?.kind === 'image');
     content = '<div class="grid two">' + article('Tổng quan', '<dl class="facts"><div><dt>Vị trí</dt><dd>' + esc(lesson.location) +
       '</dd></div><div><dt>Chức năng</dt><dd>' + esc(lesson.function) + '</dd></div></dl><h3>Cấu tạo</h3><p class="body-copy">' +
-      esc(lesson.anatomy) + '</p><a href="' + esc(lesson.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Nguồn lý thuyết ↗</a>',
-    'reading') + (lesson.resources.find((entry) => entry.kind === 'image') ?
-      mediaCard(lesson.resources.find((entry) => entry.kind === 'image')) :
+      esc(lesson.anatomy || lesson.descriptionVi || catalogOrgan.descriptionVi) + '</p>' +
+      (lesson.sourceUrl ? '<a href="' + esc(lesson.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Nguồn lý thuyết ↗</a>' : ''),
+    'reading') + (lessonImage ?
+      mediaCard(lessonImage) :
       article('Cấu trúc liên quan', structures.length ? '<ul>' + structures.map((entry) =>
         '<li>' + esc(entry.nameVi) + '</li>').join('') + '</ul>' : empty('Chưa có cấu trúc được liên kết.'))) + '</div>';
   } else if (activeTab === 'study') {
@@ -384,7 +436,12 @@ async function organ(root, user, paint) {
   });
   root.querySelectorAll('[data-load-model]').forEach((control) => {
     control.onclick = () => run(control, async () => {
-      const resource = lesson.resources.find((entry) => entry.id === control.dataset.loadModel);
+      const resource = (Array.isArray(lesson.resources) ? lesson.resources : [])
+        .find((entry) => entry?.id === control.dataset.loadModel);
+      if (!resource) {
+        feedback('Tài nguyên mô hình không còn khả dụng.', true);
+        return;
+      }
       const { mountOrganModel } = await import('./role-viewer.js');
       await mountOrganModel(control.closest('.viewer'), resource);
     });

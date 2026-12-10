@@ -698,3 +698,31 @@ export async function mountOrganModel(root, entry, options = {}) {
     stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry, options);
   }
 }
+
+export async function mountAssetPreview(stage, url, meshName = '', controls = null) {
+  stage.innerHTML = '<p role="status">Đang tải mô hình 3D…</p>';
+  try {
+    const viewer = await viewport(stage, url, (T, gltf, bounds) => {
+      let fit = bounds;
+      if (meshName) {
+        const selected = gltf.scene.getObjectByName(meshName);
+        if (!selected) throw new Error('Mesh missing');
+        const members = new Set();
+        selected.traverse((part) => members.add(part.id));
+        gltf.scene.traverse((mesh) => { if (mesh.isMesh) mesh.visible = members.has(mesh.id); });
+        fit = new T.Box3().setFromObject(selected);
+      }
+      const size = fit.getSize(new T.Vector3());
+      return { target: fit.getCenter(new T.Vector3()), distance: Math.max(size.x, size.y, size.z) * 2.7 || 1 };
+    });
+    if (!viewer) return;
+    stage.querySelector('[role="status"]')?.remove();
+    if (controls) {
+      controls.className = 'viewer-controls admin-preview-controls';
+      cameraActions(controls, viewer);
+    }
+  } catch {
+    stage.innerHTML = '<p role="status">Không tải được bản xem trước 3D. Có thể mở tệp GLB bên dưới để kiểm tra.</p>';
+    controls?.replaceChildren();
+  }
+}

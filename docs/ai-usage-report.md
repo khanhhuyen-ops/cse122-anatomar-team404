@@ -189,6 +189,85 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Các bản tách giữ tọa độ lắp ráp, nên có thể dùng chung thanh phân tách và điều chỉnh khoảng dịch riêng theo từng cơ quan. Mô hình gốc và phần rời có vòng đời tải khác nhau. Tệp Tụy chứa một mesh tĩnh, phù hợp để quan sát toàn cơ quan.
 - **Còn chờ nhóm**. Rà ranh giới giải phẫu của các vùng cắt gần đúng và thử hiệu năng, thao tác trên điện thoại thật.
 
+## 2026-12-05 · Nâng cấp chi tiết và thao tác khu vực Quản trị viên
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và Git.
+- **Prompt chính**. Cải thiện A01–A06: xem chi tiết tài nguyên, hệ cơ quan, hàng duyệt và tài khoản; nâng dashboard và cấu hình nội dung công khai. Giữ CRUD, bộ lọc và phong cách hiện có.
+- **Phần AI sinh**. Bổ sung dialog chi tiết có metadata và preview theo loại tài nguyên, preview GLB dùng trình xem hiện có, chi tiết hệ và tài khoản, nội dung/người gửi/phản hồi trong hàng duyệt, mở nhanh việc cần xử lý/hoạt động gần đây, cùng tóm tắt và trạng thái lưu/đặt lại cấu hình mẫu công khai. Đồng bộ `isPublic` của hệ với danh sách hệ được chọn, cập nhật kiểm kê màn hình.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu và dữ liệu AnatomAR hiện có. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. `git diff --check` thành công; rà cấu trúc dữ liệu mẫu quiz/thẻ, nguồn/giấy phép/tệp GLB, luồng mock API và đối chiếu thay đổi với A01–A06. Không chạy được kiểm thử cú pháp hoặc trình duyệt: môi trường không có Node.js/Python khả dụng (Python là alias Windows Store), và quyền mở trình duyệt tích hợp đã bị từ chối.
+- **Điều học được**. Chi tiết cần được dựng theo đúng cấu trúc dữ liệu thực tế (ví dụ `promptVi`, `options[].label`, `explanationVi`), không giả định tên trường hoặc ép dữ liệu thành chuỗi.
+- **Còn chờ nhóm**. Chạy ứng dụng qua local server, kiểm thử 6 trang trên desktop/mobile, thử CRUD và lưu/đặt lại trong trình duyệt; xác minh GLB/WebGL cùng lỗi tải và rà lại focus bàn phím, console trước khi nghiệm thu.
+
+## 2026-12-05 · Sửa lỗi xem chi tiết tài khoản Admin
+
+- **Công cụ**. Copilot SDK trong VS Code, tìm kiếm workspace và chẩn đoán Problems.
+- **Prompt chính**. Sửa `ReferenceError: protectedAccount is not defined` trong nút «Xem chi tiết» của A02; rà toàn bộ `admin-pages.js` để tìm biến chưa khai báo tương tự.
+- **Phần AI sinh**. Khai báo `protectedAccount` ngay trong handler chi tiết, dựa trên quy tắc hiện có `entry.role === "admin"`; giữ nguyên nội dung chi tiết và các hành động chỉ dành cho tài khoản không bị bảo vệ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp lỗi Console và vị trí cần kiểm tra. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. VS Code Problems báo không có lỗi cho `admin-pages.js`; tìm kiếm tất cả lần dùng `protectedAccount` xác nhận mỗi lần đều có khai báo trong đúng phạm vi. Đã rà các nhánh `Xem chi tiết`, tài khoản quản trị và hành động sửa/vô hiệu hóa. Chưa chạy trang trên trình duyệt trong lượt này.
+- **Điều học được**. Biến khai báo bên trong callback `users.map` không khả dụng trong callback click được đăng ký sau đó; mỗi callback cần biến cục bộ hoặc hàm kiểm tra chung.
+- **Còn chờ nhóm**. Mở A02 trên local server, bấm «Xem chi tiết» với tài khoản thường và tài khoản quản trị mẫu, rồi xác nhận Console không còn lỗi runtime.
+
+## 2026-12-05 · Hoàn thiện chi tiết và quản lý cơ quan trong A03
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell với HTTP server tạm chỉ đọc, trình duyệt tích hợp dùng Playwright và Git.
+- **Prompt chính**. Làm phong phú modal chi tiết và form sửa hệ cơ quan: hiển thị mô tả, đề mục, cơ quan, mô tả ngắn/tên Việt-Anh và tài nguyên; cho phép sửa/thêm/gỡ cơ quan trong hệ; tránh hai thanh cuộn và giữ nguyên quan hệ dùng chung.
+- **Phần AI sinh**. Tạo tóm tắt suy ra có ghi nhãn khi hệ chưa có mô tả biên tập; dựng thẻ cơ quan và tài nguyên từ danh mục cùng học liệu đã xuất bản; thêm form quản lý tên/mô tả, đề mục cho cơ quan mới và gỡ liên kết không xóa bản ghi. Cập nhật lưu mock API theo cùng thao tác, giữ nguyên membership ở hệ khác và cơ quan đã lưu trữ; bổ sung CSS responsive và cập nhật A03/F12.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu và dữ liệu mẫu hiện có. Chưa ghi nhận chỉnh sửa thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. Chạy trang bằng HTTP server cục bộ và đăng nhập tài khoản demo. Mở chi tiết hệ tuần hoàn: xác nhận 21 cơ quan, 5 đề mục, 3 tài nguyên cùng nguồn/giấy phép; thử thêm cơ quan mới, gắn đề mục, sửa tên/mô tả và gỡ liên kết, xác nhận dữ liệu lưu đúng và không xóa bản ghi. Gỡ tạm Cơ hoành khỏi Hệ cơ, xác nhận membership Hệ hô hấp còn nguyên; thử lưu hệ có cơ quan lưu trữ để xác nhận trạng thái và liên kết được giữ. Khôi phục localStorage sau các phép thử. Kiểm tra modal ở 390 px: không tràn ngang, dialog khóa cuộn và chỉ form cuộn. Console không có lỗi sau khi sửa thiếu import `options`; `git diff --check` và phân tích `db.json` thành công.
+- **Điều học được**. Cần lấy mô tả từ dữ liệu biên tập hoặc học liệu đã xuất bản, ghi rõ khi tóm tắt được suy ra từ đề mục. Gỡ cơ quan khỏi một hệ phải cập nhật `systemIds` và `memberships` của đúng hệ, không xóa đối tượng giải phẫu hay quan hệ khác.
+- **Còn chờ nhóm**. Rà bàn phím/focus và thử trên thiết bị thật; nhóm cần duyệt độ phù hợp giải phẫu của các mô tả học liệu hiện có trước khi dùng làm nội dung giảng dạy.
+
+## 2026-12-05 · Bổ sung mô tả cho hệ cơ quan và cấu trúc giải phẫu
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell và Git.
+- **Prompt chính**. Bổ sung mô tả tiếng Việt ngắn, chính xác cho mọi hệ cơ quan và cơ quan/cấu trúc con trong `db.json`, giữ nguyên ID, quan hệ và liên kết tài nguyên.
+- **Phần AI sinh**. Viết mô tả tổng quan cho 11 hệ và mô tả vị trí/chức năng cho 210 bản ghi giải phẫu vào `bodySystems[].summary` và `organs[].descriptionVi`. Không tạo bộ dữ liệu mặc định trùng lặp trong JavaScript.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu; chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Script PowerShell đọc/ghi UTF-8, kiểm tra đủ 11 hệ và 210 cơ quan, xác nhận ID tồn tại, phân tích lại JSON, đối chiếu ID/membership/quan hệ cha của cơ quan và bản ghi `organModels` trước khi ghi. Kiểm tra sau cập nhật xác nhận mọi mô tả có 1–2 câu, `git diff --check` thành công và `db.json` chỉ có 221 dòng bổ sung.
+- **Điều học được**. Cập nhật theo ID và kiểm tra quan hệ trước khi ghi giúp bổ sung mô tả mà không chạm vào các liên kết giải phẫu hiện có; script ngoài lệnh inline cũng tránh giới hạn độ dài lệnh trên Windows.
+- **Còn chờ nhóm**. Nhờ người có chuyên môn giải phẫu rà lại cách diễn đạt và độ chính xác trước khi dùng làm nội dung giảng dạy; kiểm tra hiển thị thực tế trong chi tiết và form sửa A03 trên local server.
+
+## 2026-12-10 · Đồng bộ dữ liệu Quản trị viên sang toàn bộ vai trò xem nội dung
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell, Node.js và Git.
+- **Prompt chính**. Hoàn thiện quyền Admin cho danh mục hệ cơ quan, cơ quan con, tài nguyên và hàng đợi duyệt; bảo toàn dữ liệu localStorage qua đăng xuất/đăng nhập; đồng bộ thay đổi cho Sinh viên, Giảng viên và Khách qua cùng nguồn dữ liệu; không phát sinh lỗi console.
+- **Phần AI sinh**. Chuẩn hóa hợp đồng dữ liệu chung trong `js/api.js` để ghép fallback `db.json` với các bản ghi đã lưu theo ID trên toàn bộ mảng dữ liệu; thêm bước đồng bộ tài nguyên trong phiên bản học liệu/SVG khi Quản trị viên sửa mô hình, ảnh, SVG, PDF hoặc metadata. Giữ đích đăng xuất chỉ xóa key phiên session và tăng phản hồi trạng thái sau thao tác Lưu trong A03/A04. Cập nhật báo cáo sử dụng AI.
+- **Phần nhóm tự sửa**. Nhóm cần tiếp tục kiểm tra nghiệp vụ bằng tài khoản demo trên trình duyệt, đặc biệt luồng Admin sửa → lưu → đăng xuất → Sinh viên/Giảng viên/Khách xem lại.
+- **Cách kiểm chứng**. Kiểm tra toàn bộ mã nguồn không còn `localStorage.clear()` hoặc `sessionStorage.clear()`; xác nhận `clearSession()` chỉ gọi `sessionStorage.removeItem(SESSION_STORAGE_KEY)`; chạy kiểm tra cú pháp JavaScript bằng Node.js, kiểm tra `git diff --check` và tải các trang qua HTTP local server.
+- **Điều học được**. Nguồn dữ liệu chung cần merge theo từng bản ghi thay vì thay mảng nguyên khối; tài nguyên được tham chiếu trong nhiều phiên bản phải đồng bộ metadata và URL theo `assetId` để tránh dữ liệu cũ. Phiên đăng nhập thuộc `sessionStorage`, còn dữ liệu tri thức và tài khoản thuộc `localStorage`, nên đăng xuất không được chạm dữ liệu tri thức.
+- **Còn chờ nhóm**. Kiểm thử trình duyệt ba lượt vai trò theo kịch bản bấm Lưu; xác nhận mô hình GLB/SVG/ảnh/PDF mới tải đúng và Console không có lỗi sau đăng xuất, đăng nhập lại và chuyển trang.
+
+## 2026-12-10 · Sửa tính toán “Học liệu theo hệ” và tiến độ cơ quan của Sinh viên
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell, Git và Playwright ở trạng thái công cụ tích hợp nếu môi trường cho phép.
+- **Prompt chính**. Tìm nơi render phần “Học liệu theo hệ” và tiến độ Sinh viên/Giảng viên, đồng bộ với danh mục hệ/cơ quan từ Admin, loại bỏ đếm sai theo bài học mẫu và đảm bảo sinh viên thấy đủ hệ công khai/cơ quan con sau lưu và đăng nhập lại.
+- **Phần AI sinh**. Sửa `catalog()` trong `role-content.js` để lọc hệ chưa lưu trữ và cơ quan chưa lưu trữ; `studentCatalog()` chỉ giữ hệ công khai. Sửa `progress()` trong `role-learning.js` để tổng/tổng theo từng hệ lấy từ toàn bộ cơ quan danh mục đang hoạt động thay vì chỉ danh sách bài cơ quan đã xuất bản. Hiển thị toàn bộ hệ công khai trong thẻ “Học liệu theo hệ” thay vì chỉ ba hệ đầu và gắn nhãn tiến độ là tổng cơ quan thực tế. Cập nhật `belongs()` hỗ trợ cả `memberships` và `systemIds/systemId` để cơ quan mới/cơ quan cũ đều ghép đúng hệ.
+- **Phần nhóm tự sửa**. Nhóm cần tạo/sửa cơ quan trong A03 rồi kiểm tra Dashboard/S02 của Sinh viên và danh sách Giảng viên sau khi lưu, đăng xuất và đăng nhập lại.
+- **Cách kiểm chứng**. Chạy `git diff --check`; rà tìm phần render “Học liệu theo hệ”, `personal.systems`, `progress()` và các hàm `catalog()`/`belongs()` để xác nhận không còn tính tổng từ danh sách bài mẫu. Kiểm tra không còn `localStorage.clear()` hoặc `sessionStorage.clear()`; xác nhận đăng xuất chỉ xóa key phiên. Kiểm tra môi trường chưa có `node`/`python`/`py` trong PATH nên các lệnh chạy ứng dụng và Playwright tự động chưa thể thực thi trong lượt này.
+- **Điều học được**. Tiến độ giải phẫu phải đếm danh mục cơ quan giải phẫu, còn “học liệu” phải đếm bản xuất bản riêng. Hai khái niệm này không nên dùng chung một mảng làm căn cứ. Dữ liệu cơ quan mới phải nhận diện qua cả liên kết membership và systemIds để fallback không bị lệch.
+- **Còn chờ nhóm**. Chạy local server trong môi trường có Node hoặc Python, đăng nhập các vai trò, so sánh tổng cơ quan trước/sau khi Admin thêm/sửa/ẩn hệ và xác nhận không có lỗi Console.
+
+## 2026-12-10 · Khắc phục trạng thái “Đang tải” khi mở trang Sinh viên
+
+- **Công cụ**. Copilot SDK trong VS Code, PowerShell, Git và trình duyệt tích hợp Playwright.
+- **Prompt chính**. Tìm nguyên nhân trang Sinh viên kẹt ở “Đang tải”, bổ sung xử lý dữ liệu localStorage/db.json bị thiếu hoặc sai kiểu, bảo toàn giao diện tiến độ và “Học liệu theo hệ”, xác nhận không có lỗi Console.
+- **Phần AI sinh**. Làm an toàn hàm đọc `localStorage` trong `js/api.js`: JSON lỗi hoặc sai kiểu được bỏ qua/fallback thay vì ném ra ngoại lệ. Guard merge theo ID để phần tử `null`, mảng sai kiểu và trường thiếu không làm treo ghép dữ liệu. Guard tài nguyên, phiên bản học liệu và mảng dữ liệu trong `role-content.js`; bỏ phụ thuộc `findLast` và kiểm tra `scope.classIds` an toàn. Guard lịch sử, mảng hệ/cơ quan/quiz/thẻ trong `role-learning.js`. Trong `student-pages.js`, bắt riêng lỗi Promise dashboard, phân tách lỗi phiên 401/403 khỏi lỗi dữ liệu, chuẩn hóa toàn bộ mảng UI và chuyển “Học liệu theo hệ” sang thẻ rỗng khi không có hệ thay vì treo.
+- **Phần nhóm tự sửa**. Nhóm cung cấp yêu cầu tái hiện và dữ liệu demo. Chưa ghi nhận thay đổi thủ công của nhóm sau lượt này.
+- **Cách kiểm chứng**. Mở trực tiếp trang Dashboard Sinh viên bằng trình duyệt tích hợp; bấm “Mở bản mô phỏng”; xác nhận giao diện render, 11 thẻ hệ cơ quan, 11 dòng tiến độ/rút gọn, thông tin lớp và nút điều hướng. Đặt `anatomar.mock.v1` thành chuỗi JSON lỗi, reload, xác nhận không còn “Đang tải” và không có cảnh báo/lỗi Console. Đặt dữ liệu ghi đè với các trường sai kiểu và phần tử `null`, reload; xác nhận 11 thẻ hệ vẫn render và không có lỗi Console. Kiểm tra `git diff --check`.
+- **Điều học được**. Một lỗi parse hoặc một trường tùy chọn thiếu ở một bản ghi không được lan truyền thành treo toàn bộ Promise; mọi mảng đầu vào nên có guard. Dữ liệu lỗi tại localStorage cần fallback theo từng khóa, không xóa toàn bộ localStorage. Điều kiện 401/403 vẫn phải qua luồng recovery đăng nhập thay vì bị renderer dữ liệu che mất.
+- **Còn chờ nhóm**. Kiểm thử luồng Admin lưu dữ liệu mới rồi đăng xuất/đăng nhập lại trên HTTP server, và kiểm Console trên Sinh viên/Giảng viên/Khách sau dữ liệu thật của Admin thay vì chỉ dữ liệu demo.
+
+## 2026-12-10 · Tạo bài học fallback cho mọi cơ quan và đồng bộ nút đánh dấu
+
+- **Công cụ**. Copilot SDK trong VS Code, trình duyệt tích hợp Playwright và Git.
+- **Prompt chính**. Khi Admin thêm/sửa hệ/cơ quan hoặc mô tả, Sinh viên phải mở được học chi tiết thay vì “Chưa có bài”, có kiến thức tổng quan, tài nguyên sẵn có và nút đánh dấu đã thuộc.
+- **Phần AI sinh**. Trong `role-content.js`, `studentCatalog()` tự tạo bài học Sinh viên fallback cho mọi cơ quan công khai chưa có phiên bản xuất bản: lấy tên Việt/Anh, hệ, mô tả Admin, vị trí/chức năng/cấu tạo, nguồn và tài nguyên thư viện sẵn sàng khớp cơ quan/mesh. Trong `role-learning.js`, `markOrgan()` cho phép đánh dấu bất kỳ cơ quan công khai hiện hành thay vì chỉ kiểm tra bài xuất bản. Trong `student-pages.js`, thẻ cơ quan/S02 luôn hiển thị mô tả và liên kết “Mở bài học chi tiết”; danh sách gắn nhãn “Có bài học chi tiết”; trang chi tiết guard mảng tài nguyên, hiển thị kiến thức fallback và nút đánh dấu/bỏ đánh dấu. Cập nhật báo cáo AI.
+- **Phần nhóm tự sửa**. Nhóm cần thử dữ liệu mới thực tế do Admin thêm và xác nhận tài nguyên 3D/SVG/PDF tải được theo metadata mới.
+- **Cách kiểm chứng**. Mở Hệ da trong trình duyệt với cơ quan `tissue.skin`; xác nhận thẻ chi tiết hiển thị mô tả Da, liên kết chi tiết, danh mục 10 cơ quan đều ghi “Có bài học chi tiết” thay vì “Chưa có bài”. Mở trang chi tiết Da; xác nhận vị trí, chức năng, cấu tạo và nút “Đánh dấu đã thuộc”. Bấm đánh dấu; xác nhận nút đổi thành “Bỏ dấu đã thuộc”, rồi quay Dashboard xác nhận Hệ da cập nhật từ 0/10 thành 1/10. Tiêm cơ quan mới `organ.test-new` vào localStorage; xác nhận S02 hiển thị mô tả mới, trang chi tiết mở được và nút đánh dấu xuất hiện. Dọn cơ quan và marker kiểm thử khỏi localStorage trình duyệt. Không ghi nhận lỗi Console trong các lần kiểm tra. `git diff --check` đã chạy thành công.
+- **Điều học được**. Cơ quan danh mục và bài học xuất bản là hai dữ liệu khác nhau. Nút đánh dấu và tổng tiến độ phải dựa trên danh mục cơ quan công khai; bài chuyên sâu xuất hiện nếu có, fallback xuất hiện nếu chưa có để không tạo màn hình trống.
+- **Còn chờ nhóm**. Kiểm tra sau luồng Admin sửa mô tả/ràng buộc hệ bằng HTTP server thật, reload và đăng nhập lại bằng tài khoản Sinh viên; rà tài nguyên 3D/SVG theo nguồn và giấy phép thực tế.
 ## 2026-12-06 · Tái cấu trúc phân hệ Giảng viên
 
 - **Công cụ**. Codex, PowerShell, Python HTTP Server, Node.js, Playwright và Microsoft Edge.
@@ -218,3 +297,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đối chiếu kiến thức với văn bản các trang được trích trong giáo trình và các mục OpenStax về da và bạch huyết. Kiểm tra ID cơ quan, đủ 11 hệ, bốn phương án riêng và một đáp án cho từng câu. Thử tám tài khoản, lớp đúng quyền, đúng hạn, nộp muộn, quá hạn, lượt quiz dưới ngưỡng và lượt ôn dở. Dùng Chromium kiểm tra báo cáo lớp, tiếp tục ôn và nguồn trên đáp án ở 390 px. Kiểm tra hồ sơ trình duyệt có dữ liệu từ trước, cú pháp JavaScript và diff. [Giáo trình](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view) · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)
 - **Điều học được**. Mỗi lượt làm cần ghi phiên bản học liệu và mục nhiệm vụ. Ba chỉ số hoàn thành nhiệm vụ, điểm quiz và số thẻ tự đánh giá thể hiện các việc khác nhau.
 - **Còn chờ nhóm**. Giảng viên hoặc người phụ trách chuyên môn rà lại thuật ngữ và độ khó trước khi dùng trong lớp thật. Chọn kịch bản D1 hoặc D2 để quay video OBS.
+
+## 2026-12-10 · Hợp nhất thay đổi nhánh feat/admin-detail và origin/dev
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và bộ kiểm tra dự án sẵn có.
+- **Prompt chính**. Giải quyết mọi xung đột sau khi gộp `origin/dev` vào `feat/admin-detail`, giữ các chi tiết Admin, dữ liệu giải phẫu, đồng bộ học liệu/tiến độ và các tính năng lớp học, nhiệm vụ, hỏi đáp, kho học liệu từ hai nhánh.
+- **Phần AI sinh**. Hợp nhất catalog fallback công khai với API kho học liệu và quan hệ `memberships`; gộp lịch sử, tiến độ danh mục và báo cáo lớp/nhiệm vụ; phục hồi một renderer Dashboard Sinh viên có đầy đủ giáo trình, nhiệm vụ, lịch sử và hỏi đáp; để bài cơ quan fallback vẫn mở được khi chưa có phiên bản xuất bản cho hỏi đáp; kết hợp chi tiết, preview, duyệt/từ chối và lịch sử moderation ở A05. Cập nhật bảng kiểm kê để giữ nghiệp vụ Admin chi tiết và các trạng thái/độ phủ từ `origin/dev`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu không bỏ chức năng hợp lệ của hai nhánh. Chưa ghi nhận chỉnh sửa thủ công độc lập sau khi AI tạo phần hợp nhất.
+- **Cách kiểm chứng**. Đã rà stage 2/stage 3, tìm marker trên toàn repository, phân tích 3 tệp JSON và nhập các module JavaScript liên quan trong trình duyệt. Smoke test sinh viên xác nhận 11 hệ công khai, 10 cơ quan Hệ da, bài Biểu bì có kiến thức/nút đánh dấu, tiến độ đổi 0/10 → 1/10 rồi hoàn nguyên 0/10; A05 và dashboard Giảng viên tải được. Các trang thử không có lỗi Console. Chạy `git diff --check` sau khi xóa dòng trắng thừa; môi trường không có Node.js nên chưa chạy lệnh cú pháp Node hoặc Markdown linter.
+- **Điều học được**. Xung đột ghép tự động có thể không còn marker nhưng vẫn để lại các hàm khai báo trùng hoặc nội dung cắt dở. Cần xác minh theo cả cú pháp và luồng chức năng, không chỉ tìm dấu `<<<<<<<`.
+- **Còn chờ nhóm**. Thử A05 với hàng chờ có nội dung thực để kiểm tra duyệt/từ chối, so sánh phiên bản và xem trước GLB; kiểm tra Admin lưu dữ liệu rồi đăng xuất/đăng nhập lại bằng tài khoản khác. Rà Console các màn hình còn lại và chạy bộ lint/parser dự án nếu có trên môi trường nhóm.
