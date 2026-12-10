@@ -80,9 +80,11 @@ export function joinClass(code) {
 }
 
 function history(db, studentId) {
-  const attempts = db.quizAttempts.filter((entry) => entry.studentId === studentId && entry.status === 'submitted')
+  const attempts = (Array.isArray(db?.quizAttempts) ? db.quizAttempts : [])
+    .filter((entry) => entry?.studentId === studentId && entry.status === 'submitted')
     .map(({ id, quizId, title, systemId, submittedAt, result }) => ({ id, quizId, title, systemId, submittedAt, ...result }));
-  const reviews = db.flashcardReviews.filter((entry) => entry.studentId === studentId && entry.status === 'completed')
+  const reviews = (Array.isArray(db?.flashcardReviews) ? db.flashcardReviews : [])
+    .filter((entry) => entry?.studentId === studentId && entry.status === 'completed')
     .map(({ id, title, systemId, updatedAt, cardIds, ratings }) => ({
       id, title, systemId, updatedAt, total: cardIds.length, known: Object.values(ratings).filter(Boolean).length
     }));
@@ -93,14 +95,21 @@ function history(db, studentId) {
 }
 
 function progress(db, studentId) {
-  const lessons = available(db, 'organ', studentId);
-  const memorized = new Set(db.memorizedMarkers.filter((entry) => entry.studentId === studentId && entry.active)
+  const memorized = new Set((Array.isArray(db?.memorizedMarkers) ? db.memorizedMarkers : [])
+    .filter((entry) => entry?.studentId === studentId && entry.active)
     .map((entry) => entry.organId));
-  const ids = [...new Set(lessons.map((entry) => entry.organId))];
+  const systems = (Array.isArray(db?.bodySystems) ? db.bodySystems : [])
+    .filter((system) => system && !system.archivedAt && system.isPublic !== false)
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
+  const systemIds = new Set(systems.map((system) => system.id));
+  const organs = (Array.isArray(db?.organs) ? db.organs : []).filter((organ) => organ && !organ.archivedAt &&
+    (Array.isArray(organ.systemIds) ? organ.systemIds : (organ.systemId ? [organ.systemId] : []))
+      .some((systemId) => systemIds.has(systemId)));
+  const ids = [...new Set(organs.map((organ) => organ.id))];
   const count = (organIds) => ({ total: organIds.length, known: organIds.filter((id) => memorized.has(id)).length });
   return {
     aggregate: count(ids),
-    systems: db.bodySystems.map((system) => ({
+    systems: systems.map((system) => ({
       id: system.id, nameVi: system.nameVi,
       ...count(ids.filter((id) => belongs(db.organs.find((organ) => organ.id === id), system.id)))
     })),
@@ -118,7 +127,10 @@ export function teacherProgress(classId, studentId) {
     return {
       rows: studentId ? rows.filter((row) => row.studentId === studentId) : rows,
       students: rows.map(({ studentId, displayName }) => ({ id: studentId, displayName })),
-      systems: db.bodySystems, archivedAt: entry.archivedAt
+      systems: db.bodySystems
+        .filter((system) => !system.archivedAt)
+        .sort((left, right) => (left.order || 0) - (right.order || 0)),
+      archivedAt: entry.archivedAt
     };
   });
 }
@@ -141,22 +153,33 @@ export function teacherDashboard() {
 export function studentDashboard() {
   return withRole('student', (db, user) => ({
     ...progress(db, user.id),
-    classes: db.classes.filter((entry) => entry.studentIds.includes(user.id)).map(({ id, name, teacherId, status }) => ({
+    classes: (Array.isArray(db?.classes) ? db.classes : [])
+      .filter((entry) => Array.isArray(entry?.studentIds) && entry.studentIds.includes(user.id))
+      .map(({ id, name, teacherId, status }) => ({
       id, name, status, teacher: studentName(db, teacherId)
     })),
-    openQuizzes: db.quizAttempts.filter((entry) => entry.studentId === user.id && entry.status === 'open' &&
+    openQuizzes: (Array.isArray(db?.quizAttempts) ? db.quizAttempts : [])
+      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' &&
       hasScope(db, user.id, pinned(db, entry.versionId)))
       .map(({ quizId, title, systemId }) => ({ quizId, title, systemId })),
-    openReviews: db.flashcardReviews.filter((entry) => entry.studentId === user.id && entry.status === 'open' &&
+    openReviews: (Array.isArray(db?.flashcardReviews) ? db.flashcardReviews : [])
+      .filter((entry) => entry?.studentId === user.id && entry.status === 'open' &&
       hasScope(db, user.id, pinned(db, entry.versionId)))
       .map(({ groupId, title, systemId }) => ({ groupId, title, systemId })),
-    memorized: db.memorizedMarkers.filter((entry) => entry.studentId === user.id && entry.active).map((entry) => entry.organId)
+    memorized: (Array.isArray(db?.memorizedMarkers) ? db.memorizedMarkers : [])
+      .filter((entry) => entry?.studentId === user.id && entry.active).map((entry) => entry.organId)
   }));
 }
 
 export function markOrgan(organId, active) {
   return withRole('student', (db, user) => {
-    check(available(db, 'organ', user.id).some((entry) => entry.organId === organId), 404, 'Bài học không còn khả dụng.');
+    const systems = (Array.isArray(db?.bodySystems) ? db.bodySystems : [])
+      .filter((system) => system && !system.archivedAt && system.isPublic !== false);
+    const systemIds = new Set(systems.map((system) => system.id));
+    const organ = (Array.isArray(db?.organs) ? db.organs : []).find((entry) => entry?.id === organId &&
+      !entry.archivedAt && (Array.isArray(entry.systemIds) ? entry.systemIds : [entry.systemId])
+        .some((systemId) => systemIds.has(systemId)));
+    check(organ, 404, 'Cơ quan không còn khả dụng.');
     let marker = db.memorizedMarkers.find((entry) => entry.organId === organId && entry.studentId === user.id);
     if (!marker) {
       marker = record({ studentId: user.id, organId });

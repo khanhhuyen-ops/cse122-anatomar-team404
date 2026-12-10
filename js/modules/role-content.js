@@ -5,8 +5,16 @@ const collections = { organ: 'organLessons', visual: 'visualLessons', quiz: 'qui
 export const mediaTypes = { image: 'Minh họa 2D', model: 'Mô hình 3D', pdf: 'PDF', video: 'Video', animation: 'Hoạt ảnh', svg: 'Sơ đồ SVG', theory: 'Lý thuyết' };
 export const stateLabels = { draft: 'Bản nháp', pending: 'Chờ duyệt', rejected: 'Bị từ chối', published: 'Đã xuất bản', archived: 'Đã lưu trữ', accepted: 'Đã tiếp nhận', fulfilled: 'Đã hoàn tất' };
 
-export const belongs = (organ, system) => organ?.memberships.some((entry) =>
-  entry.systemId === system && ['primary', 'functional'].includes(entry.role));
+export const belongs = (organ, system) => {
+  if (!organ) return false;
+  const memberships = Array.isArray(organ.memberships) ? organ.memberships : [];
+  if (memberships.some((entry) =>
+    entry?.systemId === system && ['primary', 'functional'].includes(entry?.role))) return true;
+  const systemIds = Array.isArray(organ.systemIds)
+    ? organ.systemIds
+    : (organ.systemId ? [organ.systemId] : []);
+  return systemIds.includes(system);
+};
 
 export function safeUrl(value, local = false) {
   const url = String(value ?? '').trim();
@@ -20,51 +28,121 @@ export function safeUrl(value, local = false) {
 }
 
 export function item(db, type, id) {
-  const entity = db[collections[type]]?.find((entry) => entry.id === id);
+  const entity = (Array.isArray(db?.[collections[type]]) ? db[collections[type]] : [])
+    .find((entry) => entry?.id === id);
   check(entity, 404, 'Không tìm thấy học liệu.');
   return entity;
 }
 
-const version = (db, id) => db.contentVersions.find((entry) => entry.id === id);
-const working = (db, entity) => db.contentVersions.findLast((entry) => entry.contentId === entity.id &&
-  ['draft', 'pending', 'rejected'].includes(entry.state));
+const version = (db, id) => (Array.isArray(db?.contentVersions) ? db.contentVersions : [])
+  .find((entry) => entry?.id === id);
+const working = (db, entity) => (Array.isArray(db?.contentVersions) ? db.contentVersions : [])
+  .filter((entry) => entry?.contentId === entity?.id && ['draft', 'pending', 'rejected'].includes(entry?.state))
+  .at(-1);
 const current = (db, entity) => !entity.archivedAt && version(db, entity.publishedVersionId);
 
 export function hasScope(db, studentId, scope) {
-  return Boolean(scope && (scope.visibility !== 'class' || db.classes.some((entry) => entry.status === 'open' &&
-    scope.classIds.includes(entry.id) && entry.studentIds.includes(studentId))));
+  if (!scope) return false;
+  if (scope.visibility !== 'class') return true;
+  const classIds = Array.isArray(scope.classIds) ? scope.classIds : [];
+  return (Array.isArray(db?.classes) ? db.classes : []).some((entry) => entry?.status === 'open' &&
+    classIds.includes(entry.id) && Array.isArray(entry.studentIds) && entry.studentIds.includes(studentId));
 }
 
 export function available(db, type, studentId) {
-  return db[collections[type]].flatMap((entity) => {
+  return (Array.isArray(db?.[collections[type]]) ? db[collections[type]] : []).flatMap((entity) => {
+    if (!entity || typeof entity !== 'object') return [];
     const publication = current(db, entity);
     if (!publication || !hasScope(db, studentId, publication)) return [];
-    const data = { ...publication };
+    const data = structuredClone(publication);
     if (type === 'quiz' || type === 'flash') {
       const key = type === 'quiz' ? 'questions' : 'cards';
-      data.relatedOrganIds = [...new Set(data[key].map(({ organId }) => organId).filter(Boolean))];
-      data.count = data[key].length;
+      const entries = Array.isArray(data[key]) ? data[key] : [];
+      data.relatedOrganIds = [...new Set(entries.map((entry) => entry?.organId).filter(Boolean))];
+      data.count = entries.length;
       delete data[key];
     }
-    if (type === 'organ') data.resources = data.resources.filter((media) => hasScope(db, studentId, media));
+    if (type === 'organ') data.resources = (Array.isArray(data.resources) ? data.resources : [])
+      .filter((media) => hasScope(db, studentId, media));
     if (type === 'visual' && (!data.svg || !hasScope(db, studentId, data.svg))) return [];
     return [{ ...data, id: entity.id, versionId: publication.id, organId: entity.organId || publication.organId }];
   });
 }
 
-export function catalog(db) {
-  return { systems: db.bodySystems, organs: db.organs, layers: db.visualLayers };
+export function catalog(db, publicOnly = false) {
+  const systems = (Array.isArray(db?.bodySystems) ? db.bodySystems : []).filter((system) =>
+    system && !system.archivedAt && (!publicOnly || system.isPublic !== false));
+  const systemIds = new Set(systems.map((system) => system.id));
+  const organs = (Array.isArray(db?.organs) ? db.organs : []).filter((organ) => organ && !organ.archivedAt &&
+    (Array.isArray(organ.systemIds) ? organ.systemIds : (organ.systemId ? [organ.systemId] : []))
+      .some((systemId) => systemIds.has(systemId)));
+  return { systems, organs, layers: Array.isArray(db?.visualLayers) ? db.visualLayers : [] };
 }
 
 export function studentCatalog() {
-  return withRole('student', (db, user) => ({
-    ...catalog(db),
-    lessons: available(db, 'organ', user.id),
-    visuals: available(db, 'visual', user.id),
-    quizzes: available(db, 'quiz', user.id),
-    groups: available(db, 'flash', user.id),
-    suggestions: db.topicSuggestions.filter((entry) => entry.requesterId === user.id)
-  }));
+  return withRole('student', (db, user) => {
+    const catalogData = catalog(db, true);
+    const publishedLessons = available(db, 'organ', user.id);
+    const publishedOrganIds = new Set(publishedLessons.map((lesson) => lesson.organId));
+    const fallbackLessons = catalogData.organs
+      .filter((organ) => !publishedOrganIds.has(organ.id))
+      .map((organ) => {
+        const systemId = (organ.systemIds || (organ.systemId ? [organ.systemId] : []))
+          .find((id) => catalogData.systems.some((system) => system.id === id));
+        const system = catalogData.systems.find((entry) => entry.id === systemId);
+        const description = String(organ.descriptionVi || organ.description || '').trim();
+        const fallbackDescription = description ||
+          `${organ.nameVi || 'Cơ quan'} thuộc ${system?.nameVi || 'hệ cơ quan'} và đang được bổ sung kiến thức chi tiết.`;
+        const firstSourceId = (system?.sourceIds || organ.sourceIds || []).find((id) => db.anatomySources?.[id]?.url);
+        const sourceUrl = firstSourceId ? db.anatomySources[firstSourceId].url :
+          'https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/';
+        const organKey = organ.id.split('.').at(-1);
+        const resources = (Array.isArray(db.organModels) ? db.organModels : [])
+          .filter((asset) => asset?.status === 'ready' &&
+            (asset.organId === organ.id ||
+              asset.meshName === organKey ||
+              asset.meshName === organ.nameEn?.toLowerCase()))
+          .map((asset) => ({
+            id: `fallback.${organ.id}.${asset.id}`,
+            assetId: asset.id,
+            kind: asset.kind,
+            title: asset.title,
+            url: /^assets\//i.test(asset.path || '') ? `../${asset.path}` : asset.path,
+            sourceUrl: asset.sourceUrl,
+            author: asset.author,
+            license: asset.license,
+            altText: asset.altText || `${organ.nameVi} - ${asset.title}`,
+            meshName: asset.meshName,
+            visibility: 'public',
+            classIds: [],
+          }));
+        return {
+          id: `fallback.lesson.${organ.id}`,
+          versionId: `fallback.version.${organ.id}`,
+          organId: organ.id,
+          systemId,
+          title: organ.nameVi,
+          nameEn: organ.nameEn || '',
+          location: organ.locationVi || fallbackDescription,
+          function: organ.functionVi || fallbackDescription,
+          anatomy: organ.anatomyVi || fallbackDescription,
+          descriptionVi: fallbackDescription,
+          sourceUrl,
+          resources,
+          visibility: 'public',
+          classIds: [],
+        };
+      });
+    return {
+      ...catalogData,
+      lessons: [...publishedLessons, ...fallbackLessons],
+      visuals: available(db, 'visual', user.id),
+      quizzes: available(db, 'quiz', user.id),
+      groups: available(db, 'flash', user.id),
+      suggestions: (Array.isArray(db.topicSuggestions) ? db.topicSuggestions : [])
+        .filter((entry) => entry?.requesterId === user.id)
+    };
+  });
 }
 
 function owned(db, type, id, user) {

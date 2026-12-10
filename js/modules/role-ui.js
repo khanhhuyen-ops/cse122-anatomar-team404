@@ -132,6 +132,7 @@ export function dialog(title, body, onSubmit, action, danger = false) {
     run(event.submitter, async () => {
       const afterClose = await onSubmit(event.currentTarget || modal.querySelector('form'));
       modal.close();
+      feedback('Đã lưu thay đổi.');
       if (typeof afterClose === 'function') await afterClose();
     }, modal.querySelector('.form-message'));
   };

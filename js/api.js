@@ -35,14 +35,15 @@ async function hashPassword(password) {
 }
 
 function readStoredUsers() {
-  const stored = localStorage.getItem(USERS_STORAGE_KEY);
-  if (stored === null) return [];
-
-  const users = JSON.parse(stored);
-  if (!Array.isArray(users)) {
-    throw new Error("Dữ liệu tài khoản đã lưu không hợp lệ. Hãy xóa dữ liệu demo và thử lại.");
+  try {
+    const stored = localStorage.getItem(USERS_STORAGE_KEY);
+    if (stored === null) return [];
+    const users = JSON.parse(stored);
+    return Array.isArray(users) ? users : [];
+  } catch {
+    localStorage.removeItem(USERS_STORAGE_KEY);
+    return [];
   }
-  return users;
 }
 
 function writeStoredUsers(users) {
@@ -50,14 +51,19 @@ function writeStoredUsers(users) {
 }
 
 function readStoredObject(key) {
-  const stored = localStorage.getItem(key);
-  if (stored === null) return {};
-
-  const value = JSON.parse(stored);
-  if (!value || Array.isArray(value) || typeof value !== "object") {
-    throw new Error("Dữ liệu tùy chọn đã lưu không hợp lệ. Hãy xóa dữ liệu demo và thử lại.");
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored === null) return {};
+    const value = JSON.parse(stored);
+    if (!value || Array.isArray(value) || typeof value !== "object") {
+      localStorage.removeItem(key);
+      return {};
+    }
+    return value;
+  } catch {
+    localStorage.removeItem(key);
+    return {};
   }
-  return value;
 }
 
 function writeUser(user) {
@@ -84,9 +90,57 @@ function getDatabase() {
 }
 
 function mergeRecords(base, saved) {
-  const records = new Map(base.map((item) => [item.id, item]));
-  for (const item of saved) records.set(item.id, item);
+  const records = new Map((Array.isArray(base) ? base : []).map((item) => [item?.id, item]).filter(([id]) => id));
+  for (const item of Array.isArray(saved) ? saved : []) {
+    if (item?.id) records.set(item.id, item);
+  }
   return Array.from(records.values());
+}
+
+function reconcileSharedKnowledge(seed, saved) {
+  const db = { ...structuredClone(seed || {}), ...structuredClone(saved || {}) };
+  const arraySeed = seed && typeof seed === "object" ? seed : {};
+  const arraySaved = saved && typeof saved === "object" ? saved : {};
+  for (const [key, base] of Object.entries(arraySeed)) {
+    if (Array.isArray(base)) {
+      db[key] = mergeRecords(structuredClone(base), Array.isArray(arraySaved[key]) ? arraySaved[key] : []);
+    }
+  }
+  for (const [key, value] of Object.entries(arraySaved)) {
+    if (Array.isArray(value) && !Array.isArray(db[key])) db[key] = structuredClone(value);
+  }
+
+  const assets = new Map((db.organModels || []).map((asset) => [asset.id, asset]));
+  const syncResource = (resource) => {
+    if (!resource || typeof resource !== "object") return;
+    const asset = assets.get(resource.assetId);
+    if (!asset) return;
+    const localUrl = /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(asset.path || "");
+    Object.assign(resource, {
+      kind: asset.kind,
+      title: asset.title,
+      url: localUrl ? `../${asset.path}` : asset.path,
+      path: asset.path,
+      sourceUrl: asset.sourceUrl,
+      author: asset.author,
+      license: asset.license,
+      altText: asset.altText,
+      meshName: asset.meshName,
+      publicUseAllowed: asset.publicUseAllowed,
+      status: asset.status,
+    });
+  };
+
+  for (const version of (Array.isArray(db.contentVersions) ? db.contentVersions : [])) {
+    if (!version || typeof version !== "object") continue;
+    (Array.isArray(version.resources) ? version.resources : []).forEach(syncResource);
+    syncResource(version.svg);
+  }
+  for (const lesson of (Array.isArray(db.visualLessons) ? db.visualLessons : [])) {
+    const published = (db.contentVersions || []).find((version) => version.id === lesson.publishedVersionId);
+    if (published) syncResource(published.svg);
+  }
+  return db;
 }
 
 function readRoleDatabase(seed) {
@@ -94,10 +148,13 @@ function readRoleDatabase(seed) {
   // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
   const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
-  const cachedModel = saved.organModels?.find((entry) => entry.id === "asset.heart-model");
-  const cachedLink = saved.contentVersions?.find((entry) => entry.id === "lesson.heart.v1")
-    ?.resources?.find((entry) => entry.id === "asset.heart-model.link");
-  const model = seed.organModels.find((entry) => entry.id === "asset.heart-model");
+  const cachedModel = (Array.isArray(saved.organModels) ? saved.organModels : [])
+    .find((entry) => entry?.id === "asset.heart-model");
+  const cachedLink = (Array.isArray(saved.contentVersions) ? saved.contentVersions : [])
+    .find((entry) => entry?.id === "lesson.heart.v1")
+    ?.resources?.find((entry) => entry?.id === "asset.heart-model.link");
+  const model = (Array.isArray(seed?.organModels) ? seed.organModels : [])
+    .find((entry) => entry?.id === "asset.heart-model");
   if (!model) return saved;
 
   const { title, sourceUrl, author, license, altText, meshName } = model;
@@ -113,8 +170,10 @@ function readRoleDatabase(seed) {
 
   // Add the model links to unedited copies of the original seeded versions.
   for (const id of ["lesson.brain.v1", "lesson.lung.v1", "lesson.stomach.v1"]) {
-    const cached = saved.contentVersions?.find((entry) => entry.id === id);
-    const version = seed.contentVersions.find((entry) => entry.id === id);
+    const cached = (Array.isArray(saved.contentVersions) ? saved.contentVersions : [])
+      .find((entry) => entry?.id === id);
+    const version = (Array.isArray(seed?.contentVersions) ? seed.contentVersions : [])
+      .find((entry) => entry?.id === id);
     if (cached && version?.resources.length && cached.updatedAt === version.updatedAt &&
         cached.state === version.state && cached.resources?.length === 0) {
       cached.resources = version.resources;
@@ -191,17 +250,7 @@ export async function updateManagedUser(userId, { name, role, isActive }) {
 function publicDatabase() {
   return getDatabase().then((seed) => {
     const saved = readRoleDatabase(seed);
-    return {
-      ...seed,
-      ...saved,
-      bodySystems: mergeRecords(seed.bodySystems || [], saved.bodySystems || []),
-      systemSubdivisions: mergeRecords(seed.systemSubdivisions || [], saved.systemSubdivisions || []),
-      organs: mergeRecords(seed.organs || [], saved.organs || []),
-      organModels: mergeRecords(seed.organModels || [], saved.organModels || []),
-      topicSuggestions: mergeRecords(seed.topicSuggestions || [], saved.topicSuggestions || []),
-      contentVersions: mergeRecords(seed.contentVersions || [], saved.contentVersions || []),
-      organLessons: mergeRecords(seed.organLessons || [], saved.organLessons || []),
-    };
+    return reconcileSharedKnowledge(seed, saved);
   });
 }
 
@@ -507,13 +556,9 @@ export async function withRole(role, operation, write = false) {
   const saved = readRoleDatabase(seed);
   const users = mergeRecords(seed.users, readStoredUsers());
   const user = authenticate(users, role);
-  const db = {
-    ...structuredClone(seed), ...saved,
-    organs: mergeRecords(structuredClone(seed.organs), saved.organs || []),
-    organModels: mergeRecords(structuredClone(seed.organModels), saved.organModels || []),
-    users: users.map(roleUser),
-    notifications: mergeRecords(structuredClone(seed.notifications), saved.notifications || []),
-  };
+  const db = reconcileSharedKnowledge(seed, saved);
+  db.users = users.map(roleUser);
+  db.notifications = mergeRecords(structuredClone(seed.notifications), saved.notifications || []);
   const result = operation(db, user);
   if (write) {
     const { users: accountData, anatomySources, anatomicalRelationships, visualLayers,

@@ -527,7 +527,10 @@ function systemDialog(system, data, onSave) {
       subdivisionId: row.querySelector('[name="newOrganSubdivision"]')?.value || "",
     }));
     await saveBodySystem(values, system?.id);
-    return onSave;
+    return async () => {
+      await onSave();
+      feedback("Đã lưu hệ cơ quan.");
+    };
   }, "Lưu hệ");
   modal.classList.add("admin-detail-dialog", "admin-scroll-dialog");
   const organList = modal.querySelector("[data-system-organ-list]");
@@ -548,7 +551,10 @@ function subdivisionDialog(systems, subdivision, defaultSystemId, onSave) {
     ${field("Tên đề mục", "nameVi", subdivision?.nameVi || "", "text", "required minlength=\"2\"")}</div>`;
   dialog(subdivision ? "Sửa đề mục" : "Thêm đề mục", body, async (form) => {
     await saveSubdivision(Object.fromEntries(new FormData(form)), subdivision?.id);
-    return onSave;
+    return async () => {
+      await onSave();
+      feedback("Đã lưu đề mục.");
+    };
   }, "Lưu đề mục");
 }
 
@@ -690,7 +696,10 @@ function assetDialog(asset, onSave) {
     const values = Object.fromEntries(new FormData(form));
     values.publicUseAllowed = form.elements.namedItem("publicUseAllowed").checked;
     await saveLibraryAsset(values, asset?.id);
-    return onSave;
+    return async () => {
+      await onSave();
+      feedback("Đã lưu tài nguyên học liệu.");
+    };
   }, "Lưu tài nguyên");
 }
 
