@@ -194,11 +194,34 @@ function activePublication(db, type, id, studentId) {
   return pinned(db, entity.publishedVersionId);
 }
 
+function shuffleArray(entries) {
+  const copy = [...entries];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function orderByIds(entries, ids) {
+  if (!Array.isArray(ids) || !ids.length) return entries;
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+  const seen = new Set(ordered.map((entry) => entry.id));
+  for (const entry of entries) {
+    if (!seen.has(entry.id)) ordered.push(entry);
+  }
+  return ordered;
+}
+
 function quizView(db, attempt, reveal = false) {
   const data = pinned(db, attempt.versionId);
-  const questions = reveal ? data.questions : data.questions.map(({ id, kind, organId, promptVi, options }) => ({
-    id, kind, ...(kind === 'model3d' ? { organId } : {}), promptVi, options
-  }));
+  const questions = orderByIds(data.questions, attempt.questionOrder).map((question) => {
+    const options = orderByIds(question.options, attempt.optionOrders?.[question.id]);
+    return reveal
+      ? { ...question, options }
+      : { id: question.id, kind: question.kind, ...(question.kind === 'model3d' ? { organId: question.organId } : {}), promptVi: question.promptVi, options };
+  });
   return { ...attempt, questions };
 }
 
@@ -209,10 +232,14 @@ function checkStudyScope(db, studentId, versionId) {
 const studyReference = (entry) => entry.assignmentId ? { assignmentId: entry.assignmentId, itemId: entry.itemId } : null;
 const sameRun = (entry, reference) => entry.assignmentId === reference?.assignmentId && entry.itemId === reference?.itemId;
 
-function assignedStudy(db, user, reference, type, contentId, write) {
+function assignedStudyEntry(db, user, reference, type, contentId, write) {
   const { assigned, version } = studentAssignmentItem(db, user, reference, write);
   check(assigned.type === type && assigned.contentId === contentId, 404, 'Học liệu không khớp nhiệm vụ.');
-  return version;
+  return { assigned, version };
+}
+
+function assignedStudy(db, user, reference, type, contentId, write) {
+  return assignedStudyEntry(db, user, reference, type, contentId, write).version;
 }
 
 function checkAttemptScope(db, user, entry, type, id) {
@@ -224,19 +251,28 @@ function checkAttemptScope(db, user, entry, type, id) {
 
 export function openQuiz(quizId, start = false, reference = null) {
   return withRole('student', (db, user) => {
-    const assignedVersion = reference && assignedStudy(db, user, reference, 'quiz', quizId, start);
+    const assignedEntry = reference && assignedStudyEntry(db, user, reference, 'quiz', quizId, start);
     const existing = db.quizAttempts.find((entry) => entry.studentId === user.id && entry.quizId === quizId &&
       entry.status === 'open' && sameRun(entry, reference));
     if (existing) {
       if (!reference) checkStudyScope(db, user.id, existing.versionId);
       return quizView(db, existing);
     }
-    const data = assignedVersion || activePublication(db, 'quiz', quizId, user.id);
+    const data = assignedEntry?.version || activePublication(db, 'quiz', quizId, user.id);
     if (!start) return null;
     if (reference) recordAssignmentProgress(db, user, reference);
+    const shuffleQuestions = Boolean(assignedEntry?.assigned.shuffleQuestions);
+    const shuffleOptions = Boolean(assignedEntry?.assigned.shuffleOptions);
+    const questionOrder = shuffleQuestions ? shuffleArray(data.questions.map((question) => question.id)) : null;
+    const optionOrders = shuffleOptions
+      ? Object.fromEntries(data.questions.map((question) => [question.id, shuffleArray(question.options.map((option) => option.id))]))
+      : null;
     const attempt = record({
       studentId: user.id, quizId, versionId: data.id, title: data.title, systemId: data.systemId,
-      answers: {}, index: 0, status: 'open', ...reference
+      answers: {}, index: 0, status: 'open',
+      ...(questionOrder ? { questionOrder } : {}),
+      ...(optionOrders ? { optionOrders } : {}),
+      ...reference
     });
     db.quizAttempts.push(attempt);
     return quizView(db, attempt);

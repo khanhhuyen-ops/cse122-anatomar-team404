@@ -26,6 +26,48 @@ function describe(db, question) {
     studentName: db.users.find((user) => user.id === question.studentId)?.displayName };
 }
 
+function activeStudentClasses(db, studentId) {
+  return new Map(
+    db.classes
+      .filter((group) => group.status === 'open' && Array.isArray(group.studentIds) && group.studentIds.includes(studentId))
+      .map((group) => [group.id, group])
+  );
+}
+
+function buildClassFaqs(db, student, organId, lessons, taskClassId) {
+  if (!organId) return [];
+  const enrolledClasses = activeStudentClasses(db, student.id);
+  if (!enrolledClasses.size) return [];
+  return (db.lessonQuestions || [])
+    .filter((entry) => {
+      if (!entry.isFaq || !entry.answeredAt || !entry.answer) return false;
+      if (entry.organId !== organId) return false;
+      if (!enrolledClasses.has(entry.classId)) return false;
+      if (taskClassId && entry.classId !== taskClassId) return false;
+      return true;
+    })
+    .map((entry) => {
+      const group = enrolledClasses.get(entry.classId);
+      const version = db.contentVersions.find((row) => row.id === entry.versionId);
+      const related = entry.relatedId ? lessons.find((lesson) => lesson.id === entry.relatedId) || null : null;
+      return {
+        id: entry.id,
+        organId: entry.organId,
+        systemId: entry.systemId,
+        classId: entry.classId,
+        className: group.name,
+        title: version?.title || 'Bài cơ quan',
+        versionNumber: version?.versionNumber,
+        text: entry.text,
+        answer: entry.answer,
+        answeredAt: entry.answeredAt,
+        faqPinnedAt: entry.faqPinnedAt || entry.updatedAt || entry.answeredAt,
+        related: related ? { id: related.id, organId: related.organId, systemId: related.systemId, title: related.title } : null
+      };
+    })
+    .sort((left, right) => (right.faqPinnedAt || right.answeredAt || '').localeCompare(left.faqPinnedAt || left.answeredAt || ''));
+}
+
 export function studentLessonQuestions(organId, reference) {
   return withRole('student', (db, student) => {
     const context = organId && lessonVersion(db, student, organId, reference);
@@ -33,7 +75,16 @@ export function studentLessonQuestions(organId, reference) {
     const lessons = available(db, 'organ', student.id);
     const questions = (db.lessonQuestions || []).filter((entry) => entry.studentId === student.id && (!organId || entry.organId === organId))
       .map((entry) => ({ ...describe(db, entry), related: lessons.find((lesson) => lesson.id === entry.relatedId) })).reverse();
-    return { classes, questions };
+    const faqs = buildClassFaqs(db, student, organId, lessons, context?.classId);
+    return { classes, questions, faqs };
+  });
+}
+
+export function studentLessonFaqs(organId, reference) {
+  return withRole('student', (db, student) => {
+    const context = organId && lessonVersion(db, student, organId, reference);
+    const lessons = available(db, 'organ', student.id);
+    return buildClassFaqs(db, student, organId, lessons, context?.classId);
   });
 }
 
@@ -65,22 +116,52 @@ function relatedMaterials(db, teacher, group, studentId) {
 export function teacherLessonQuestions() {
   return withRole('teacher', (db, teacher) => (db.lessonQuestions || []).flatMap((entry) => {
     const group = db.classes.find((row) => row.id === entry.classId && row.teacherId === teacher.id);
-    if (!group || !group.studentIds.includes(entry.studentId)) return [];
-    return [{ ...describe(db, entry), active: group.status === 'open', materials: relatedMaterials(db, teacher, group, entry.studentId) }];
+    if (!group || (!group.studentIds.includes(entry.studentId) && !entry.isFaq)) return [];
+    return [{ ...describe(db, entry), isFaq: Boolean(entry.isFaq), active: group.status === 'open',
+      materials: relatedMaterials(db, teacher, group, entry.studentId) }];
   }).reverse());
 }
 
-export function answerLessonQuestion(id, message, relatedId) {
+export function answerLessonQuestion(id, message, relatedId, isFaq = false) {
   return withRole('teacher', (db, teacher) => {
     const question = (db.lessonQuestions || []).find((entry) => entry.id === id);
-    const group = ownedClass(db, teacher, question?.classId);
+    check(question, 404, 'Không tìm thấy câu hỏi.');
+    const group = ownedClass(db, teacher, question.classId);
     check(group.status === 'open' && group.studentIds.includes(question.studentId), 409, 'Sinh viên không còn thuộc lớp đang mở.');
     check(!question.answeredAt, 409, 'Câu hỏi đã được trả lời.');
     const answer = String(message ?? '').trim();
     check(answer.length >= 3 && answer.length <= 1500, 422, 'Nhập phản hồi từ 3 đến 1.500 ký tự.');
     check(!relatedId || relatedMaterials(db, teacher, group, question.studentId).some((entry) => entry.id === relatedId),
       422, 'Học liệu không còn khả dụng cho sinh viên.');
-    Object.assign(question, { answer, relatedId, answeredAt: now(), answeredBy: teacher.id, updatedAt: now() });
+    const timestamp = now();
+    const pinFaq = Boolean(isFaq);
+    Object.assign(question, {
+      answer,
+      relatedId: relatedId || '',
+      answeredAt: timestamp,
+      answeredBy: teacher.id,
+      isFaq: pinFaq,
+      faqPinnedAt: pinFaq ? timestamp : null,
+      updatedAt: timestamp
+    });
     db.notifications.push(record({ recipientId: question.studentId, event: 'lesson-answer', entityId: id }));
+  }, true);
+}
+
+export function toggleLessonQuestionFaq(questionId, isFaq) {
+  return withRole('teacher', (db, teacher) => {
+    const question = (db.lessonQuestions || []).find((entry) => entry.id === questionId);
+    check(question, 404, 'Không tìm thấy câu hỏi.');
+    const group = ownedClass(db, teacher, question.classId);
+    check(group.status === 'open', 409, 'Lớp học đã lưu trữ, không thể thay đổi trạng thái FAQ.');
+    check(Boolean(question.answeredAt && question.answer), 409, 'Chỉ có thể ghim FAQ cho câu hỏi đã được trả lời.');
+    const nextFaq = isFaq === undefined ? !question.isFaq : Boolean(isFaq);
+    const timestamp = now();
+    Object.assign(question, {
+      isFaq: nextFaq,
+      faqPinnedAt: nextFaq ? timestamp : null,
+      updatedAt: timestamp
+    });
+    return { id: question.id, isFaq: question.isFaq, faqPinnedAt: question.faqPinnedAt };
   }, true);
 }

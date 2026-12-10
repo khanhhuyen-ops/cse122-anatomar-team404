@@ -93,6 +93,23 @@ function questionHistory(entries) {
       badge('Chờ giảng viên trả lời', 'warn')) + '</article>').join('') : empty('Bạn chưa gửi câu hỏi nào.');
 }
 
+function classFaqList(entries, showClassName, hasOpenClass) {
+  if (!entries.length) {
+    return empty(hasOpenClass
+      ? 'Chưa có câu hỏi thường gặp cho bài cơ quan này.'
+      : 'Tham gia một lớp đang mở để xem câu hỏi thường gặp của lớp.');
+  }
+  return entries.map((entry) => {
+    const meta = [showClassName ? entry.className : '', date(entry.faqPinnedAt || entry.answeredAt)].filter(Boolean).join(' · ');
+    return '<article class="preview-item faq-item" id="faq-' + esc(entry.id) + '">' +
+      '<div class="faq-header">' + badge('FAQ của lớp', 'info') + (meta ? small(meta) : '') + '</div>' +
+      '<p class="body-copy faq-question"><strong>Câu hỏi:</strong> ' + esc(entry.text) + '</p>' +
+      '<p class="body-copy faq-answer"><strong>Giảng viên trả lời:</strong><br>' + esc(entry.answer) + '</p>' +
+      (entry.related ? '<div class="actions">' + organLink(entry.related, entry.related.systemId, 'Mở học liệu được gợi ý: ' + entry.related.title) + '</div>' : '') +
+      '</article>';
+  }).join('');
+}
+
 async function dashboard(root, user, paint) {
   const [personal, data, assigned, discussion] = await Promise.all([studentDashboard(), studentCatalog(), studentAssignments(), studentLessonQuestions()]);
   if (params.has('assignment')) {
@@ -323,6 +340,9 @@ async function organ(root, user, paint) {
     entry.kind === activeTab || activeTab === 'video' && entry.kind === 'animation' || activeTab === 'image' && entry.kind === 'svg');
   const common = { system, organ: id, view: backView };
   const memorized = personal.memorized.includes(id);
+  const openClassCount = personal.classes.filter((entry) => entry.status === 'open').length;
+  const showClassName = openClassCount > 1;
+  const classFaqs = discussion.faqs || [];
   let content;
   if (activeTab === 'theory') {
     const structures = data.organs.filter((entry) => entry.parentId === id);
@@ -337,7 +357,9 @@ async function organ(root, user, paint) {
     content = article('Ôn tập theo hệ', '<div class="actions">' +
       link(flashPage, 'Ôn thẻ ghi nhớ', { system, organ: id }) + link(quizPage, 'Làm trắc nghiệm', { system, organ: id }, 'primary') + '</div>');
   } else if (activeTab === 'questions') {
-    content = article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions));
+    content = '<div class="stack">' +
+      article('Câu hỏi thường gặp của lớp', classFaqList(classFaqs, showClassName, openClassCount > 0), 'faq-panel') +
+      article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions)) + '</div>';
   } else if (activeTab === 'requests') {
     content = article('Yêu cầu của tôi', requestList({ ...data, suggestions: data.suggestions.filter((entry) => entry.organId === id) }));
   } else {
@@ -345,12 +367,15 @@ async function organ(root, user, paint) {
       article('Học liệu', empty('Chưa có ' + (mediaTypes[activeTab] || 'tài nguyên') + ' khả dụng. Bạn vẫn có thể đọc lý thuyết.') +
         link(organPage, 'Đọc lý thuyết', common));
   }
+  const inlineFaqs = activeTab !== 'questions' && (activeTab === 'theory' || task) && classFaqs.length
+    ? article('Câu hỏi thường gặp của lớp', classFaqList(classFaqs, showClassName, openClassCount > 0), 'faq-panel')
+    : '';
   root.innerHTML = link(viewPage, backView === 'atlas' ? 'Về Atlas 3D' : 'Về hệ cơ quan', { system, organ: id, view: backView }) +
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
     (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
-    content + '<div class="actions">' + (discussion.classes.length ?
+    content + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
     (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +

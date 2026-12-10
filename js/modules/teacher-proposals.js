@@ -2,7 +2,7 @@ import { check } from '../api.js';
 import { contentPages, handleSuggestion, mediaTypes, proposalLabels, teacherProposals } from './role-content.js';
 import { table } from './assignment-pages.js';
 import * as ui from './role-ui.js';
-import { answerLessonQuestion, teacherLessonQuestions } from './lesson-questions.js';
+import { answerLessonQuestion, teacherLessonQuestions, toggleLessonQuestionFaq } from './lesson-questions.js';
 
 const { heading, esc, link, button, badge, empty, date, params, select, option, options, value, textarea, dialog } = ui;
 
@@ -26,11 +26,21 @@ export async function proposals(root, user, paint) {
       const question = questions.find((row) => row.id === control.dataset.replyLesson);
       control.onclick = () => dialog('Trả lời sinh viên', '<p class="body-copy">' + esc(question.text) + '</p>' +
         textarea('Phản hồi', 'response', '', 'required minlength="3" maxlength="1500" rows="4"') +
-        select('Học liệu đính kèm', 'related', option('', 'Không đính kèm') + options(question.materials, '', 'title')),
+        select('Học liệu đính kèm', 'related', option('', 'Không đính kèm') + options(question.materials, '', 'title')) +
+        '<label class="check"><input type="checkbox" name="isFaq" value="1"> Ghim thành Hỏi đáp chung (FAQ) cho lớp này</label>',
       async (form) => {
-        await answerLessonQuestion(question.id, value(form, 'response'), value(form, 'related'));
-        return async () => { await paint(); ui.feedback('Đã gửi phản hồi.'); };
+        const isFaq = Boolean(form.querySelector('[name=isFaq]')?.checked);
+        await answerLessonQuestion(question.id, value(form, 'response'), value(form, 'related'), isFaq);
+        return async () => { await paint(); ui.feedback(isFaq ? 'Đã gửi phản hồi và ghim thành FAQ cho lớp.' : 'Đã gửi phản hồi.'); };
       }, 'Gửi phản hồi');
+    });
+    root.querySelectorAll('[data-toggle-faq]').forEach((control) => {
+      control.onclick = () => ui.run(control, async () => {
+        const nextFaq = control.dataset.faqNext === 'true';
+        await toggleLessonQuestionFaq(control.dataset.toggleFaq, nextFaq);
+        await paint();
+        ui.feedback(nextFaq ? 'Đã ghim câu hỏi thành FAQ của lớp.' : 'Đã bỏ ghim FAQ.');
+      });
     });
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return;
@@ -77,7 +87,12 @@ function discussion(questions) {
     '<article class="preview-item" id="question-' + esc(entry.id) + '"><h3>' + esc(entry.title) + '</h3><small>' +
     esc([entry.studentName, entry.className, 'Bản ' + (entry.versionNumber || '—'), date(entry.createdAt)].join(' · ')) +
     '</small><p class="body-copy">' + esc(entry.text) + '</p>' +
-    (entry.answeredAt ? badge('Đã trả lời', 'good') + '<p class="body-copy">' + esc(entry.answer) + '</p>' :
+    (entry.answeredAt ? '<div class="question-badges">' + badge('Đã trả lời', 'good') +
+      (entry.isFaq ? badge('Đã ghim FAQ', 'info') : '') +
+      (!entry.active ? badge('Lớp đã lưu trữ', 'muted') : '') + '</div>' +
+      '<p class="body-copy">' + esc(entry.answer) + '</p>' +
+      (entry.active ? '<div class="actions">' + button(entry.isFaq ? 'Bỏ ghim FAQ' : 'Ghim thành FAQ',
+        'data-toggle-faq="' + esc(entry.id) + '" data-faq-next="' + (!entry.isFaq) + '"') + '</div>' : '') :
       entry.active ? button('Trả lời', 'data-reply-lesson="' + esc(entry.id) + '"') : badge('Lớp đã lưu trữ', 'muted')) +
     '</article>').join('') : empty('Chưa có câu hỏi từ sinh viên.')) + '</section>';
 }

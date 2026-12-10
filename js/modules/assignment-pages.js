@@ -65,10 +65,17 @@ export async function assignments(root, _user, paint) {
     root.innerHTML = link(page, 'Tất cả nhiệm vụ', { class: entry.classId }) +
       heading(entry.title, group.name + ' · Hạn ' + dateTime(entry.dueAt), badge(assignmentLabels[entry.state])) +
       '<section class="panel"><h2>Mục tiêu và học liệu</h2><p class="body-copy">' + esc(entry.description) + '</p><ul>' +
-      entry.items.map((item) => '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
-        (item.pages ? ' · ' + esc(item.pages) : '') +
-        (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
-        (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') + '</li>').join('') + '</ul>' +
+      entry.items.map((item) => {
+        const shuffleTags = [
+          item.shuffleQuestions ? badge('Đảo thứ tự câu hỏi', 'info') : '',
+          item.shuffleOptions ? badge('Đảo thứ tự đáp án', 'info') : ''
+        ].filter(Boolean).join(' ');
+        return '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
+          (item.pages ? ' · ' + esc(item.pages) : '') +
+          (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
+          (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') +
+          (shuffleTags ? ' ' + shuffleTags : '') + '</li>';
+      }).join('') + '</ul>' +
       '<div class="actions">' +
       link('teacher-student-progress', 'Báo cáo lớp', { class: entry.classId, assignment: entry.id }) +
       (classes.length ? link(page, 'Sao chép nhiệm vụ', { copy: entry.id }) : '') +
@@ -116,7 +123,14 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
       const available = new Map(data.choices[groupId].map((row) => [itemKey(row), row]));
       return source.items.flatMap((item) => {
         const choice = available.get(itemKey(item));
-        return choice ? [{ ...choice, minimumScore: item.minimumScore }] : [];
+        return choice ? [{
+          ...choice,
+          minimumScore: item.minimumScore,
+          ...(choice.kind === 'quiz' ? {
+            shuffleQuestions: Boolean(item.shuffleQuestions),
+            shuffleOptions: Boolean(item.shuffleOptions)
+          } : {})
+        }] : [];
       });
     }
     if (params.get('reading') !== '20') return preferred && groupId === classId ? [preferred] : [];
@@ -169,7 +183,12 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
         (row.pages ? '<small>' + esc(row.pages) + '</small>' : '') +
         (chosen && chosen.versionId !== row.versionId ? '<small>Bỏ chọn rồi chọn lại để dùng phiên bản mới.</small>' : '') +
         (row.kind === 'quiz' ? '<div data-score="' + esc(key) + '"' + (chosen ? '' : ' hidden') + '>' +
-          field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') + '</div>' : '') + '</div>';
+          field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') +
+          '<label class="check"><input type="checkbox" data-shuffle-questions="' + esc(key) + '"' +
+            (chosen?.shuffleQuestions ? ' checked' : '') + '> <span>Đảo thứ tự câu hỏi</span></label>' +
+          '<label class="check"><input type="checkbox" data-shuffle-options="' + esc(key) + '"' +
+            (chosen?.shuffleOptions ? ' checked' : '') + '> <span>Đảo thứ tự đáp án</span></label>' +
+          '</div>' : '') + '</div>';
     };
     list.innerHTML = (reading.length ? '<details class="panel"' + (reading.some((row) => selected.has(itemKey(row))) ? ' open' : '') +
       '><summary>Bài đọc từ giáo trình Giải phẫu người</summary>' +
@@ -192,17 +211,37 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
     list.onchange = (event) => {
       if (event.target.hasAttribute('data-item-key')) {
         const key = event.target.dataset.itemKey;
-        if (event.target.checked) selected.set(key, available.find((row) => itemKey(row) === key));
-        else selected.delete(key);
+        const container = event.target.closest('.assignment-choices > div');
+        if (event.target.checked) {
+          const base = available.find((row) => itemKey(row) === key);
+          const shuffleQuestions = Boolean(container?.querySelector('[data-shuffle-questions]')?.checked);
+          const shuffleOptions = Boolean(container?.querySelector('[data-shuffle-options]')?.checked);
+          selected.set(key, base?.kind === 'quiz' ? { ...base, shuffleQuestions, shuffleOptions } : base);
+        } else selected.delete(key);
         const score = [...list.querySelectorAll('[data-score]')].find((element) => element.dataset.score === key);
         if (score) score.hidden = !event.target.checked;
+      } else if (event.target.hasAttribute('data-shuffle-questions')) {
+        const key = event.target.dataset.shuffleQuestions;
+        const current = selected.get(key);
+        if (current) selected.set(key, { ...current, shuffleQuestions: event.target.checked });
+      } else if (event.target.hasAttribute('data-shuffle-options')) {
+        const key = event.target.dataset.shuffleOptions;
+        const current = selected.get(key);
+        if (current) selected.set(key, { ...current, shuffleOptions: event.target.checked });
       }
     };
   }
   const takeItems = () => [...list.querySelectorAll('[data-item-key]:checked')].map((input) => {
-    const row = selected.get(input.dataset.itemKey);
-    return { key: input.dataset.itemKey, versionId: row.versionId, minimumScore: input.closest('.assignment-choices > div')
-      .querySelector('input[type=number]')?.value ?? '' };
+    const key = input.dataset.itemKey;
+    const row = selected.get(key);
+    const container = input.closest('.assignment-choices > div');
+    return {
+      key,
+      versionId: row.versionId,
+      minimumScore: container.querySelector('input[type=number]')?.value ?? '',
+      shuffleQuestions: Boolean(container.querySelector('[data-shuffle-questions]')?.checked),
+      shuffleOptions: Boolean(container.querySelector('[data-shuffle-options]')?.checked)
+    };
   });
   render();
   form.oninput = (event) => { if (!event.target.hasAttribute('data-reading-query')) dirty = true; };
@@ -276,7 +315,8 @@ export function studentAssignmentDetail(root, entry) {
         complete: 'Đã xác nhận đọc', started: 'Đã mở bài đọc', new: 'Chưa mở bài đọc'
       }[state] : progressLabels[state];
       return [esc(item.title) + (item.pages ? '<br><small>' + esc(item.pages) + '</small>' : ''),
-        esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : ''),
+        esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : '') +
+          (item.shuffleQuestions ? ' · Đảo câu hỏi' : '') + (item.shuffleOptions ? ' · Đảo đáp án' : ''),
         badge(status),
         '<div class="actions">' + (readable ? '<a class="button secondary" href="' + esc(assignedHref(item, entry.id)) + '">' +
           (row && !row.completedAt ? 'Tiếp tục' : 'Mở học liệu') + '</a>' : '') + outcome + '</div>'];

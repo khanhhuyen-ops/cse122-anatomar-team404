@@ -125,7 +125,11 @@ export function saveAssignment(id, input, revision, send = false) {
       check(minimum === null || Number.isInteger(minimum) && minimum >= 0 && minimum <= 100, 422, 'Điểm yêu cầu từ 0 đến 100.');
       const { relatedOrganIds, ...material } = candidate;
       return { ...material, id: entry?.items.find((item) => itemKey(item) === row.key)?.id || newId(),
-        minimumScore: minimum };
+        minimumScore: minimum,
+        ...(candidate.type === 'quiz' ? {
+          shuffleQuestions: Boolean(row.shuffleQuestions),
+          shuffleOptions: Boolean(row.shuffleOptions)
+        } : {}) };
     });
     if (!entry) {
       entry = record({ id });

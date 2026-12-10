@@ -228,3 +228,84 @@
   .atlas-viewer .camera-full { display: none; }
   .atlas-viewer .camera-short { display: inline; }
 }
+
+.teaching-status {
+  margin: .65rem 0 0;
+  padding: .6rem .85rem;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--selected);
+  color: var(--primary);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.teaching-quiz-panel {
+  margin: .65rem 0 .25rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--divider);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.teaching-quiz-panel.is-revealed {
+  background: var(--selected);
+  border-color: var(--primary);
+}
+
+.teaching-quiz-panel > strong {
+  display: block;
+  margin-bottom: .25rem;
+  color: var(--primary);
+  font-size: .95rem;
+}
+
+.teaching-quiz-panel > p {
+  margin: 0;
+  font-size: .92rem;
+}
+
+.teaching-quiz-answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .75rem;
+  margin-bottom: .5rem;
+}
+
+.teaching-quiz-answer-head strong {
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.teaching-quiz-latin {
+  color: var(--ink-muted);
+  font-size: .88rem;
+  font-style: italic;
+}
+
+.teaching-quiz-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: .6rem 1.25rem;
+  margin: 0;
+}
+
+.teaching-quiz-facts dt {
+  color: var(--primary);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.teaching-quiz-facts dd {
+  margin: .15rem 0 0;
+  font-size: .92rem;
+}
+
+.teaching-viewer .body-atlas svg a[aria-current="true"] > .organ {
+  stroke: var(--primary);
+  stroke-width: 2.5px;
+  filter: drop-shadow(0 0 4px var(--primary));
+}

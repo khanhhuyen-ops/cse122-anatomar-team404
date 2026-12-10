@@ -779,3 +779,16 @@ body.role-pages {
     min-width: 36.5rem;
   }
 }
+.role-pages .question-badges,
+.role-pages .faq-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .65rem;
+  margin-bottom: .45rem;
+}
+.role-pages .faq-item .faq-question { margin-bottom: .45rem; }
+.role-pages .faq-item .faq-answer {
+  padding-top: .45rem;
+  border-top: 1px solid var(--divider);
+}
