@@ -37,8 +37,12 @@ export function ownedClass(db, user, id) {
 }
 
 const version = (db, id) => db.contentVersions.find((entry) => entry.id === id);
-const working = (db, entity) => db.contentVersions.findLast((entry) => entry.contentId === entity.id &&
-  ['draft', 'pending', 'rejected'].includes(entry.state));
+function working(db, entity) {
+  const published = version(db, entity.publishedVersionId);
+  return db.contentVersions.findLast((entry) => entry.contentId === entity.id &&
+    ['draft', 'pending', 'rejected'].includes(entry.state) &&
+    (!published || entry.versionNumber > published.versionNumber));
+}
 const current = (db, entity) => !entity.archivedAt && version(db, entity.publishedVersionId);
 
 export function hasScope(db, studentId, scope) {
