@@ -1,4 +1,4 @@
-import { clearSession, getCurrentSession, getNotifications } from "../api.js";
+import { clearSession, getCurrentSession, getNotifications, getUserSettings } from "../api.js";
 import { icon } from "./role-ui.js";
 
 const page = document.body.dataset.page;
@@ -130,6 +130,8 @@ async function initializeShell() {
     }
   }
 
+  const reduceMotion = user && (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion);
+  document.body.classList.toggle("reduce-motion", Boolean(reduceMotion));
   renderHeader(user);
   if (user) {
     try {

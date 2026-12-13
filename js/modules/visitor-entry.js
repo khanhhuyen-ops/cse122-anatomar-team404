@@ -5,6 +5,7 @@ import {
 } from "../api.js";
 import { mountOrganModel } from "./role-viewer.js";
 import { esc, filterText } from "./role-ui.js";
+import { requireUser } from "./site-shell.js";
 
 const page = document.body.dataset.page;
 const labels = {
@@ -343,7 +344,10 @@ async function mount() {
   try {
     const catalog = await getPublicCatalog();
     if (page === "visitor-systems-overview") mountSystems(root, catalog);
-    else if (page === "visitor-organ-preview") mountPreview(root, catalog);
+    else if (page === "visitor-organ-preview") {
+      await requireUser();
+      mountPreview(root, catalog);
+    }
     else mountSuggestion(root, catalog);
   } catch (error) {
     loadFailure(root, error, mount);
