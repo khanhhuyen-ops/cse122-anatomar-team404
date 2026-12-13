@@ -741,8 +741,8 @@ async function flash(root) {
   check(!task || task.assigned.type === 'flash' && task.assigned.contentId === id, 404, 'Nhóm thẻ không khớp nhiệm vụ.');
   const list = task ? studentAssignmentLink(reference.assignmentId) : link(flashPage, 'Về nhóm thẻ', { system: params.get('system') });
   if (task && showStudyStatus(root, task, list)) return;
-  const focus = task ? '' : params.get('focus') || '';
-  let review = await openReview(id, false, '', reference, focus);
+  const reviewFocus = task ? '' : params.get('focus') || '';
+  let review = await openReview(id, false, '', reference, reviewFocus);
   let flipped = false;
   if (!review) {
     const data = await studentCatalog();
@@ -751,15 +751,15 @@ async function flash(root) {
     root.innerHTML = '<div class="study">' + list + heading(group.title, systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') +
       (task ? assignmentBanner(task) : '') +
       article('Bắt đầu lượt ôn', '<p>Nhớ câu trả lời, lật thẻ rồi tự đánh giá.</p>' +
-        button(focus === 'due' ? 'Ôn thẻ đến hạn' : 'Bắt đầu ôn', 'data-start', 'primary')) + '</div>';
+        button(reviewFocus === 'due' ? 'Ôn thẻ đến hạn' : 'Bắt đầu ôn', 'data-start', 'primary')) + '</div>';
     root.querySelector('[data-start]').onclick = (event) => run(event.currentTarget, async () => {
-      review = await openReview(id, true, '', reference, focus);
+      review = await openReview(id, true, '', reference, reviewFocus);
       render(true);
     });
     return;
   }
   render();
-  function render(focus = false) {
+  function render(focusCard = false) {
     const total = review.cards.length;
     if (review.status === 'completed') {
       const known = Object.values(review.ratings).filter(Boolean).length;
@@ -768,7 +768,7 @@ async function flash(root) {
           badge(total - known + ' cần ôn lại', 'warn') + '</div>' +
           (known < total ? button('Ôn lại thẻ cần ôn', 'data-retry', 'primary') : '')) + '</div>';
       root.querySelector('[data-retry]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
-        review = await openReview(id, true, review.id, reference, focus);
+        review = await openReview(id, true, review.id, reference, reviewFocus);
         flipped = false;
         render(true);
       }));
@@ -782,7 +782,7 @@ async function flash(root) {
       button(flipped ? 'Xem mặt trước' : 'Hiện đáp án', 'data-flip aria-pressed="' + flipped + '"', flipped ? 'secondary' : 'primary') +
       (flipped ? button('Cần ôn lại', 'data-rate="false"') + button('Đã thuộc', 'data-rate="true"', 'primary') : '') +
       '</div></div>';
-    if (focus) root.querySelector('h2').focus();
+    if (focusCard) root.querySelector('h2').focus();
     root.querySelector('[data-flip]').onclick = () => {
       flipped = !flipped;
       render(true);
