@@ -24,6 +24,7 @@ import {
   dialog,
   empty,
   esc,
+  feedback,
   field,
   heading,
   link,
@@ -533,6 +534,7 @@ async function systemSettings(root, _user, paint) {
     form.onsubmit = (event) => {
       event.preventDefault();
       run(event.submitter, async () => {
+        feedback("");
         const values = new FormData(form);
         const ordered = (group) => values.getAll(group).map((id) => {
           const order = Array.from(form.querySelectorAll(`[data-order-group="${group}"]`))
@@ -545,6 +547,9 @@ async function systemSettings(root, _user, paint) {
           featuredAssetIds: values.getAll("featuredAssetIds"),
         });
         await paint();
+        if (root.querySelector("[data-public-settings]")) {
+          feedback("Đã lưu cấu hình công khai.");
+        }
       }, form.querySelector(".form-message"));
     };
   } catch (error) {
