@@ -205,11 +205,12 @@ function shell(user, page) {
     '<div class="sidebar-nav-group"><span>' + name + '</span>' + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
     '</div>').join('') : links(routes[user.role]);
   root.hidden = false;
-  root.innerHTML = '<aside class="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) + '"><span>' + icon('pulse') +
+  root.classList.remove('menu-open');
+  root.innerHTML = '<aside class="role-sidebar" id="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) + '"><span>' + icon('pulse') +
     '</span> AnatomAR</a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
-    '<header class="role-header"><button type="button" class="menu-toggle" aria-expanded="false">Menu</button>' +
+    '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">Menu</button>' +
     (teacher ? button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') : '') + '<strong>Không gian ' +
     (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
@@ -230,16 +231,16 @@ function shell(user, page) {
       apply(collapsed);
     };
   }
-  menu.onclick = () => {
-    const expanded = menu.getAttribute('aria-expanded') === 'true';
-    menu.setAttribute('aria-expanded', String(!expanded));
-    root.classList.toggle('menu-open', !expanded);
+  const firstNavLink = root.querySelector('.role-sidebar nav a');
+  const setMenuOpen = (open) => {
+    root.classList.toggle('menu-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    (open ? firstNavLink : menu).focus();
   };
+  menu.onclick = () => setMenuOpen(menu.getAttribute('aria-expanded') !== 'true');
   root.onkeydown = (event) => {
     if (event.key !== 'Escape' || !root.classList.contains('menu-open')) return;
-    root.classList.remove('menu-open');
-    menu.setAttribute('aria-expanded', 'false');
-    menu.focus();
+    setMenuOpen(false);
   };
   for (const [attribute, target, name] of [['notifications','notifications','Thông báo'],['profile','profile','Hồ sơ'],['settings','settings','Cài đặt']]) {
     root.querySelector('[data-' + attribute + ']').onclick = () => shared(target, {}, () =>
