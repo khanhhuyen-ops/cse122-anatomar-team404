@@ -165,11 +165,9 @@ async function userManagement(root, _user, paint) {
           }, enable ? "Kích hoạt" : "Vô hiệu hóa", !enable);
       });
     };
-    ["input", "change"].forEach((event) => {
-      root.querySelector("[data-user-search]").addEventListener(event, render);
-      root.querySelector("[data-user-role]").addEventListener(event, render);
-      root.querySelector("[data-user-status]").addEventListener(event, render);
-    });
+    root.querySelector("[data-user-search]").addEventListener("input", render);
+    root.querySelector("[data-user-role]").addEventListener("change", render);
+    root.querySelector("[data-user-status]").addEventListener("change", render);
     root.querySelector("[data-add-user]").onclick = () => userDialog(null, refresh);
     render();
   } catch (error) {
