@@ -534,7 +534,7 @@ p {
   text-underline-offset: 0.25em;
 }
 
-.menu-toggle {
+.site-header .menu-toggle {
   display: none;
   min-height: 44px;
   padding: 0.4rem 0.75rem;

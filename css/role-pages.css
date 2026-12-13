@@ -193,7 +193,7 @@ body.role-pages {
   background: var(--surface);
   box-shadow: 0 10px 28px #101f2a29;
 }
-.role-pages .menu-toggle { display: none; }
+.role-pages .role-header .menu-toggle { display: none; }
 .role-pages #role-main {
   min-width: 0;
   max-width: 107rem;
@@ -560,7 +560,7 @@ body.role-pages {
   .role-pages .menu-open .role-sidebar { display: flex; inset: var(--header) auto 0 0; width: min(18rem, 88vw); box-shadow: 8px 0 20px #101f2a25; }
   .role-pages .menu-open .sidebar-account { margin-top: 1rem; }
   .role-pages .role-header, .role-pages #role-main { margin-left: 0; }
-  .role-pages .menu-toggle { display: inline-flex; }
+  .role-pages .role-header .menu-toggle { display: inline-flex; }
   .role-pages .role-header > strong { margin-right: auto; }
   .role-pages .role-header { padding: .35rem 1rem; }
   .role-pages .editor-aside { position: static; }

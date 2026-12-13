@@ -47,7 +47,7 @@
     min-height: 64px;
   }
 
-  .menu-toggle {
+  .site-header .menu-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -74,7 +74,7 @@
     padding: 0 0.35rem;
   }
 
-  .site-header .header-cta { display: none; }
+  .site-header .site-header__inner > .header-cta { display: none; }
   .site-nav .mobile-nav-cta { display: inline-flex; }
 
   .header-cta {
