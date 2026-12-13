@@ -462,6 +462,9 @@ body.role-pages {
 }
 .role-pages .teaching-table th[scope="col"] { background: var(--surface-muted); white-space: nowrap; }
 .role-pages .teaching-table .badge { margin: .1rem; }
+.role-pages .student-assignment-table { overflow-wrap: normal; }
+.role-pages .student-assignment-table :is(th, td):nth-child(2) { min-inline-size: 7.5rem; }
+.role-pages .student-assignment-table td:nth-child(3) { white-space: nowrap; }
 .role-pages .assignment-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; }
 .role-pages .assignment-choices > div { padding: .5rem; border: 1px solid var(--divider); border-radius: 8px; }
 .role-pages .assignment-banner { border-left: 4px solid var(--primary); }

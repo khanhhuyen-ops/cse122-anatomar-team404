@@ -17,8 +17,8 @@ const localTime = (time) => {
   return new Date(local.valueOf() - local.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 
-export function table(headers, rows) {
-  return '<div class="teaching-table" tabindex="0" role="region" aria-label="Bảng dữ liệu"><table><thead><tr>' +
+export function table(headers, rows, className = '') {
+  return '<div class="teaching-table' + (className ? ' ' + className : '') + '" tabindex="0" role="region" aria-label="Bảng dữ liệu"><table><thead><tr>' +
     headers.map((label) => '<th scope="col">' + esc(label) + '</th>').join('') +
     '</tr></thead><tbody>' + rows.map(([title, ...cells]) => '<tr><th scope="row">' + title + '</th>' +
       cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
@@ -294,7 +294,7 @@ export function studentAssignmentRows(entries) {
   return entries.length ? table(['Nhiệm vụ', 'Lớp', 'Hạn', 'Tiến độ', ''], entries.map((entry) => [
     esc(entry.title), esc(entry.className), esc(dateTime(entry.dueAt)), badge(progressLabels[entry.status]) +
     (entry.late ? badge('Quá hạn', 'warn') : ''), link(studentPage, 'Xem nhiệm vụ', { assignment: entry.id })
-  ])) : empty('Bạn chưa có nhiệm vụ được giao.');
+  ]), 'student-assignment-table') : empty('Bạn chưa có nhiệm vụ được giao.');
 }
 
 export function studentAssignmentDetail(root, entry) {
