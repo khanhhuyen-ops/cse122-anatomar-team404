@@ -117,8 +117,7 @@ function userDialog(user, onSave) {
 
 async function userManagement(root, _user, paint) {
   try {
-    const data = await snapshot();
-    const classes = data.classes || [];
+    let data = await snapshot();
     root.innerHTML = heading("Quản lý người dùng", "Tạo tài khoản sinh viên/giảng viên, phân quyền và quản lý trạng thái.",
       button("Thêm tài khoản", "data-add-user", "primary")) +
       `<section class="panel"><div class="filters">
@@ -128,6 +127,10 @@ async function userManagement(root, _user, paint) {
         <label>Trạng thái<select data-user-status><option value="">Tất cả</option><option value="active">Đang hoạt động</option><option value="disabled">Đã vô hiệu hóa</option></select></label>
       </div><div data-user-results></div></section>`;
     const results = root.querySelector("[data-user-results]");
+    const refresh = async () => {
+      data = await snapshot();
+      render();
+    };
     const render = () => {
       const query = root.querySelector("[data-user-search]").value.trim().toLocaleLowerCase("vi");
       const role = root.querySelector("[data-user-role]").value;
@@ -136,7 +139,7 @@ async function userManagement(root, _user, paint) {
         (!query || `${entry.displayName} ${entry.email}`.toLocaleLowerCase("vi").includes(query)) &&
         (!role || entry.role === role) && (!status || entry.status === status));
       results.innerHTML = users.length ? users.map((entry) => {
-        const assignedClasses = classes.filter((item) => item.teacherId === entry.id && item.status === "open");
+        const assignedClasses = (data.classes || []).filter((item) => item.teacherId === entry.id && item.status === "open");
         const protectedAccount = entry.role === "admin";
         return `<div class="record admin-user-row">
           <div class="record-field"><strong>${esc(entry.displayName)}</strong><small>${esc(entry.email)}</small></div>
@@ -149,7 +152,7 @@ async function userManagement(root, _user, paint) {
         </div>`;
       }).join("") : empty("Không có tài khoản phù hợp. Hãy thử xóa bộ lọc.");
       results.querySelectorAll("[data-edit-user]").forEach((control) => control.onclick = () => {
-        userDialog(users.find((entry) => entry.id === control.dataset.editUser), async () => paint());
+        userDialog(users.find((entry) => entry.id === control.dataset.editUser), refresh);
       });
       results.querySelectorAll("[data-toggle-user]").forEach((control) => control.onclick = () => {
         const entry = users.find((item) => item.id === control.dataset.toggleUser);
@@ -158,7 +161,7 @@ async function userManagement(root, _user, paint) {
           `<p>${enable ? "Cho phép" : "Ngăn"} <strong>${esc(entry.email)}</strong> đăng nhập. Dữ liệu nghiệp vụ được giữ nguyên.</p>`,
           async () => {
             await updateManagedUser(entry.id, { name: entry.displayName, role: entry.role, isActive: enable });
-            return () => paint();
+            return refresh;
           }, enable ? "Kích hoạt" : "Vô hiệu hóa", !enable);
       });
     };
@@ -167,7 +170,7 @@ async function userManagement(root, _user, paint) {
       root.querySelector("[data-user-role]").addEventListener(event, render);
       root.querySelector("[data-user-status]").addEventListener(event, render);
     });
-    root.querySelector("[data-add-user]").onclick = () => userDialog(null, async () => paint());
+    root.querySelector("[data-add-user]").onclick = () => userDialog(null, refresh);
     render();
   } catch (error) {
     errorPanel(root, error, paint);
