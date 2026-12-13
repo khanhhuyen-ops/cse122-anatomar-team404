@@ -101,7 +101,7 @@ body.role-pages {
   letter-spacing: -.04em;
   text-decoration: none;
 }
-.role-pages .brand span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 8px; background: var(--primary); color: #fff; }
+.role-pages :is(.role-sidebar, .access) .brand > span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 8px; background: var(--primary); color: #fff; }
 .role-pages .sidebar-label { margin: 1.5rem .65rem .2rem; color: var(--ink-muted); font-size: .8rem; font-weight: 700; }
 .role-pages .role-sidebar nav { display: grid; gap: .28rem; }
 .role-pages .role-sidebar nav a {
