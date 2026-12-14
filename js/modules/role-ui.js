@@ -1,6 +1,12 @@
 
 import { getSession, login, logout } from '../api.js';
 
+const demoEmails = {
+  student: 'demo.sv01@anatomar.test',
+  teacher: 'teacher@anatomar.test',
+  admin: 'admin@anatomar.test'
+};
+
 export const params = new URLSearchParams(location.search);
 
 export const routes = {
@@ -164,7 +170,7 @@ function recovery(role, error, paint) {
       '<div class="actions">' + button('Mở bản mô phỏng', 'data-demo', 'primary') +
       '<span data-login></span></div></div>';
     root.querySelector('[data-demo]').onclick = (event) => run(event.currentTarget, async () => {
-      await login(role + '@anatomar.test', 'AnatomAR-demo');
+      await login(demoEmails[role], 'AnatomAR-demo');
       await paint();
       root.focus();
     });

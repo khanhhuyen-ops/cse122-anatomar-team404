@@ -94,16 +94,15 @@ Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại t
 python -m http.server 8000
 ```
 
-Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localhost:8000/pages/login.html). Tài khoản demo trong bảng dùng mật khẩu `AnatomAR123!`.
+Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localhost:8000/pages/login.html). Tài khoản demo trong bảng dùng mật khẩu `AnatomAR-demo`.
 
-| Vai trò | Email |
-| --- | --- |
-| Sinh viên | `sinhvien@anatomar.vn` |
-| Giảng viên | `giangvien@anatomar.vn` |
-| Quản trị viên | `admin@anatomar.vn` |
+| Vai trò | Email | Dữ liệu để trình bày |
+| --- | --- | --- |
+| Sinh viên | `demo.sv01@anatomar.test` | Lớp Demo D1 · Tuần hoàn, nhiệm vụ đã hoàn thành đủ bài đọc, quiz và thẻ. |
+| Giảng viên | `teacher@anatomar.test` | Các lớp đang mở, kho học liệu và báo cáo tiến độ của Demo D1 và Demo D2. |
+| Quản trị viên | `admin@anatomar.test` | Tài khoản, hệ cơ quan, thư viện tài nguyên và cấu hình công khai. |
 
-- [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Sinh viên](http://localhost:8000/pages/student-dashboard.html) có nút «Mở bản mô phỏng» tại cổng phiên. Để đăng nhập các tài khoản có sẵn lớp mẫu, dùng `teacher@anatomar.test` hoặc `student@anatomar.test` với mật khẩu `AnatomAR-demo`.
-- Quản trị viên đăng nhập bằng `admin@anatomar.vn` / `AnatomAR123!` hoặc `admin@anatomar.test` / `AnatomAR-demo`; trang đăng nhập chuyển đến dashboard theo vai trò.
+- Cổng phiên của [Sinh viên](http://localhost:8000/pages/student-dashboard.html), [Giảng viên](http://localhost:8000/pages/teacher-dashboard.html) và [Quản trị viên](http://localhost:8000/pages/admin-dashboard.html) có nút «Mở bản mô phỏng» dùng tài khoản tương ứng trong bảng.
 - Giảng viên mở [Biên soạn Atlas](http://localhost:8000/pages/teacher-visual-builder.html), bật hệ trên sơ đồ toàn thân và chọn cơ quan để biên tập tên, vị trí giải phẫu, chức năng, cấu tạo, nguồn và tài liệu đính kèm. Lưu bản nháp hoặc gửi duyệt. Đường dẫn quản lý và biên tập cũ tự chuyển hướng về đây. Tài liệu bản demo lưu trong trình duyệt hiện tại.
 - Mã lớp mẫu `GP-C1-7K4Q` đã có sinh viên mẫu. Để thử thêm thành viên, tạo lớp rồi dùng mã mới trong khu vực Sinh viên.
 - Atlas công khai ở Trang chủ và tab Atlas của Sinh viên dùng chung mô hình Nam/Nữ, lớp hiển thị và camera theo từng mẫu trong cùng tab. Atlas và trình xem cơ quan tải Three.js phiên bản ghim 0.180.0. Atlas tải mô hình toàn thân từ nguồn HTTPS, còn mô hình mặt cắt Tim được phục vụ cùng website. Danh mục, SVG, lý thuyết, lớp và bài ôn dùng được khi trình xem tải lỗi.
