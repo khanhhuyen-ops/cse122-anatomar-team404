@@ -33,6 +33,7 @@
 .visitor-filters,
 .visitor-panel,
 .visitor-system-card,
+.visitor-system-placeholder,
 .visitor-empty,
 .visitor-status,
 .visitor-viewer-retry {
@@ -82,14 +83,27 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
+.visitor-system-grid > [role="alert"] { grid-column: 1 / -1; }
 
-.visitor-system-card {
+.visitor-system-card,
+.visitor-system-placeholder {
   display: flex;
   flex-direction: column;
   align-items: start;
   gap: .6rem;
   padding: 1.2rem;
 }
+
+.visitor-system-placeholder { min-block-size: 10.5rem; color: var(--ink-muted); }
+.visitor-system-placeholder::after,
+.visitor-system-placeholder[aria-hidden]::before {
+  content: "";
+  inline-size: 65%;
+  block-size: .75rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+.visitor-system-placeholder[aria-hidden]::before { inline-size: 45%; block-size: 1.2rem; }
 
 .visitor-system-card h2,
 .visitor-panel h2,

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Web UI QA"
+  short_description: "Test web UI, responsiveness, accessibility and visual regressions"

@@ -94,7 +94,8 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
         if (options.readOnly) link.setAttribute('role', 'img');
         else link.setAttribute('href', organHref(system, organ.id));
         link.dataset.organId = organ.id;
-        link.setAttribute('aria-label', choice ? choice.id + ' · ' + choice.label : organ.nameVi);
+        const label = choice ? (choice.displayLetter || choice.id) + ' · ' + choice.label : organ.nameVi;
+        link.setAttribute('aria-label', label);
         if (choice) link.dataset.choice = choice.id;
         if ((choices || system === activeSystem) && organ.id === selectedId) link.setAttribute('aria-current', 'true');
         if (options.onOrgan) {
@@ -104,7 +105,7 @@ export async function mountBodyAtlas(root, data, activeSystem, selectedId, organ
           });
         }
         const title = shape.querySelector('title');
-        if (title) title.textContent = choice ? choice.id + ' · ' + choice.label : organ.nameVi;
+        if (title) title.textContent = label;
         shape.replaceWith(link);
         link.append(shape);
       }

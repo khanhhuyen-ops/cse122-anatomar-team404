@@ -118,22 +118,26 @@ const stomachParts = [
 
 const approximateParts = 'Các vùng tách là hình minh họa gần đúng.';
 const illustrations = [
-  ['heart', 'Tim', 'Bộ phận của tim', heartSource, heartParts, 'heart_full_animated.glb'],
-  ['brain', 'Não', 'Bộ phận của não', openStax + '13-2-the-central-nervous-system', brainParts,
+  ['organ.heart', 'heart', 'Tim', 'Bộ phận của tim', heartSource, heartParts, 'heart_full_animated.glb'],
+  ['organ.brain', 'brain', 'Não', 'Bộ phận của não', openStax + '13-2-the-central-nervous-system', brainParts,
     'brain_full_animated.glb', 'Tín hiệu thần kinh được minh họa bằng hoạt ảnh.'],
-  ['lung', 'Phổi', 'Phổi và đường thở', openStax + '22-1-organs-and-structures-of-the-respiratory-system', lungParts,
+  ['organ.lungs', 'lung', 'Phổi', 'Phổi và đường thở', openStax + '22-1-organs-and-structures-of-the-respiratory-system', lungParts,
     'lungs_textured_full_animated.glb'],
-  ['kidney', 'Thận', 'Bộ phận của thận', openStax + '25-3-gross-anatomy-of-the-kidney', kidneyParts,
+  ['organ.kidney', 'kidney', 'Thận', 'Bộ phận của thận', openStax + '25-3-gross-anatomy-of-the-kidney', kidneyParts,
     'kidney_full_animated.glb', 'Hoạt ảnh minh họa dòng máu và đường đi của nước tiểu.'],
-  ['stomach', 'Dạ dày', 'Dạ dày và đoạn nối', openStax + '23-4-the-stomach', stomachParts,
+  ['organ.stomach', 'stomach', 'Dạ dày', 'Dạ dày và đoạn nối', openStax + '23-4-the-stomach', stomachParts,
     'stomach_full_animated.glb']
 ];
 
 const modelsByUrl = new Map();
-for (const [directory, name, label, source, parts, file, animationNote] of illustrations) {
+export const bundledModelsByOrgan = new Map();
+for (const [organId, directory, name, label, source, parts, file, animationNote] of illustrations) {
   const folder = new URL(directory + '/', models);
+  const url = new URL(file, folder).href;
   const note = directory === 'heart' ? '' : [approximateParts, animationNote].filter(Boolean).join(' ');
-  modelsByUrl.set(new URL(file, folder).href, { folder, name, label, source, parts, note });
+  const model = { folder, name, label, source, parts, note };
+  modelsByUrl.set(url, model);
+  bundledModelsByOrgan.set(organId, { ...model, url });
 }
 
 // Saved lessons can still refer to filenames used before the active models were selected.

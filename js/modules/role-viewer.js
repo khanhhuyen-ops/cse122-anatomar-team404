@@ -12,6 +12,47 @@ const layerColors = { skin: '#6796a8', skeleton: '#e5d7be', muscles: '#b5463d', 
 const organColors = { heart: '#aa413b', lung_l: '#bd8176', lung_r: '#bd8176', brain: '#cc8f81',
   liver: '#884038', kidney_l: '#a35649', kidney_r: '#a35649', stomach: '#bc8a6d' };
 
+function validVec(value, length) {
+  return Array.isArray(value) && value.length === length &&
+    value.every((item) => typeof item === 'number' && Number.isFinite(item));
+}
+
+function cloneCameraState(state) {
+  if (!state || typeof state !== 'object') return null;
+  if (!validVec(state.position, 3) || !validVec(state.target, 3)) return null;
+  return {
+    position: state.position.map(Number),
+    target: state.target.map(Number),
+    quaternion: validVec(state.quaternion, 4) ? state.quaternion.map(Number) : null,
+    zoom: typeof state.zoom === 'number' && Number.isFinite(state.zoom) && state.zoom > 0 ? Number(state.zoom) : 1
+  };
+}
+
+function captureCameraState(camera, controls) {
+  if (!camera || !controls) return null;
+  return {
+    position: camera.position.toArray().map(Number),
+    target: controls.target.toArray().map(Number),
+    quaternion: camera.quaternion.toArray().map(Number),
+    zoom: Number(camera.zoom) || 1
+  };
+}
+
+function applyCameraState(camera, controls, render, state) {
+  const snapshot = cloneCameraState(state);
+  if (!camera || !controls || !snapshot) return false;
+  controls.target.fromArray(snapshot.target);
+  camera.position.fromArray(snapshot.position);
+  controls.update();
+  if (snapshot.quaternion) {
+    camera.quaternion.fromArray(snapshot.quaternion);
+  }
+  camera.zoom = snapshot.zoom;
+  camera.updateProjectionMatrix();
+  render?.();
+  return true;
+}
+
 let dependencies;
 function loadDependencies() {
   if (!dependencies) {
@@ -147,7 +188,9 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     }
     return {
       T, gltf, scene, host, canvas: renderer.domElement, camera, controls, render, dispose, animate,
-      bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels
+      bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels,
+      getCameraState: () => captureCameraState(camera, controls),
+      setCameraState: (state) => applyCameraState(camera, controls, render, state)
     };
   } catch (error) {
     dispose();
@@ -279,22 +322,24 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     <p class="atlas-hint">Kéo để xoay. Chụm hoặc giữ Ctrl/⌘ khi cuộn để thu phóng.</p>
     <p class="media-credit" data-atlas-credit hidden></p>
     <dialog class="atlas-layer-dialog" data-atlas-layer-dialog aria-label="Lớp hiển thị">
-      <form>
+      <div class="atlas-layer-body" data-atlas-layer-body>
         <h2>Lớp hiển thị</h2>
         <p>Chọn lớp muốn hiển thị trên mô hình.</p>
         <div data-atlas-layer-options></div>
         <div class="atlas-dialog-actions">
-          <button class="primary" type="submit">Áp dụng</button>
+          <button class="primary" type="button" data-atlas-apply-layers>Áp dụng</button>
           ${button('Đóng', 'data-atlas-close-layers')}
         </div>
-      </form>
+      </div>
     </dialog>`;
   const stage = root.querySelector('[data-atlas-stage]');
   const actions = root.querySelector('[data-atlas-controls]');
   const layerPanel = root.querySelector('[data-atlas-layers]');
   const openLayers = root.querySelector('[data-atlas-open-layers]');
   const layerDialog = root.querySelector('[data-atlas-layer-dialog]');
-  const layerOptions = layerDialog.querySelector('[data-atlas-layer-options]');
+  const layerOptions = layerDialog?.querySelector('[data-atlas-layer-options]') || null;
+  const closeLayersBtn = layerDialog?.querySelector('[data-atlas-close-layers]') || null;
+  const applyLayersBtn = layerDialog?.querySelector('[data-atlas-apply-layers]') || null;
   const selection = root.querySelector('[data-atlas-selection]');
   const clear = root.querySelector('[data-atlas-clear]');
   const overview = root.querySelector('[data-atlas-overview]');
@@ -316,10 +361,11 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
   const layerChecks = Object.entries(atlasLayers).map(([key, label]) =>
     '<label class="check"><input type="checkbox" name="layer" value="' + key + '"> ' +
     esc(label) + '</label>').join('');
-  layerPanel.insertAdjacentHTML('beforeend', layerChecks);
-  layerOptions.innerHTML = layerChecks;
+  if (layerPanel) layerPanel.insertAdjacentHTML('beforeend', layerChecks);
+  if (layerOptions) layerOptions.innerHTML = layerChecks;
 
   function syncLayerChecks(container) {
+    if (!container) return;
     for (const input of container.querySelectorAll('input')) {
       input.checked = settings.layers.includes(input.value);
     }
@@ -332,6 +378,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
   let hovered;
   let requested = 0;
   let hideHover = () => {};
+  let pendingCamera = cloneCameraState(options.initialCamera);
 
   function appearance() {
     const highlight = hovered || selected;
@@ -354,26 +401,32 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
 
   function selectPart(part) {
     selected = part;
-    if (part) selection.textContent = part.labelVi + ' · ' + (atlasCategories[part.category] || atlasLayers[part.system]);
-    else selection.textContent = settings.layers.length ? 'Chọn một bộ phận trên mô hình.' : 'Bật một lớp để xem mô hình.';
-    clear.hidden = !part;
+    if (selection) {
+      if (part) selection.textContent = part.labelVi + ' · ' + (atlasCategories[part.category] || atlasLayers[part.system]);
+      else selection.textContent = settings.layers.length ? 'Chọn một bộ phận trên mô hình.' : 'Bật một lớp để xem mô hình.';
+    }
+    if (clear) clear.hidden = !part;
     const info = part?.overview;
-    overview.hidden = !info;
-    hiddenLayer.hidden = !part || settings.layers.includes(part.system);
-    position.textContent = info?.position || '';
-    role.textContent = info?.role || '';
-    overviewSource.hidden = !info?.source;
-    if (info?.source) overviewSource.href = info.source;
-    else overviewSource.removeAttribute('href');
+    if (overview) overview.hidden = !info;
+    if (hiddenLayer) hiddenLayer.hidden = !part || settings.layers.includes(part.system);
+    if (position) position.textContent = info?.position || '';
+    if (role) role.textContent = info?.role || '';
+    if (overviewSource) {
+      overviewSource.hidden = !info?.source;
+      if (info?.source) overviewSource.href = info.source;
+      else overviewSource.removeAttribute('href');
+    }
     appearance();
-    options.onSelect?.(part);
+    options.onSelect?.(part, Boolean(part && settings.layers.includes(part.system)));
   }
 
-  clear.onclick = () => {
-    hideHover();
-    selectPart(undefined);
-    viewer?.canvas.focus();
-  };
+  if (clear) {
+    clear.onclick = () => {
+      hideHover();
+      selectPart(undefined);
+      viewer?.canvas.focus();
+    };
+  }
   function setLayers(layers) {
     settings.layers = layers;
     store();
@@ -382,23 +435,30 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     selectPart(selected);
   }
 
-  const checkedLayers = (container) => Array.from(container.querySelectorAll('input:checked'), (input) => input.value);
-  layerPanel.onchange = () => setLayers(checkedLayers(layerPanel));
-  openLayers.onclick = () => {
-    syncLayerChecks(layerOptions);
-    layerDialog.showModal();
-  };
-  layerDialog.querySelector('[data-atlas-close-layers]').onclick = () => layerDialog.close();
-  layerDialog.querySelector('form').onsubmit = (event) => {
-    event.preventDefault();
-    setLayers(checkedLayers(layerOptions));
-    layerDialog.close();
-  };
-  showLayer.onclick = () => {
-    if (!selected) return;
-    setLayers([...settings.layers, selected.system]);
-    viewer?.canvas.focus();
-  };
+  const checkedLayers = (container) => container ? Array.from(container.querySelectorAll('input:checked'), (input) => input.value) : [];
+  if (layerPanel) layerPanel.onchange = () => setLayers(checkedLayers(layerPanel));
+  if (openLayers && layerDialog) {
+    openLayers.onclick = () => {
+      syncLayerChecks(layerOptions);
+      layerDialog.showModal();
+    };
+  }
+  if (closeLayersBtn && layerDialog) {
+    closeLayersBtn.onclick = () => layerDialog.close();
+  }
+  if (applyLayersBtn && layerDialog) {
+    applyLayersBtn.onclick = () => {
+      setLayers(checkedLayers(layerOptions));
+      layerDialog.close();
+    };
+  }
+  if (showLayer) {
+    showLayer.onclick = () => {
+      if (!selected) return;
+      setLayers([...settings.layers, selected.system]);
+      viewer?.canvas.focus();
+    };
+  }
 
   async function load(sex) {
     const request = ++requested;
@@ -406,9 +466,10 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     viewer?.dispose();
     viewer = null;
     surfaces = [];
-    layerPanel.disabled = true;
-    openLayers.disabled = true;
-    clear.disabled = true;
+    options.onSelect?.(undefined, false);
+    if (layerPanel) layerPanel.disabled = true;
+    if (openLayers) openLayers.disabled = true;
+    if (clear) clear.disabled = true;
     overview.hidden = true;
     if (selected) selection.textContent = 'Đang chuyển mẫu cơ thể…';
     const status = document.createElement('p');
@@ -471,12 +532,17 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       viewer = result;
       surfaces = loadedSurfaces;
       status.remove();
-      layerPanel.disabled = false;
-      openLayers.disabled = false;
-      clear.disabled = false;
+      if (layerPanel) layerPanel.disabled = false;
+      if (openLayers) openLayers.disabled = false;
+      if (clear) clear.disabled = false;
       const { T, camera, controls, canvas, host } = viewer;
-      const saved = settings.cameras[sex];
-      if (saved) {
+      const saved = pendingCamera || settings.cameras[sex];
+      if (pendingCamera) {
+        viewer.setCameraState(pendingCamera);
+        settings.cameras[sex] = { position: camera.position.toArray(), target: controls.target.toArray() };
+        store();
+        pendingCamera = null;
+      } else if (saved) {
         camera.position.fromArray(saved.position);
         controls.target.fromArray(saved.target);
         controls.update();
@@ -584,6 +650,68 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     control.onclick = () => { if (settings.sex !== control.dataset.model) load(control.dataset.model); };
   });
   load(settings.sex);
+
+  return {
+    isReady: () => Boolean(viewer && surfaces.length),
+    getVisibleParts() {
+      const seen = new Map();
+      const nonSkinVisible = surfaces.some((mesh) => mesh.visible && mesh.userData.part?.system !== 'skin');
+      for (const mesh of surfaces) {
+        if (!mesh.visible) continue;
+        const part = mesh.userData.part;
+        if (!part?.key) continue;
+        if (nonSkinVisible && part.system === 'skin') continue;
+        if (!seen.has(part.key)) seen.set(part.key, part);
+      }
+      return [...seen.values()];
+    },
+    selectPartByKey(key) {
+      if (!key) {
+        hideHover();
+        selectPart(undefined);
+        return false;
+      }
+      const match = surfaces.find((mesh) => mesh.visible && mesh.userData.part?.key === key)?.userData.part;
+      if (!match) return false;
+      hideHover();
+      selectPart(match);
+      return true;
+    },
+    getState() {
+      return {
+        sex: settings.sex,
+        layers: [...settings.layers],
+        camera: viewer?.getCameraState() || null
+      };
+    },
+    applyState(state) {
+      if (!state || typeof state !== 'object') return false;
+      if (Array.isArray(state.layers)) {
+        const validLayers = Object.keys(atlasLayers).filter((layer) => state.layers.includes(layer));
+        setLayers(validLayers);
+      }
+      const nextCamera = cloneCameraState(state.camera);
+      const targetSex = state.sex === 'female' ? 'female' : 'male';
+      if (targetSex !== settings.sex) {
+        pendingCamera = nextCamera;
+        load(targetSex);
+        return true;
+      }
+      if (nextCamera) {
+        if (viewer) {
+          viewer.setCameraState(nextCamera);
+          settings.cameras[settings.sex] = {
+            position: viewer.camera.position.toArray(),
+            target: viewer.controls.target.toArray()
+          };
+          store();
+        } else {
+          pendingCamera = nextCamera;
+        }
+      }
+      return true;
+    }
+  };
 }
 
 async function loadUploadedFile(entry, loadModel) {
@@ -676,8 +804,10 @@ export async function mountOrganModel(root, entry, options = {}) {
     const clips = viewer.gltf.animations;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
     if (modelParts) {
-      mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
-      return;
+      return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
+    }
+    if (options.initialCamera) {
+      viewer.setCameraState(options.initialCamera);
     }
     if (clips.length) {
       let stop;
@@ -691,11 +821,20 @@ export async function mountOrganModel(root, entry, options = {}) {
         play.textContent = stop ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
       };
     }
+    return {
+      getState: () => ({ spread: 0, camera: viewer.getCameraState() }),
+      applyState: (state) => {
+        if (state?.camera) return viewer.setCameraState(state.camera);
+        return false;
+      }
+    };
   } catch (error) {
+    if (!root.isConnected) return;
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
     stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';
     stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry, options);
+    options.onError?.(error);
   }
 }
 

@@ -197,6 +197,8 @@ function initializeForgotPassword() {
   const resetForm = document.querySelector("[data-reset-form]");
   const resetEmail = requestForm.elements.namedItem("email");
   const codeOutput = document.querySelector("[data-reset-code]");
+  const copyButton = document.querySelector("[data-copy-reset-code]");
+  const copyLabel = copyButton.textContent;
   let activeCode = "";
   let expiresAt = 0;
 
@@ -219,6 +221,7 @@ function initializeForgotPassword() {
     activeCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
     expiresAt = Date.now() + 10 * 60 * 1000;
     codeOutput.textContent = activeCode;
+    copyButton.textContent = copyLabel;
     document.querySelector("[data-reset-code-panel]").hidden = false;
     resetForm.hidden = false;
     resetForm.elements.namedItem("code").focus();
@@ -242,13 +245,20 @@ function initializeForgotPassword() {
     }
   });
 
-  document.querySelector("[data-copy-reset-code]").addEventListener("click", async (event) => {
+  copyButton.addEventListener("click", async () => {
+    const code = activeCode;
     try {
-      await navigator.clipboard.writeText(codeOutput.textContent);
-      event.currentTarget.textContent = "Đã sao chép";
+      await navigator.clipboard.writeText(code);
     } catch {
-      setStatus("Không sao chép được mã. Hãy chọn và sao chép mã thủ công.", "error");
+      if (code === activeCode) {
+        copyButton.textContent = copyLabel;
+        setStatus("Không sao chép được mã. Hãy chọn và sao chép mã thủ công.", "error");
+      }
+      return;
     }
+    if (code !== activeCode) return;
+    copyButton.textContent = "Đã sao chép";
+    setStatus("Đã sao chép mã xác nhận.", "success");
   });
 
   const password = resetForm.elements.namedItem("password");

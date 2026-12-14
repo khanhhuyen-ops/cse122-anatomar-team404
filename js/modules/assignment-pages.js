@@ -17,8 +17,8 @@ const localTime = (time) => {
   return new Date(local.valueOf() - local.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 
-export function table(headers, rows) {
-  return '<div class="teaching-table" tabindex="0" role="region" aria-label="Bảng dữ liệu"><table><thead><tr>' +
+export function table(headers, rows, className = '') {
+  return '<div class="teaching-table' + (className ? ' ' + className : '') + '" tabindex="0" role="region" aria-label="Bảng dữ liệu"><table><thead><tr>' +
     headers.map((label) => '<th scope="col">' + esc(label) + '</th>').join('') +
     '</tr></thead><tbody>' + rows.map(([title, ...cells]) => '<tr><th scope="row">' + title + '</th>' +
       cells.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
@@ -46,14 +46,17 @@ export function teacherAssignmentRows(entries, groups = []) {
 export async function assignments(root, _user, paint) {
   const data = await teacherAssignments();
   const id = params.get('assignment');
+  const copyId = params.get('copy');
   const selectedClass = params.get('class');
   const entry = data.entries.find((row) => row.id === id);
+  const source = copyId && data.entries.find((row) => row.id === copyId);
   check(!id || entry, 404, 'Không tìm thấy nhiệm vụ của lớp bạn phụ trách.');
+  check(!params.has('copy') || !id && source, 404, 'Không tìm thấy nhiệm vụ có thể sao chép.');
   check(!selectedClass || data.groups.some((group) => group.id === selectedClass), 404, 'Không tìm thấy lớp bạn phụ trách.');
   const group = data.groups.find((group) => group.id === entry?.classId);
   const classes = data.groups.filter((group) => group.status === 'open');
-  if (params.has('new') || entry?.status === 'draft' && group.status === 'open') {
-    editAssignment(root, data, classes, entry, selectedClass);
+  if (source || params.has('new') || entry?.status === 'draft' && group.status === 'open') {
+    editAssignment(root, data, classes, entry, selectedClass, source);
     return;
   }
   if (entry) {
@@ -62,12 +65,20 @@ export async function assignments(root, _user, paint) {
     root.innerHTML = link(page, 'Tất cả nhiệm vụ', { class: entry.classId }) +
       heading(entry.title, group.name + ' · Hạn ' + dateTime(entry.dueAt), badge(assignmentLabels[entry.state])) +
       '<section class="panel"><h2>Mục tiêu và học liệu</h2><p class="body-copy">' + esc(entry.description) + '</p><ul>' +
-      entry.items.map((item) => '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
-        (item.pages ? ' · ' + esc(item.pages) : '') +
-        (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
-        (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') + '</li>').join('') + '</ul>' +
+      entry.items.map((item) => {
+        const shuffleTags = [
+          item.shuffleQuestions ? badge('Đảo thứ tự câu hỏi', 'info') : '',
+          item.shuffleOptions ? badge('Đảo thứ tự đáp án', 'info') : ''
+        ].filter(Boolean).join(' ');
+        return '<li>' + esc(assignmentKinds[item.kind] + ' · ' + item.title) +
+          (item.pages ? ' · ' + esc(item.pages) : '') +
+          (item.versionNumber ? ' · Bản ' + esc(item.versionNumber) : '') +
+          (item.minimumScore != null ? ' · Yêu cầu ' + item.minimumScore + '%' : '') +
+          (shuffleTags ? ' ' + shuffleTags : '') + '</li>';
+      }).join('') + '</ul>' +
       '<div class="actions">' +
       link('teacher-student-progress', 'Báo cáo lớp', { class: entry.classId, assignment: entry.id }) +
+      (classes.length ? link(page, 'Sao chép nhiệm vụ', { copy: entry.id }) : '') +
       (editable ? button('Điều chỉnh hạn', 'data-action="deadline"') + button('Nhắc sinh viên', 'data-action="remind"') +
         button('Đóng nhiệm vụ', 'data-action="close"') + button('Hủy nhiệm vụ', 'data-action="cancel"', 'danger-outline') : '') +
       '</div></section><section class="panel"><h2>Tiến độ từng sinh viên</h2>' +
@@ -98,16 +109,30 @@ export async function assignments(root, _user, paint) {
       (!selectedClass || row.classId === selectedClass) && (!params.get('status') || row.state === params.get('status'))), data.groups) + '</section>';
 }
 
-function editAssignment(root, data, classes, entry, selectedClass) {
+function editAssignment(root, data, classes, entry, selectedClass, source) {
   if (!classes.length) {
-    root.innerHTML = heading('Giao nhiệm vụ', '') + '<section class="panel">' +
+    root.innerHTML = heading(source ? 'Sao chép nhiệm vụ' : 'Giao nhiệm vụ', '') + '<section class="panel">' +
       empty('Tạo một lớp đang mở để giao nhiệm vụ.') + link('teacher-class-management', 'Quản lý lớp', { new: '1' }) + '</section>';
     return;
   }
-  const classId = entry?.classId || classes.find((group) => group.id === selectedClass)?.id || classes[0].id;
+  const classId = entry?.classId || classes.find((group) => group.id === (selectedClass || source?.classId))?.id || classes[0].id;
   const preferred = data.choices[classId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
     (row.resourceId || '') === (params.get('resource') || ''));
   const initialChoices = (groupId) => {
+    if (source) {
+      const available = new Map(data.choices[groupId].map((row) => [itemKey(row), row]));
+      return source.items.flatMap((item) => {
+        const choice = available.get(itemKey(item));
+        return choice ? [{
+          ...choice,
+          minimumScore: item.minimumScore,
+          ...(choice.kind === 'quiz' ? {
+            shuffleQuestions: Boolean(item.shuffleQuestions),
+            shuffleOptions: Boolean(item.shuffleOptions)
+          } : {})
+        }] : [];
+      });
+    }
     if (params.get('reading') !== '20') return preferred && groupId === classId ? [preferred] : [];
     return (data.choices[groupId] || []).filter((row) => row.kind === 'reading' && row.resourceId === '20' ||
       row.kind === 'quiz' && row.contentId === textbookPracticeQuiz);
@@ -115,15 +140,19 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   const selected = new Map((entry?.items || initialChoices(classId)).map((row) => [itemKey(row), row]));
   const id = entry?.id || newId();
   const editKey = newId();
-  const defaultTitle = params.get('reading') === '20' ? 'Đọc giáo trình · Tim và hệ bạch huyết' :
-    preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '';
-  root.innerHTML = link(page, 'Về nhiệm vụ') + heading(entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ', '') +
+  const defaultTitle = source?.title || (params.get('reading') === '20' ? 'Đọc giáo trình · Tim và hệ bạch huyết' :
+    preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '');
+  root.innerHTML = link(page, 'Về nhiệm vụ', source ? { assignment: source.id } : {}) +
+    heading(source ? 'Sao chép nhiệm vụ' : entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ',
+      source ? 'Chọn lớp nhận, xem lại học liệu và đặt hạn mới.' : '',
+      entry ? link(page, 'Sao chép nhiệm vụ', { copy: entry.id }) : '') +
     '<form class="panel"><div class="grid two">' + field('Tên nhiệm vụ', 'title', entry?.title || defaultTitle, 'text', 'required maxlength="150"') +
     select('Lớp nhận nhiệm vụ', 'class', options(classes, classId, 'name'), 'required') + '</div>' +
-    textarea('Mô tả và mục tiêu', 'description', entry?.description, 'rows="3"') + '<div class="grid two">' +
+    textarea('Mô tả và mục tiêu', 'description', entry?.description ?? source?.description, 'rows="3"') + '<div class="grid two">' +
     field('Bắt đầu (tùy chọn)', 'startsAt', localTime(entry?.startsAt), 'datetime-local') +
     field('Hạn hoàn thành', 'dueAt', localTime(entry?.dueAt), 'datetime-local', 'required') + '</div>' +
-    '<fieldset><legend>Học liệu và bài đọc</legend><div data-assignment-choices></div></fieldset>' + formError +
+    '<fieldset><legend>Học liệu và bài đọc</legend>' + (source ? '<p class="notice" role="status" data-copy-status hidden></p>' : '') +
+    '<div data-assignment-choices></div></fieldset>' + formError +
     '<div class="actions"><button type="submit" value="draft">Lưu bản nháp</button><button class="primary" type="submit" value="send">Giao nhiệm vụ</button>' +
     (entry ? button('Hủy bản nháp', 'data-cancel-draft', 'danger-outline') : '') + '</div></form>';
   const form = root.querySelector('form');
@@ -133,6 +162,17 @@ function editAssignment(root, data, classes, entry, selectedClass) {
   window.addEventListener('beforeunload', leave);
   function render() {
     const available = data.choices[value(form, 'class')] || [];
+    if (source) {
+      const byKey = new Map(available.map((row) => [itemKey(row), row]));
+      const unavailable = source.items.filter((item) => !byKey.has(itemKey(item)));
+      const updated = source.items.filter((item) => byKey.has(itemKey(item)) && byKey.get(itemKey(item)).versionId !== item.versionId);
+      const status = form.querySelector('[data-copy-status]');
+      status.textContent = [
+        unavailable.length ? 'Học liệu không khả dụng cho lớp đã chọn: ' + unavailable.map((item) => item.title).join(', ') + '.' : '',
+        updated.length ? 'Đã chọn phiên bản xuất bản hiện tại của ' + updated.map((item) => item.title).join(', ') + '.' : ''
+      ].filter(Boolean).join(' ');
+      status.hidden = !status.textContent;
+    }
     const reading = available.filter((row) => row.kind === 'reading');
     const materials = available.filter((row) => row.kind !== 'reading');
     const choice = (row, index) => {
@@ -143,7 +183,12 @@ function editAssignment(root, data, classes, entry, selectedClass) {
         (row.pages ? '<small>' + esc(row.pages) + '</small>' : '') +
         (chosen && chosen.versionId !== row.versionId ? '<small>Bỏ chọn rồi chọn lại để dùng phiên bản mới.</small>' : '') +
         (row.kind === 'quiz' ? '<div data-score="' + esc(key) + '"' + (chosen ? '' : ' hidden') + '>' +
-          field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') + '</div>' : '') + '</div>';
+          field('Điểm tối thiểu (%) · tùy chọn', 'score' + index, chosen?.minimumScore, 'number', 'min="0" max="100" step="1"') +
+          '<label class="check"><input type="checkbox" data-shuffle-questions="' + esc(key) + '"' +
+            (chosen?.shuffleQuestions ? ' checked' : '') + '> <span>Đảo thứ tự câu hỏi</span></label>' +
+          '<label class="check"><input type="checkbox" data-shuffle-options="' + esc(key) + '"' +
+            (chosen?.shuffleOptions ? ' checked' : '') + '> <span>Đảo thứ tự đáp án</span></label>' +
+          '</div>' : '') + '</div>';
     };
     list.innerHTML = (reading.length ? '<details class="panel"' + (reading.some((row) => selected.has(itemKey(row))) ? ' open' : '') +
       '><summary>Bài đọc từ giáo trình Giải phẫu người</summary>' +
@@ -166,17 +211,37 @@ function editAssignment(root, data, classes, entry, selectedClass) {
     list.onchange = (event) => {
       if (event.target.hasAttribute('data-item-key')) {
         const key = event.target.dataset.itemKey;
-        if (event.target.checked) selected.set(key, available.find((row) => itemKey(row) === key));
-        else selected.delete(key);
+        const container = event.target.closest('.assignment-choices > div');
+        if (event.target.checked) {
+          const base = available.find((row) => itemKey(row) === key);
+          const shuffleQuestions = Boolean(container?.querySelector('[data-shuffle-questions]')?.checked);
+          const shuffleOptions = Boolean(container?.querySelector('[data-shuffle-options]')?.checked);
+          selected.set(key, base?.kind === 'quiz' ? { ...base, shuffleQuestions, shuffleOptions } : base);
+        } else selected.delete(key);
         const score = [...list.querySelectorAll('[data-score]')].find((element) => element.dataset.score === key);
         if (score) score.hidden = !event.target.checked;
+      } else if (event.target.hasAttribute('data-shuffle-questions')) {
+        const key = event.target.dataset.shuffleQuestions;
+        const current = selected.get(key);
+        if (current) selected.set(key, { ...current, shuffleQuestions: event.target.checked });
+      } else if (event.target.hasAttribute('data-shuffle-options')) {
+        const key = event.target.dataset.shuffleOptions;
+        const current = selected.get(key);
+        if (current) selected.set(key, { ...current, shuffleOptions: event.target.checked });
       }
     };
   }
   const takeItems = () => [...list.querySelectorAll('[data-item-key]:checked')].map((input) => {
-    const row = selected.get(input.dataset.itemKey);
-    return { key: input.dataset.itemKey, versionId: row.versionId, minimumScore: input.closest('.assignment-choices > div')
-      .querySelector('input[type=number]')?.value ?? '' };
+    const key = input.dataset.itemKey;
+    const row = selected.get(key);
+    const container = input.closest('.assignment-choices > div');
+    return {
+      key,
+      versionId: row.versionId,
+      minimumScore: container.querySelector('input[type=number]')?.value ?? '',
+      shuffleQuestions: Boolean(container.querySelector('[data-shuffle-questions]')?.checked),
+      shuffleOptions: Boolean(container.querySelector('[data-shuffle-options]')?.checked)
+    };
   });
   render();
   form.oninput = (event) => { if (!event.target.hasAttribute('data-reading-query')) dirty = true; };
@@ -229,7 +294,7 @@ export function studentAssignmentRows(entries) {
   return entries.length ? table(['Nhiệm vụ', 'Lớp', 'Hạn', 'Tiến độ', ''], entries.map((entry) => [
     esc(entry.title), esc(entry.className), esc(dateTime(entry.dueAt)), badge(progressLabels[entry.status]) +
     (entry.late ? badge('Quá hạn', 'warn') : ''), link(studentPage, 'Xem nhiệm vụ', { assignment: entry.id })
-  ])) : empty('Bạn chưa có nhiệm vụ được giao.');
+  ]), 'student-assignment-table') : empty('Bạn chưa có nhiệm vụ được giao.');
 }
 
 export function studentAssignmentDetail(root, entry) {
@@ -250,7 +315,8 @@ export function studentAssignmentDetail(root, entry) {
         complete: 'Đã xác nhận đọc', started: 'Đã mở bài đọc', new: 'Chưa mở bài đọc'
       }[state] : progressLabels[state];
       return [esc(item.title) + (item.pages ? '<br><small>' + esc(item.pages) + '</small>' : ''),
-        esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : ''),
+        esc(assignmentKinds[item.kind]) + (item.minimumScore != null ? ' · Tối thiểu ' + item.minimumScore + '%' : '') +
+          (item.shuffleQuestions ? ' · Đảo câu hỏi' : '') + (item.shuffleOptions ? ' · Đảo đáp án' : ''),
         badge(status),
         '<div class="actions">' + (readable ? '<a class="button secondary" href="' + esc(assignedHref(item, entry.id)) + '">' +
           (row && !row.completedAt ? 'Tiếp tục' : 'Mở học liệu') + '</a>' : '') + outcome + '</div>'];

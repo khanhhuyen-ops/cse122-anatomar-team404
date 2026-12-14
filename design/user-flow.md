@@ -69,6 +69,8 @@ S06 hiển thị số đúng/tổng, tỷ lệ, đáp án đã chọn, đáp án
 
 T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo lớp lấy trung bình các tỷ lệ ghi nhớ có mẫu số, trung bình phần trăm bài làm đã nộp và số lượt sinh viên hoàn thành nhiệm vụ trên tổng lượt giao. Chọn tên sinh viên để xem chi tiết. Giá trị 0 được giữ khi có dữ liệu đo.
 
+«Xuất báo cáo (.csv)» trên T07 tải tiến độ cả lớp. Trên T04 tệp theo lớp, sinh viên, hệ và nhiệm vụ đang xem. Lớp lưu trữ dùng số liệu đã chốt. Tệp UTF-8 có họ tên, email, mức ghi nhớ, điểm trung bình, thẻ, xác nhận bài đọc và trạng thái nhiệm vụ.
+
 ## F09 · Soạn cơ quan, trắc nghiệm, sơ đồ và thẻ
 
 **Giảng viên · T01 → T09 → T03/T05/T08.** T02 và T06 chuyển tới Biên soạn Atlas T05, giữ tham số bản ghi.
@@ -82,6 +84,8 @@ T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo l
 | Thẻ ghi nhớ | T08 chọn hệ → soạn mặt gợi nhớ và mặt đáp án → sắp thứ tự, xem trước hai mặt | Có mặt gợi nhớ, đáp án và mô tả văn bản phù hợp nếu dùng hình |
 
 Mỗi form có «Lưu bản nháp» và «Xem trước». «Gửi duyệt» kiểm tra dữ liệu và đưa phiên bản vừa gửi sang «Đang chờ». Bản nháp chưa xuất bản có thể lưu trữ. Muốn sửa mục đã xuất bản thì tạo bản nháp mới. Rời trang khi chưa lưu có «Ở lại» hoặc «Rời trang». Dữ liệu vừa nhập được giữ nếu gửi lỗi.
+
+Trên T03/T08, «Nhập hàng loạt» mở tệp mẫu CSV hoặc JSON và bảng xem trước có lỗi theo dòng. Sau khi xác nhận, các mục hợp lệ được thêm vào cuối bản đang soạn. Chọn «Lưu bản nháp» hoặc «Gửi duyệt» để lưu. T03 nhập câu chữ và câu định vị SVG qua tệp. Câu định vị 3D được soạn trong biểu mẫu.
 
 Phạm vi mới gồm «Dùng chung cho sinh viên» và «Chỉ các lớp được chọn». Chỉ giảng viên phụ trách chọn được lớp mở của mình. Mẫu công khai dùng cấu hình A06. Dữ liệu lớp và tài liệu của lớp được kiểm tra lại ở mock API khi mở.
 
@@ -135,9 +139,13 @@ Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tíc
 
 **Giảng viên · T07/T09 → T10 → X07 → S01.** Chọn lớp mở do mình quản lý, nhập mục tiêu và hạn, chọn học liệu đã duyệt dành cho lớp, lưu nháp hoặc xác nhận giao. Sinh viên mở nhiệm vụ từ thông báo hoặc S01 và dùng S02–S06. Xác nhận đọc và khám phá được ghi riêng. Lượt quiz/ôn thẻ có ID nhiệm vụ và mục được giao. Quiz có thể yêu cầu ngưỡng phần trăm. Mỗi mục giữ ID phiên bản đã giao. Quá hạn tính theo hạn và mốc hoàn thành, trong khi nhiệm vụ đã giao vẫn có thể được làm đến khi giảng viên đóng.
 
+«Sao chép nhiệm vụ» mở biểu mẫu mới có tên, mục tiêu, học liệu đủ quyền cho lớp nhận và ngưỡng điểm đã chọn. Nếu đã có phiên bản xuất bản mới, biểu mẫu chọn bản mới và thông báo. Học liệu ngoài phạm vi của lớp được liệt kê để giảng viên chọn mục khác. Giảng viên đặt lịch mới và xác nhận giao để sinh viên nhận thông báo.
+
 ## F17 · Theo dõi kết quả nhiệm vụ
 
 **Giảng viên · T10 → T04.** Xem số mục hoàn thành theo sinh viên. Lọc báo cáo theo nhiệm vụ rồi mở hồ sơ sinh viên trong lớp. T10 cho chỉnh hạn, nhắc trong ứng dụng, đóng hoặc hủy. Kết quả giữ sau đóng, hủy và lưu trữ lớp.
+
+T01 và T04 cho lọc sinh viên trong lớp đang mở theo nhiệm vụ chưa hoàn thành có hạn trong 48 giờ, nhiệm vụ quá hạn hoặc lượt trắc nghiệm cuối dưới ngưỡng. Dùng điểm tối thiểu của mục được giao hoặc 70% mặc định. Giảng viên xác nhận nhắc theo danh sách đang lọc, sau đó hệ thống kiểm tra lại tiến độ và thành viên. Mỗi sinh viên nhận tối đa một lời nhắc cho mỗi nhiệm vụ hoặc một lời nhắc ôn theo lớp trong ngày theo giờ Việt Nam.
 
 ## F18 · Tiếp nhận và xử lý đề xuất
 
@@ -147,9 +155,11 @@ Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tíc
 
 **Giảng viên · T05/T09 → Chế độ giảng dạy.** Mở SVG toàn thân, Atlas 3D hoặc mô hình của bài. Bật/tắt lớp phù hợp, xoay, dịch, thu phóng, phân tách và phát/dừng clip khi có. Có thể ẩn tên hoặc mô tả để đặt câu hỏi trong lớp. Bấm thoát hoặc Escape để về biểu mẫu.
 
-## F20 · Thực hành định vị SVG
+## F20 · Thực hành định vị SVG và 3D
 
 **T03 → A05 → S04 → S06.** Giảng viên chọn kiểu định vị, bốn vùng SVG khác nhau, mô tả từng vị trí, đáp án thuộc hệ của bộ và lời giải. Sau duyệt, sinh viên chọn bằng sơ đồ hoặc radio và tiếp tục lượt nháp như quiz chữ. Sau khi nộp, S06 hiện đáp án và vùng đúng. Khi SVG lỗi, nhóm phương án văn bản vẫn dùng được.
+
+Với định vị 3D, giảng viên chọn một mô hình phân tách có sẵn, gán bốn cấu trúc và xem trước. Quản trị viên xem đáp án khi duyệt. Sinh viên chọn cấu trúc bằng mô hình hoặc radio rồi tiếp tục lượt đã lưu. S06 cho xem cấu trúc đúng, lựa chọn của sinh viên và giải thích. Chọn bằng radio vẫn dùng được khi WebGL hoặc tệp mô hình gặp lỗi.
 
 ## F21 · Ôn câu sai, thẻ đến hạn và bài củng cố
 

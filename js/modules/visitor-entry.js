@@ -5,6 +5,7 @@ import {
 } from "../api.js";
 import { mountOrganModel } from "./role-viewer.js";
 import { esc, filterText } from "./role-ui.js";
+import { requireUser } from "./site-shell.js";
 
 const page = document.body.dataset.page;
 const labels = {
@@ -51,9 +52,9 @@ function previewMedia(organ, catalog) {
   return { version, asset, model, image };
 }
 
-function loadFailure(root, error, retry) {
+function loadFailure(root, error, retry, headingTag = "h1") {
   root.innerHTML = `<section class="visitor-panel" role="alert">
-    <h1>Chưa tải được dữ liệu</h1>
+    <${headingTag}>Chưa tải được dữ liệu</${headingTag}>
     <p>${esc(error.message || "Có lỗi khi tải nội dung.")}</p>
     <button class="button button-primary" type="button" data-retry>Thử lại</button>
   </section>`;
@@ -68,16 +69,20 @@ function mountSystems(root, catalog) {
     `<option value="${esc(system.id)}"${system.id === initialSystem ? " selected" : ""}>${esc(system.nameVi)}</option>`
   ).join("");
   const samples = featuredOrgans(catalog).map((organ) => ({ organ, model: previewMedia(organ, catalog).model }));
+  const searchInput = root.querySelector("[name=search]");
+  const systemSelect = root.querySelector("[name=system]");
+  const results = root.querySelector("[data-system-results]");
 
   function render() {
-    const query = filterText(root.querySelector("[name=search]").value.trim());
-    const selectedSystem = root.querySelector("[name=system]").value;
+    const searchText = searchInput.value.trim();
+    const query = filterText(searchText);
+    const selectedSystem = systemSelect.value;
     const visible = catalog.systems.filter((system) => {
       const organs = catalog.organs.filter((organ) => belongsToSystem(organ, system.id));
       const text = filterText(`${system.nameVi} ${system.nameEn} ${system.summary || ""} ${organs.map((organ) => organ.nameVi).join(" ")}`);
       return (!selectedSystem || selectedSystem === system.id) && (!query || text.includes(query));
     });
-    root.querySelector("[data-system-results]").innerHTML = visible.length
+    results.innerHTML = visible.length
       ? visible.map((system) => {
         const systemSamples = samples.filter(({ organ }) => belongsToSystem(organ, system.id));
         const models = systemSamples.filter(({ model }) => model);
@@ -95,30 +100,23 @@ function mountSystems(root, catalog) {
       : `<div class="visitor-empty"><h2>Không tìm thấy hệ phù hợp</h2>
         <p>Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ hệ cơ quan.</p>
         <button class="button" type="button" data-clear> Xóa bộ lọc</button></div>`;
-    root.querySelector("[data-clear]")?.addEventListener("click", () => {
-      root.querySelector("[name=search]").value = "";
-      root.querySelector("[name=system]").value = "";
+    results.querySelector("[data-clear]")?.addEventListener("click", () => {
+      searchInput.value = "";
+      systemSelect.value = "";
       render();
     });
     const url = new URL(location.href);
-    query ? url.searchParams.set("q", root.querySelector("[name=search]").value.trim()) : url.searchParams.delete("q");
+    query ? url.searchParams.set("q", searchText) : url.searchParams.delete("q");
     selectedSystem ? url.searchParams.set("system", selectedSystem) : url.searchParams.delete("system");
     history.replaceState(null, "", url);
   }
 
-  root.innerHTML = `<section class="visitor-heading">
-    <p class="eyebrow">KHÁM PHÁ · P01</p>
-    <h1>Hệ cơ quan</h1>
-    <p>Khám phá danh mục công khai, xem trước mô hình mẫu và tìm hiểu nội dung giải phẫu đang được bổ sung.</p>
-    <a class="button button-primary" href="visitor-topic-suggestion.html">Đề xuất chủ đề</a>
-  </section>
-  <section class="visitor-filters" aria-label="Tìm và lọc hệ cơ quan">
-    <label>Tìm hệ hoặc cơ quan<input name="search" type="search" value="${esc(initialQuery)}" placeholder="Ví dụ: tuần hoàn, tim"></label>
-    <label>Lọc theo hệ<select name="system"><option value="">Tất cả hệ cơ quan</option>${systemOptions}</select></label>
-  </section>
-  <div class="visitor-system-grid" data-system-results aria-live="polite"></div>`;
-  root.querySelector("[name=search]").addEventListener("input", render);
-  root.querySelector("[name=system]").addEventListener("change", render);
+  searchInput.value = initialQuery;
+  systemSelect.innerHTML = `<option value="">Tất cả hệ cơ quan</option>${systemOptions}`;
+  searchInput.disabled = false;
+  systemSelect.disabled = false;
+  searchInput.oninput = render;
+  systemSelect.onchange = render;
   render();
 }
 
@@ -343,10 +341,15 @@ async function mount() {
   try {
     const catalog = await getPublicCatalog();
     if (page === "visitor-systems-overview") mountSystems(root, catalog);
-    else if (page === "visitor-organ-preview") mountPreview(root, catalog);
+    else if (page === "visitor-organ-preview") {
+      await requireUser();
+      mountPreview(root, catalog);
+    }
     else mountSuggestion(root, catalog);
   } catch (error) {
-    loadFailure(root, error, mount);
+    if (page === "visitor-systems-overview") {
+      loadFailure(root.querySelector("[data-system-results]"), error, mount, "h2");
+    } else loadFailure(root, error, mount);
   }
 }
 

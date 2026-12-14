@@ -24,10 +24,10 @@ import {
   dialog,
   empty,
   esc,
+  feedback,
   field,
   heading,
   link,
-
   options,
   params,
   run,
@@ -37,6 +37,7 @@ import {
 
 import { mountAssetPreview } from "./role-viewer.js";
 import { modelOverview, modelViewer } from "./organ-model-media.js";
+import { getOrgan3DPartLabel, getOrgan3DParts } from "./role-content.js";
 import { teachingPreview } from "./teaching-preview.js";
 import { bindModerationComparisons, coverageTable, moderationHistory, needsRightsReview } from './admin-curriculum.js';
 
@@ -305,8 +306,7 @@ function userDialog(user, onSave) {
 
 async function userManagement(root, _user, paint) {
   try {
-    const data = await snapshot();
-    const classes = data.classes || [];
+    let data = await snapshot();
     root.innerHTML = heading("Quản lý người dùng", "Tạo tài khoản sinh viên/giảng viên, phân quyền và quản lý trạng thái.",
       button("Thêm tài khoản", "data-add-user", "primary")) +
       `<section class="panel"><div class="filters">
@@ -316,6 +316,10 @@ async function userManagement(root, _user, paint) {
         <label>Trạng thái<select data-user-status><option value="">Tất cả</option><option value="active">Đang hoạt động</option><option value="disabled">Đã vô hiệu hóa</option></select></label>
       </div><div data-user-results></div></section>`;
     const results = root.querySelector("[data-user-results]");
+    const refresh = async () => {
+      data = await snapshot();
+      render();
+    };
     const render = () => {
       const query = root.querySelector("[data-user-search]").value.trim().toLocaleLowerCase("vi");
       const role = root.querySelector("[data-user-role]").value;
@@ -324,7 +328,7 @@ async function userManagement(root, _user, paint) {
         (!query || `${entry.displayName} ${entry.email}`.toLocaleLowerCase("vi").includes(query)) &&
         (!role || entry.role === role) && (!status || entry.status === status));
       results.innerHTML = users.length ? users.map((entry) => {
-        const assignedClasses = classes.filter((item) => item.teacherId === entry.id && item.status === "open");
+        const assignedClasses = (data.classes || []).filter((item) => item.teacherId === entry.id && item.status === "open");
         const protectedAccount = entry.role === "admin";
         return `<div class="record admin-user-row">
           <div class="record-field"><strong>${esc(entry.displayName)}</strong><small>${esc(entry.email)}</small></div>
@@ -339,7 +343,7 @@ async function userManagement(root, _user, paint) {
       results.querySelectorAll("[data-view-user]").forEach((control) => control.onclick = () => {
         const entry = users.find((item) => item.id === control.dataset.viewUser);
         const protectedAccount = entry.role === "admin";
-        const assignedClasses = classes.filter((item) => item.teacherId === entry.id && item.status === "open");
+        const assignedClasses = (data.classes || []).filter((item) => item.teacherId === entry.id && item.status === "open");
         const access = entry.role === "admin" ? "Toàn quyền quản trị tài khoản, danh mục, thư viện, duyệt nội dung và cấu hình công khai."
           : entry.role === "teacher" ? "Quản lý học liệu và lớp do tài khoản phụ trách; không truy cập dữ liệu ngoài phạm vi được giao."
             : "Học liệu đã xuất bản và dữ liệu học tập của chính tài khoản.";
@@ -355,27 +359,25 @@ async function userManagement(root, _user, paint) {
           <button type="button" class="${entry.status === "active" ? "danger-outline" : ""}" data-detail-toggle-user="${esc(entry.id)}">${entry.status === "active" ? "Vô hiệu hóa" : "Kích hoạt lại"}</button></div>` : "");
         detail.querySelector("[data-detail-edit-user]")?.addEventListener("click", () => {
           detail.close();
-          userDialog(entry, async () => paint());
+          userDialog(entry, refresh);
         });
         detail.querySelector("[data-detail-toggle-user]")?.addEventListener("click", () => {
           detail.close();
-          toggleUser(entry, async () => paint());
+          toggleUser(entry, refresh);
         });
       });
       results.querySelectorAll("[data-edit-user]").forEach((control) => control.onclick = () => {
-        userDialog(users.find((entry) => entry.id === control.dataset.editUser), async () => paint());
+        userDialog(users.find((entry) => entry.id === control.dataset.editUser), refresh);
       });
       results.querySelectorAll("[data-toggle-user]").forEach((control) => control.onclick = () => {
         const entry = users.find((item) => item.id === control.dataset.toggleUser);
-        toggleUser(entry, async () => paint());
+        toggleUser(entry, refresh);
       });
     };
-    ["input", "change"].forEach((event) => {
-      root.querySelector("[data-user-search]").addEventListener(event, render);
-      root.querySelector("[data-user-role]").addEventListener(event, render);
-      root.querySelector("[data-user-status]").addEventListener(event, render);
-    });
-    root.querySelector("[data-add-user]").onclick = () => userDialog(null, async () => paint());
+    root.querySelector("[data-user-search]").addEventListener("input", render);
+    root.querySelector("[data-user-role]").addEventListener("change", render);
+    root.querySelector("[data-user-status]").addEventListener("change", render);
+    root.querySelector("[data-add-user]").onclick = () => userDialog(null, refresh);
     render();
   } catch (error) {
     errorPanel(root, error, paint);
@@ -874,7 +876,15 @@ async function reviewQueue(root, _user, paint) {
           ${resourceDetails ? `<details><summary>Xem nguồn và tài nguyên (${resources.length})</summary><ul>${resourceDetails}</ul></details>` : ""}
           ${version?.annotations?.length ? `<details><summary>Chú thích trên sơ đồ toàn thân</summary><ul>
             ${version.annotations.map(({ labelVi }) => `<li>${esc(labelVi)}</li>`).join("")}</ul></details>` : ""}
-          ${version?.questions ? `<p>${version.questions.length} câu hỏi</p>` : ""}
+          ${version?.questions ? (() => {
+            const count3d = version.questions.filter((q) => q.kind === "model3d").length;
+            const countSvg = version.questions.filter((q) => q.kind === "svg").length;
+            const tags = [
+              count3d ? `${count3d} câu định vị 3D` : "",
+              countSvg ? `${countSvg} câu định vị SVG` : "",
+            ].filter(Boolean).join(" · ");
+            return `<p>${version.questions.length} câu hỏi${tags ? ` (${tags})` : ""}</p>`;
+          })() : ""}
           ${version?.cards ? `<p>${version.cards.length} thẻ ghi nhớ</p>` : ""}</div>
         <div class="actions">${button('Đối chiếu phiên bản', `data-compare="${esc(request.id)}"`)}<button type="button" data-student-preview="${esc(request.id)}">Xem trước học liệu</button>
           <button type="button" data-view-review="${esc(request.id)}">Chi tiết đầy đủ</button>
@@ -930,13 +940,50 @@ async function reviewQueue(root, _user, paint) {
         teachingPreview(version, data, { presentation: false });
         return;
       }
-      const markup = Array.isArray(version.questions) ? version.questions.map((question) =>
-        `<section class="preview-item"><strong>${esc(question.promptVi)}</strong><ol type="A">
+      const markup = Array.isArray(version.questions) ? version.questions.map((question, index) => {
+        if (question.kind === "model3d") {
+          const organ3d = question.organId ? getOrgan3DParts(data, question.organId) : null;
+          const organName = organ3d?.nameVi || data.organs.find((entry) => entry.id === question.organId)?.nameVi || question.organId || "";
+          const correctOpt = question.options.find((opt) => opt.id === question.correctOptionId);
+          const correctPartId = correctOpt?.structureId || question.structureId || "";
+          const correctPartLabel = correctPartId ? getOrgan3DPartLabel(data, question.organId, correctPartId) : "";
+          return `<section class="preview-item">
+            <div class="actions">${badge("Định vị 3D", "info")}${organName ? badge(organName) : ""}</div>
+            <strong>${esc(question.promptVi)}</strong>
+            <ol type="A">${question.options.map((opt) => {
+              const isCorrect = opt.id === question.correctOptionId;
+              const partLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : "";
+              const partNote = partLabel && partLabel !== opt.label ? ` (${partLabel})` : "";
+              return `<li${isCorrect ? ` class="result-highlight-correct"` : ""}>${esc(opt.label || partLabel)}${esc(partNote)} · ${isCorrect ? "Đáp án đúng" : "Phương án nhiễu"}</li>`;
+            }).join("")}</ol>
+            ${organ3d?.modelEntry ? modelViewer(`data-admin-quiz-model="${index}"`) : ""}
+            <details open><summary>Đáp án và giải thích sau khi nộp</summary>
+              <p><strong>${esc(question.correctOptionId)}${correctPartLabel ? ` · ${esc(correctPartLabel)}` : ""}</strong> — ${esc(question.explanationVi)}</p>
+            </details>
+          </section>`;
+        }
+        return `<section class="preview-item">${question.kind === "svg" ? `<div class="actions">${badge("Định vị SVG", "info")}</div>` : ""}<strong>${esc(question.promptVi)}</strong><ol type="A">
           ${question.options.map((option) => `<li>${esc(option.label)}</li>`).join("")}</ol>
-          <details><summary>Đáp án và giải thích sau khi nộp</summary><p>${esc(question.correctOptionId + " · " + question.explanationVi)}</p></details></section>`).join("") :
-        (Array.isArray(version.cards) ? version.cards : []).map((card) =>
-          `<details class="preview-item"><summary>${esc(card.front)}</summary><p>${esc(card.back)}</p></details>`).join("");
-      dialog(version.title, markup || empty("Chưa có nội dung."));
+          <details><summary>Đáp án và giải thích sau khi nộp</summary><p>${esc(question.correctOptionId + " · " + question.explanationVi)}</p></details></section>`;
+      }).join("") :
+        (Array.isArray(version.cards) ? version.cards : []).map((card) => `<details class="preview-item"><summary>${esc(card.front)}</summary><p>${esc(card.back)}</p></details>`).join("");
+      const modal = dialog(version.title, markup || empty("Chưa có nội dung."));
+      modal.querySelectorAll("[data-admin-quiz-model]").forEach((btn) => {
+        btn.onclick = () => run(btn, async () => {
+          const question = version.questions[Number(btn.dataset.adminQuizModel)];
+          const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
+          if (!organ3d?.modelEntry) return;
+          const correctPartId = question.options.find((opt) => opt.id === question.correctOptionId)?.structureId || question.structureId || "";
+          const allowedPartIds = question.options.map((opt) => opt.structureId).filter(Boolean);
+          const { mountOrganModel } = await import("./role-viewer.js");
+          await mountOrganModel(btn.closest(".viewer"), organ3d.modelEntry, {
+            reviewMode: true,
+            correctPartId: correctPartId || undefined,
+            allowedPartIds,
+            initialSpread: 55,
+          });
+        });
+      });
     });
     root.querySelectorAll("[data-review-model]").forEach((control) => control.onclick = () => {
       const request = queue.find((entry) => entry.id === control.dataset.reviewRequest);
