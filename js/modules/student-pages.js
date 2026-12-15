@@ -11,7 +11,7 @@ import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
 import { bindExamNotebookSection, bindStudyNotePanel, createMockExam, formatCountdown, formatDuration,
-  getMockExam, getStudyNote, listMockExams, renderExamNotebookSection, studyNotePanelMarkup,
+  getMockExam, getStudyNote, listMockExams, openOrganCompareDialog, renderExamNotebookSection, studyNotePanelMarkup,
   submitMockExam, updateMockExam } from './student-study-tools.js';
 
 const { esc, href, link, button, badge, heading, empty, field, select, option, options, textarea,
@@ -259,7 +259,9 @@ function detailCard(data, system, organ) {
       esc(lesson.function) + '</dd></div></dl>' : '') +
     '<div class="actions">' + (lesson ? organLink(lesson, system, 'Mở bài học chi tiết') +
       (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
-      button('Gửi đề xuất học liệu', 'data-request', 'primary')) + textbookLink(system, organ, data.organs) + '</div></section>';
+      button('Gửi đề xuất học liệu', 'data-request', 'primary')) +
+      button('So sánh cơ quan này', 'data-compare-organ="' + esc(organ.id) + '"') +
+      textbookLink(system, organ, data.organs) + '</div></section>';
 }
 
 function svgAnnotations(visual, system, selected) {
@@ -279,9 +281,13 @@ function systemTabs(mode, system, organ) {
 
 async function atlas(root, system, organ) {
   root.innerHTML = heading('Atlas 3D toàn thân', 'Xoay cơ thể và chọn bộ phận để quan sát vị trí.',
-    systemTabs('atlas', system, organ), 'literary') +
+    '<div class="actions">' + systemTabs('atlas', system, organ) + button('So sánh 2 cơ quan', 'data-open-compare') + '</div>', 'literary') +
     '<div class="atlas" data-student-atlas><div class="viewer viewer-stage">' +
     '<p role="status">Đang tải mô hình…</p></div></div>';
+  root.querySelector('[data-open-compare]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
+    const data = await studentCatalog();
+    openOrganCompareDialog(data, organ || '');
+  }));
   const atlasRoot = root.querySelector('[data-student-atlas]');
   try {
     const { mountAtlas } = await import('./role-viewer.js');
@@ -311,7 +317,7 @@ async function systems(root, user, paint) {
   check(!task || task.assigned.type === 'visual' && task.assigned.systemId === system, 404, 'Sơ đồ không khớp nhiệm vụ.');
   const visual = task ? task.material : data.visuals.find((entry) => entry.systemId === system);
   root.innerHTML = heading('Sơ đồ hệ cơ quan', 'Bật các hệ cần quan sát và chọn cơ quan để mở học liệu.',
-    systemTabs('svg', system, selectedId), 'literary') + (task ? assignmentBanner(task) : '') +
+    '<div class="actions">' + systemTabs('svg', system, selectedId) + button('So sánh 2 cơ quan', 'data-open-compare') + '</div>', 'literary') + (task ? assignmentBanner(task) : '') +
     '<div class="atlas-grid"><div class="stack">' +
     article('Sơ đồ toàn thân', bodyAtlasMarkup()) +
     detailCard(data, system, selected) +
@@ -337,6 +343,9 @@ async function systems(root, user, paint) {
   }
   search.oninput = renderRows;
   renderRows();
+  root.querySelector('[data-open-compare]')?.addEventListener('click', () => openOrganCompareDialog(data, selected?.id || ''));
+  root.querySelector('[data-compare-organ]')?.addEventListener('click', (event) =>
+    openOrganCompareDialog(data, event.currentTarget.dataset.compareOrgan || ''));
   if (selected) root.querySelector('[data-request]')?.addEventListener('click', () =>
     requestDialog(data, system, selected.id, 'theory', paint));
   root.querySelector('[data-svg-request]')?.addEventListener('click', () => requestDialog(data, system, '', 'svg', paint));

@@ -1,5 +1,5 @@
 import { check, newId, now } from '../api.js';
-import { badge, button, date, empty, esc, feedback, href, link, option, options, select, textarea } from './role-ui.js';
+import { badge, button, date, dialog, empty, esc, feedback, href, link, option, options, select, textarea } from './role-ui.js';
 
 const STUDY_NOTES_KEY = 'anatomar.studyNotes.v1';
 const MOCK_EXAMS_KEY = 'anatomar.mockExams.v1';
@@ -453,4 +453,125 @@ export function submitMockExam(userId, id, autoSubmitted = false) {
   list[pos] = finalized;
   writeMockList(userId, list);
   return finalized;
+}
+
+function organCompareRecord(data, organId) {
+  const organ = (data?.organs || []).find((entry) => entry.id === organId);
+  const lesson = (data?.lessons || []).find((entry) => entry.organId === organId);
+  if (!organ || !lesson) return null;
+  const systemById = new Map((data?.systems || []).map((entry) => [entry.id, entry.nameVi]));
+  const systemIds = [...new Set([
+    ...(Array.isArray(organ.systemIds) ? organ.systemIds : []),
+    lesson.systemId || ''
+  ].filter(Boolean))];
+  const primarySystemId = lesson.systemId || systemIds[0] || 'circulatory';
+  const systemNames = systemIds.map((id) => systemById.get(id)).filter(Boolean);
+  const isPublishedLesson = !String(lesson.id || '').startsWith('fallback.lesson.');
+  return {
+    organId: organ.id,
+    nameVi: lesson.title || organ.nameVi,
+    scientificName: lesson.scientificName || organ.ta2?.latin || 'Chưa cập nhật',
+    primarySystemId,
+    systemNames: systemNames.length ? systemNames : ['Chưa phân hệ'],
+    location: lesson.location || 'Đang cập nhật',
+    anatomy: lesson.anatomy || lesson.descriptionVi || organ.descriptionVi || 'Đang cập nhật',
+    functionText: lesson.function || 'Đang cập nhật',
+    isPublishedLesson,
+    href: href('student-organ-model', { system: primarySystemId, organ: organ.id })
+  };
+}
+
+function buildCompareOptions(records, selectedId) {
+  const published = records.filter((entry) => entry.isPublishedLesson);
+  const catalog = records.filter((entry) => !entry.isPublishedLesson);
+  const renderGroup = (label, items) => items.length
+    ? '<optgroup label="' + esc(label) + '">' + items.map((entry) =>
+        option(entry.organId, entry.nameVi + ' (' + entry.systemNames[0] + ')', selectedId)).join('') + '</optgroup>'
+    : '';
+  return renderGroup('Học liệu đã xuất bản', published) + renderGroup('Cơ quan công khai khác', catalog);
+}
+
+export function openOrganCompareDialog(data, initialOrganId = '') {
+  const seen = new Set();
+  const records = (data?.lessons || [])
+    .map((lesson) => organCompareRecord(data, lesson.organId))
+    .filter((entry) => {
+      if (!entry || seen.has(entry.organId)) return false;
+      seen.add(entry.organId);
+      return true;
+    })
+    .sort((left, right) => {
+      if (left.isPublishedLesson !== right.isPublishedLesson) return Number(right.isPublishedLesson) - Number(left.isPublishedLesson);
+      return left.nameVi.localeCompare(right.nameVi, 'vi');
+    });
+
+  if (records.length < 2) {
+    dialog('So sánh 2 cơ quan', empty('Cần ít nhất 2 cơ quan đã xuất bản để so sánh song song.'));
+    return;
+  }
+
+  const defaultFirst = records.some((entry) => entry.organId === initialOrganId)
+    ? initialOrganId
+    : records[0].organId;
+  const defaultSecond = (records.find((entry) => entry.organId !== defaultFirst) || records[0]).organId;
+
+  const body = '<p class="muted">Chọn 2 cơ quan bất kỳ để đối chiếu trực quan song song các thông tin giải phẫu và mở nhanh bài học S03.</p>' +
+    '<div class="compare-picker">' +
+    select('Cơ quan 1', 'compareFirst', buildCompareOptions(records, defaultFirst)) +
+    select('Cơ quan 2', 'compareSecond', buildCompareOptions(records, defaultSecond)) +
+    button('Đổi vị trí', 'data-compare-swap') +
+    '</div>' +
+    '<div class="compare-result" data-compare-result></div>';
+
+  const modal = dialog('So sánh nhanh 2 cơ quan', body);
+  modal.classList.add('compare-dialog');
+
+  const firstSelect = modal.querySelector('[name=compareFirst]');
+  const secondSelect = modal.querySelector('[name=compareSecond]');
+  const swapBtn = modal.querySelector('[data-compare-swap]');
+  const resultEl = modal.querySelector('[data-compare-result]');
+  const byId = new Map(records.map((entry) => [entry.organId, entry]));
+
+  const renderTable = () => {
+    const left = byId.get(firstSelect?.value);
+    const right = byId.get(secondSelect?.value);
+    if (!left || !right) {
+      resultEl.innerHTML = empty('Không tải được thông tin cơ quan để đối chiếu.');
+      return;
+    }
+    const sameWarning = left.organId === right.organId
+      ? '<p class="notice">Bạn đang chọn cùng một cơ quan. Hãy chọn thêm một cơ quan khác để đối chiếu song song.</p>'
+      : '';
+    const rows = [
+      ['Tên khoa học', '<em>' + esc(left.scientificName) + '</em>', '<em>' + esc(right.scientificName) + '</em>'],
+      ['Hệ cơ quan', left.systemNames.map((name) => badge(name, 'info')).join(' '), right.systemNames.map((name) => badge(name, 'info')).join(' ')],
+      ['Vị trí giải phẫu', '<span class="body-copy">' + esc(left.location) + '</span>', '<span class="body-copy">' + esc(right.location) + '</span>'],
+      ['Cấu tạo', '<span class="body-copy">' + esc(left.anatomy) + '</span>', '<span class="body-copy">' + esc(right.anatomy) + '</span>'],
+      ['Chức năng', '<span class="body-copy">' + esc(left.functionText) + '</span>', '<span class="body-copy">' + esc(right.functionText) + '</span>'],
+      ['Học liệu chi tiết (S03)',
+        '<a class="button primary" href="' + esc(left.href) + '">Mở S03 · ' + esc(left.nameVi) + '</a>',
+        '<a class="button primary" href="' + esc(right.href) + '">Mở S03 · ' + esc(right.nameVi) + '</a>']
+    ];
+    resultEl.innerHTML = sameWarning +
+      '<div class="compare-table-wrap"><table class="compare-table">' +
+      '<thead><tr><th scope="col">Tiêu chí</th>' +
+      '<th scope="col">' + esc(left.nameVi) + (left.isPublishedLesson ? ' ' + badge('Đã xuất bản', 'good') : '') + '</th>' +
+      '<th scope="col">' + esc(right.nameVi) + (right.isPublishedLesson ? ' ' + badge('Đã xuất bản', 'good') : '') + '</th></tr></thead>' +
+      '<tbody>' + rows.map(([criterion, colA, colB]) =>
+        '<tr><th scope="row">' + esc(criterion) + '</th>' +
+        '<td data-organ="' + esc(left.nameVi) + '">' + colA + '</td>' +
+        '<td data-organ="' + esc(right.nameVi) + '">' + colB + '</td></tr>'
+      ).join('') + '</tbody></table></div>';
+  };
+
+  firstSelect?.addEventListener('change', renderTable);
+  secondSelect?.addEventListener('change', renderTable);
+  swapBtn?.addEventListener('click', () => {
+    if (!firstSelect || !secondSelect) return;
+    const prev = firstSelect.value;
+    firstSelect.value = secondSelect.value;
+    secondSelect.value = prev;
+    renderTable();
+  });
+  renderTable();
 }

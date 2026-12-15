@@ -1174,3 +1174,89 @@ body.role-pages {
   .role-pages .mock-timer-bar { padding: .75rem; }
   .role-pages .mock-timer-clock { font-size: 1.3rem; }
 }
+
+/* Student study utilities: Side-by-side 2-organ comparison (S02) */
+.role-pages .compare-dialog {
+  width: min(60rem, calc(100% - 1.5rem));
+}
+.role-pages .compare-dialog form {
+  display: grid;
+  gap: .85rem;
+}
+.role-pages .compare-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: .65rem;
+  align-items: end;
+}
+.role-pages .compare-picker label { margin-bottom: 0; }
+.role-pages .compare-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+}
+.role-pages .compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+.role-pages .compare-table :is(th, td) {
+  padding: .7rem .8rem;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+}
+.role-pages .compare-table thead th {
+  background: var(--surface-muted);
+  font-weight: 700;
+}
+.role-pages .compare-table tbody th[scope="row"] {
+  width: 11.5rem;
+  background: var(--page);
+  color: var(--ink-muted);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.role-pages .compare-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.role-pages .compare-table td .badge { margin: .12rem .2rem .12rem 0; }
+.role-pages .compare-table td .button { width: 100%; }
+@media (max-width: 680px) {
+  .role-pages .compare-dialog {
+    width: calc(100% - 1rem);
+    padding: 1rem;
+  }
+  .role-pages .compare-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-pages .compare-picker button { width: 100%; }
+  .role-pages .compare-table thead { display: none; }
+  .role-pages .compare-table,
+  .role-pages .compare-table tbody,
+  .role-pages .compare-table tr,
+  .role-pages .compare-table th,
+  .role-pages .compare-table td {
+    display: block;
+    width: 100%;
+  }
+  .role-pages .compare-table tr {
+    border-bottom: 2px solid var(--divider);
+  }
+  .role-pages .compare-table tr:last-child { border-bottom: 0; }
+  .role-pages .compare-table tbody th[scope="row"] {
+    width: 100%;
+    padding: .55rem .75rem;
+    border-bottom: 1px solid var(--divider);
+  }
+  .role-pages .compare-table tbody td {
+    padding: .6rem .75rem;
+  }
+  .role-pages .compare-table tbody td::before {
+    content: attr(data-organ);
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--primary);
+    font-size: .78rem;
+    font-weight: 700;
+  }
+}
