@@ -1,8 +1,10 @@
-import { now } from '../api.js';
+import { check, newId, now } from '../api.js';
 import { badge, button, date, empty, esc, feedback, href, link, option, options, select, textarea } from './role-ui.js';
 
 const STUDY_NOTES_KEY = 'anatomar.studyNotes.v1';
+const MOCK_EXAMS_KEY = 'anatomar.mockExams.v1';
 const MAX_NOTE_LENGTH = 600;
+const MAX_MOCK_HISTORY = 30;
 
 function readStore(key) {
   try {
@@ -298,4 +300,157 @@ export function bindExamNotebookSection(root, userId, systems) {
     };
   });
   paintList();
+}
+
+function shuffleList(entries) {
+  const copy = [...entries];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function readMockList(userId) {
+  if (!userId) return [];
+  const store = readStore(MOCK_EXAMS_KEY);
+  return Array.isArray(store[userId]) ? store[userId] : [];
+}
+
+function writeMockList(userId, entries) {
+  if (!userId) return;
+  const store = readStore(MOCK_EXAMS_KEY);
+  store[userId] = entries.slice(0, MAX_MOCK_HISTORY);
+  writeStore(MOCK_EXAMS_KEY, store);
+}
+
+export function formatCountdown(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+}
+
+export function formatDuration(seconds) {
+  const safe = Math.max(0, Math.round(Number(seconds) || 0));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  if (!mins) return secs + ' giây';
+  return secs ? mins + ' phút ' + secs + ' giây' : mins + ' phút';
+}
+
+export function listMockExams(userId) {
+  const list = readMockList(userId);
+  let changed = false;
+  const nowMs = Date.now();
+  const normalized = list.map((exam) => {
+    if (exam?.status === 'open' && Number(exam.expiresAt) <= nowMs) {
+      changed = true;
+      return finalizeMockExam(exam, true);
+    }
+    return exam;
+  }).filter(Boolean).sort((left, right) =>
+    String(right.submittedAt || right.startedAt || '').localeCompare(String(left.submittedAt || left.startedAt || '')));
+  if (changed) writeMockList(userId, normalized);
+  return normalized;
+}
+
+export function getMockExam(userId, id) {
+  if (!userId || !id) return null;
+  return listMockExams(userId).find((entry) => entry.id === id) || null;
+}
+
+function finalizeMockExam(exam, autoSubmitted = false) {
+  if (!exam || exam.status === 'submitted') return exam;
+  const questions = Array.isArray(exam.questions) ? exam.questions : [];
+  const answers = exam.answers && typeof exam.answers === 'object' ? exam.answers : {};
+  const correct = questions.filter((question) => answers[question.id] === question.correctOptionId).length;
+  const startedMs = Date.parse(exam.startedAt) || Date.now();
+  const maxSeconds = Number(exam.durationMinutes || 10) * 60;
+  const elapsedSeconds = autoSubmitted
+    ? maxSeconds
+    : Math.min(maxSeconds, Math.max(0, Math.round((Date.now() - startedMs) / 1000)));
+  const timestamp = now();
+  return {
+    ...exam,
+    status: 'submitted',
+    autoSubmitted: Boolean(autoSubmitted),
+    submittedAt: timestamp,
+    updatedAt: timestamp,
+    result: { correct, total: questions.length, elapsedSeconds }
+  };
+}
+
+export function createMockExam(userId, { systemIds, systemNames, questionCount, durationMinutes, pool }) {
+  const chosenSystems = [...new Set((Array.isArray(systemIds) ? systemIds : []).filter(Boolean))];
+  check(chosenSystems.length > 0, 422, 'Chọn ít nhất một hệ cơ quan để tạo đề thi thử.');
+  const allowedCounts = [10, 15, 20];
+  const count = allowedCounts.includes(Number(questionCount)) ? Number(questionCount) : 10;
+  const minutes = allowedCounts.includes(Number(durationMinutes)) ? Number(durationMinutes) : 10;
+  const candidates = (Array.isArray(pool) ? pool : []).filter((entry) => chosenSystems.includes(entry.systemId));
+  check(candidates.length > 0, 422, 'Không có câu hỏi đã xuất bản nào trong các hệ cơ quan đã chọn.');
+  const selected = shuffleList(candidates).slice(0, Math.min(count, candidates.length)).map((question) => ({
+    ...question,
+    options: shuffleList(question.options).map((item, idx) => ({
+      ...item,
+      displayLetter: String.fromCharCode(65 + idx)
+    }))
+  }));
+  const startedAt = now();
+  const labelSystems = (Array.isArray(systemNames) && systemNames.length)
+    ? (systemNames.length <= 2 ? systemNames.join(', ') : systemNames.slice(0, 2).join(', ') + ' +' + (systemNames.length - 2))
+    : chosenSystems.length + ' hệ cơ quan';
+  const exam = {
+    id: 'mock.' + newId(),
+    mode: 'mock',
+    studentId: userId,
+    title: 'Thi thử tổng hợp · ' + labelSystems,
+    systemIds: chosenSystems,
+    systemNames: Array.isArray(systemNames) ? systemNames : [],
+    requestedCount: count,
+    durationMinutes: minutes,
+    startedAt,
+    updatedAt: startedAt,
+    expiresAt: Date.now() + minutes * 60_000,
+    submittedAt: null,
+    autoSubmitted: false,
+    status: 'open',
+    index: 0,
+    answers: {},
+    questions: selected,
+    result: null
+  };
+  const existing = listMockExams(userId);
+  writeMockList(userId, [exam, ...existing]);
+  return exam;
+}
+
+export function updateMockExam(userId, id, index, questionId, optionId) {
+  const list = readMockList(userId);
+  const pos = list.findIndex((entry) => entry?.id === id);
+  check(pos >= 0, 404, 'Không tìm thấy lượt thi thử.');
+  const exam = { ...list[pos], answers: { ...(list[pos].answers || {}) } };
+  check(exam.status === 'open', 409, 'Bài thi thử đã nộp.');
+  check(Number.isInteger(index) && index >= 0 && index < exam.questions.length, 422, 'Câu hỏi không hợp lệ.');
+  if (questionId) {
+    const question = exam.questions.find((item) => item.id === questionId);
+    check(question?.options.some((item) => item.id === optionId), 422, 'Phương án không hợp lệ.');
+    exam.answers[questionId] = optionId;
+  }
+  exam.index = index;
+  exam.updatedAt = now();
+  list[pos] = exam;
+  writeMockList(userId, list);
+  return exam;
+}
+
+export function submitMockExam(userId, id, autoSubmitted = false) {
+  const list = readMockList(userId);
+  const pos = list.findIndex((entry) => entry?.id === id);
+  check(pos >= 0, 404, 'Không tìm thấy lượt thi thử.');
+  if (list[pos].status === 'submitted') return list[pos];
+  const finalized = finalizeMockExam(list[pos], autoSubmitted);
+  list[pos] = finalized;
+  writeMockList(userId, list);
+  return finalized;
 }

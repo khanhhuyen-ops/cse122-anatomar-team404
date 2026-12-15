@@ -365,6 +365,29 @@ export function quizResult(id) {
   });
 }
 
+export function studentQuestionPool() {
+  return withRole('student', (db, user) => {
+    const quizzes = available(db, 'quiz', user.id);
+    const pool = [];
+    for (const quiz of quizzes) {
+      const version = pinned(db, quiz.versionId);
+      if (!version || !Array.isArray(version.questions)) continue;
+      for (const question of version.questions) {
+        if (!question?.id || !Array.isArray(question.options) || !question.options.length) continue;
+        pool.push({
+          ...structuredClone(question),
+          id: `${version.id}::${question.id}`,
+          sourceQuestionId: question.id,
+          sourceQuizId: quiz.id,
+          sourceQuizTitle: quiz.title,
+          systemId: quiz.systemId
+        });
+      }
+    }
+    return pool;
+  });
+}
+
 function reviewView(db, review) {
   const data = pinned(db, review.versionId);
   return { ...review, cards: review.cardIds.map((id) => data.cards.find((card) => card.id === id)) };

@@ -3,14 +3,16 @@ import * as ui from './role-ui.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
 import { belongs, getOrgan3DPartLabel, getOrgan3DParts, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
-import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, submitQuiz, updateQuiz } from './role-learning.js';
+import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, studentQuestionPool, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
 import { renderTextbook, textbookLink } from './textbook-pages.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
-import { bindExamNotebookSection, bindStudyNotePanel, getStudyNote, renderExamNotebookSection, studyNotePanelMarkup } from './student-study-tools.js';
+import { bindExamNotebookSection, bindStudyNotePanel, createMockExam, formatCountdown, formatDuration,
+  getMockExam, getStudyNote, listMockExams, renderExamNotebookSection, studyNotePanelMarkup,
+  submitMockExam, updateMockExam } from './student-study-tools.js';
 
 const { esc, href, link, button, badge, heading, empty, field, select, option, options, textarea,
   params, value, dialog, feedback, run, formError, statusColor, filterText, date, progressLine } = ui;
@@ -220,7 +222,14 @@ async function dashboard(root, user, paint) {
       '</details><details><summary>Thẻ ghi nhớ</summary>' + (personal.reviews.map((entry) =>
         '<div class="record"><div><strong>' + esc(entry.title) + '</strong>' +
         small(entry.known + '/' + entry.total + ' đã thuộc · ' + date(entry.updatedAt)) + '</div></div>').join('') ||
-      empty('Chưa có lượt ôn.')) + '</details>') + '</div>' +
+      empty('Chưa có lượt ôn.')) + '</details>' +
+      '<details><summary>Thi thử tổng hợp (tách biệt điểm lớp)</summary>' +
+      (listMockExams(user.id).filter((entry) => entry.status === 'submitted').map((entry) =>
+        '<div class="record"><div><strong>' + esc(entry.title) + '</strong>' +
+        small((entry.result?.correct || 0) + '/' + (entry.result?.total || entry.questions.length) + ' câu đúng · ' +
+          date(entry.submittedAt) + (entry.autoSubmitted ? ' · Hết giờ tự nộp' : '')) + '</div>' +
+        link(resultPage, 'Chi tiết', { mock: entry.id }) + '</div>').join('') ||
+      empty('Chưa có lượt thi thử. Bạn có thể tạo đề tại trang Trắc nghiệm.')) + '</details>') + '</div>' +
     '<section class="panel" id="requests"><div class="section-heading"><h2>Yêu cầu của tôi</h2>' +
     button('Gửi đề xuất', 'data-request') + '</div>' + requestList(data) + '</section>' +
     article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions));
@@ -486,9 +495,59 @@ async function organ(root, user, paint) {
   });
 }
 
-async function studyList(root, type) {
+function mockExamSetupMarkup(data, pool, mockHistory, defaultSystem) {
+  const countsBySystem = new Map();
+  for (const question of pool) {
+    countsBySystem.set(question.systemId, (countsBySystem.get(question.systemId) || 0) + 1);
+  }
+  const availableSystems = data.systems.filter((entry) => (countsBySystem.get(entry.id) || 0) > 0);
+  const openMock = mockHistory.find((entry) => entry.status === 'open');
+  const submittedMocks = mockHistory.filter((entry) => entry.status === 'submitted');
+  const defaultChecked = (id) => (defaultSystem && countsBySystem.has(defaultSystem))
+    ? id === defaultSystem
+    : true;
+  return '<section class="panel mock-exam-panel" id="mock-exam" data-mock-setup>' +
+    '<div class="section-heading"><div><h2>Thi thử tổng hợp có bấm giờ</h2>' +
+    '<small>Sinh đề ngẫu nhiên từ câu hỏi đã xuất bản bạn có quyền xem. Kết quả tách biệt hoàn toàn với điểm nhiệm vụ lớp.</small></div>' +
+    badge('Tự luyện · Tách biệt điểm lớp', 'info') + '</div>' +
+    (openMock ? '<div class="notice mock-open-banner"><div><strong>Đang có lượt thi thử chưa nộp:</strong> ' +
+      esc(openMock.title) + ' · Còn ' + esc(formatCountdown(openMock.expiresAt - Date.now())) + '</div>' +
+      link(quizPage, 'Tiếp tục thi thử', { mock: openMock.id }, 'primary') + '</div>' : '') +
+    (availableSystems.length ? '<form class="mock-exam-form" data-mock-form>' +
+      '<fieldset class="mock-system-fieldset"><legend>Chọn 1 hoặc nhiều hệ cơ quan</legend>' +
+      '<div class="actions mock-system-shortcuts">' +
+      button('Chọn tất cả hệ', 'data-mock-select-all') +
+      button('Bỏ chọn tất cả', 'data-mock-clear-all') + '</div>' +
+      '<div class="mock-system-grid">' + availableSystems.map((entry) => {
+        const total = countsBySystem.get(entry.id) || 0;
+        return '<label class="check mock-system-choice"><input type="checkbox" name="mockSystems" value="' +
+          esc(entry.id) + '"' + (defaultChecked(entry.id) ? ' checked' : '') + '><span>' +
+          esc(entry.nameVi) + ' <small>(' + total + ' câu)</small></span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<div class="mock-exam-options">' +
+      select('Số câu hỏi', 'questionCount', [10, 15, 20].map((n) => option(String(n), n + ' câu', '10')).join('')) +
+      select('Thời gian làm bài', 'durationMinutes', [10, 15, 20].map((n) => option(String(n), n + ' phút', '10')).join('')) +
+      '</div>' +
+      '<div class="mock-exam-footer">' +
+      '<p class="muted" data-mock-pool-summary role="status"></p>' +
+      '<button type="submit" class="primary" data-mock-start>Bắt đầu thi thử</button>' +
+      '</div>' + formError + '</form>' :
+      empty('Hiện chưa có câu hỏi đã xuất bản để sinh đề thi thử.')) +
+    (submittedMocks.length ? '<details class="mock-history"><summary>Lịch sử thi thử gần đây (' + submittedMocks.length + ')</summary>' +
+      submittedMocks.slice(0, 8).map((entry) => '<div class="record"><div><strong>' + esc(entry.title) + '</strong>' +
+        small((entry.result?.correct || 0) + '/' + (entry.result?.total || entry.questions.length) + ' câu đúng · ' +
+          formatDuration(entry.result?.elapsedSeconds) + ' · ' + date(entry.submittedAt)) + '</div>' +
+        link(resultPage, 'Xem kết quả', { mock: entry.id }) + '</div>').join('') + '</details>' : '') +
+    '</section>';
+}
+
+async function studyList(root, type, user) {
   const isQuiz = type === 'quiz';
-  const [data, personal] = await Promise.all([studentCatalog(), studentDashboard()]);
+  const [data, personal, pool] = await Promise.all([
+    studentCatalog(),
+    studentDashboard(),
+    isQuiz ? studentQuestionPool() : Promise.resolve([])
+  ]);
   const page = isQuiz ? quizPage : flashPage;
   const idKey = isQuiz ? 'quiz' : 'group';
   const system = params.get('system');
@@ -499,8 +558,10 @@ async function studyList(root, type) {
   const scopeOrgan = data.organs.find((entry) => entry.id === organId);
   const sorted = scoped.filter((entry) => !params.has('related') || entry.relatedOrganIds.includes(organId)).sort((left, right) =>
     Number(right.relatedOrganIds.includes(organId)) - Number(left.relatedOrganIds.includes(organId)));
+  const mockHistory = isQuiz && user?.id ? listMockExams(user.id) : [];
   root.innerHTML = heading(isQuiz ? 'Trắc nghiệm ghi nhớ' : 'Thẻ ghi nhớ',
-    isQuiz ? 'Chọn bộ trắc nghiệm để tự kiểm tra kiến thức.' : 'Chọn nhóm thẻ để ôn theo hệ cơ quan.') +
+    isQuiz ? 'Chọn bộ trắc nghiệm hoặc tạo đề thi thử tổng hợp có bấm giờ.' : 'Chọn nhóm thẻ để ôn theo hệ cơ quan.') +
+    (isQuiz ? mockExamSetupMarkup(data, pool, mockHistory, system) : '') +
     '<form class="filters" method="get">' + select('Hệ cơ quan', 'system', option('', 'Tất cả hệ') + options(data.systems, system)) +
     '<button class="primary">Áp dụng</button></form>' +
     (scopeOrgan ? '<p class="notice">Ưu tiên bài ôn liên quan đến ' + esc(scopeOrgan.nameVi) + '.</p>' : '') +
@@ -511,6 +572,65 @@ async function studyList(root, type) {
       (entry.visibility === 'class' ? badge('Theo lớp', 'info') : '') + link(page, 'Chọn ' + (isQuiz ? 'bộ câu hỏi' : 'nhóm thẻ'),
         { [idKey]: entry.id, system: entry.systemId, organ: organId, focus: !isQuiz && params.has('related') ? organId : '' }) + '</article>').join('') + '</div>' +
     (!sorted.length ? article('Bài ôn', empty('Không có bài ôn đã xuất bản trong hệ này.') + link(page, 'Xem tất cả hệ')) : '');
+
+  if (!isQuiz || !user?.id) return;
+  const mockForm = root.querySelector('[data-mock-form]');
+  if (!mockForm) return;
+  const checkboxes = [...mockForm.querySelectorAll('input[name=mockSystems]')];
+  const countSelect = mockForm.querySelector('[name=questionCount]');
+  const durationSelect = mockForm.querySelector('[name=durationMinutes]');
+  const summaryEl = mockForm.querySelector('[data-mock-pool-summary]');
+  const startBtn = mockForm.querySelector('[data-mock-start]');
+  const errorEl = mockForm.querySelector('.form-message');
+
+  const updateMockSummary = () => {
+    const selectedIds = checkboxes.filter((box) => box.checked).map((box) => box.value);
+    const availableCount = pool.filter((entry) => selectedIds.includes(entry.systemId)).length;
+    const requested = Number(countSelect?.value || 10);
+    const actual = Math.min(requested, availableCount);
+    if (!selectedIds.length) {
+      summaryEl.textContent = 'Hãy chọn ít nhất 1 hệ cơ quan để sinh đề thi thử.';
+      startBtn.disabled = true;
+    } else if (!availableCount) {
+      summaryEl.textContent = 'Không có câu hỏi khả dụng trong các hệ đã chọn.';
+      startBtn.disabled = true;
+    } else if (availableCount < requested) {
+      summaryEl.textContent = 'Ngân hàng khả dụng: ' + availableCount + ' câu. Đề sẽ sinh toàn bộ ' + actual + ' câu ngẫu nhiên.';
+      startBtn.disabled = false;
+    } else {
+      summaryEl.textContent = 'Ngân hàng khả dụng: ' + availableCount + ' câu · Sẽ sinh ' + actual + ' câu ngẫu nhiên trong ' +
+        Number(durationSelect?.value || 10) + ' phút.';
+      startBtn.disabled = false;
+    }
+  };
+  checkboxes.forEach((box) => box.addEventListener('change', updateMockSummary));
+  countSelect?.addEventListener('change', updateMockSummary);
+  durationSelect?.addEventListener('change', updateMockSummary);
+  mockForm.querySelector('[data-mock-select-all]')?.addEventListener('click', () => {
+    checkboxes.forEach((box) => { box.checked = true; });
+    updateMockSummary();
+  });
+  mockForm.querySelector('[data-mock-clear-all]')?.addEventListener('click', () => {
+    checkboxes.forEach((box) => { box.checked = false; });
+    updateMockSummary();
+  });
+  updateMockSummary();
+
+  mockForm.onsubmit = (event) => {
+    event.preventDefault();
+    run(startBtn, async () => {
+      const selectedIds = checkboxes.filter((box) => box.checked).map((box) => box.value);
+      const selectedNames = selectedIds.map((id) => systemName(data, id)).filter(Boolean);
+      const exam = createMockExam(user.id, {
+        systemIds: selectedIds,
+        systemNames: selectedNames,
+        questionCount: Number(countSelect?.value || 10),
+        durationMinutes: Number(durationSelect?.value || 10),
+        pool
+      });
+      location.assign(href(quizPage, { mock: exam.id }));
+    }, errorEl);
+  };
 }
 
 const optionLetter = (entry, index) => entry?.displayLetter || String.fromCharCode(65 + index);
@@ -529,9 +649,227 @@ function quiz3dViewerMarkup(organName) {
     '</div>';
 }
 
-async function quiz(root) {
+async function mockExamSession(root, user, mockId) {
+  let exam = getMockExam(user.id, mockId);
+  check(exam, 404, 'Không tìm thấy lượt thi thử.');
+  if (exam.status === 'submitted') {
+    location.replace(href(resultPage, { mock: exam.id }));
+    return;
+  }
+  if (exam.expiresAt <= Date.now()) {
+    submitMockExam(user.id, exam.id, true);
+    location.replace(href(resultPage, { mock: exam.id }));
+    return;
+  }
+  const data = await studentCatalog();
+  let timerId = null;
+  let warnedOneMinute = false;
+  let autoSubmitting = false;
+
+  const stopTimer = () => {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+  window.addEventListener('pagehide', stopTimer, { once: true });
+
+  const triggerAutoSubmit = () => {
+    if (autoSubmitting) return;
+    autoSubmitting = true;
+    stopTimer();
+    document.querySelectorAll('dialog[open]').forEach((dlg) => dlg.close());
+    submitMockExam(user.id, exam.id, true);
+    feedback('Đã hết giờ! Hệ thống đã tự động nộp bài thi thử.', true);
+    location.replace(href(resultPage, { mock: exam.id }));
+  };
+
+  render();
+
+  function render(focus = false) {
+    stopTimer();
+    const { questions, index, answers } = exam;
+    const question = questions[index];
+    const answered = Object.keys(answers).length;
+    const remainingMs = exam.expiresAt - Date.now();
+    if (remainingMs <= 0) {
+      triggerAutoSubmit();
+      return;
+    }
+    const isUrgent = remainingMs <= 60_000;
+    const isModel3d = question.kind === 'model3d';
+    const organModel = isModel3d ? getOrgan3DParts(data, question.organId) : null;
+    const answerFieldset = '<fieldset class="answer-list"><legend>' +
+      (isModel3d ? 'Chọn cấu trúc tương ứng hoặc bấm trực tiếp trên mô hình 3D' : 'Chọn một đáp án') + '</legend>' +
+      question.options.map((entry, optionIndex) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
+        (answers[question.id] === entry.id ? ' checked' : '') + '><span class="answer-letter">' + esc(optionLetter(entry, optionIndex)) + '</span>' +
+        esc(entry.label) + '</label>').join('') + '</fieldset>';
+    const questionBody = isModel3d
+      ? '<div class="quiz-3d-layout">' + quiz3dViewerMarkup(organModel?.nameVi) + '<div class="quiz-3d-options">' + answerFieldset + '</div></div>'
+      : (question.kind === 'svg' ? bodyAtlasMarkup() : '') + answerFieldset;
+
+    root.innerHTML = '<div class="study">' +
+      link(quizPage, 'Về trang trắc nghiệm') +
+      heading(exam.title, 'Câu ' + (index + 1) + ' / ' + questions.length + ' · ' + systemName(data, question.systemId)) +
+      '<div class="panel mock-timer-bar' + (isUrgent ? ' is-warning' : '') + '" data-mock-timer-bar>' +
+      '<div class="mock-timer-meta">' + badge('Thi thử tổng hợp · Tách biệt điểm lớp', 'info') +
+      '<small>Đề ' + questions.length + ' câu · ' + exam.durationMinutes + ' phút</small></div>' +
+      '<div class="mock-timer-readout"><span>Thời gian còn lại</span><strong class="mock-timer-clock" role="timer" data-mock-clock>' +
+      esc(formatCountdown(remainingMs)) + '</strong></div></div>' +
+      '<p class="notice bad mock-timer-warning" data-mock-warning role="alert"' + (isUrgent ? '' : ' hidden') + '>' +
+      'Cảnh báo: Chỉ còn dưới 1 phút! Hệ thống sẽ tự động nộp bài khi hết giờ.</p>' +
+      '<progress value="' + answered + '" max="' + questions.length + '" aria-label="Số câu đã trả lời"></progress>' +
+      '<section class="panel"><h2 tabindex="-1">' + esc(question.promptVi) + '</h2>' + questionBody +
+      '<div class="actions">' + button('Quay lại', 'data-previous' + (!index ? ' disabled' : '')) +
+      button('Tiếp theo', 'data-next' + (index === questions.length - 1 ? ' disabled' : '')) +
+      button('Kiểm tra và nộp', 'data-submit', 'primary') + '</div></section>' +
+      '<details class="panel"><summary>Danh sách câu hỏi · ' + answered + '/' + questions.length + ' đã trả lời</summary><div class="question-nav">' +
+      questions.map((entry, number) => button(String(number + 1), 'data-index="' + number + '" aria-label="Câu ' + (number + 1) +
+        (answers[entry.id] ? ', đã trả lời"' : ', bỏ trống"') + (number === index ? ' aria-current="step"' : ''),
+      answers[entry.id] ? 'selected' : 'secondary')).join('') + '</div></details></div>';
+
+    if (focus) root.querySelector('h2')?.focus();
+
+    const timerBar = root.querySelector('[data-mock-timer-bar]');
+    const clockEl = root.querySelector('[data-mock-clock]');
+    const warningEl = root.querySelector('[data-mock-warning]');
+    const tick = () => {
+      if (!clockEl?.isConnected) {
+        stopTimer();
+        return;
+      }
+      const left = exam.expiresAt - Date.now();
+      if (left <= 0) {
+        clockEl.textContent = '00:00';
+        triggerAutoSubmit();
+        return;
+      }
+      clockEl.textContent = formatCountdown(left);
+      if (left <= 60_000) {
+        timerBar?.classList.add('is-warning');
+        if (warningEl) warningEl.hidden = false;
+        if (!warnedOneMinute) {
+          warnedOneMinute = true;
+          feedback('Cảnh báo: Chỉ còn dưới 1 phút làm bài thi thử!', true);
+        }
+      }
+    };
+    tick();
+    timerId = setInterval(tick, 500);
+
+    let viewerApi = null;
+    const change = (next) => {
+      exam = updateMockExam(user.id, exam.id, next);
+      render(true);
+    };
+    root.querySelectorAll('[name=answer]').forEach((input) => {
+      input.onchange = () => {
+        exam = updateMockExam(user.id, exam.id, index, question.id, input.value);
+        if (!input.isConnected) return;
+        const summary = root.querySelector('summary');
+        const count = Object.keys(exam.answers).length;
+        summary.textContent = 'Danh sách câu hỏi · ' + count + '/' + questions.length + ' đã trả lời';
+        root.querySelector('progress').value = count;
+        const used = root.querySelector('[data-index="' + index + '"]');
+        used.className = 'selected';
+        used.setAttribute('aria-label', 'Câu ' + (index + 1) + ', đã trả lời');
+        root.querySelectorAll('[data-choice]').forEach((region) => {
+          if (region.dataset.choice === input.value) region.setAttribute('aria-current', 'true');
+          else region.removeAttribute('aria-current');
+        });
+        if (isModel3d) {
+          const activeOption = question.options.find((entry) => entry.id === exam.answers[question.id]);
+          viewerApi?.setSelected(activeOption?.structureId || '');
+        }
+        feedback('Đã lưu đáp án.');
+      };
+    });
+    if (question.kind === 'svg') {
+      const choices = new Map(question.options.map((choice) => [choice.regionId, choice]));
+      const selected = question.options.find((choice) => choice.id === answers[question.id]);
+      mountBodyAtlas(root.querySelector('[data-svg-atlas]'), data, question.systemId, selected?.regionId, () => '#', {
+        choices,
+        onOrgan: (_system, organ) => {
+          const input = [...root.querySelectorAll('[name=answer]')].find((entry) => entry.value === choices.get(organ.id)?.id);
+          input?.click();
+        }
+      });
+    } else if (isModel3d) {
+      const viewerHost = root.querySelector('[data-quiz-3d-viewer]');
+      const fallbackEl = root.querySelector('[data-quiz-3d-fallback]');
+      const showFallback = (message) => {
+        if (!fallbackEl) return;
+        fallbackEl.textContent = message || 'Không thể hiển thị mô hình 3D (WebGL không khả dụng hoặc lỗi tải tệp). Bạn vẫn có thể chọn đáp án ở danh sách phương án.';
+        fallbackEl.hidden = false;
+      };
+      if (!organModel || !question.options.every((choice) => organModel.parts.some((part) => part.id === choice.structureId))) {
+        if (viewerHost) viewerHost.hidden = true;
+        showFallback('Mô hình 3D cho cơ quan này hiện chưa khả dụng. Vui lòng chọn đáp án ở danh sách phương án.');
+      } else if (viewerHost) {
+        const allowedPartIds = question.options.map((choice) => choice.structureId).filter(Boolean);
+        const selectedOption = question.options.find((choice) => choice.id === exam.answers[question.id]);
+        import('./role-viewer.js').then(({ mountOrganModel }) => {
+          if (!viewerHost.isConnected) return;
+          return mountOrganModel(viewerHost, organModel.modelEntry, {
+            quizMode: true,
+            hideLabels: true,
+            initialSpread: 45,
+            allowedPartIds,
+            selectedPartId: selectedOption?.structureId || '',
+            onReady: (api) => {
+              if (!viewerHost.isConnected) return;
+              fallbackEl.hidden = true;
+              viewerApi = api;
+              const current = question.options.find((choice) => choice.id === exam.answers[question.id]);
+              if (current?.structureId) api.setSelected(current.structureId);
+            },
+            onPick: (partId) => {
+              if (!viewerHost.isConnected) return;
+              const matched = question.options.find((choice) => choice.structureId === partId);
+              const input = [...root.querySelectorAll('[name=answer]')].find((entry) => entry.value === matched?.id);
+              if (input && !input.checked) input.click();
+            },
+            onError: () => {
+              if (viewerHost.isConnected) showFallback();
+            }
+          });
+        }).catch(() => {
+          if (viewerHost.isConnected) showFallback();
+        });
+      }
+    }
+    root.querySelector('[data-previous]').onclick = () => change(index - 1);
+    root.querySelector('[data-next]').onclick = () => change(index + 1);
+    root.querySelectorAll('[data-index]').forEach((control) => {
+      control.onclick = () => change(Number(control.dataset.index));
+    });
+    root.querySelector('[data-submit]').onclick = () => {
+      const count = Object.keys(exam.answers).length;
+      const modal = dialog('Kiểm tra và nộp bài thi thử', '<p>Đã trả lời ' + count + '/' + questions.length + ' câu. Có ' +
+        (questions.length - count) + ' câu bỏ trống. Kết quả thi thử không ảnh hưởng điểm nhiệm vụ lớp.</p><div class="question-nav">' +
+        questions.map((entry, number) => button(String(number + 1),
+          'data-jump="' + number + '" aria-label="Quay về câu ' + (number + 1) +
+          (exam.answers[entry.id] ? ', đã trả lời"' : ', bỏ trống"'))).join('') + '</div>',
+      async () => {
+        stopTimer();
+        submitMockExam(user.id, exam.id, false);
+        return () => location.assign(href(resultPage, { mock: exam.id }));
+      }, 'Nộp bài thi thử');
+      modal.querySelectorAll('[data-jump]').forEach((control) => {
+        control.onclick = () => {
+          modal.close();
+          change(Number(control.dataset.jump));
+        };
+      });
+    };
+  }
+}
+
+async function quiz(root, user) {
+  const mockId = params.get('mock');
+  if (mockId) return mockExamSession(root, user, mockId);
   const id = params.get('quiz');
-  if (!id) return studyList(root, 'quiz');
+  if (!id) return studyList(root, 'quiz', user);
   const reference = assignmentReference();
   const task = reference && await assignmentMaterial(reference);
   check(!task || task.assigned.type === 'quiz' && task.assigned.contentId === id, 404, 'Trắc nghiệm không khớp nhiệm vụ.');
@@ -688,19 +1026,44 @@ async function quiz(root) {
   }
 }
 
-async function result(root) {
-  const [data, catalog] = await Promise.all([quizResult(params.get('attempt')), studentCatalog()]);
+async function result(root, user) {
+  const mockId = params.get('mock');
+  let data;
+  let catalog;
+  if (mockId) {
+    data = getMockExam(user.id, mockId);
+    check(data && data.status === 'submitted', 404, 'Không tìm thấy kết quả bài thi thử.');
+    catalog = await studentCatalog();
+  } else {
+    [data, catalog] = await Promise.all([quizResult(params.get('attempt')), studentCatalog()]);
+  }
+  const isMock = Boolean(mockId);
   const { correct, total } = data.result;
-  const percent = Math.round(100 * correct / total);
+  const percent = total ? Math.round(100 * correct / total) : 0;
+  const scoreMeta = isMock
+    ? [
+        'Thời gian làm: ' + formatDuration(data.result?.elapsedSeconds) + ' / ' + data.durationMinutes + ' phút',
+        date(data.submittedAt)
+      ].filter(Boolean).join(' · ')
+    : date(data.submittedAt);
   root.innerHTML = '<div class="study">' + (data.assignmentId ? studentAssignmentLink(data.assignmentId) : link('student-dashboard', 'Về tổng quan')) +
-    heading('Kết quả trắc nghiệm', data.title) +
-    '<section class="panel score"><div class="score-number">' + percent + '%</div><strong>' + correct + '/' + total +
-    ' câu đúng</strong>' + small(date(data.submittedAt)) + '<div class="actions">' + systemLink(data.systemId) +
-    (data.retryAvailable ? link(quizPage, 'Làm lại', { quiz: data.quizId, system: data.systemId,
-      assignment: data.assignmentId, item: data.itemId, retry: data.assignmentId ? '1' : '' }, 'primary') : '') + '</div></section>' +
-    '<form method="get" class="filters"><input type="hidden" name="attempt" value="' + esc(data.id) + '">' +
+    heading(isMock ? 'Kết quả thi thử tổng hợp' : 'Kết quả trắc nghiệm', data.title) +
+    '<section class="panel score">' +
+    (isMock ? '<div class="mock-result-badges">' + badge('Thi thử tổng hợp · Tách biệt điểm nhiệm vụ lớp', 'info') +
+      (data.autoSubmitted ? badge('Tự động nộp khi hết giờ', 'warn') : '') + '</div>' : '') +
+    '<div class="score-number">' + percent + '%</div><strong>' + correct + '/' + total +
+    ' câu đúng</strong>' + small(scoreMeta) + '<div class="actions">' +
+    (isMock
+      ? '<a class="button primary" href="' + esc(href(quizPage)) + '#mock-exam">Thi thử đề mới</a>' +
+        link(quizPage, 'Về danh sách trắc nghiệm')
+      : systemLink(data.systemId) +
+        (data.retryAvailable ? link(quizPage, 'Làm lại', { quiz: data.quizId, system: data.systemId,
+          assignment: data.assignmentId, item: data.itemId, retry: data.assignmentId ? '1' : '' }, 'primary') : '')) +
+    '</div></section>' +
+    '<form method="get" class="filters"><input type="hidden" name="' + (isMock ? 'mock' : 'attempt') + '" value="' + esc(data.id) + '">' +
     select('Hiển thị', 'review', option('', 'Tất cả câu') + option('missed', 'Câu sai hoặc bỏ trống', params.get('review'))) +
     '<button>Áp dụng</button></form>' + data.questions.map((entry, index) => {
+      const questionSystem = entry.systemId || data.systemId;
       const isModel3d = entry.kind === 'model3d';
       const answer = data.answers[entry.id];
       const chosenIndex = entry.options.findIndex((option) => option.id === answer);
@@ -712,18 +1075,21 @@ async function result(root) {
       const missed = answer !== entry.correctOptionId;
       if (!missed && params.get('review') === 'missed') return '';
       const lesson = catalog.lessons.find((item) => item.organId === entry.organId);
-      const cards = catalog.groups.some((item) => item.systemId === data.systemId && item.relatedOrganIds.includes(entry.organId));
+      const cards = catalog.groups.some((item) => item.systemId === questionSystem && item.relatedOrganIds.includes(entry.organId));
       const reviewLinks = isModel3d
-        ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan 3D', { tab: 'model' }) :
-            systemLink(data.systemId, 'Xem lại hệ cơ quan', entry.organId)) +
-          (missed && cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') + '</div>'
-        : (missed ? '<div class="actions">' + (lesson ? organLink(lesson, data.systemId, 'Ôn bài cơ quan') : '') +
-            (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: data.systemId, organ: entry.organId, related: '1' }) : '') +
-            (!lesson && !cards ? systemLink(data.systemId, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '');
+        ? '<div class="actions">' + (lesson ? organLink(lesson, questionSystem, 'Ôn bài cơ quan 3D', { tab: 'model' }) :
+            systemLink(questionSystem, 'Xem lại hệ cơ quan', entry.organId)) +
+          (missed && cards ? link(flashPage, 'Ôn thẻ liên quan', { system: questionSystem, organ: entry.organId, related: '1' }) : '') + '</div>'
+        : (missed ? '<div class="actions">' + (lesson ? organLink(lesson, questionSystem, 'Ôn bài cơ quan') : '') +
+            (cards ? link(flashPage, 'Ôn thẻ liên quan', { system: questionSystem, organ: entry.organId, related: '1' }) : '') +
+            (!lesson && !cards ? systemLink(questionSystem, 'Ôn theo hệ', entry.organId) : '') + '</div>' : '');
+      const questionHeading = isMock && questionSystem
+        ? 'Câu ' + (index + 1) + ' · ' + systemName(catalog, questionSystem)
+        : 'Câu ' + (index + 1);
       if (isModel3d) {
         const chosenText = chosen ? chosenLetter + ' · ' + chosen.label : 'Chưa trả lời';
         const expectedText = expected ? expectedLetter + ' · ' + expected.label : getOrgan3DPartLabel(catalog, entry.organId, entry.structureId);
-        return article('Câu ' + (index + 1),
+        return article(questionHeading,
           '<details class="result-3d-details"><summary>Xem cấu trúc đúng trên mô hình 3D</summary>' +
           '<div class="quiz-3d-legend" aria-label="Chú thích màu mô hình 3D">' +
           '<span class="legend-item legend-correct"><span class="legend-swatch" aria-hidden="true"></span>Đáp án đúng</span>' +
@@ -746,7 +1112,7 @@ async function result(root) {
           '<p class="body-copy">' + esc(entry.explanationVi) + '</p>' +
           studyReference(entry.reference) + reviewLinks);
       }
-      return article('Câu ' + (index + 1), (entry.kind === 'svg' ? '<details><summary>Xem vị trí đúng trên sơ đồ</summary>' +
+      return article(questionHeading, (entry.kind === 'svg' ? '<details><summary>Xem vị trí đúng trên sơ đồ</summary>' +
         '<div data-result-region="' + index + '">' + bodyAtlasMarkup() + '</div></details>' : '') + badge(!chosen ? 'Bỏ trống' : missed ? 'Sai' : 'Đúng',
         !chosen ? '' : missed ? 'bad' : 'good') + '<h3>' + esc(entry.promptVi) + '</h3><p>Đáp án của bạn · ' +
         esc(chosen ? chosenLetter + ' · ' + chosen.label : 'Bỏ trống') + '</p><p>Đáp án đúng · ' +
@@ -759,7 +1125,7 @@ async function result(root) {
       if (!container.parentElement.open || container.dataset.loaded) return;
       container.dataset.loaded = 'true';
       const expected = question.options.find((choice) => choice.id === question.correctOptionId);
-      mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, data.systemId, expected?.regionId, () => '#', {
+      mountBodyAtlas(container.querySelector('[data-svg-atlas]'), catalog, question.systemId || data.systemId, expected?.regionId, () => '#', {
         choices: new Map(question.options.map((choice) => [choice.regionId, choice])), readOnly: true
       });
     });
@@ -803,9 +1169,9 @@ async function result(root) {
   });
 }
 
-async function flash(root) {
+async function flash(root, user) {
   const id = params.get('group');
-  if (!id) return studyList(root, 'flash');
+  if (!id) return studyList(root, 'flash', user);
   const reference = assignmentReference();
   const task = reference && await assignmentMaterial(reference);
   check(!task || task.assigned.type === 'flash' && task.assigned.contentId === id, 404, 'Nhóm thẻ không khớp nhiệm vụ.');
