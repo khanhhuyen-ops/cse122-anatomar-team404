@@ -82,6 +82,10 @@ export function available(db, type, studentId) {
       const entries = Array.isArray(data[key]) ? data[key] : [];
       data.relatedOrganIds = [...new Set(entries.map((entry) => entry?.organId).filter(Boolean))];
       data.count = entries.length;
+      if (type === 'quiz') {
+        data.count3d = entries.filter((entry) => entry?.kind === 'model3d').length;
+        data.countSvg = entries.filter((entry) => entry?.kind === 'svg').length;
+      }
       delete data[key];
     }
 
@@ -171,16 +175,56 @@ export function studentCatalog() {
   });
 }
 
+function approvedUploadedOrgan3D(data, organId) {
+  if (!data || !organId) return null;
+  const organ = (data.organs || []).find((entry) => entry.id === organId);
+  const candidateResources = [];
+  if (Array.isArray(data.lessons)) {
+    for (const lesson of data.lessons) {
+      if (lesson?.organId === organId && Array.isArray(lesson.resources)) {
+        candidateResources.push(...lesson.resources);
+      }
+    }
+  } else if (Array.isArray(data.organLessons) && Array.isArray(data.contentVersions)) {
+    for (const entity of data.organLessons) {
+      if (entity?.archivedAt || entity?.organId !== organId || !entity.publishedVersionId) continue;
+      const pub = data.contentVersions.find((entry) => entry?.id === entity.publishedVersionId && entry.state === 'published');
+      if (Array.isArray(pub?.resources)) candidateResources.push(...pub.resources);
+    }
+  }
+  for (const resource of candidateResources) {
+    if (!Array.isArray(resource?.partFiles) || !resource.partFiles.length) continue;
+    const parts = resource.partFiles.flatMap((file) => (Array.isArray(file?.meshes) ? file.meshes : []).map((mesh) => ({
+      id: `${file.id}:${mesh.nodeIndex}`,
+      labelVi: mesh.name || mesh.sourceName || `Cấu trúc ${mesh.nodeIndex}`,
+      structureId: mesh.structureId || ''
+    })));
+    if (parts.length >= 4) {
+      return {
+        organId,
+        nameVi: organ?.nameVi || resource.title || 'Cơ quan',
+        sourceType: 'approved-glb',
+        modelEntry: { ...resource, kind: 'model', title: resource.title || organ?.nameVi || 'Cơ quan' },
+        parts
+      };
+    }
+  }
+  return null;
+}
+
 export function getOrgan3DParts(data, organId) {
   const model = bundledModelsByOrgan.get(organId);
-  if (!model) return null;
-  const organ = data.organs.find((entry) => entry.id === organId);
-  return {
-    organId,
-    nameVi: organ?.nameVi || model.name,
-    modelEntry: { kind: 'model', url: model.url, title: model.name, sourceUrl: model.source },
-    parts: model.parts.map(([id, labelVi]) => ({ id, labelVi }))
-  };
+  if (model) {
+    const organ = (data?.organs || []).find((entry) => entry.id === organId);
+    return {
+      organId,
+      nameVi: organ?.nameVi || model.name,
+      sourceType: 'bundled',
+      modelEntry: { kind: 'model', url: model.url, title: model.name, sourceUrl: model.source },
+      parts: model.parts.map(([id, labelVi]) => ({ id, labelVi }))
+    };
+  }
+  return approvedUploadedOrgan3D(data, organId);
 }
 
 export function listSeparable3DOrgans(data, systemId = '') {
@@ -215,6 +259,12 @@ export function teacherContent(type, id) {
     const entities = id ? [owned(db, type, id, user)] : db[collections[type]].filter((entry) => entry.ownerId === user.id);
     return {
       ...catalog(db),
+      lessons: db.organLessons.flatMap((entity) => {
+        const pub = current(db, entity);
+        return pub && (pub.resources || []).some((res) => res?.partFiles?.length)
+          ? [{ id: entity.id, organId: entity.organId || pub.organId, resources: structuredClone(pub.resources) }]
+          : [];
+      }),
       classes: db.classes.filter((entry) => entry.teacherId === user.id),
       assets: db.organModels.filter((entry) => entry.status === 'ready'),
       unavailableOrganIds: type === 'organ' ? db.organLessons.filter((entry) =>
