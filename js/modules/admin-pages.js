@@ -956,7 +956,7 @@ async function reviewQueue(root, _user, paint) {
               const partNote = partLabel && partLabel !== opt.label ? ` (${partLabel})` : "";
               return `<li${isCorrect ? ` class="result-highlight-correct"` : ""}>${esc(opt.label || partLabel)}${esc(partNote)} · ${isCorrect ? "Đáp án đúng" : "Phương án nhiễu"}</li>`;
             }).join("")}</ol>
-            ${organ3d?.modelEntry ? modelViewer(`data-admin-quiz-model="${index}"`) : ""}
+            ${organ3d?.modelEntry ? `${modelViewer(`data-admin-quiz-model="${index}"`)}<p class="quiz-3d-fallback notice" data-admin-3d-fallback="${index}" hidden role="status"></p>` : ""}
             <details open><summary>Đáp án và giải thích sau khi nộp</summary>
               <p><strong>${esc(question.correctOptionId)}${correctPartLabel ? ` · ${esc(correctPartLabel)}` : ""}</strong> — ${esc(question.explanationVi)}</p>
             </details>
@@ -970,9 +970,11 @@ async function reviewQueue(root, _user, paint) {
       const modal = dialog(version.title, markup || empty("Chưa có nội dung."));
       modal.querySelectorAll("[data-admin-quiz-model]").forEach((btn) => {
         btn.onclick = () => run(btn, async () => {
-          const question = version.questions[Number(btn.dataset.adminQuizModel)];
+          const qIndex = Number(btn.dataset.adminQuizModel);
+          const question = version.questions[qIndex];
           const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
           if (!organ3d?.modelEntry) return;
+          const fallbackEl = modal.querySelector(`[data-admin-3d-fallback="${qIndex}"]`);
           const correctPartId = question.options.find((opt) => opt.id === question.correctOptionId)?.structureId || question.structureId || "";
           const allowedPartIds = question.options.map((opt) => opt.structureId).filter(Boolean);
           const { mountOrganModel } = await import("./role-viewer.js");
@@ -981,6 +983,12 @@ async function reviewQueue(root, _user, paint) {
             correctPartId: correctPartId || undefined,
             allowedPartIds,
             initialSpread: 55,
+            onReady: () => { if (fallbackEl) fallbackEl.hidden = true; },
+            onError: () => {
+              if (!fallbackEl) return;
+              fallbackEl.textContent = "Không thể hiển thị mô hình 3D khi xem trước duyệt. Bạn vẫn có thể kiểm tra cấu trúc đúng và giải thích bằng văn bản.";
+              fallbackEl.hidden = false;
+            },
           });
         });
       });

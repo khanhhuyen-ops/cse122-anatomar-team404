@@ -664,7 +664,10 @@ function editorPreview(type, input, data) {
       return '<li>' + esc(label || partLabel || 'Chưa nhập') + esc(detail) +
         (id === entry.correctOptionId ? ' · Đáp án đúng' : '') + '</li>';
     }).join('') + '</ol>';
-    const viewer = is3d && organ3d?.modelEntry ? modelViewer('data-preview-quiz-model="' + index + '"') : '';
+    const viewer = is3d && organ3d?.modelEntry
+      ? modelViewer('data-preview-quiz-model="' + index + '"') +
+        '<p class="quiz-3d-fallback notice" data-preview-3d-fallback="' + index + '" hidden role="status"></p>'
+      : '';
     return '<section class="preview-item">' + tag + '<strong>' + esc(entry.promptVi || 'Chưa nhập câu hỏi') + '</strong>' +
       list + viewer + text('Giải thích', entry.explanationVi) + '</section>';
   }).join('') || empty('Chưa có câu hỏi.');
@@ -687,8 +690,8 @@ function validateQuizDraft(draft, data) {
     const label = 'Câu ' + (index + 1) + ': ';
     const organ = data.organs.find((entry) => entry.id === question.organId);
     const organ3d = question.organId ? getOrgan3DParts(data, question.organId) : null;
-    check(organ3d && belongs(organ, draft.systemId), 422,
-      label + 'Chọn cơ quan có mô hình 3D tách bộ phận thuộc hệ cơ quan của bộ.');
+    check(organ && !organ.archivedAt && organ3d && belongs(organ, draft.systemId), 422,
+      label + 'Chọn cơ quan đang hoạt động có mô hình 3D tách bộ phận thuộc hệ cơ quan của bộ.');
     check(question.promptVi?.trim(), 422, label + 'Nhập nội dung câu hỏi.');
     const validIds = new Set(organ3d.parts.map((part) => part.id));
     check(question.options.length === 4 && question.options.every((opt) => validIds.has(opt.structureId)), 422,
@@ -725,8 +728,8 @@ function collectionEditor(type, row, index, data, system) {
       (organs3d.length ? '' : '<p class="notice">Hệ cơ quan này chưa có mô hình 3D tách bộ phận. Hãy chọn hệ khác hoặc đổi kiểu câu hỏi.</p>') +
       select('Cơ quan có mô hình 3D', 'rowOrgan', option('', 'Chọn cơ quan 3D') +
         organs3d.map((item) => option(item.organId, item.nameVi, selected3d?.organId || '')).join(''), 'required') +
-      '<p class="muted">Chọn 1 cấu trúc đáp án đúng và 3 cấu trúc nhiễu khác nhau trên mô hình 3D. Nhóm lựa chọn văn bản dùng làm phương án thay thế khi WebGL lỗi.</p>' +
-      (selected3d?.modelEntry ? '<div class="actions">' + button('Mở mô hình 3D để quan sát cấu trúc', 'data-inspect-model="' + index + '"') + '</div>' : '') +
+      '<p class="muted">Chọn 1 cấu trúc đáp án đúng và 3 cấu trúc gây nhiễu khác nhau trên mô hình 3D. Nhóm lựa chọn văn bản đồng bộ làm phương án radio dự phòng khi WebGL lỗi.</p>' +
+      (selected3d?.modelEntry ? '<div class="actions">' + button('Chọn bộ phận trên mô hình 3D', 'data-inspect-model="' + index + '"') + '</div>' : '') +
       textarea('Câu hỏi', 'promptVi', row.promptVi, 'rows="2"') +
       row.options.map((choice) => '<div class="grid two">' +
         select('Cấu trúc 3D · Phương án ' + choice.id, 'structure' + choice.id,
@@ -1102,18 +1105,128 @@ async function editor(root, type, context = {}) {
         const question = draft.questions[idx];
         const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
         if (!organ3d?.modelEntry) return;
-        const modal = dialog('Mô hình 3D · ' + organ3d.nameVi,
-          '<p class="muted">Kéo thanh phân tách và chọn một bộ phận trên mô hình để xem tên cấu trúc, sau đó chọn trong biểu mẫu.</p>' +
-          modelViewer('data-load-inspect-model'));
+        const rowEl = form.querySelector('[data-row="' + idx + '"]');
+        let activeSlot = question.correctOptionId || 'A';
+        const slotSummaryMarkup = () => question.options.map((opt) => {
+          const partLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : 'Chưa chọn';
+          const isCorrect = question.correctOptionId === opt.id;
+          return '<label class="inspect-slot' + (activeSlot === opt.id ? ' is-active' : '') + '">' +
+            '<input type="radio" name="inspectSlot" value="' + esc(opt.id) + '"' + (activeSlot === opt.id ? ' checked' : '') + '>' +
+            '<span><strong>Phương án ' + esc(opt.id) + '</strong>' + (isCorrect ? ' · Đáp án đúng' : ' · Gây nhiễu') +
+            '<small data-slot-label="' + esc(opt.id) + '">' + esc(partLabel) + '</small></span></label>';
+        }).join('');
+        const fallbackRadios = '<fieldset class="answer-list" data-inspect-fallback-radios hidden><legend>Chọn cấu trúc dự phòng (khi WebGL lỗi)</legend>' +
+          organ3d.parts.map((part) => '<label class="answer"><input type="radio" name="inspectFallbackPart" value="' + esc(part.id) + '">' +
+            esc(part.labelVi) + '</label>').join('') + '</fieldset>';
+        const modal = dialog('Chọn cấu trúc 3D · ' + organ3d.nameVi,
+          '<p class="muted">Chọn ô phương án (A–D) bên dưới, sau đó bấm trực tiếp lên bộ phận 3D để gán. Khi WebGL lỗi, dùng danh sách radio dự phòng.</p>' +
+          '<fieldset class="inspect-slot-grid"><legend>Phương án đang gán</legend>' + slotSummaryMarkup() + '</fieldset>' +
+          '<div class="actions">' + button('Đặt phương án đang chọn làm đáp án đúng', 'data-mark-slot-correct') +
+          button('Hiện danh sách radio dự phòng', 'data-toggle-fallback-radios') + '</div>' +
+          '<p class="notice" data-inspect-status role="status" hidden></p>' +
+          modelViewer('data-load-inspect-model') +
+          '<p class="quiz-3d-fallback notice" data-inspect-3d-fallback hidden role="status"></p>' +
+          fallbackRadios);
+        const statusEl = modal.querySelector('[data-inspect-status]');
+        const fallbackNotice = modal.querySelector('[data-inspect-3d-fallback]');
+        const fallbackGroup = modal.querySelector('[data-inspect-fallback-radios]');
+        const toggleFallbackBtn = modal.querySelector('[data-toggle-fallback-radios]');
+        let viewerApi = null;
+        const setInspectStatus = (message) => {
+          statusEl.textContent = message;
+          statusEl.hidden = !message;
+        };
+        const syncSlotUi = () => {
+          modal.querySelectorAll('.inspect-slot').forEach((labelEl) => {
+            const input = labelEl.querySelector('input[name=inspectSlot]');
+            const opt = question.options.find((item) => item.id === input?.value);
+            const isCorrect = question.correctOptionId === input?.value;
+            labelEl.classList.toggle('is-active', input?.value === activeSlot);
+            const strong = labelEl.querySelector('strong');
+            if (strong && strong.nextSibling) {
+              strong.nextSibling.textContent = isCorrect ? ' · Đáp án đúng' : ' · Gây nhiễu';
+            }
+            const sub = labelEl.querySelector('[data-slot-label]');
+            if (sub) sub.textContent = opt?.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : 'Chưa chọn';
+          });
+          const activeOpt = question.options.find((item) => item.id === activeSlot);
+          modal.querySelectorAll('input[name=inspectFallbackPart]').forEach((radio) => {
+            radio.checked = Boolean(activeOpt?.structureId && radio.value === activeOpt.structureId);
+          });
+          viewerApi?.setSelected(activeOpt?.structureId || '');
+        };
+        const assignPartToActiveSlot = (partId) => {
+          const part = organ3d.parts.find((item) => item.id === partId);
+          if (!part) return;
+          const duplicate = question.options.find((item) => item.id !== activeSlot && item.structureId === partId);
+          if (duplicate) {
+            setInspectStatus('Cấu trúc «' + part.labelVi + '» đã được gán cho phương án ' + duplicate.id + '. Hãy chọn cấu trúc khác để tránh trùng.');
+            return;
+          }
+          const opt = question.options.find((item) => item.id === activeSlot);
+          if (!opt) return;
+          const prevLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : '';
+          opt.structureId = part.id;
+          if (!opt.label?.trim() || opt.label.trim() === prevLabel || organ3d.parts.some((p) => p.labelVi === opt.label.trim())) {
+            opt.label = part.labelVi;
+          }
+          if (question.correctOptionId === activeSlot) question.structureId = part.id;
+          if (rowEl) {
+            const structSelect = rowEl.querySelector('[name=structure' + activeSlot + ']');
+            const labelInput = rowEl.querySelector('[name=option' + activeSlot + ']');
+            if (structSelect) structSelect.value = part.id;
+            if (labelInput) labelInput.value = opt.label;
+          }
+          dirty = true;
+          setInspectStatus('Đã gán «' + part.labelVi + '» vào phương án ' + activeSlot + '.');
+          syncSlotUi();
+        };
+        modal.querySelectorAll('input[name=inspectSlot]').forEach((radio) => {
+          radio.onchange = () => {
+            activeSlot = radio.value;
+            syncSlotUi();
+          };
+        });
+        modal.querySelector('[data-mark-slot-correct]').onclick = () => {
+          question.correctOptionId = activeSlot;
+          question.structureId = question.options.find((item) => item.id === activeSlot)?.structureId || '';
+          if (rowEl) {
+            const correctSelect = rowEl.querySelector('[name=correct]');
+            if (correctSelect) correctSelect.value = activeSlot;
+          }
+          dirty = true;
+          setInspectStatus('Đã đặt phương án ' + activeSlot + ' làm đáp án đúng.');
+          syncSlotUi();
+        };
+        toggleFallbackBtn.onclick = () => {
+          fallbackGroup.hidden = !fallbackGroup.hidden;
+          toggleFallbackBtn.textContent = fallbackGroup.hidden ? 'Hiện danh sách radio dự phòng' : 'Ẩn danh sách radio dự phòng';
+        };
+        modal.querySelectorAll('input[name=inspectFallbackPart]').forEach((radio) => {
+          radio.onchange = () => assignPartToActiveSlot(radio.value);
+        });
         const load = modal.querySelector('[data-load-inspect-model]');
         load.onclick = () => run(load, async () => {
           const { mountOrganModel } = await import('./role-viewer.js');
-          const correctPartId = question.options.find((opt) => opt.id === question.correctOptionId)?.structureId || '';
+          const activeOpt = question.options.find((opt) => opt.id === activeSlot);
           await mountOrganModel(load.closest('.viewer'), organ3d.modelEntry, {
             initialSpread: 45,
-            selectedPartId: correctPartId || undefined
+            selectedPartId: activeOpt?.structureId || undefined,
+            onReady: (api) => {
+              viewerApi = api;
+              fallbackNotice.hidden = true;
+              syncSlotUi();
+            },
+            onPick: (partId) => assignPartToActiveSlot(partId),
+            onError: () => {
+              fallbackNotice.textContent = 'Không thể hiển thị mô hình 3D (WebGL lỗi hoặc không tải được tệp). Hãy dùng danh sách radio dự phòng bên dưới.';
+              fallbackNotice.hidden = false;
+              fallbackGroup.hidden = false;
+              toggleFallbackBtn.textContent = 'Ẩn danh sách radio dự phòng';
+            }
           });
         });
+        syncSlotUi();
         load.click();
       };
     });
@@ -1138,9 +1251,11 @@ async function editor(root, type, context = {}) {
       });
       preview.querySelectorAll('[data-preview-quiz-model]').forEach((control) => {
         control.onclick = () => run(control, async () => {
-          const question = visible.questions[Number(control.dataset.previewQuizModel)];
+          const qIndex = Number(control.dataset.previewQuizModel);
+          const question = visible.questions[qIndex];
           const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
           if (!organ3d?.modelEntry) return;
+          const fallbackEl = preview.querySelector('[data-preview-3d-fallback="' + qIndex + '"]');
           const correctPartId = question.structureId ||
             question.options.find((opt) => opt.id === question.correctOptionId)?.structureId || '';
           const allowedPartIds = question.options.map((opt) => opt.structureId).filter(Boolean);
@@ -1149,7 +1264,13 @@ async function editor(root, type, context = {}) {
             reviewMode: true,
             correctPartId: correctPartId || undefined,
             allowedPartIds,
-            initialSpread: 55
+            initialSpread: 55,
+            onReady: () => { if (fallbackEl) fallbackEl.hidden = true; },
+            onError: () => {
+              if (!fallbackEl) return;
+              fallbackEl.textContent = 'Không thể tải mô hình 3D xem trước (WebGL không khả dụng hoặc lỗi tệp). Danh sách phương án và đáp án văn bản vẫn giữ nguyên.';
+              fallbackEl.hidden = false;
+            }
           });
         });
       });

@@ -912,10 +912,40 @@ body.role-pages {
   color: var(--warning-ink);
   border-left-color: var(--warning-ink);
 }
+.role-pages .inspect-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin: .5rem 0;
+  padding: .65rem;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+}
+.role-pages .inspect-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+}
+.role-pages .inspect-slot.is-active {
+  border-color: var(--primary);
+  background: var(--surface-tint);
+}
+.role-pages .inspect-slot span {
+  display: grid;
+  gap: .15rem;
+  font-size: .88rem;
+}
+.role-pages .inspect-slot small { color: var(--ink-muted); font-size: .8rem; }
 @media (max-width: 850px) {
   .role-pages .quiz-3d-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
+  .role-pages .inspect-slot-grid { grid-template-columns: minmax(0, 1fr); }
   .role-pages .quiz-3d-viewer { padding: .7rem; }
   .role-pages .quiz-3d-viewer.organ-parts-viewer :is(.viewer-canvas, .viewer-stage) {
     min-height: 15rem;
