@@ -2,6 +2,11 @@ const bodySystems = new Set([
   'integumentary', 'skeletal', 'muscular', 'nervous', 'endocrine', 'circulatory',
   'lymphatic', 'respiratory', 'digestive', 'urinary', 'reproductive',
 ]);
+const interfaceIcons = new Set([
+  'bell', 'book-open', 'box', 'chart-column-increasing', 'check', 'clipboard-list', 'eye', 'eye-off',
+  'files', 'hand', 'house', 'info', 'layers', 'maximize', 'menu', 'mouse-pointer-2', 'pause',
+  'play', 'rotate-ccw', 'search', 'settings', 'users-round', 'x', 'zoom-in', 'zoom-out',
+]);
 
 function svgIcon(folder, name, extraClass = '') {
   const url = new URL(`../../assets/icons/${folder}/${name}.svg`, import.meta.url);
@@ -11,4 +16,8 @@ function svgIcon(folder, name, extraClass = '') {
 
 export function bodySystemIcon(id) {
   return bodySystems.has(id) ? svgIcon('body-systems', id, 'body-system-icon') : '';
+}
+
+export function interfaceIcon(name) {
+  return interfaceIcons.has(name) ? svgIcon('interface', name) : '';
 }

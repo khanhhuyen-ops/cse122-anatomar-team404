@@ -41,7 +41,7 @@ function renderHeader(user) {
     : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
   const nav = isAuthPage
     ? ""
-    : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>Menu</button>
+    : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>${icon('menu')}Menu</button>
        <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>

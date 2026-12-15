@@ -196,7 +196,7 @@ async function dashboard(root, user, paint) {
     Number(entry.total || 0) + ' cơ quan đã thuộc</p>' + systemLink(entry.id, 'Tiếp tục →') + '</article>').join('');
   const progressRows = orderedSystems.map((entry) => progressLine(entry, systemTheme[entry.id])).join('');
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
-    '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }) +
+    '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }, 'secondary', 'book-open') +
     '<a class="button secondary" href="#exam-notebook">Sổ tay ôn thi</a>' +
     '</div>' + loadWarning +
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +

@@ -124,7 +124,7 @@ body.role-pages {
 @media (min-width: 851px) {
   body.role-pages.sidebar-collapsed { --sidebar: 4.5rem; }
   .role-pages.sidebar-collapsed .role-sidebar nav a { justify-content: center; padding-inline: .4rem; }
-  .role-pages.sidebar-collapsed .role-sidebar nav a > span,
+  .role-pages.sidebar-collapsed .role-sidebar nav a > span:not(.asset-icon),
   .role-pages.sidebar-collapsed .sidebar-account > div,
   .role-pages.sidebar-collapsed .sidebar-label,
   .role-pages.sidebar-collapsed .sidebar-nav-group > span {

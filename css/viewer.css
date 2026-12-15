@@ -22,6 +22,12 @@
 .viewer-controls { justify-content: center; }
 .viewer-controls:empty { display: none; }
 .viewer-controls .camera-short { display: none; }
+.viewer-controls button, .atlas-dialog-actions button, .atlas .atlas-details button, .atlas [data-atlas-open-layers] {
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+}
+.viewer-controls button, .atlas-dialog-actions button, .atlas .atlas-details button:not([hidden]) { display: inline-flex; }
 
 .viewer button,
 .atlas .atlas-layer-dialog button,

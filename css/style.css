@@ -537,6 +537,7 @@ p {
 .site-header .menu-toggle {
   display: none;
   min-height: 44px;
+  gap: .35rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
