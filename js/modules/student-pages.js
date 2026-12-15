@@ -578,7 +578,11 @@ async function studyList(root, type, user) {
       link(page, 'Tiếp tục', { [idKey]: isQuiz ? entry.quizId : entry.groupId, system: entry.systemId, focus: entry.focus }, 'primary') + '</div>').join('')) : '') +
     '<div class="grid three">' + sorted.map((entry) => '<article class="panel study-list-card"><span class="symbol">' + ui.icon(isQuiz ? 'quiz' : 'cards') +
       '</span><h2>' + esc(entry.title) + '</h2>' + small(systemName(data, entry.systemId) + ' · ' + entry.count + (isQuiz ? ' câu' : ' thẻ')) +
-      (entry.visibility === 'class' ? badge('Theo lớp', 'info') : '') + link(page, 'Chọn ' + (isQuiz ? 'bộ câu hỏi' : 'nhóm thẻ'),
+      '<div class="actions">' +
+      (isQuiz && entry.count3d ? badge('Định vị 3D (' + entry.count3d + ')', 'info') : '') +
+      (isQuiz && entry.countSvg ? badge('Định vị SVG (' + entry.countSvg + ')', 'info') : '') +
+      (entry.visibility === 'class' ? badge('Theo lớp', 'info') : '') +
+      '</div>' + link(page, 'Chọn ' + (isQuiz ? 'bộ câu hỏi' : 'nhóm thẻ'),
         { [idKey]: entry.id, system: entry.systemId, organ: organId, focus: !isQuiz && params.has('related') ? organId : '' }) + '</article>').join('') + '</div>' +
     (!sorted.length ? article('Bài ôn', empty('Không có bài ôn đã xuất bản trong hệ này.') + link(page, 'Xem tất cả hệ')) : '');
 
