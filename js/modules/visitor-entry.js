@@ -4,9 +4,11 @@ import {
   submitPublicSuggestion,
 } from "../api.js";
 import { mountOrganModel } from "./role-viewer.js";
-import { esc, filterText } from "./role-ui.js";
+import { esc, filterText, icon } from "./role-ui.js";
 import { requireUser } from "./site-shell.js";
 import { bodySystemIcon } from "./icons.js";
+import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from "./lesson-video.js";
+import { publicOrganVideos } from "./role-content.js";
 
 const page = document.body.dataset.page;
 const labels = {
@@ -148,6 +150,7 @@ function mountPreview(root, catalog) {
   const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
     .find((id) => catalog.systems.some((entry) => entry.id === id));
   const { version, asset, model, image } = previewMedia(organ, catalog);
+  const videos = publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo);
   const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
     `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
       ${esc(entry.nameVi)} <span aria-hidden="true">→</span></a>`).join("");
@@ -181,11 +184,17 @@ function mountPreview(root, catalog) {
         <div><dt>Vai trò chính</dt><dd>${esc(version?.function || organ.functionVi || "Thông tin chức năng đang được bổ sung.")}</dd></div>
       </dl>
       ${version?.sourceUrl ? `<a href="${esc(version.sourceUrl)}" target="_blank" rel="noreferrer">Xem nguồn học liệu</a>` : ""}
+      ${videos.length ? `<a class="button button-secondary" href="#organ-animations">${icon('play')}Xem hoạt ảnh</a>` : ""}
       <p class="visitor-note">Đây là bản xem thử công khai, không thay thế học liệu đã được giảng viên kiểm chứng.</p>
       <h3>Mẫu công khai</h3><nav class="visitor-samples" aria-label="Mẫu công khai · ${esc(systemName(catalog.systems, primarySystemId))}">${choices}</nav>
       <a class="button button-primary visitor-register" href="register.html">Tạo tài khoản để học</a>
     </aside>
-  </div>`;
+  </div>
+  ${videos.length ? `<section class="visitor-panel" id="organ-animations" aria-labelledby="organ-animations-heading">
+    <h2 id="organ-animations-heading">Hoạt ảnh minh họa</h2>
+    ${videos.map((video) => `<article><h3>${esc(video.title)}</h3>${lessonVideo(video)}${resourceCredit(video)}</article>`).join("")}
+  </section>` : ""}`;
+  bindLessonVideos(root);
   if (model) {
     mountOrganModel(root, { url: localAsset(model.path), meshName: model.meshName });
   }

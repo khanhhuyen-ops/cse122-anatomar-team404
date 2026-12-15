@@ -130,15 +130,15 @@ function reconcileSharedKnowledge(seed, saved) {
   }
 
   const assets = new Map((db.organModels || []).map((asset) => [asset.id, asset]));
+  const assetUrl = (path) => /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(path || "") ? `../${path}` : path;
   const syncResource = (resource) => {
     if (!resource || typeof resource !== "object") return;
     const asset = assets.get(resource.assetId);
     if (!asset) return;
-    const localUrl = /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(asset.path || "");
     Object.assign(resource, {
       kind: asset.kind,
       title: asset.title,
-      url: localUrl ? `../${asset.path}` : asset.path,
+      url: assetUrl(asset.path),
       path: asset.path,
       sourceUrl: asset.sourceUrl,
       author: asset.author,
@@ -148,6 +148,9 @@ function reconcileSharedKnowledge(seed, saved) {
       publicUseAllowed: asset.publicUseAllowed,
       status: asset.status,
     });
+    if (asset.kind === "video") {
+      Object.assign(resource, { poster: assetUrl(asset.poster), licenseUrl: asset.licenseUrl, changes: asset.changes });
+    }
   };
 
   for (const version of (Array.isArray(db.contentVersions) ? db.contentVersions : [])) {

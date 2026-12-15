@@ -258,6 +258,7 @@ function shell(user, page) {
 export async function mount(role, page, render) {
   const root = document.querySelector('#role-main');
   async function paint() {
+    root.querySelectorAll('[data-lesson-video]').forEach((video) => video.pause());
     root.innerHTML = '<p class="loading" role="status">Đang tải…</p>';
     feedback('');
     let user;

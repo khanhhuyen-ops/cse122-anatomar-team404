@@ -3,6 +3,7 @@ import * as ui from './role-ui.js';
 import { bodySystemIcon } from './icons.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
+import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from './lesson-video.js';
 import { belongs, getOrgan3DPartLabel, getOrgan3DParts, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, studentQuestionPool, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
@@ -262,6 +263,7 @@ function detailCard(data, system, organ) {
     '<div class="actions">' + (lesson ? organLink(lesson, system, 'Mở bài học chi tiết') +
       (lesson.resources.some((entry) => entry.kind === 'model') ? organLink(lesson, system, 'Xem mô hình 3D', { tab: 'model' }) : '') :
       button('Gửi đề xuất học liệu', 'data-request', 'primary')) +
+      (lesson?.resources.some(isLessonVideo) ? link(organPage, 'Xem hoạt ảnh', { system, organ: organ.id, tab: 'video' }, 'secondary', 'play') : '') +
       button('So sánh cơ quan này', 'data-compare-organ="' + esc(organ.id) + '"') +
       textbookLink(system, organ, data.organs) + '</div></section>';
 }
@@ -359,11 +361,6 @@ async function systems(root, user, paint) {
   if (task) bindAssignmentConfirmation(root, reference, paint);
 }
 
-function resourceCredit(entry) {
-  return '<p class="media-credit">' + esc(entry.author) + ' · ' + esc(entry.license) +
-    (entry.sourceUrl ? ' · <a href="' + esc(entry.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Nguồn</a>' : '') + '</p>';
-}
-
 function studyReference(reference) {
   const url = safeUrl(reference?.url);
   return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -377,9 +374,8 @@ function mediaCard(entry) {
     body = '<img class="lesson-image" src="' + url + '" alt="' + esc(entry.altText) + '"><p data-media-error hidden>Không tải được ảnh.</p>';
   } else if (isModelResource(entry)) {
     body = modelViewer('data-load-model="' + esc(entry.id) + '"') + modelOverview(entry);
-  } else if (['video', 'animation'].includes(entry.kind) && /\.(mp4|webm|ogg)(?:[?#]|$)/i.test(entry.url)) {
-    body = '<video class="lesson-video" controls preload="none" src="' + url + '" aria-label="' + esc(entry.altText) +
-      '"></video><p data-media-error hidden>Không tải được video. Bạn có thể mở nguồn bên dưới.</p><p>' + esc(entry.altText) + '</p>';
+  } else if (isLessonVideo(entry)) {
+    body = lessonVideo(entry);
   } else {
     body = '<p>' + esc(entry.altText) + '</p><a class="button secondary" href="' + url +
       '" target="_blank" rel="noopener noreferrer">Mở ' + esc(mediaTypes[entry.kind]) + ' ↗</a>';
@@ -451,7 +447,7 @@ async function organ(root, user, paint) {
   root.innerHTML = link(viewPage, backView === 'atlas' ? 'Về Atlas 3D' : 'Về hệ cơ quan', { system, organ: id, view: backView }) +
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
-      link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
+      link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary', key === 'video' ? 'play' : undefined)).join('') + '</nav>') +
     (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
     content + notePanel + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
@@ -484,13 +480,14 @@ async function organ(root, user, paint) {
       return async () => { await paint(); feedback('Đã gửi câu hỏi. Phản hồi sẽ xuất hiện trong Thông báo.'); };
     }, 'Gửi câu hỏi'));
   if (task) bindAssignmentConfirmation(root, reference, paint);
-  root.querySelectorAll('.lesson-image, .lesson-video').forEach((element) => {
+  bindLessonVideos(root);
+  root.querySelectorAll('.lesson-image').forEach((element) => {
     const fallback = () => {
       element.hidden = true;
       element.parentElement.querySelector('[data-media-error]').hidden = false;
     };
     element.addEventListener('error', fallback);
-    if (element instanceof HTMLImageElement && element.complete && !element.naturalWidth) fallback();
+    if (element.complete && !element.naturalWidth) fallback();
   });
   root.querySelectorAll('[data-load-model]').forEach((control) => {
     control.onclick = () => run(control, async () => {
