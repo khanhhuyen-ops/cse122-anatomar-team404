@@ -6,6 +6,7 @@ import {
 import { mountOrganModel } from "./role-viewer.js";
 import { esc, filterText } from "./role-ui.js";
 import { requireUser } from "./site-shell.js";
+import { bodySystemIcon } from "./icons.js";
 
 const page = document.body.dataset.page;
 const labels = {
@@ -91,7 +92,7 @@ function mountSystems(root, catalog) {
           ? `<a class="button button-primary" href="${previewHref(system.id, sample.organ.id)}">${sample.model ? "Xem mô hình mẫu" : "Xem mẫu"}</a>`
           : `<a class="button button-secondary" href="visitor-topic-suggestion.html?system=${encodeURIComponent(system.id)}">Đề xuất học liệu</a>`;
         return `<article class="visitor-system-card">
-          <h2>${esc(system.nameVi)}</h2>
+          <h2 class="with-icon">${bodySystemIcon(system.id)}${esc(system.nameVi)}</h2>
           ${system.summary ? `<p>${esc(system.summary)}</p>` : ""}
           <p class="visitor-meta">${String(models.length).padStart(2, "0")} mô hình</p>
           ${action}

@@ -1,5 +1,6 @@
 
 import * as ui from './role-ui.js';
+import { bodySystemIcon } from './icons.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
 import { belongs, getOrgan3DPartLabel, getOrgan3DParts, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
@@ -191,7 +192,7 @@ async function dashboard(root, user, paint) {
     (data.systems.find((system) => system.id === right.id)?.order || 0));
   const systemCards = personal.systems.filter((entry) => entry?.id).map((entry) =>
     '<article class="panel system-card"><h3 class="system-label ' + (systemTheme[entry.id] || '') + '">' +
-    ui.icon('layers') + esc(entry.nameVi) + '</h3><p class="card-metadata">' + Number(entry.known || 0) + '/' +
+    bodySystemIcon(entry.id) + esc(entry.nameVi) + '</h3><p class="card-metadata">' + Number(entry.known || 0) + '/' +
     Number(entry.total || 0) + ' cơ quan đã thuộc</p>' + systemLink(entry.id, 'Tiếp tục →') + '</article>').join('');
   const progressRows = orderedSystems.map((entry) => progressLine(entry, systemTheme[entry.id])).join('');
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
@@ -252,7 +253,8 @@ function detailCard(data, system, organ) {
   if (!organ) return article('Thông tin cấu trúc', empty('Chọn một cơ quan trên sơ đồ hoặc trong danh mục.'));
   const lesson = data.lessons.find((entry) => entry.organId === organ.id);
   const description = lesson?.descriptionVi || lesson?.anatomy || organ.descriptionVi || 'Thông tin cơ quan đang được bổ sung.';
-  return '<section class="panel structure-card"><small>' + esc(systemName(data, system)) + '</small><h2 class="literary">' +
+  return '<section class="panel structure-card"><small class="with-icon">' + bodySystemIcon(system) +
+    esc(systemName(data, system)) + '</small><h2 class="literary">' +
     esc(organ.nameVi) + '</h2>' +
     '<p class="body-copy">' + esc(description) + '</p>' +
     (lesson ? '<dl class="facts"><div><dt>Vị trí</dt><dd>' + esc(lesson.location) + '</dd></div><div><dt>Chức năng</dt><dd>' +

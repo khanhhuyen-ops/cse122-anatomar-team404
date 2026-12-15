@@ -824,6 +824,17 @@ p {
 
 .system-grid .system-card h3 { margin: 0; }
 .system-grid .system-card p { margin: .6rem 0 0; }
+.asset-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--icon-size, 1.25rem);
+  height: var(--icon-size, 1.25rem);
+  background: currentColor;
+  mask: var(--icon-source) center / contain no-repeat;
+  vertical-align: middle;
+}
+.body-system-icon { --icon-size: 1.75rem; }
+.with-icon { display: flex; align-items: center; gap: .5rem; }
 .system-label { display: flex; align-items: center; gap: .65rem; padding: .7rem; border-radius: var(--radius-control); }
 .system-label.rose { background: var(--error-bg); color: var(--error-ink); }
 .system-label.blue { background: var(--info-bg); color: var(--info-ink); }
