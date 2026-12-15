@@ -317,3 +317,23 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `node --check` trên toàn bộ 4 module JS đã tạo/sửa (`student-study-tools.js`, `student-pages.js`, `textbook-pages.js`, `role-learning.js`) đều đạt mã thoát 0. Kiểm tra cân bằng dấu ngoặc trong `css/role-pages.css` (496/496). Chạy smoke test ESM bằng Node.js giả lập `localStorage` xác nhận tách dữ liệu giữa hai tài khoản, lưu/lọc ghi chú, sinh đề thi thử ngẫu nhiên, cập nhật đáp án, tự nộp chấm điểm và định dạng đồng hồ đếm ngược. Chưa chạy kiểm thử trình duyệt trực tiếp trên thiết bị thật trong lượt này.
 - **Điều học được**. Tách hẳn kho lưu trữ thi thử (`anatomar.mockExams.v1`) khỏi `quizAttempts` và `assignmentProgress` giúp bảo đảm tuyệt đối kết quả tự luyện không ảnh hưởng điểm nhiệm vụ lớp, đồng thời mỗi câu hỏi ghép từ nhiều bộ quiz cần khóa định danh ghép theo phiên bản (`versionId::questionId`) để tránh trùng ID câu.
 - **Còn chờ nhóm**. Chạy ứng dụng qua máy chủ HTTP cục bộ và kiểm thử trực tiếp trên trình duyệt desktop/mobile (đặc biệt đồng hồ đếm ngược 1 phút cuối, tự nộp hết giờ, hiển thị bảng so sánh 2 cơ quan ở 320–390 px, và đối chiếu Sổ tay ôn thi giữa hai tài khoản sinh viên khác nhau); cập nhật minh chứng video OBS và mở PR vào `dev`.
+
+## 2026-12-15 · Chọn nguồn icon và hoạt ảnh giải phẫu
+
+- **Công cụ**. Codex, Web Search, PowerShell, Python, FFmpeg, Microsoft Edge và Git.
+- **Prompt chính**. Tìm icon và hoạt ảnh phù hợp với AnatomAR, đặt vào `assets/icons` và `assets/animations`, rồi báo cáo những nguồn đã tìm.
+- **Phần AI sinh**. Chọn 11 SVG Health Icons theo ID hệ cơ quan trong `db.json` và 25 SVG Lucide cho điều hướng, công cụ học tập và Atlas. Lưu hai giấy phép gốc. Chuyển ba GIF minh họa hô hấp cơ hoành, nhu động ống tiêu hóa và lan truyền điện thế hoạt động sang MP4. Nhúng nguồn, tác giả, giấy phép và ghi chú chuyển đổi vào từng video. Lập [báo cáo nguồn](icon-animation-sources.md).
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi AnatomAR và hai thư mục đích. Lượt này chưa ghi nhận chỉnh sửa thủ công của nhóm.
+- **Cách kiểm chứng**. Đối chiếu 11 ID hệ cơ quan và nội dung SVG với bản tải theo commit nguồn. Kiểm tra cú pháp XML của 36 SVG. Đối chiếu giấy phép ở trang nguồn của từng GIF. Dùng FFmpeg giải mã ba MP4 và xác nhận metadata nguồn. Qua HTTP cục bộ, dùng Edge hiển thị đủ 36 SVG, kiểm tra ba video phát, tạm dừng, tua và so sánh khung hình.
+- **Điều học được**. Trang của từng tài nguyên là căn cứ để ghi tác giả và giấy phép. MP4 phù hợp với phần xem trước loại Video ở A04 và cho phép người học chủ động điều khiển chuyển động.
+- **Còn chờ nhóm**. Rà nội dung chuyên môn của hoạt ảnh khi chọn dùng trong lớp. Khi gắn tài nguyên vào màn hình hoặc học liệu, kiểm tra nhãn tiếng Việt, credit và cách phát trên thiết bị của người học.
+
+## 2026-12-15 · Tích hợp icon và hoạt ảnh vào web
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Python, FFmpeg và Chrome qua Chrome DevTools Protocol.
+- **Prompt chính**. Bổ sung bộ icon và hoạt ảnh vào web AnatomAR, tạo nhánh riêng và commit chi tiết theo từng nhiệm vụ.
+- **Phần AI sinh**. Dùng icon Health Icons cho các thẻ hệ cơ quan và Lucide cho điều hướng, tìm kiếm, hộp thoại và công cụ Atlas. Thêm ba video có ảnh xem trước, mô tả tiếng Việt và credit vào mẫu công khai P02, bài cơ quan S02/S03 và thư viện A04. Dùng nút phát của trình duyệt và hỗ trợ tua khi máy chủ Python trả tệp nguyên khối. Cập nhật bảng kiểm kê, luồng người xem và báo cáo nguồn.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tách nhánh và commit theo nhiệm vụ. Chưa ghi nhận chỉnh sửa thủ công trên nhánh tích hợp. Dùng worktree riêng để giữ phần trắc nghiệm 3D đang làm ở thư mục ban đầu.
+- **Cách kiểm chứng**. Chạy kiểm tra cú pháp JavaScript, dữ liệu JSON, metadata tài nguyên và Git. Trên Chrome, chạy chín kịch bản ở 1440 px và 390 px, gồm icon tải đúng, Atlas 3D, điều hướng bàn phím, ba video, kho A04, hồ sơ mock cũ, giảm chuyển động và lỗi tải. Thử thêm cả ba video qua máy chủ Python tĩnh và xác nhận phát, tạm dừng, tua.
+- **Điều học được**. Đường dẫn trong biến CSS cần xét nơi dùng biến khi triển khai dưới thư mục con. Video phát được qua HTTP thường vẫn có thể cần bản tải đủ để tua khi máy chủ thiếu hỗ trợ Range.
+- **Còn chờ nhóm**. Rà nội dung chuyên môn trước khi dùng video trong lớp và xem lại giao diện trên thiết bị cảm ứng thật.

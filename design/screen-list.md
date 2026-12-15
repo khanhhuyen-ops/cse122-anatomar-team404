@@ -31,7 +31,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
 | P01 | Xem các hệ và số mô hình 3D công khai của từng hệ | Hệ cơ quan tổng quan · `visitor-systems-overview.html` | R · Hệ công khai, lọc/tìm rỗng có xóa bộ lọc | F01, F03, F12 | SV1 |
-| P02 | Khám phá các mẫu công khai của hệ đang xem | Mô hình mẫu · `visitor-organ-preview.html` | R · Tim, Não, Phổi, Thận và Dạ dày có hoạt ảnh và chọn bộ phận khi phân tách. Tụy có mô hình tĩnh. Có trạng thái tải GLB lỗi và chi tiết dạng văn bản | F01, F02, F12 | SV1 |
+| P02 | Khám phá các mẫu công khai của hệ đang xem | Mô hình mẫu · `visitor-organ-preview.html` | R · Tim, Não, Phổi, Thận và Dạ dày có hoạt ảnh và chọn bộ phận khi phân tách. Tụy có mô hình tĩnh. Phổi, Dạ dày và Não bộ có video minh họa kèm nguồn. Có trạng thái tải GLB lỗi và chi tiết dạng văn bản | F01, F02, F12 | SV1 |
 | P03 | Đề nghị bổ sung cơ quan hoặc hệ, tra cứu phản hồi | Đề xuất chủ đề · `visitor-topic-suggestion.html` | C/R · Đang chờ, đã chấp nhận, bị từ chối, mã không hợp lệ | F03, F13 | SV1 |
 
 ## Sinh viên
@@ -40,7 +40,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | --- | --- | --- | --- | --- | --- |
 | S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
 | S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mục lục giáo trình có lọc, mở PDF theo trang và xác nhận bài đọc được giao | F02, F03, F05, F07, F24 | SV1 |
-| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
+| S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Tab Video / Hoạt ảnh phát video theo cơ quan. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Chọn phương án trên SVG, mô hình 3D hoặc bằng radio | F07, F20 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt, ôn theo cơ quan hoặc đến hạn | F06, F21 | SV1 |
 | S06 | Xem điểm, từng câu và giải thích | Kết quả trắc nghiệm · `student-quiz-result.html` (bổ sung) | R · Lọc câu sai/bỏ trống, xem vùng hoặc cấu trúc đúng, mở bài hoặc thẻ theo cơ quan | F07, F20, F21 | SV2 |
