@@ -1,0 +1,301 @@
+import { now } from '../api.js';
+import { badge, button, date, empty, esc, feedback, href, link, option, options, select, textarea } from './role-ui.js';
+
+const STUDY_NOTES_KEY = 'anatomar.studyNotes.v1';
+const MAX_NOTE_LENGTH = 600;
+
+function readStore(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    localStorage.removeItem(key);
+    return {};
+  }
+}
+
+function writeStore(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+export const noteEntryId = (kind, targetId) => `${kind}:${targetId}`;
+
+export function getStudyNote(userId, kind, targetId) {
+  if (!userId || !kind || !targetId) return null;
+  const store = readStore(STUDY_NOTES_KEY);
+  const bucket = store[userId];
+  if (!bucket || typeof bucket !== 'object') return null;
+  return bucket[noteEntryId(kind, targetId)] || null;
+}
+
+export function listStudyNotes(userId) {
+  if (!userId) return [];
+  const store = readStore(STUDY_NOTES_KEY);
+  const bucket = store[userId];
+  if (!bucket || typeof bucket !== 'object') return [];
+  return Object.values(bucket)
+    .filter((entry) => entry && typeof entry === 'object' && (entry.flagged || String(entry.note || '').trim()))
+    .sort((left, right) => {
+      if (Boolean(right.flagged) !== Boolean(left.flagged)) return Number(Boolean(right.flagged)) - Number(Boolean(left.flagged));
+      return String(right.updatedAt || '').localeCompare(String(left.updatedAt || ''));
+    });
+}
+
+export function saveStudyNote(userId, input) {
+  if (!userId || !input?.kind || !input?.targetId) return null;
+  const id = noteEntryId(input.kind, input.targetId);
+  const store = readStore(STUDY_NOTES_KEY);
+  const bucket = store[userId] && typeof store[userId] === 'object' ? { ...store[userId] } : {};
+  const existing = bucket[id] || {};
+  const note = String(input.note ?? existing.note ?? '').trim().slice(0, MAX_NOTE_LENGTH);
+  const flagged = Boolean(input.flagged ?? existing.flagged);
+  if (!note && !flagged) {
+    delete bucket[id];
+    store[userId] = bucket;
+    writeStore(STUDY_NOTES_KEY, store);
+    return null;
+  }
+  const systemIds = [...new Set([
+    ...(Array.isArray(input.systemIds) ? input.systemIds : []),
+    input.systemId || existing.systemId || ''
+  ].filter(Boolean))];
+  const entry = {
+    id,
+    kind: input.kind,
+    targetId: input.targetId,
+    systemId: input.systemId || systemIds[0] || '',
+    systemIds,
+    title: String(input.title || existing.title || input.targetId).trim(),
+    note,
+    flagged,
+    updatedAt: now()
+  };
+  bucket[id] = entry;
+  store[userId] = bucket;
+  writeStore(STUDY_NOTES_KEY, store);
+  return entry;
+}
+
+export function removeStudyNote(userId, id) {
+  if (!userId || !id) return;
+  const store = readStore(STUDY_NOTES_KEY);
+  const bucket = store[userId];
+  if (!bucket || typeof bucket !== 'object') return;
+  delete bucket[id];
+  store[userId] = bucket;
+  writeStore(STUDY_NOTES_KEY, store);
+}
+
+export function studyNotePanelMarkup(entry, contextLabel = 'bài học này') {
+  const flagged = Boolean(entry?.flagged);
+  const note = entry?.note || '';
+  const updated = entry?.updatedAt ? 'Cập nhật · ' + date(entry.updatedAt) : 'Lưu cục bộ theo tài khoản của bạn';
+  return '<section class="panel study-note-panel' + (flagged ? ' is-flagged' : '') + '" data-study-note-panel>' +
+    '<div class="section-heading"><div><h2>Ghi chú cá nhân &amp; Sổ tay ôn thi</h2>' +
+    '<small data-study-note-meta>' + esc(updated) + '</small></div>' +
+    '<div class="study-note-status">' +
+    (flagged ? badge('Hay nhầm / Cần xem trước thi', 'warn') : '') +
+    '</div></div>' +
+    '<form class="study-note-form" data-study-note-form>' +
+    textarea('Ghi chú ngắn cho ' + contextLabel, 'studyNote', note,
+      'rows="3" maxlength="' + MAX_NOTE_LENGTH + '" placeholder="Ghi nhanh điểm dễ nhầm, mẹo ghi nhớ hoặc ý chính cần xem lại trước kỳ thi…"') +
+    '<div class="study-note-toolbar">' +
+    '<small data-study-note-count>' + note.length + '/' + MAX_NOTE_LENGTH + ' ký tự</small>' +
+    '<div class="actions">' +
+    button(flagged ? 'Đã gắn cờ: Hay nhầm / Cần xem trước thi' : 'Đánh dấu: Hay nhầm / Cần xem trước thi',
+      'data-study-flag aria-pressed="' + flagged + '"', flagged ? 'selected' : 'secondary') +
+    '<button type="submit" class="primary" data-study-save>Lưu ghi chú</button>' +
+    (note ? button('Xóa ghi chú', 'data-study-clear') : '') +
+    '</div></div></form></section>';
+}
+
+export function bindStudyNotePanel(root, userId, meta) {
+  const panel = root.querySelector('[data-study-note-panel]');
+  if (!panel || !userId) return;
+  const form = panel.querySelector('[data-study-note-form]');
+  const field = form?.querySelector('[name=studyNote]');
+  const flagBtn = panel.querySelector('[data-study-flag]');
+  const countEl = panel.querySelector('[data-study-note-count]');
+  const metaEl = panel.querySelector('[data-study-note-meta]');
+  const statusEl = panel.querySelector('.study-note-status');
+  const actionsEl = panel.querySelector('.study-note-toolbar .actions');
+
+  const syncUi = (saved) => {
+    const flagged = Boolean(saved?.flagged);
+    const note = saved?.note || '';
+    panel.classList.toggle('is-flagged', flagged);
+    if (flagBtn) {
+      flagBtn.setAttribute('aria-pressed', String(flagged));
+      flagBtn.className = flagged ? 'selected' : 'secondary';
+      flagBtn.textContent = flagged
+        ? 'Đã gắn cờ: Hay nhầm / Cần xem trước thi'
+        : 'Đánh dấu: Hay nhầm / Cần xem trước thi';
+    }
+    if (statusEl) statusEl.innerHTML = flagged ? badge('Hay nhầm / Cần xem trước thi', 'warn') : '';
+    if (metaEl) {
+      metaEl.textContent = saved?.updatedAt
+        ? 'Cập nhật · ' + date(saved.updatedAt)
+        : 'Lưu cục bộ theo tài khoản của bạn';
+    }
+    if (countEl) countEl.textContent = (field?.value.length || 0) + '/' + MAX_NOTE_LENGTH + ' ký tự';
+    let clearBtn = panel.querySelector('[data-study-clear]');
+    if (note && !clearBtn && actionsEl) {
+      actionsEl.insertAdjacentHTML('beforeend', button('Xóa ghi chú', 'data-study-clear'));
+      clearBtn = panel.querySelector('[data-study-clear]');
+      bindClear(clearBtn);
+    } else if (!note && clearBtn) {
+      clearBtn.remove();
+    }
+  };
+
+  const bindClear = (btn) => {
+    if (!btn) return;
+    btn.onclick = () => {
+      if (field) field.value = '';
+      const flagged = flagBtn?.getAttribute('aria-pressed') === 'true';
+      const saved = saveStudyNote(userId, { ...meta, note: '', flagged });
+      syncUi(saved);
+      feedback('Đã xóa ghi chú cá nhân.');
+    };
+  };
+
+  bindClear(panel.querySelector('[data-study-clear]'));
+
+  field?.addEventListener('input', () => {
+    if (countEl) countEl.textContent = field.value.length + '/' + MAX_NOTE_LENGTH + ' ký tự';
+  });
+
+  flagBtn?.addEventListener('click', () => {
+    const nextFlag = flagBtn.getAttribute('aria-pressed') !== 'true';
+    const saved = saveStudyNote(userId, { ...meta, note: field?.value || '', flagged: nextFlag });
+    syncUi(saved);
+    feedback(nextFlag ? 'Đã thêm vào Sổ tay ôn thi (Hay nhầm / Cần xem trước thi).' : 'Đã bỏ dấu cần xem trước thi.');
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const flagged = flagBtn?.getAttribute('aria-pressed') === 'true';
+    const saved = saveStudyNote(userId, { ...meta, note: field?.value || '', flagged });
+    if (field) field.value = saved?.note || '';
+    syncUi(saved);
+    feedback(saved?.note ? 'Đã lưu ghi chú vào Sổ tay ôn thi.' : 'Đã cập nhật Sổ tay ôn thi.');
+  });
+}
+
+function noteOpenHref(entry) {
+  if (entry.kind === 'textbook') {
+    return href('student-system-view', { view: 'textbook', section: entry.targetId });
+  }
+  return href('student-organ-model', { system: entry.systemId || 'circulatory', organ: entry.targetId });
+}
+
+export function renderExamNotebookSection(userId, systems) {
+  const entries = listStudyNotes(userId);
+  const flaggedCount = entries.filter((entry) => entry.flagged).length;
+  const noteCount = entries.filter((entry) => entry.note).length;
+  const summaryText = entries.length
+    ? flaggedCount + ' mục cần xem trước thi · ' + noteCount + ' ghi chú cá nhân'
+    : 'Đánh dấu cơ quan hay nhầm hoặc ghi chú ngắn ngay trên bài cơ quan (S03) và giáo trình (S02).';
+  return '<section class="panel exam-notebook-panel" id="exam-notebook" data-exam-notebook>' +
+    '<div class="section-heading"><div><h2>Sổ tay ôn thi</h2><small data-notebook-summary>' + esc(summaryText) + '</small></div>' +
+    '<div class="actions">' + link('student-system-view', 'Mở giáo trình', { view: 'textbook' }) + '</div></div>' +
+    '<div class="exam-notebook-controls">' +
+    select('Lọc theo hệ cơ quan', 'notebookSystem', option('', 'Tất cả hệ') + options(systems, '') + option('__general__', 'Chung / Giáo trình')) +
+    '<div class="segmented" role="group" aria-label="Lọc sổ tay ôn thi">' +
+    button('Tất cả', 'data-notebook-filter="all" aria-pressed="true"', 'selected') +
+    button('Hay nhầm / Cần xem trước thi', 'data-notebook-filter="flagged" aria-pressed="false"', 'secondary') +
+    button('Có ghi chú', 'data-notebook-filter="noted" aria-pressed="false"', 'secondary') +
+    '</div></div>' +
+    '<div class="exam-notebook-list" data-notebook-list></div></section>';
+}
+
+export function bindExamNotebookSection(root, userId, systems) {
+  const container = root.querySelector('[data-exam-notebook]');
+  if (!container || !userId) return;
+  const systemSelect = container.querySelector('[name=notebookSystem]');
+  const filterButtons = [...container.querySelectorAll('[data-notebook-filter]')];
+  const listEl = container.querySelector('[data-notebook-list]');
+  const summaryEl = container.querySelector('[data-notebook-summary]');
+  const systemById = new Map(systems.map((entry) => [entry.id, entry.nameVi]));
+  let activeFilter = 'all';
+
+  const paintList = () => {
+    const all = listStudyNotes(userId);
+    const flaggedCount = all.filter((entry) => entry.flagged).length;
+    const noteCount = all.filter((entry) => entry.note).length;
+    if (summaryEl) {
+      summaryEl.textContent = all.length
+        ? flaggedCount + ' mục cần xem trước thi · ' + noteCount + ' ghi chú cá nhân'
+        : 'Đánh dấu cơ quan hay nhầm hoặc ghi chú ngắn ngay trên bài cơ quan (S03) và giáo trình (S02).';
+    }
+    const chosenSystem = systemSelect?.value || '';
+    const filtered = all.filter((entry) => {
+      if (activeFilter === 'flagged' && !entry.flagged) return false;
+      if (activeFilter === 'noted' && !entry.note) return false;
+      if (!chosenSystem) return true;
+      const entrySystems = Array.isArray(entry.systemIds) && entry.systemIds.length
+        ? entry.systemIds
+        : (entry.systemId ? [entry.systemId] : []);
+      if (chosenSystem === '__general__') return !entrySystems.length;
+      return entrySystems.includes(chosenSystem);
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = empty(all.length
+        ? 'Không có mục nào khớp bộ lọc hiện tại.'
+        : 'Sổ tay ôn thi đang trống. Hãy mở bài cơ quan hoặc giáo trình để thêm ghi chú hoặc gắn cờ cần xem trước thi.');
+      return;
+    }
+    listEl.innerHTML = filtered.map((entry) => {
+      const entrySystems = (Array.isArray(entry.systemIds) && entry.systemIds.length ? entry.systemIds : [entry.systemId])
+        .map((id) => systemById.get(id)).filter(Boolean);
+      const openLabel = entry.kind === 'textbook' ? 'Mở trang giáo trình' : 'Mở bài cơ quan';
+      return '<article class="preview-item exam-notebook-item">' +
+        '<div class="exam-notebook-badges">' +
+        badge(entry.kind === 'textbook' ? 'Giáo trình' : 'Bài cơ quan', 'info') +
+        (entrySystems.length ? badge(entrySystems.join(' · '), '') : '') +
+        (entry.flagged ? badge('Hay nhầm / Cần xem trước thi', 'warn') : '') +
+        '</div>' +
+        '<div class="exam-notebook-body"><h3>' + esc(entry.title) + '</h3>' +
+        (entry.note ? '<p class="body-copy">' + esc(entry.note) + '</p>' : '<p class="muted">Đã gắn cờ để ưu tiên ôn trước kỳ thi.</p>') +
+        '<small>Cập nhật · ' + esc(date(entry.updatedAt)) + '</small></div>' +
+        '<div class="actions">' +
+        '<a class="button primary" href="' + esc(noteOpenHref(entry)) + '">' + esc(openLabel) + '</a>' +
+        (entry.flagged ? button('Bỏ gắn cờ', 'data-notebook-unflag="' + esc(entry.id) + '"') : '') +
+        button('Xóa mục', 'data-notebook-remove="' + esc(entry.id) + '"') +
+        '</div></article>';
+    }).join('');
+
+    listEl.querySelectorAll('[data-notebook-unflag]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = all.find((item) => item.id === btn.dataset.notebookUnflag);
+        if (!target) return;
+        saveStudyNote(userId, { ...target, flagged: false });
+        paintList();
+        feedback('Đã bỏ dấu cần xem trước thi.');
+      };
+    });
+    listEl.querySelectorAll('[data-notebook-remove]').forEach((btn) => {
+      btn.onclick = () => {
+        removeStudyNote(userId, btn.dataset.notebookRemove);
+        paintList();
+        feedback('Đã xóa mục khỏi Sổ tay ôn thi.');
+      };
+    });
+  };
+
+  systemSelect?.addEventListener('change', paintList);
+  filterButtons.forEach((btn) => {
+    btn.onclick = () => {
+      activeFilter = btn.dataset.notebookFilter || 'all';
+      filterButtons.forEach((item) => {
+        const selected = item === btn;
+        item.setAttribute('aria-pressed', String(selected));
+        item.className = selected ? 'selected' : 'secondary';
+      });
+      paintList();
+    };
+  });
+  paintList();
+}

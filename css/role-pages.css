@@ -1042,3 +1042,45 @@ body.role-pages {
   padding-top: .45rem;
   border-top: 1px solid var(--divider);
 }
+
+/* Student study utilities: Personal notes & Exam notebook */
+.role-pages #exam-notebook { scroll-margin-top: calc(var(--header) + 1rem); }
+.role-pages .study-note-panel.is-flagged { border-left: 4px solid var(--warning-ink); }
+.role-pages .study-note-form { display: grid; gap: .6rem; }
+.role-pages .study-note-form label { margin-bottom: 0; }
+.role-pages .study-note-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.role-pages .study-note-toolbar .actions { margin-top: 0; }
+.role-pages .study-note-inline-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .35rem;
+}
+.role-pages .exam-notebook-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: .85rem;
+}
+.role-pages .exam-notebook-controls > label { width: min(100%, 16rem); margin: 0; }
+.role-pages .exam-notebook-list { display: grid; gap: .75rem; }
+.role-pages .exam-notebook-item { margin-bottom: 0; display: grid; gap: .5rem; }
+.role-pages .exam-notebook-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.role-pages .exam-notebook-body { display: grid; gap: .3rem; }
+.role-pages .exam-notebook-item .actions { margin-top: .25rem; }
+@media (max-width: 680px) {
+  .role-pages .exam-notebook-controls > label { width: 100%; }
+  .role-pages .study-note-toolbar { align-items: start; }
+  .role-pages .study-note-toolbar .actions,
+  .role-pages .exam-notebook-item .actions { width: 100%; }
+  .role-pages .study-note-toolbar .actions > *,
+  .role-pages .exam-notebook-item .actions > * { flex: 1 1 auto; }
+}

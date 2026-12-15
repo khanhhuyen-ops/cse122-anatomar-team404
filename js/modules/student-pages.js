@@ -10,6 +10,7 @@ import { renderTextbook, textbookLink } from './textbook-pages.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
+import { bindExamNotebookSection, bindStudyNotePanel, getStudyNote, renderExamNotebookSection, studyNotePanelMarkup } from './student-study-tools.js';
 
 const { esc, href, link, button, badge, heading, empty, field, select, option, options, textarea,
   params, value, dialog, feedback, run, formError, statusColor, filterText, date, progressLine } = ui;
@@ -193,10 +194,12 @@ async function dashboard(root, user, paint) {
   const progressRows = orderedSystems.map((entry) => progressLine(entry, systemTheme[entry.id])).join('');
   root.innerHTML = heading('Bảng điều khiển', 'Theo dõi mức ghi nhớ và tiếp tục ôn theo hệ cơ quan.',
     '<div class="actions">' + link(viewPage, 'Giáo trình', { view: 'textbook' }) +
+    '<a class="button secondary" href="#exam-notebook">Sổ tay ôn thi</a>' +
     '</div>' + loadWarning +
     '<div class="join-summary"><div><a href="#my-classes"><strong>Lớp của tôi</strong></a>' + small(personal.classes.length + ' lớp đã tham gia') + '</div>' +
     button('Tham gia lớp', 'data-join', 'primary') + '</div>') +
     article('Nhiệm vụ được giao', studentAssignmentRows(assigned)) +
+    renderExamNotebookSection(user.id, data.systems) +
     article('Thẻ đến hạn ôn', personal.dueReviews.length ? personal.dueReviews.map((group) =>
       '<div class="record"><div><strong>' + esc(group.title) + '</strong>' + small(systemName(data, group.systemId) + ' · ' + group.count + ' thẻ') + '</div>' +
       link(flashPage, 'Ôn thẻ đến hạn', { group: group.id, system: group.systemId, focus: 'due' }) + '</div>').join('') :
@@ -222,6 +225,7 @@ async function dashboard(root, user, paint) {
     button('Gửi đề xuất', 'data-request') + '</div>' + requestList(data) + '</section>' +
     article('Hỏi đáp bài cơ quan', questionHistory(discussion.questions));
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  bindExamNotebookSection(root, user.id, data.systems);
   root.querySelector('[data-join]').onclick = () => dialog('Tham gia lớp',
     '<p>Nhập mã do giảng viên cung cấp. Giảng viên của lớp có thể xem tóm tắt học tập của bạn.</p>' +
     field('Mã tham gia', 'code', '', 'text', 'required autocomplete="off" spellcheck="false" placeholder="GP-C1-7K4Q"'),
@@ -285,7 +289,7 @@ async function systems(root, user, paint) {
   const selectedId = params.get('organ');
   if (task?.assigned.type === 'reading' || !task && params.get('view') === 'textbook') {
     const data = await studentCatalog();
-    return renderTextbook(root, data, task, reference, paint);
+    return renderTextbook(root, data, task, reference, paint, user);
   }
   const mode = task ? 'svg' : params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   if (mode === 'atlas') {
@@ -422,16 +426,25 @@ async function organ(root, user, paint) {
   const inlineFaqs = activeTab !== 'questions' && (activeTab === 'theory' || task) && classFaqs.length
     ? article('Câu hỏi thường gặp của lớp', classFaqList(classFaqs, showClassName, openClassCount > 0), 'faq-panel')
     : '';
+  const noteEntry = getStudyNote(user.id, 'organ', id);
+  const notePanel = studyNotePanelMarkup(noteEntry, lesson.title);
   root.innerHTML = link(viewPage, backView === 'atlas' ? 'Về Atlas 3D' : 'Về hệ cơ quan', { system, organ: id, view: backView }) +
     heading(lesson.title, [systemName(data, system), lesson.scientificName || catalogOrgan.ta2?.latin].filter(Boolean).join(' · '), '',
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary')).join('') + '</nav>') +
     (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
-    content + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
+    content + notePanel + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
     (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +
       memorized + '"', 'primary') + button('Gửi đề xuất học liệu', 'data-request') + '</div>');
+  bindStudyNotePanel(root, user.id, {
+    kind: 'organ',
+    targetId: id,
+    systemId: system,
+    systemIds: Array.isArray(catalogOrgan?.systemIds) && catalogOrgan.systemIds.length ? catalogOrgan.systemIds : [system],
+    title: lesson.title
+  });
   root.querySelector('[data-mark]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
     const control = event.currentTarget;
     const active = control.getAttribute('aria-pressed') !== 'true';
