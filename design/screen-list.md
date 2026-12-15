@@ -41,9 +41,9 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
 | S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mục lục giáo trình có lọc, mở PDF theo trang và xác nhận bài đọc được giao | F02, F03, F05, F07, F24 | SV1 |
 | S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
-| S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Chọn phương án trên SVG, mô hình 3D hoặc bằng radio | F07, F20 | SV2 |
+| S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Nhãn nhận diện bộ có câu định vị 3D/SVG; trình xem 3D ẩn tên bộ phận, xoay/phân tách và bấm mesh đồng bộ nhóm radio dự phòng khi WebGL lỗi | F07, F20 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt, ôn theo cơ quan hoặc đến hạn | F06, F21 | SV1 |
-| S06 | Xem điểm, từng câu và giải thích | Kết quả trắc nghiệm · `student-quiz-result.html` (bổ sung) | R · Lọc câu sai/bỏ trống, xem vùng hoặc cấu trúc đúng, mở bài hoặc thẻ theo cơ quan | F07, F20, F21 | SV2 |
+| S06 | Xem điểm, từng câu và giải thích | Kết quả trắc nghiệm · `student-quiz-result.html` (bổ sung) | R · Lọc câu sai/bỏ trống, hiện cấu trúc đã chọn, tô nổi bật vùng/cấu trúc đúng trên SVG/3D kèm giải thích và liên kết ôn lại bài S03 hoặc thẻ | F07, F20, F21 | SV2 |
 
 ## Giảng viên
 
@@ -51,7 +51,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | --- | --- | --- | --- | --- | --- |
 | T01 | Xem thống kê, tiến độ lớp và việc cần xử lý | Tổng quan giảng dạy · `teacher-dashboard.html` | R/C · Lớp, sinh viên, học liệu, đề xuất, nhiệm vụ và lời nhắc theo bộ lọc cảnh báo | F04, F08, F15–F18 | SV2 |
 | T02 | Đường dẫn biên tập cũ | `teacher-anatomy-manage.html` chuyển tới T05 | Giữ tham số của bản ghi | F09, F10 | SV2 |
-| T03 | Tạo bộ câu hỏi theo hệ, sửa, xem thử, gửi duyệt | Soạn trắc nghiệm · `teacher-quiz-builder.html` | C/R/U · Nhập câu chữ/SVG bằng CSV hoặc JSON. Soạn câu định vị với bốn vùng SVG hoặc cấu trúc 3D khác nhau. Nháp, đang chờ, bị từ chối, đã xuất bản | F09, F10, F20 | SV2 |
+| T03 | Tạo bộ câu hỏi theo hệ, sửa, xem thử, gửi duyệt | Soạn trắc nghiệm · `teacher-quiz-builder.html` | C/R/U · Nhập câu chữ/SVG bằng CSV hoặc JSON. Soạn câu định vị với 4 vùng SVG hoặc 4 cấu trúc 3D (1 đáp án đúng + 3 gây nhiễu từ mô hình tách bộ phận hoặc GLB đã duyệt), chọn trực tiếp trên 3D hoặc radio dự phòng khi WebGL lỗi, xem thử và kiểm tra hợp lệ trước khi lưu nháp/gửi duyệt | F09, F10, F20 | SV2 |
 | T04 | Báo cáo lớp và chi tiết sinh viên, lọc hệ và nhiệm vụ | Tiến độ sinh viên · `teacher-student-progress.html` | R/C · Ghi nhớ, điểm, ôn thẻ, xác nhận bài đọc và xuất CSV theo phạm vi đang xem. Cảnh báo, nhắc sinh viên, thống kê câu sai và mở bài củng cố | F05, F08, F17, F21, F24 | SV2 |
 | T05 | Biên tập lý thuyết, sơ đồ chú thích và bộ GLB | Biên soạn Atlas · `teacher-visual-builder.html` | C/R/U/D (lưu trữ) · Vị trí giải phẫu dạng văn bản, ID cơ quan và cấu trúc, trình chiếu SVG/3D | F09, F10, F19 | SV2 |
 | T06 | Đường dẫn biên tập cũ | `teacher-organ-editor.html` chuyển tới T05 | Giữ tham số của bản ghi | F09, F10 | SV2 |
@@ -70,7 +70,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | A02 | Xem chi tiết tài khoản, thêm, sửa, phân quyền, vô hiệu hóa/mở lại | Quản lý người dùng · `admin-user-management.html` | C/R/U/D (vô hiệu hóa) · Email trùng, đang hoạt động, vô hiệu hóa, lớp đang phụ trách, tài khoản quản trị mẫu chỉ đọc | F11 | SV2 |
 | A03 | Xem mô tả, cơ quan, đề mục và tài nguyên liên quan; cấu hình hệ và quản lý cơ quan thuộc hệ | Cấu hình hệ cơ quan · `admin-body-system-config.html` | C/R/U/D (lưu trữ) · Modal chi tiết; thêm, sửa, ẩn hoặc khôi phục liên kết cơ quan theo từng hệ; giữ nguyên quan hệ dùng chung; tham chiếu chặn lưu trữ; độ phủ theo hệ | F12, F23 | SV1 |
 | A04 | Xem chi tiết và xem trước theo loại; quản lý mô hình, hoạt ảnh, SVG, ảnh, tài liệu và giấy phép nguồn | Thư viện mô hình · `admin-model-library.html` (bổ sung) | C/R/U/D (lưu trữ/khôi phục) · Thiếu tệp, thiếu metadata, chờ xác nhận nguồn/giấy phép, đang được sử dụng | F12, F23 | SV1 |
-| A05 | Xem đầy đủ nội dung, người gửi và thời gian trước khi xử lý học liệu/đề xuất; đọc phản hồi quyết định | Hàng đợi duyệt · `admin-review-queue.html` (bổ sung) | R/U · Đang chờ, đã chấp nhận/đã xuất bản, bị từ chối, đã hủy; đối chiếu phiên bản, nhiệm vụ ghim bản cũ và lịch sử duyệt | F10, F13, F23 | SV2 |
+| A05 | Xem đầy đủ nội dung, người gửi và thời gian trước khi xử lý học liệu/đề xuất; đọc phản hồi quyết định | Hàng đợi duyệt · `admin-review-queue.html` (bổ sung) | R/U · Đang chờ, đã chấp nhận/đã xuất bản, bị từ chối, đã hủy; xem trước câu định vị 3D (kèm fallback văn bản khi WebGL lỗi), đối chiếu phiên bản, nhiệm vụ ghim bản cũ và lịch sử duyệt | F10, F13, F23 | SV2 |
 | A06 | Chọn hệ, cơ quan, mô hình/sơ đồ/tài nguyên công khai và thứ tự hiển thị | Cấu hình hệ thống · `admin-system-settings.html` (bổ sung) | R/U · Tóm tắt lựa chọn, chưa lưu, đặt lại, xác nhận lưu cấu hình công khai; mẫu chưa xuất bản và thay đổi đã áp dụng | F12, F23 | SV1 |
 
 
