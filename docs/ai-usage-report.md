@@ -337,3 +337,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy kiểm tra cú pháp JavaScript, dữ liệu JSON, metadata tài nguyên và Git. Trên Chrome, chạy chín kịch bản ở 1440 px và 390 px, gồm icon tải đúng, Atlas 3D, điều hướng bàn phím, ba video, kho A04, hồ sơ mock cũ, giảm chuyển động và lỗi tải. Thử thêm cả ba video qua máy chủ Python tĩnh và xác nhận phát, tạm dừng, tua.
 - **Điều học được**. Đường dẫn trong biến CSS cần xét nơi dùng biến khi triển khai dưới thư mục con. Video phát được qua HTTP thường vẫn có thể cần bản tải đủ để tua khi máy chủ thiếu hỗ trợ Range.
 - **Còn chờ nhóm**. Rà nội dung chuyên môn trước khi dùng video trong lớp và xem lại giao diện trên thiết bị cảm ứng thật.
+
+## 2026-12-15 · Xác nhận commit bộ tài nguyên web
+
+- **Công cụ**. Codex, Git, PowerShell và Python.
+- **Prompt chính**. Tự commit các thay đổi tích hợp icon và hoạt ảnh vào web.
+- **Phần AI sinh**. Kiểm tra các commit `f5c9bca`, `8eeb345`, `360944c` và `999dd7b` trên nhánh `feature/anatomar-web-media`. Ghi lại kết quả xác nhận trong báo cáo.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tự commit. Chưa ghi nhận chỉnh sửa thủ công trong lượt xác nhận.
+- **Cách kiểm chứng**. Dùng `git log`, `git ls-tree`, `git diff --check` và `git status` để xác nhận đủ commit, 36 SVG, ba MP4 và thư mục làm việc sạch.
+- **Điều học được**. Worktree dùng chung lịch sử Git nhưng mỗi thư mục có nhánh đang mở và trạng thái tệp riêng.
+- **Còn chờ nhóm**. Duyệt nhánh khi đưa các thay đổi vào đợt tích hợp của nhóm.
