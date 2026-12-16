@@ -347,3 +347,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Dùng `git log`, `git ls-tree`, `git diff --check` và `git status` để xác nhận đủ commit, 36 SVG, ba MP4 và thư mục làm việc sạch.
 - **Điều học được**. Worktree dùng chung lịch sử Git nhưng mỗi thư mục có nhánh đang mở và trạng thái tệp riêng.
 - **Còn chờ nhóm**. Duyệt nhánh khi đưa các thay đổi vào đợt tích hợp của nhóm.
+
+## 2026-12-16 · Hợp nhất worktree media vào thư mục AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, máy chủ HTTP Python và Chrome qua Playwright. Đối chiếu các màn hình liên quan theo skill `anatomar-design`.
+- **Prompt chính**. Tích hợp hai thư mục AnatomAR thành một sau khi xác định chúng dùng chung kho Git.
+- **Phần AI sinh**. Gộp fast-forward 9 commit vào `dev`, từ `a1347a6` đến `61d8db6`, gồm phần media và tiện ích học tập đã có trên nhánh nguồn. Xác nhận 41 tệp tài nguyên và giấy phép đã stage trùng khớp theo nội dung, còn tài liệu nguồn có bản mở rộng trên nhánh media. Lưu trạng thái stage ban đầu tại `2d8bb44` để có thể đối chiếu lại. Gỡ `AnatomAR-web-media` bằng `git worktree remove` sau khi xác nhận worktree sạch. Nhánh quiz 3D vẫn truy cập được tại `feature/quiz-3d-model`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu hợp nhất hai thư mục. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Đối chiếu cây Git của `dev` với nhánh media và dùng `git worktree list` cùng danh sách thư mục để xác nhận chỉ còn `AnatomAR`. Kiểm tra cú pháp 13 module JavaScript, `db.json`, 36 SVG và `git diff --check`. Chạy lại Chrome từ thư mục chính sau khi gỡ worktree. Xác nhận icon trang chủ, phát và tạm dừng ba video có ghi nguồn ở 390 px, so sánh cơ quan, mở video từ S02 sang S03, lưu và tải lại ghi chú, mở đề thi thử có bộ đếm.
+- **Điều học được**. Fast-forward giữ nguyên ID các commit khi nhánh đích là tổ tiên của nhánh nguồn. Sau khi gộp, có thể gỡ một worktree sạch và tiếp tục dùng các commit đó trong thư mục chính.
+- **Còn chờ nhóm**. Nhóm duyệt khi đưa bản `dev` cục bộ vào đợt phát hành trên GitHub.
