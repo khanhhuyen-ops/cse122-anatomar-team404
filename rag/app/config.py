@@ -47,11 +47,20 @@ class Settings(BaseSettings):
     # Chunking & retrieval
     chunk_size: int = Field(default=400, alias="CHUNK_SIZE", ge=50, le=2000)
     chunk_overlap: int = Field(default=80, alias="CHUNK_OVERLAP", ge=0, le=500)
-    top_k: int = Field(default=5, alias="TOP_K", ge=1, le=20)
+    top_k: int = Field(default=6, alias="TOP_K", ge=1, le=20)
+    candidate_k: int = Field(default=16, alias="CANDIDATE_K", ge=5, le=50)
     similarity_threshold: float = Field(
-        default=0.80, alias="SIMILARITY_THRESHOLD", ge=0.0, le=1.0
+        default=0.74, alias="SIMILARITY_THRESHOLD", ge=0.0, le=1.0
     )
-    max_context_chars: int = Field(default=12000, alias="MAX_CONTEXT_CHARS", ge=1000, le=50000)
+    fallback_threshold: float = Field(
+        default=0.70, alias="FALLBACK_THRESHOLD", ge=0.0, le=1.0
+    )
+    enable_hybrid: bool = Field(default=True, alias="ENABLE_HYBRID")
+    enable_query_expansion: bool = Field(default=True, alias="ENABLE_QUERY_EXPANSION")
+    enable_neighbor_expansion: bool = Field(default=True, alias="ENABLE_NEIGHBOR_EXPANSION")
+    enable_fallback: bool = Field(default=True, alias="ENABLE_FALLBACK")
+    rag_debug: bool = Field(default=False, alias="RAG_DEBUG")
+    max_context_chars: int = Field(default=14000, alias="MAX_CONTEXT_CHARS", ge=1000, le=50000)
 
     # Document & storage paths
     pdf_path: str = Field(
