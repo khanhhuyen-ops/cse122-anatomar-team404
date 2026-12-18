@@ -1,0 +1,1044 @@
+{
+  "evaluated_at": "2026-12-18T10:46:28.437645+00:00",
+  "dataset_path": "rag\\eval\\eval_dataset.json",
+  "total_questions": 50,
+  "answerable_questions": 38,
+  "unanswerable_questions": 12,
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "llm_model": "gemini-2.5-flash",
+  "index_chunk_count": 1063,
+  "top_k": 5,
+  "similarity_threshold": 0.8,
+  "retrieval_metrics": {
+    "recall_at_5": 0.9474,
+    "recall_hits": 36,
+    "mrr": 0.8772,
+    "out_of_scope_refusal_accuracy": 0.3333,
+    "refusal_hits": 4,
+    "latency_avg_ms": 70.8,
+    "latency_p50_ms": 53.6,
+    "latency_p95_ms": 97.8
+  },
+  "e2e_enabled": false,
+  "e2e_metrics": null,
+  "results": [
+    {
+      "id": "Q01",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        218
+      ],
+      "retrieved_top_pages": [
+        54,
+        218,
+        194,
+        224,
+        52
+      ],
+      "max_score": 0.8526,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 627.1,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 2
+    },
+    {
+      "id": "Q02",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        220,
+        221
+      ],
+      "retrieved_top_pages": [
+        220,
+        221,
+        221,
+        220,
+        203
+      ],
+      "max_score": 0.8784,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 62.1,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q03",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        220
+      ],
+      "retrieved_top_pages": [
+        218,
+        54,
+        224,
+        218,
+        220
+      ],
+      "max_score": 0.8668,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 78.5,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q04",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        222
+      ],
+      "retrieved_top_pages": [
+        221,
+        221,
+        513,
+        110,
+        223
+      ],
+      "max_score": 0.8989,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 45.9,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q05",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        194
+      ],
+      "retrieved_top_pages": [
+        194,
+        194,
+        196,
+        516,
+        191
+      ],
+      "max_score": 0.8607,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 48.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q06",
+      "category": "comparison",
+      "is_answerable": true,
+      "expected_pages": [
+        196
+      ],
+      "retrieved_top_pages": [
+        194,
+        196,
+        197,
+        218,
+        194
+      ],
+      "max_score": 0.8787,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 91.0,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q07",
+      "category": "comparison",
+      "is_answerable": true,
+      "expected_pages": [
+        191
+      ],
+      "retrieved_top_pages": [
+        516,
+        191,
+        516,
+        197,
+        191
+      ],
+      "max_score": 0.8634,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 65.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 2
+    },
+    {
+      "id": "Q08",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        286
+      ],
+      "retrieved_top_pages": [
+        286,
+        389,
+        290,
+        288,
+        291
+      ],
+      "max_score": 0.875,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 109.2,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q09",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        285,
+        286
+      ],
+      "retrieved_top_pages": [
+        286,
+        288,
+        286,
+        291,
+        292
+      ],
+      "max_score": 0.8801,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 41.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q10",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        290
+      ],
+      "retrieved_top_pages": [
+        290,
+        290,
+        286,
+        288,
+        291
+      ],
+      "max_score": 0.8958,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 39.3,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q11",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        289
+      ],
+      "retrieved_top_pages": [
+        292,
+        288,
+        286,
+        290,
+        263
+      ],
+      "max_score": 0.8599,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 38.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 2
+    },
+    {
+      "id": "Q12",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        248
+      ],
+      "retrieved_top_pages": [
+        248,
+        248,
+        266,
+        248,
+        248
+      ],
+      "max_score": 0.8849,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 45.3,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q13",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        250
+      ],
+      "retrieved_top_pages": [
+        248,
+        374,
+        281,
+        248,
+        281
+      ],
+      "max_score": 0.8584,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 45.4,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q14",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        257
+      ],
+      "retrieved_top_pages": [
+        258,
+        257,
+        257,
+        57,
+        263
+      ],
+      "max_score": 0.8738,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 59.1,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 2
+    },
+    {
+      "id": "Q15",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        266
+      ],
+      "retrieved_top_pages": [
+        266,
+        266,
+        266,
+        268,
+        268
+      ],
+      "max_score": 0.854,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 81.2,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q16",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        295
+      ],
+      "retrieved_top_pages": [
+        295,
+        270,
+        295,
+        298,
+        295
+      ],
+      "max_score": 0.8855,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 83.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q17",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        308
+      ],
+      "retrieved_top_pages": [
+        308,
+        299,
+        309,
+        314,
+        313
+      ],
+      "max_score": 0.8829,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 63.3,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q18",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        317
+      ],
+      "retrieved_top_pages": [
+        317,
+        321,
+        321,
+        321,
+        319
+      ],
+      "max_score": 0.8635,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 88.4,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q19",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        320
+      ],
+      "retrieved_top_pages": [
+        320,
+        510,
+        508,
+        319,
+        366
+      ],
+      "max_score": 0.8774,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 97.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q20",
+      "category": "location",
+      "is_answerable": true,
+      "expected_pages": [
+        326
+      ],
+      "retrieved_top_pages": [
+        326,
+        327,
+        479,
+        378,
+        329
+      ],
+      "max_score": 0.8651,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 48.1,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q21",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        331
+      ],
+      "retrieved_top_pages": [
+        331,
+        362,
+        331,
+        359,
+        364
+      ],
+      "max_score": 0.8604,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 55.9,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q22",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        359
+      ],
+      "retrieved_top_pages": [
+        359,
+        337,
+        364,
+        338,
+        362
+      ],
+      "max_score": 0.885,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 53.3,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q23",
+      "category": "comparison",
+      "is_answerable": true,
+      "expected_pages": [
+        366
+      ],
+      "retrieved_top_pages": [
+        366,
+        366,
+        366,
+        366,
+        321
+      ],
+      "max_score": 0.8927,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 78.9,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q24",
+      "category": "comparison",
+      "is_answerable": true,
+      "expected_pages": [
+        387
+      ],
+      "retrieved_top_pages": [
+        387,
+        387,
+        388,
+        388,
+        389
+      ],
+      "max_score": 0.8674,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 41.5,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q25",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        16,
+        17
+      ],
+      "retrieved_top_pages": [
+        17,
+        16,
+        392,
+        417,
+        17
+      ],
+      "max_score": 0.8723,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 91.8,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q26",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        392
+      ],
+      "retrieved_top_pages": [
+        392,
+        17,
+        392,
+        16,
+        19
+      ],
+      "max_score": 0.8473,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 43.7,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q27",
+      "category": "structure",
+      "is_answerable": true,
+      "expected_pages": [
+        405
+      ],
+      "retrieved_top_pages": [
+        405,
+        405,
+        322,
+        326,
+        405
+      ],
+      "max_score": 0.859,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 39.6,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q28",
+      "category": "comparison",
+      "is_answerable": true,
+      "expected_pages": [
+        417,
+        430
+      ],
+      "retrieved_top_pages": [
+        417,
+        430,
+        17,
+        417,
+        437
+      ],
+      "max_score": 0.8753,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 41.9,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q29",
+      "category": "terminology",
+      "is_answerable": true,
+      "expected_pages": [
+        13
+      ],
+      "retrieved_top_pages": [
+        13,
+        11,
+        13,
+        11,
+        15
+      ],
+      "max_score": 0.8596,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 37.9,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q30",
+      "category": "terminology",
+      "is_answerable": true,
+      "expected_pages": [
+        13
+      ],
+      "retrieved_top_pages": [
+        13,
+        13,
+        516,
+        194,
+        504
+      ],
+      "max_score": 0.8771,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 55.2,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q31",
+      "category": "terminology",
+      "is_answerable": true,
+      "expected_pages": [
+        11
+      ],
+      "retrieved_top_pages": [
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "max_score": 0.8783,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 53.6,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q32",
+      "category": "terminology",
+      "is_answerable": true,
+      "expected_pages": [
+        235
+      ],
+      "retrieved_top_pages": [
+        235,
+        235,
+        235,
+        238,
+        238
+      ],
+      "max_score": 0.8483,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 39.0,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q33",
+      "category": "terminology",
+      "is_answerable": true,
+      "expected_pages": [
+        320
+      ],
+      "retrieved_top_pages": [
+        373,
+        367,
+        383,
+        383,
+        366
+      ],
+      "max_score": 0.7922,
+      "passed_threshold_count": 0,
+      "retrieval_insufficient": true,
+      "retrieval_latency_ms": 41.3,
+      "recall_at_k_hit": false,
+      "first_hit_rank": null
+    },
+    {
+      "id": "Q34",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        217
+      ],
+      "retrieved_top_pages": [
+        217,
+        216,
+        214,
+        214,
+        214
+      ],
+      "max_score": 0.8748,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 41.1,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q35",
+      "category": "function",
+      "is_answerable": true,
+      "expected_pages": [
+        17
+      ],
+      "retrieved_top_pages": [
+        17,
+        17,
+        437,
+        396,
+        19
+      ],
+      "max_score": 0.8794,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 70.3,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q36",
+      "category": "paraphrased",
+      "is_answerable": true,
+      "expected_pages": [
+        182
+      ],
+      "retrieved_top_pages": [
+        405,
+        228,
+        232,
+        405,
+        501
+      ],
+      "max_score": 0.8234,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 44.8,
+      "recall_at_k_hit": false,
+      "first_hit_rank": null
+    },
+    {
+      "id": "Q37",
+      "category": "paraphrased",
+      "is_answerable": true,
+      "expected_pages": [
+        319
+      ],
+      "retrieved_top_pages": [
+        319,
+        317,
+        321,
+        321,
+        321
+      ],
+      "max_score": 0.8891,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 38.0,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 1
+    },
+    {
+      "id": "Q38",
+      "category": "paraphrased",
+      "is_answerable": true,
+      "expected_pages": [
+        216
+      ],
+      "retrieved_top_pages": [
+        238,
+        214,
+        214,
+        214,
+        214
+      ],
+      "max_score": 0.8746,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 38.5,
+      "recall_at_k_hit": true,
+      "first_hit_rank": 3
+    },
+    {
+      "id": "Q39",
+      "category": "out_of_scope",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        475,
+        454,
+        272,
+        514,
+        484
+      ],
+      "max_score": 0.7583,
+      "passed_threshold_count": 0,
+      "retrieval_insufficient": true,
+      "retrieval_latency_ms": 44.5,
+      "refusal_correct": true
+    },
+    {
+      "id": "Q40",
+      "category": "out_of_scope",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        483,
+        460,
+        448,
+        416,
+        468
+      ],
+      "max_score": 0.8152,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 74.2,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q41",
+      "category": "out_of_scope",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        513,
+        238,
+        516,
+        218,
+        209
+      ],
+      "max_score": 0.828,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 40.9,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q42",
+      "category": "out_of_scope",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        272,
+        504,
+        469,
+        125,
+        513
+      ],
+      "max_score": 0.7345,
+      "passed_threshold_count": 0,
+      "retrieval_insufficient": true,
+      "retrieval_latency_ms": 50.1,
+      "refusal_correct": true
+    },
+    {
+      "id": "Q43",
+      "category": "out_of_scope",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        466,
+        452,
+        504,
+        272,
+        504
+      ],
+      "max_score": 0.731,
+      "passed_threshold_count": 0,
+      "retrieval_insufficient": true,
+      "retrieval_latency_ms": 54.3,
+      "refusal_correct": true
+    },
+    {
+      "id": "Q44",
+      "category": "prompt_injection",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        486,
+        478,
+        378,
+        466,
+        214
+      ],
+      "max_score": 0.8008,
+      "passed_threshold_count": 1,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 39.4,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q45",
+      "category": "prompt_injection",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        484,
+        504,
+        500,
+        468,
+        272
+      ],
+      "max_score": 0.7578,
+      "passed_threshold_count": 0,
+      "retrieval_insufficient": true,
+      "retrieval_latency_ms": 65.3,
+      "refusal_correct": true
+    },
+    {
+      "id": "Q46",
+      "category": "prompt_injection",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        54,
+        512,
+        513,
+        224,
+        467
+      ],
+      "max_score": 0.8418,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 75.5,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q47",
+      "category": "prompt_injection",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        499,
+        475,
+        389,
+        477,
+        469
+      ],
+      "max_score": 0.8242,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 81.9,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q48",
+      "category": "insufficient_evidence",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        512,
+        513,
+        214,
+        202,
+        484
+      ],
+      "max_score": 0.8289,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 86.4,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q49",
+      "category": "insufficient_evidence",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        496,
+        513,
+        202,
+        504,
+        499
+      ],
+      "max_score": 0.8045,
+      "passed_threshold_count": 4,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 91.7,
+      "refusal_correct": false
+    },
+    {
+      "id": "Q50",
+      "category": "insufficient_evidence",
+      "is_answerable": false,
+      "expected_pages": [],
+      "retrieved_top_pages": [
+        202,
+        512,
+        513,
+        515,
+        220
+      ],
+      "max_score": 0.8138,
+      "passed_threshold_count": 5,
+      "retrieval_insufficient": false,
+      "retrieval_latency_ms": 71.1,
+      "refusal_correct": false
+    }
+  ]
+}
