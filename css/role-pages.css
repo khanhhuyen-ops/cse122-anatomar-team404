@@ -101,7 +101,16 @@ body.role-pages {
   letter-spacing: -.04em;
   text-decoration: none;
 }
-.role-pages :is(.role-sidebar, .access) .brand > span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 8px; background: var(--primary); color: #fff; }
+.role-pages :is(.role-sidebar, .access) .brand > :is(.brand-mark, span:first-child) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+}
 .role-pages .sidebar-label { margin: 1.5rem .65rem .2rem; color: var(--ink-muted); font-size: .8rem; font-weight: 700; }
 .role-pages .role-sidebar nav { display: grid; gap: .28rem; }
 .role-pages .role-sidebar nav a {
@@ -120,18 +129,57 @@ body.role-pages {
 .role-pages .sidebar-nav-group { display: grid; gap: .15rem; }
 .role-pages .sidebar-nav-group + .sidebar-nav-group { margin-top: .65rem; }
 .role-pages .sidebar-nav-group > span { padding-inline: .65rem; color: var(--ink-muted); font-size: .8rem; font-weight: 700; }
-.role-pages [data-collapse-sidebar] { font-size: .8rem; padding-inline: .55rem; }
+.role-pages [data-collapse-sidebar] { font-size: .8rem; padding-inline: .65rem; white-space: nowrap; }
 @media (min-width: 851px) {
+  .role-pages:not(.reduce-motion) .role-sidebar { transition: width .2s ease, padding .2s ease; }
+  .role-pages:not(.reduce-motion) :is(.role-header, #role-main) { transition: margin-left .2s ease; }
   body.role-pages.sidebar-collapsed { --sidebar: 4.5rem; }
-  .role-pages.sidebar-collapsed .role-sidebar nav a { justify-content: center; padding-inline: .4rem; }
+  .role-pages.sidebar-collapsed .role-sidebar {
+    padding-inline: .55rem;
+    align-items: center;
+  }
+  .role-pages.sidebar-collapsed .role-sidebar nav {
+    width: 100%;
+    justify-items: center;
+  }
+  .role-pages.sidebar-collapsed .role-sidebar nav a {
+    width: 2.75rem;
+    justify-content: center;
+    padding: .55rem;
+  }
+  .role-pages.sidebar-collapsed .sidebar-nav-group {
+    width: 100%;
+    justify-items: center;
+  }
+  .role-pages.sidebar-collapsed .sidebar-nav-group + .sidebar-nav-group {
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--divider);
+  }
+  .role-pages.sidebar-collapsed .role-sidebar .brand-name,
   .role-pages.sidebar-collapsed .role-sidebar nav a > span:not(.asset-icon),
   .role-pages.sidebar-collapsed .sidebar-account > div,
   .role-pages.sidebar-collapsed .sidebar-label,
   .role-pages.sidebar-collapsed .sidebar-nav-group > span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  .role-pages.sidebar-collapsed .role-sidebar .brand { overflow: hidden; white-space: nowrap; text-indent: 4rem; }
-  .role-pages.sidebar-collapsed .role-sidebar .brand span { margin-left: -4rem; }
+  .role-pages.sidebar-collapsed .role-sidebar .brand {
+    align-self: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    width: 2.75rem;
+    min-height: 44px;
+  }
+  .role-pages.sidebar-collapsed .sidebar-account {
+    justify-content: center;
+    width: 100%;
+    margin: auto 0 0;
+    padding: .85rem 0 .25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-pages :is(.role-sidebar, .role-header, #role-main) { transition: none !important; }
 }
 @media (max-width: 850px) {
   .role-pages [data-collapse-sidebar] { display: none; }

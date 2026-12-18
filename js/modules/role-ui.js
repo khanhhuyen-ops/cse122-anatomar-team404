@@ -203,35 +203,52 @@ function shell(user, page) {
     'teacher-quiz-builder': 'teacher-library', 'teacher-flashcard-builder': 'teacher-library' }[page] || page;
   const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[user.role];
   const links = (list) => list.map(([route, name, symbol]) =>
-    '<a href="' + href(route) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + esc(name) + '</span></a>').join('');
+    '<a href="' + href(route) + '" title="' + esc(name) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + esc(name) + '</span></a>').join('');
   const nav = teacher ? ['Giảng dạy', 'Học liệu'].map((name, index) =>
     '<div class="sidebar-nav-group"><span>' + name + '</span>' + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
     '</div>').join('') : links(routes[user.role]);
   root.hidden = false;
   root.classList.remove('menu-open');
-  root.innerHTML = '<aside class="role-sidebar" id="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) + '"><span>' + icon('pulse') +
-    '</span> AnatomAR</a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
+  root.innerHTML = '<aside class="role-sidebar" id="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) +
+    '" aria-label="AnatomAR" title="AnatomAR"><span class="brand-mark" aria-hidden="true">' + icon('pulse') +
+    '</span><span class="brand-name">AnatomAR</span></a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
     '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">' + iconLabel('Menu', 'menu') + '</button>' +
-    (teacher ? button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') : '') + '<strong>Không gian ' +
+    button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') + '<strong>Không gian ' +
     (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
     '</summary><div class="account-menu"><strong>' + esc(user.displayName) + '</strong><button type="button" data-profile>Hồ sơ</button>' +
     '<button type="button" data-settings>Cài đặt</button><button type="button" data-logout>Đăng xuất</button></div></details></div></header>';
   const menu = root.querySelector('.menu-toggle');
   const collapse = root.querySelector('[data-collapse-sidebar]');
+  const sidebarKey = 'anatomar.' + user.role + '.sidebar';
   if (collapse) {
-    const apply = (collapsed) => {
+    let settleTimer = 0;
+    const notifyLayout = (collapsed) => {
+      window.dispatchEvent(new CustomEvent('anatomar:layout-change', { detail: { collapsed } }));
+    };
+    const apply = (collapsed, announce = false) => {
       document.body.classList.toggle('sidebar-collapsed', collapsed);
       collapse.setAttribute('aria-pressed', String(collapsed));
       collapse.textContent = collapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng';
+      if (!announce) return;
+      notifyLayout(collapsed);
+      requestAnimationFrame(() => notifyLayout(collapsed));
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => notifyLayout(collapsed), 240);
     };
-    apply(sessionStorage.getItem('anatomar.teacher.sidebar') === 'collapsed');
+    const main = document.querySelector('#role-main');
+    main?.addEventListener('transitionend', (event) => {
+      if (event.target === main && event.propertyName === 'margin-left') {
+        notifyLayout(document.body.classList.contains('sidebar-collapsed'));
+      }
+    });
+    apply(sessionStorage.getItem(sidebarKey) === 'collapsed');
     collapse.onclick = () => {
       const collapsed = collapse.getAttribute('aria-pressed') !== 'true';
-      sessionStorage.setItem('anatomar.teacher.sidebar', collapsed ? 'collapsed' : 'open');
-      apply(collapsed);
+      sessionStorage.setItem(sidebarKey, collapsed ? 'collapsed' : 'open');
+      apply(collapsed, true);
     };
   }
   const firstNavLink = root.querySelector('.role-sidebar nav a');
