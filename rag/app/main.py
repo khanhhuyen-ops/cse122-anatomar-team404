@@ -98,11 +98,18 @@ def create_app(
                     vector_store=store,
                     embedder=emb,
                     top_k=cfg.top_k,
+                    candidate_k=cfg.candidate_k,
                     similarity_threshold=cfg.similarity_threshold,
+                    fallback_threshold=cfg.fallback_threshold,
                     max_question_length=cfg.max_question_length,
+                    enable_hybrid=cfg.enable_hybrid,
+                    enable_query_expansion=cfg.enable_query_expansion,
+                    enable_neighbor_expansion=cfg.enable_neighbor_expansion,
+                    enable_fallback=cfg.enable_fallback,
                 ),
                 generator=gen,
                 max_context_chars=cfg.max_context_chars,
+                debug=cfg.rag_debug,
             )
             if emb is not None
             else None
@@ -196,7 +203,12 @@ def create_app(
             )
 
         try:
-            return service.ask(payload.question, top_k=payload.top_k)
+            history = (
+                [{"role": turn.role, "content": turn.content} for turn in payload.history]
+                if payload.history
+                else None
+            )
+            return service.ask(payload.question, top_k=payload.top_k, history=history)
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

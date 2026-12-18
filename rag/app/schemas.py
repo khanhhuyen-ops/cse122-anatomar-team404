@@ -7,6 +7,11 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
+class ChatTurn(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=1000)
+
+
 class AskRequest(BaseModel):
     question: str = Field(
         ...,
@@ -19,6 +24,11 @@ class AskRequest(BaseModel):
         ge=1,
         le=10,
         description="Số đoạn ngữ cảnh tối đa cần truy xuất (tùy chọn).",
+    )
+    history: Optional[List[ChatTurn]] = Field(
+        default=None,
+        max_length=6,
+        description="Lịch sử hội thoại gần nhất (tối đa 6 lượt) để xử lý câu hỏi nối tiếp.",
     )
 
 

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 import time
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 from .generator import GeminiGenerator
 from .prompts import INSUFFICIENT_EVIDENCE_MESSAGE, build_context_block
 from .retriever import RetrievedChunk, Retriever
 from .schemas import AskResponse, SourceCitation
+
+logger = logging.getLogger(__name__)
 
 
 def _make_excerpt(text: str, max_chars: int = 260) -> str:
@@ -26,30 +29,53 @@ class RAGService:
         *,
         retriever: Retriever,
         generator: GeminiGenerator,
-        max_context_chars: int = 12000,
+        max_context_chars: int = 14000,
+        debug: bool = False,
     ) -> None:
         self.retriever = retriever
         self.generator = generator
         self.max_context_chars = max_context_chars
+        self.debug = debug
 
-    def ask(self, question: str, *, top_k: Optional[int] = None) -> AskResponse:
+    def ask(
+        self,
+        question: str,
+        *,
+        top_k: Optional[int] = None,
+        history: Optional[Sequence[Dict[str, str]]] = None,
+    ) -> AskResponse:
         started = time.perf_counter()
-        retrieval = self.retriever.retrieve(question, top_k=top_k)
+        retrieval = self.retriever.retrieve(question, top_k=top_k, history=history)
 
         if retrieval.insufficient_evidence or not retrieval.chunks:
             latency_ms = round((time.perf_counter() - started) * 1000, 1)
+            meta: Dict[str, Any] = {
+                "model": self.generator.model,
+                "retrieved_chunks": 0,
+                "max_score": retrieval.max_score,
+                "retrieval_method": retrieval.retrieval_method,
+                "fallback_used": retrieval.fallback_used,
+                "latency_ms": latency_ms,
+            }
+            if self.debug:
+                meta["debug"] = {
+                    **retrieval.debug,
+                    "total_latency_ms": latency_ms,
+                }
+            logger.info(
+                "RAG ask insufficient_evidence (method=%s, fallback=%s, max_score=%.4f, latency=%.1fms)",
+                retrieval.retrieval_method,
+                retrieval.fallback_used,
+                retrieval.max_score,
+                latency_ms,
+            )
             return AskResponse(
                 status="insufficient_evidence",
                 answer=INSUFFICIENT_EVIDENCE_MESSAGE,
                 sufficient_evidence=False,
                 sources=[],
                 latency_ms=latency_ms,
-                metadata={
-                    "model": self.generator.model,
-                    "retrieved_chunks": 0,
-                    "max_score": retrieval.max_score,
-                    "latency_ms": latency_ms,
-                },
+                metadata=meta,
             )
 
         chunk_dicts = [item.chunk for item in retrieval.chunks]
@@ -68,7 +94,7 @@ class RAGService:
         allowed_ids = [c["chunk_id"] for c in included_chunks]
 
         generation = self.generator.generate(
-            question=retrieval.normalized_question,
+            question=retrieval.standalone_query or retrieval.normalized_question,
             context_block=context_block,
             allowed_chunk_ids=allowed_ids,
         )
@@ -106,32 +132,67 @@ class RAGService:
         if not sources:
             # Final guardrail: never return sufficient_evidence=True without verified sources
             latency_ms = round((time.perf_counter() - started) * 1000, 1)
+            meta: Dict[str, Any] = {
+                "model": generation.model,
+                "retrieved_chunks": len(included_chunks),
+                "max_score": retrieval.max_score,
+                "retrieval_method": retrieval.retrieval_method,
+                "fallback_used": retrieval.fallback_used,
+                "latency_ms": latency_ms,
+            }
+            if self.debug:
+                meta["debug"] = {
+                    **retrieval.debug,
+                    "refusal_reason": "llm_returned_insufficient_or_no_valid_citations",
+                    "context_chars": len(context_block),
+                    "total_latency_ms": latency_ms,
+                }
+            logger.info(
+                "RAG ask llm_refused (method=%s, fallback=%s, chunks=%d, latency=%.1fms)",
+                retrieval.retrieval_method,
+                retrieval.fallback_used,
+                len(included_chunks),
+                latency_ms,
+            )
             return AskResponse(
                 status="insufficient_evidence",
                 answer=INSUFFICIENT_EVIDENCE_MESSAGE,
                 sufficient_evidence=False,
                 sources=[],
                 latency_ms=latency_ms,
-                metadata={
-                    "model": generation.model,
-                    "retrieved_chunks": len(included_chunks),
-                    "max_score": retrieval.max_score,
-                    "latency_ms": latency_ms,
-                },
+                metadata=meta,
             )
 
         latency_ms = round((time.perf_counter() - started) * 1000, 1)
+        meta = {
+            "model": generation.model,
+            "retrieved_chunks": len(included_chunks),
+            "cited_chunks": len(sources),
+            "max_score": retrieval.max_score,
+            "retrieval_method": retrieval.retrieval_method,
+            "fallback_used": retrieval.fallback_used,
+            "latency_ms": latency_ms,
+        }
+        if self.debug:
+            meta["debug"] = {
+                **retrieval.debug,
+                "context_chars": len(context_block),
+                "cited_chunk_ids": [s.chunk_id for s in sources],
+                "total_latency_ms": latency_ms,
+            }
+        logger.info(
+            "RAG ask answered (method=%s, fallback=%s, chunks=%d, cited=%d, latency=%.1fms)",
+            retrieval.retrieval_method,
+            retrieval.fallback_used,
+            len(included_chunks),
+            len(sources),
+            latency_ms,
+        )
         return AskResponse(
             status="answered",
             answer=generation.answer,
             sufficient_evidence=True,
             sources=sources,
             latency_ms=latency_ms,
-            metadata={
-                "model": generation.model,
-                "retrieved_chunks": len(included_chunks),
-                "cited_chunks": len(sources),
-                "max_score": retrieval.max_score,
-                "latency_ms": latency_ms,
-            },
+            metadata=meta,
         )
