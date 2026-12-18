@@ -8,16 +8,15 @@ const interfaceIcons = new Set([
   'play', 'rotate-ccw', 'search', 'settings', 'users-round', 'x', 'zoom-in', 'zoom-out',
 ]);
 
-function svgIcon(folder, name, extraClass = '') {
-  const url = new URL(`../../assets/icons/${folder}/${name}.svg`, import.meta.url);
+function svgIcon(name, extraClass = '') {
   const classes = extraClass ? `asset-icon ${extraClass}` : 'asset-icon';
-  return `<span class="${classes}" aria-hidden="true" style="--icon-source: url(&quot;${url.pathname}&quot;)"></span>`;
+  return `<span class="${classes}" data-icon="${name}" aria-hidden="true"></span>`;
 }
 
 export function bodySystemIcon(id) {
-  return bodySystems.has(id) ? svgIcon('body-systems', id, 'body-system-icon') : '';
+  return bodySystems.has(id) ? svgIcon(id, 'body-system-icon') : '';
 }
 
 export function interfaceIcon(name) {
-  return interfaceIcons.has(name) ? svgIcon('interface', name) : '';
+  return interfaceIcons.has(name) ? svgIcon(name) : '';
 }

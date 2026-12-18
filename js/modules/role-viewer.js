@@ -109,6 +109,10 @@ async function viewport(stage, url, configure, prepare = () => {}) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, .001, 1000);
   const controls = new OrbitControls(camera, renderer.domElement);
+  // viewer.css supplies display and touch-action. Read the attribute node first
+  // so Chromium materializes the CSSOM writes made by the renderer and controls.
+  const inlineStyle = renderer.domElement.getAttributeNode('style');
+  if (inlineStyle) renderer.domElement.removeAttributeNode(inlineStyle);
   controls.enableDamping = false;
   controls.enablePan = true;
   const light = new T.DirectionalLight('#ffffff', 2.3);
@@ -272,14 +276,24 @@ function atlasSettings() {
   };
 }
 
+const tooltipPositions = new WeakMap();
+
 function placeTooltip(tooltip, part, x, y, rect) {
   tooltip.hidden = !part;
   if (!part) return;
   tooltip.textContent = part.labelVi;
   const width = tooltip.offsetWidth;
   const height = tooltip.offsetHeight;
-  tooltip.style.left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12) + 'px';
-  tooltip.style.top = Math.max(4, y - height - 10) + 'px';
+  const left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12);
+  const top = Math.max(4, y - height - 10);
+  const transform = `translate(${left}px, ${top}px)`;
+  const position = tooltipPositions.get(tooltip);
+  if (position) {
+    position.setKeyframes({ transform });
+  } else {
+    const animation = tooltip.animate({ transform }, { duration: 0, fill: 'forwards' });
+    tooltipPositions.set(tooltip, animation.effect);
+  }
 }
 
 export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.', options = {}) {

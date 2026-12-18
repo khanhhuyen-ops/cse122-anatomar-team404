@@ -835,6 +835,47 @@ p {
   vertical-align: middle;
 }
 .body-system-icon { --icon-size: 1.75rem; }
+
+/* Healthicons */
+.asset-icon[data-icon="circulatory"] { --icon-source: url("../assets/icons/body-systems/circulatory.svg"); }
+.asset-icon[data-icon="digestive"] { --icon-source: url("../assets/icons/body-systems/digestive.svg"); }
+.asset-icon[data-icon="endocrine"] { --icon-source: url("../assets/icons/body-systems/endocrine.svg"); }
+.asset-icon[data-icon="integumentary"] { --icon-source: url("../assets/icons/body-systems/integumentary.svg"); }
+.asset-icon[data-icon="lymphatic"] { --icon-source: url("../assets/icons/body-systems/lymphatic.svg"); }
+.asset-icon[data-icon="muscular"] { --icon-source: url("../assets/icons/body-systems/muscular.svg"); }
+.asset-icon[data-icon="nervous"] { --icon-source: url("../assets/icons/body-systems/nervous.svg"); }
+.asset-icon[data-icon="reproductive"] { --icon-source: url("../assets/icons/body-systems/reproductive.svg"); }
+.asset-icon[data-icon="respiratory"] { --icon-source: url("../assets/icons/body-systems/respiratory.svg"); }
+.asset-icon[data-icon="skeletal"] { --icon-source: url("../assets/icons/body-systems/skeletal.svg"); }
+.asset-icon[data-icon="urinary"] { --icon-source: url("../assets/icons/body-systems/urinary.svg"); }
+
+/* Lucide */
+.asset-icon[data-icon="bell"] { --icon-source: url("../assets/icons/interface/bell.svg"); }
+.asset-icon[data-icon="book-open"] { --icon-source: url("../assets/icons/interface/book-open.svg"); }
+.asset-icon[data-icon="box"] { --icon-source: url("../assets/icons/interface/box.svg"); }
+.asset-icon[data-icon="chart-column-increasing"] { --icon-source: url("../assets/icons/interface/chart-column-increasing.svg"); }
+.asset-icon[data-icon="check"] { --icon-source: url("../assets/icons/interface/check.svg"); }
+.asset-icon[data-icon="clipboard-list"] { --icon-source: url("../assets/icons/interface/clipboard-list.svg"); }
+.asset-icon[data-icon="eye"] { --icon-source: url("../assets/icons/interface/eye.svg"); }
+.asset-icon[data-icon="eye-off"] { --icon-source: url("../assets/icons/interface/eye-off.svg"); }
+.asset-icon[data-icon="files"] { --icon-source: url("../assets/icons/interface/files.svg"); }
+.asset-icon[data-icon="hand"] { --icon-source: url("../assets/icons/interface/hand.svg"); }
+.asset-icon[data-icon="house"] { --icon-source: url("../assets/icons/interface/house.svg"); }
+.asset-icon[data-icon="info"] { --icon-source: url("../assets/icons/interface/info.svg"); }
+.asset-icon[data-icon="layers"] { --icon-source: url("../assets/icons/interface/layers.svg"); }
+.asset-icon[data-icon="maximize"] { --icon-source: url("../assets/icons/interface/maximize.svg"); }
+.asset-icon[data-icon="menu"] { --icon-source: url("../assets/icons/interface/menu.svg"); }
+.asset-icon[data-icon="mouse-pointer-2"] { --icon-source: url("../assets/icons/interface/mouse-pointer-2.svg"); }
+.asset-icon[data-icon="pause"] { --icon-source: url("../assets/icons/interface/pause.svg"); }
+.asset-icon[data-icon="play"] { --icon-source: url("../assets/icons/interface/play.svg"); }
+.asset-icon[data-icon="rotate-ccw"] { --icon-source: url("../assets/icons/interface/rotate-ccw.svg"); }
+.asset-icon[data-icon="search"] { --icon-source: url("../assets/icons/interface/search.svg"); }
+.asset-icon[data-icon="settings"] { --icon-source: url("../assets/icons/interface/settings.svg"); }
+.asset-icon[data-icon="users-round"] { --icon-source: url("../assets/icons/interface/users-round.svg"); }
+.asset-icon[data-icon="x"] { --icon-source: url("../assets/icons/interface/x.svg"); }
+.asset-icon[data-icon="zoom-in"] { --icon-source: url("../assets/icons/interface/zoom-in.svg"); }
+.asset-icon[data-icon="zoom-out"] { --icon-source: url("../assets/icons/interface/zoom-out.svg"); }
+
 .with-icon { display: flex; align-items: center; gap: .5rem; }
 .system-label { display: flex; align-items: center; gap: .65rem; padding: .7rem; border-radius: var(--radius-control); }
 .system-label.rose { background: var(--error-bg); color: var(--error-ink); }
