@@ -13,3 +13,11 @@ node_modules/
 
 # QA testing artifacts
 /qa-artifacts/
+
+# RAG backend local secrets, storage, and Python caches
+rag/.env
+rag/storage/
+rag/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
