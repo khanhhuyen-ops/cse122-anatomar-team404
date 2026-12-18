@@ -35,7 +35,7 @@ class Settings(BaseSettings):
 
     # Secrets & LLM
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
-    llm_model: str = Field(default="gemini-2.5-flash", alias="LLM_MODEL")
+    llm_model: str = Field(default="gemini-3.5-flash-lite", alias="LLM_MODEL")
 
     # Embedding model
     embedding_model: str = Field(

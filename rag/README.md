@@ -92,7 +92,7 @@ Mở `rag/.env` và điền `GEMINI_API_KEY`:
 | Biến môi trường | Mặc định | Mô tả |
 |---|---|---|
 | `GEMINI_API_KEY` | *(trống)* | Khóa API Google Gemini (bắt buộc để sinh câu trả lời LLM). **Không commit lên Git.** |
-| `LLM_MODEL` | `gemini-2.5-flash` | Tên mô hình Gemini sử dụng. |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Tên mô hình Gemini sử dụng. |
 | `EMBEDDING_MODEL` | `intfloat/multilingual-e5-base` | Mô hình embedding đa ngôn ngữ (hỗ trợ tốt tiếng Việt). |
 | `EMBEDDING_BATCH_SIZE` | `32` | Kích thước batch khi mã hóa chunk. |
 | `CHUNK_SIZE` | `400` | Ngân sách token ước lượng cho mỗi chunk. |

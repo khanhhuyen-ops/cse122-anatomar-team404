@@ -385,3 +385,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Xác nhận `rag/.env` đã được tạo cục bộ và bị bỏ qua bởi `.gitignore` (`git status` không theo dõi `rag/.env`).
 - **Điều học được**. Hướng dẫn Windows cần ghi rõ cả lệnh cho Command Prompt (`copy`) và PowerShell (`Copy-Item`) để tránh nhầm shell.
 - **Còn chờ nhóm**. Mở `rag/.env`, điền `GEMINI_API_KEY` thật rồi chạy `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`.
+
+
+## 2026-12-18 · Cập nhật model Gemini mặc định sang `gemini-3.5-flash-lite` khắc phục lỗi 404
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Chẩn đoán và sửa lỗi `404 Not Found` (`502 Bad Gateway`) khi gọi `POST /api/rag/ask` dù đã nhập `GEMINI_API_KEY`.
+- **Phần AI sinh**. Chẩn đoán nguyên nhân từ Gemini API: `models/gemini-2.5-flash` không còn khả dụng cho API key mới và Google khuyến nghị `gemini-3.5-flash-lite`. Cập nhật `LLM_MODEL=gemini-3.5-flash-lite` trong `rag/.env` cục bộ, `rag/.env.example`, `rag/app/config.py`, `rag/app/generator.py` (đồng thời ghi log thêm `model` và `code` an toàn không lộ key) và `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log lỗi và cấu hình `GEMINI_API_KEY` trong `rag/.env`.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,18s). Chạy kiểm thử end-to-end thật qua `TestClient` gọi `POST /api/rag/ask` với câu hỏi «Tim có cấu tạo như thế nào?» trên FAISS index 1.063 chunk + `gemini-3.5-flash-lite`: nhận `HTTP 200`, `status="answered"`, câu trả lời đúng giáo trình kèm trích dẫn `[1] Bài 20 · Tim và hệ bạch huyết (PDF 221, trang in 217)`.
+- **Điều học được**. Tên model mặc định của LLM cần bám theo danh sách model đang khả dụng cho API key hiện hành và log mã lỗi HTTP an toàn giúp phát hiện nhanh lỗi ngừng hỗ trợ model.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để nạp `rag/.env` mới và kiểm tra hỏi đáp trực tiếp trên trình duyệt.

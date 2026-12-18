@@ -45,7 +45,7 @@ class GeminiGenerator:
         self,
         *,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         timeout_seconds: int = 30,
         raw_caller: Optional[Callable[[str, str], str]] = None,
     ) -> None:
@@ -93,7 +93,8 @@ class GeminiGenerator:
             )
         except Exception as exc:
             # Never leak API key or raw SDK internals to callers
-            logger.error("Gemini API call failed: %s", type(exc).__name__)
+            code = getattr(exc, "code", None)
+            logger.error("Gemini API call failed: %s (model=%s, code=%s)", type(exc).__name__, self.model, code)
             raise GeneratorError(
                 "Không thể kết nối tới mô hình ngôn ngữ vào lúc này. Vui lòng thử lại sau."
             ) from None
