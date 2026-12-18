@@ -72,6 +72,11 @@ pip install -r rag/requirements.txt
 
 Sao chép tệp mẫu `rag/.env.example` thành `rag/.env`:
 
+```cmd
+:: Windows Command Prompt (CMD)
+copy rag\.env.example rag\.env
+```
+
 ```powershell
 # Windows PowerShell
 Copy-Item rag\.env.example rag\.env

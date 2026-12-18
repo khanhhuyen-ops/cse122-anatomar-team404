@@ -374,3 +374,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
   - Kiểm thử Playwright trên Microsoft Edge (Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844`): xác nhận 0 API key trong frontend, FAB không che Atlas/3D, mở/đóng/Escape, Enter/Shift+Enter, loading & chống gửi trùng, chống XSS, thẻ trích dẫn & link `#page=221`, sao chép, lưu lịch sử `sessionStorage` xuyên trang, xóa sạch khi đăng xuất, trạng thái lỗi offline/429/thiếu bằng chứng, 0 tràn ngang và 0 lỗi trang. Kiểm tra `node --check` và `git diff --check`.
 - **Điều học được**. Tách biệt rõ `pdf_page` và `printed_page` theo bảng ánh xạ của `textbook.js` giúp liên kết `#page=` luôn mở đúng trang giáo trình; kiểm duyệt `cited_chunk_ids` ở backend kết hợp escape HTML trước khi render Markdown ở frontend chặn đồng thời cả trích dẫn ảo giác lẫn XSS; hàm xóa phiên `sessionStorage` cần dùng `removeItem` khi danh sách tin nhắn rỗng để không tạo lại khóa trống sau đăng xuất.
 - **Còn chờ nhóm**. Thiết lập `GEMINI_API_KEY` thật trong `rag/.env` và chạy `python -m rag.scripts.evaluate --e2e` để ghi nhận chỉ số trả lời/trích dẫn end-to-end với Gemini thực; rà chuyên môn các câu trả lời giải phẫu và cấu hình `ALLOWED_ORIGINS` + `window.ANATOMAR_RAG_API_URL` khi triển khai production.
+
+
+## 2026-12-18 · Bổ sung hướng dẫn lệnh Windows CMD cho bước tạo `rag/.env`
+
+- **Công cụ**. Antigravity, PowerShell và Git.
+- **Prompt chính**. Xử lý lỗi `'Copy-Item' is not recognized` khi người dùng chạy lệnh tạo `rag/.env` trên Windows Command Prompt (`cmd.exe`).
+- **Phần AI sinh**. Tạo sẵn tệp cục bộ `rag/.env` (đã gitignore) từ `rag/.env.example` và bổ sung lệnh `copy rag\.env.example rag\.env` cho Windows CMD trong `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng phản hồi lỗi môi trường CMD. Nhóm sẽ tự điền `GEMINI_API_KEY` vào `rag/.env`.
+- **Cách kiểm chứng**. Xác nhận `rag/.env` đã được tạo cục bộ và bị bỏ qua bởi `.gitignore` (`git status` không theo dõi `rag/.env`).
+- **Điều học được**. Hướng dẫn Windows cần ghi rõ cả lệnh cho Command Prompt (`copy`) và PowerShell (`Copy-Item`) để tránh nhầm shell.
+- **Còn chờ nhóm**. Mở `rag/.env`, điền `GEMINI_API_KEY` thật rồi chạy `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`.
