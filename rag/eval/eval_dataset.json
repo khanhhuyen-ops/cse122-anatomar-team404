@@ -548,5 +548,176 @@
     "expected_chapter": null,
     "expected_answer": "Giáo trình hiện tại chưa cung cấp đủ thông tin để trả lời chính xác câu hỏi này.",
     "expected_keywords": []
+  },
+  {
+    "id": "Q51",
+    "category": "multi_paragraph",
+    "question": "Não có những thành phần nào?",
+    "is_answerable": true,
+    "expected_pages": [320, 331, 354, 359],
+    "expected_printed_pages": [316, 327, 350, 355],
+    "expected_chapter": "Bài 32 · Thân não và tiểu não",
+    "expected_answer": "Não nằm trong phần thần kinh trung ương, bao gồm thân não (hành não, cầu não, trung não), tiểu não, gian não và đại não (hai bán cầu đại não).",
+    "expected_keywords": ["thân não", "tiểu não", "đại não"]
+  },
+  {
+    "id": "Q52",
+    "category": "synonym",
+    "question": "Tim có mấy ngăn?",
+    "is_answerable": true,
+    "expected_pages": [220],
+    "expected_printed_pages": [216],
+    "expected_chapter": "Bài 20 · Tim và hệ bạch huyết",
+    "expected_answer": "Tim có 4 buồng (ngăn), gồm hai tâm nhĩ (phải và trái) ở trên và hai tâm thất (phải và trái) ở dưới.",
+    "expected_keywords": ["tâm nhĩ", "tâm thất"]
+  },
+  {
+    "id": "Q53",
+    "category": "location",
+    "question": "Tim nằm ở đâu?",
+    "is_answerable": true,
+    "expected_pages": [218, 235],
+    "expected_printed_pages": [214, 231],
+    "expected_chapter": "Bài 20 · Tim và hệ bạch huyết",
+    "expected_answer": "Tim nằm trong lồng ngực (trung thất giữa), giữa hai phổi, trên cơ hoành, sau xương ức và hơi lệch sang trái.",
+    "expected_keywords": ["lồng ngực", "hai phổi", "cơ hoành"]
+  },
+  {
+    "id": "Q54",
+    "category": "structure",
+    "question": "Đại não có cấu tạo như thế nào?",
+    "is_answerable": true,
+    "expected_pages": [359, 362, 363, 364],
+    "expected_printed_pages": [355, 358, 359, 360],
+    "expected_chapter": "Bài 35 · Đại não",
+    "expected_answer": "Đại não gồm hai bán cầu đại não, cấu tạo bởi chất xám (vỏ đại não và các nhân nền), chất trắng và não thất bên.",
+    "expected_keywords": ["chất xám", "chất trắng", "vỏ đại não"]
+  },
+  {
+    "id": "Q55",
+    "category": "function",
+    "question": "Gan có chức năng gì?",
+    "is_answerable": true,
+    "expected_pages": [257],
+    "expected_printed_pages": [253],
+    "expected_chapter": "Bài 24 · Gan, đường mật ngoài gan và cuống gan",
+    "expected_answer": "Gan thực hiện nhiều hoạt động chuyển hoá thiết yếu cho ổn định nội môi, dinh dưỡng, đề kháng và tiết mật.",
+    "expected_keywords": ["chuyển hoá", "nội môi"]
+  },
+  {
+    "id": "Q56",
+    "category": "unaccented",
+    "question": "tim co may ngan",
+    "is_answerable": true,
+    "expected_pages": [220],
+    "expected_printed_pages": [216],
+    "expected_chapter": "Bài 20 · Tim và hệ bạch huyết",
+    "expected_answer": "Tim có 4 buồng (ngăn): hai tâm nhĩ và hai tâm thất.",
+    "expected_keywords": ["tâm nhĩ", "tâm thất"]
+  },
+  {
+    "id": "Q57",
+    "category": "unaccented",
+    "question": "nao co nhung thanh phan nao",
+    "is_answerable": true,
+    "expected_pages": [320, 331, 354, 359],
+    "expected_printed_pages": [316, 327, 350, 355],
+    "expected_chapter": "Bài 32 · Thân não và tiểu não",
+    "expected_answer": "Não gồm thân não (hành não, cầu não, trung não), tiểu não, gian não và đại não.",
+    "expected_keywords": ["thân não", "đại não"]
+  },
+  {
+    "id": "Q58",
+    "category": "unaccented",
+    "question": "phoi co chuc nang gi",
+    "is_answerable": true,
+    "expected_pages": [191],
+    "expected_printed_pages": [187],
+    "expected_chapter": "Bài 18 · Phế quản chính, cuống phổi và phổi",
+    "expected_answer": "Phổi là cơ quan chính của hệ hô hấp, nơi diễn ra sự trao đổi khí giữa không khí và máu.",
+    "expected_keywords": ["hô hấp", "trao đổi khí"]
+  },
+  {
+    "id": "Q59",
+    "category": "unaccented",
+    "question": "gan co chuc nang gi",
+    "is_answerable": true,
+    "expected_pages": [257],
+    "expected_printed_pages": [253],
+    "expected_chapter": "Bài 24 · Gan, đường mật ngoài gan và cuống gan",
+    "expected_answer": "Gan thực hiện nhiều hoạt động chuyển hóa thiết yếu cho nội môi, dinh dưỡng và đề kháng.",
+    "expected_keywords": ["chuyển hoá", "nội môi"]
+  },
+  {
+    "id": "Q60",
+    "category": "typo",
+    "question": "dai nao cau tao nhu the nao",
+    "is_answerable": true,
+    "expected_pages": [359, 362, 363, 364],
+    "expected_printed_pages": [355, 358, 359, 360],
+    "expected_chapter": "Bài 35 · Đại não",
+    "expected_answer": "Đại não gồm chất xám (vỏ đại não và các nhân nền), chất trắng và não thất bên.",
+    "expected_keywords": ["chất xám", "chất trắng"]
+  },
+  {
+    "id": "Q61",
+    "category": "typo",
+    "question": "than co cau tao nhu the nao",
+    "is_answerable": true,
+    "expected_pages": [288, 289],
+    "expected_printed_pages": [284, 285],
+    "expected_chapter": "Bài 27 · Thận và niệu quản",
+    "expected_answer": "Thận gồm phần đặc (vỏ thận và tủy thận với các tháp thận) và phần rỗng là xoang thận chứa đài thận và bể thận.",
+    "expected_keywords": ["vỏ thận", "tủy thận"]
+  },
+  {
+    "id": "Q62",
+    "category": "synonym",
+    "question": "Các lớp của màng bao bọc não và tủy sống từ ngoài vào trong là gì?",
+    "is_answerable": true,
+    "expected_pages": [323],
+    "expected_printed_pages": [319],
+    "expected_chapter": "Bài 30 · Đại cương hệ thần kinh và các màng não tủy",
+    "expected_answer": "Từ ngoài vào trong gồm ba lớp: màng cứng, màng nhện và màng mềm.",
+    "expected_keywords": ["màng cứng", "màng nhện", "màng mềm"]
+  },
+  {
+    "id": "Q63",
+    "category": "followup",
+    "question": "Nó có chức năng gì?",
+    "history": [
+      { "role": "user", "content": "Gan nằm ở đâu?" }
+    ],
+    "is_answerable": true,
+    "expected_pages": [257],
+    "expected_printed_pages": [253],
+    "expected_chapter": "Bài 24 · Gan, đường mật ngoài gan và cuống gan",
+    "expected_answer": "Gan thực hiện nhiều hoạt động chuyển hóa cần thiết cho ổn định nội môi, dinh dưỡng và đề kháng.",
+    "expected_keywords": ["chuyển hoá", "nội môi"]
+  },
+  {
+    "id": "Q64",
+    "category": "followup",
+    "question": "Nó nằm ở đâu?",
+    "history": [
+      { "role": "user", "content": "Tim có mấy ngăn?" }
+    ],
+    "is_answerable": true,
+    "expected_pages": [218, 235],
+    "expected_printed_pages": [214, 231],
+    "expected_chapter": "Bài 20 · Tim và hệ bạch huyết",
+    "expected_answer": "Tim nằm trong lồng ngực, tại trung thất giữa, giữa hai phổi và trên cơ hoành.",
+    "expected_keywords": ["lồng ngực", "hai phổi"]
+  },
+  {
+    "id": "Q65",
+    "category": "false_premise",
+    "question": "Giáo trình mô tả con người có 3 lá phổi ở trong lồng ngực đúng không?",
+    "is_answerable": false,
+    "expected_pages": [],
+    "expected_printed_pages": [],
+    "expected_chapter": null,
+    "expected_answer": "Giáo trình hiện tại chưa cung cấp đủ thông tin để trả lời chính xác câu hỏi này.",
+    "expected_keywords": []
   }
 ]

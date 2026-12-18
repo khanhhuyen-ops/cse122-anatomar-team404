@@ -70,6 +70,10 @@ def run_evaluation(
     limit: int | None = None,
     top_k: int | None = None,
     threshold: float | None = None,
+    enable_hybrid: bool | None = None,
+    enable_query_expansion: bool | None = None,
+    enable_neighbor_expansion: bool | None = None,
+    enable_fallback: bool | None = None,
 ) -> Dict[str, Any]:
     cfg = get_settings()
     dataset: List[Dict[str, Any]] = json.loads(dataset_path.read_text(encoding="utf-8"))
@@ -87,8 +91,14 @@ def run_evaluation(
         vector_store=store,
         embedder=embedder,
         top_k=eff_k,
+        candidate_k=cfg.candidate_k,
         similarity_threshold=eff_threshold,
+        fallback_threshold=cfg.fallback_threshold,
         max_question_length=cfg.max_question_length,
+        enable_hybrid=cfg.enable_hybrid if enable_hybrid is None else enable_hybrid,
+        enable_query_expansion=cfg.enable_query_expansion if enable_query_expansion is None else enable_query_expansion,
+        enable_neighbor_expansion=cfg.enable_neighbor_expansion if enable_neighbor_expansion is None else enable_neighbor_expansion,
+        enable_fallback=cfg.enable_fallback if enable_fallback is None else enable_fallback,
     )
 
     e2e_enabled = bool(run_e2e and cfg.gemini_api_key.strip())
@@ -124,14 +134,15 @@ def run_evaluation(
         qid = item["id"]
         category = item["category"]
         question = item["question"]
+        history = item.get("history")
         is_answerable = bool(item["is_answerable"])
         expected_pages = [int(p) for p in item.get("expected_pages", [])]
         expected_keywords = list(item.get("expected_keywords", []))
 
         t0 = time.perf_counter()
         # Fetch top_k without threshold to measure raw Recall@K, and also check threshold refusal
-        raw_res = retriever.retrieve(question, top_k=eff_k, similarity_threshold=0.0)
-        thresh_res = retriever.retrieve(question, top_k=eff_k, similarity_threshold=eff_threshold)
+        raw_res = retriever.retrieve(question, top_k=eff_k, similarity_threshold=0.0, history=history)
+        thresh_res = retriever.retrieve(question, top_k=eff_k, similarity_threshold=eff_threshold, history=history)
         ret_ms = round((time.perf_counter() - t0) * 1000, 1)
         retrieval_latencies.append(ret_ms)
 
@@ -168,7 +179,7 @@ def run_evaluation(
         if e2e_enabled and service is not None:
             t1 = time.perf_counter()
             try:
-                resp = service.ask(question, top_k=eff_k)
+                resp = service.ask(question, top_k=eff_k, history=history)
                 e2e_ms = round((time.perf_counter() - t1) * 1000, 1)
                 e2e_latencies.append(e2e_ms)
                 cited_pages = [s.pdf_page for s in resp.sources]
