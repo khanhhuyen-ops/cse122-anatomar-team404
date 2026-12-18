@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
@@ -46,12 +47,16 @@ class GeminiGenerator:
         *,
         api_key: str,
         model: str = "gemini-3.5-flash-lite",
+        fallback_model: str = "gemini-3.1-flash-lite",
         timeout_seconds: int = 30,
+        max_retries: int = 2,
         raw_caller: Optional[Callable[[str, str], str]] = None,
     ) -> None:
         self._api_key = api_key.strip()
         self.model = model
+        self.fallback_model = fallback_model.strip() if fallback_model else ""
         self.timeout_seconds = timeout_seconds
+        self.max_retries = max(0, int(max_retries))
         self._raw_caller = raw_caller
         self._client: Any = None
 
@@ -85,16 +90,77 @@ class GeminiGenerator:
             response_mime_type="application/json",
             response_schema=LLMStructuredOutput,
         )
-        try:
-            response = client.models.generate_content(
-                model=self.model,
-                contents=user_prompt,
-                config=config,
+        transient_codes = {429, 500, 502, 503, 504}
+        models_to_try = [self.model]
+        if self.fallback_model and self.fallback_model != self.model:
+            models_to_try.append(self.fallback_model)
+
+        last_exc: Optional[Exception] = None
+        last_model = self.model
+        response = None
+
+        for model_name in models_to_try:
+            last_model = model_name
+            attempts = self.max_retries + 1 if model_name == self.model else 2
+            for attempt in range(attempts):
+                try:
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=user_prompt,
+                        config=config,
+                    )
+                    break
+                except Exception as exc:
+                    last_exc = exc
+                    code = getattr(exc, "code", None)
+                    is_transient = code in transient_codes or type(exc).__name__ in {
+                        "ServerError",
+                        "TimeoutError",
+                        "ReadTimeout",
+                        "ConnectTimeout",
+                    }
+                    if is_transient and attempt + 1 < attempts:
+                        delay = 0.8 * (attempt + 1)
+                        logger.warning(
+                            "Transient Gemini error (%s, code=%s) on %s — retrying in %.1fs (%d/%d)",
+                            type(exc).__name__,
+                            code,
+                            model_name,
+                            delay,
+                            attempt + 1,
+                            attempts,
+                        )
+                        time.sleep(delay)
+                        continue
+                    if is_transient and model_name != models_to_try[-1]:
+                        logger.warning(
+                            "Model %s unavailable (code=%s), switching to fallback %s",
+                            model_name,
+                            code,
+                            models_to_try[-1],
+                        )
+                        break
+                    # Never leak API key or raw SDK internals to callers
+                    logger.error(
+                        "Gemini API call failed: %s (model=%s, code=%s)",
+                        type(exc).__name__,
+                        model_name,
+                        code,
+                    )
+                    raise GeneratorError(
+                        "Không thể kết nối tới mô hình ngôn ngữ vào lúc này. Vui lòng thử lại sau."
+                    ) from None
+            if response is not None:
+                break
+
+        if response is None:
+            code = getattr(last_exc, "code", None) if last_exc else None
+            logger.error(
+                "Gemini API call exhausted retries: %s (model=%s, code=%s)",
+                type(last_exc).__name__ if last_exc else "UnknownError",
+                last_model,
+                code,
             )
-        except Exception as exc:
-            # Never leak API key or raw SDK internals to callers
-            code = getattr(exc, "code", None)
-            logger.error("Gemini API call failed: %s (model=%s, code=%s)", type(exc).__name__, self.model, code)
             raise GeneratorError(
                 "Không thể kết nối tới mô hình ngôn ngữ vào lúc này. Vui lòng thử lại sau."
             ) from None

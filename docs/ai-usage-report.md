@@ -407,3 +407,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `node --check` trên `js/api.js` và `js/modules/rag-chatbot.js`, `git diff --check`, cùng kiểm thử ESM mô phỏng `sessionStorage` xác nhận `clearSession()` và `saveSession()` đều xóa sạch toàn bộ khóa `anatomar.rag.chat.v1:*` (`SESSION_CLEAR_OK`).
 - **Điều học được**. Gắn khóa lịch sử chat vào dấu thời gian `createdAt` của phiên và dọn tại tầng quản lý phiên tập trung (`js/api.js`) đảm bảo không bao giờ sót tin nhắn cũ dù người dùng đăng xuất từ trang công khai hay phiên hết hạn tự động.
 - **Còn chờ nhóm**. Kiểm tra trực tiếp trên trình duyệt luồng đăng nhập → hỏi đáp → đăng xuất (hoặc đổi tài khoản) → đăng nhập lại để xác nhận hộp thoại trở về trạng thái trống.
+
+
+## 2026-12-18 · Bổ sung tự động thử lại và model dự phòng cho lỗi Gemini 503 tạm thời
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Khắc phục hiện tượng hỏi được 1 câu rồi các câu sau bị lỗi `503 Service Unavailable` → `502 Bad Gateway` từ Gemini API.
+- **Phần AI sinh**. Bổ sung cấu hình `LLM_FALLBACK_MODEL=gemini-3.1-flash-lite` trong `rag/app/config.py`, `rag/.env.example` và truyền vào `GeminiGenerator` trong `rag/app/main.py`. Nâng cấp `GeminiGenerator._call_llm()` trong `rag/app/generator.py` tự động thử lại tối đa 3 lần với backoff ngắn (`0,8s`, `1,6s`) khi gặp lỗi tạm thời (`429`, `500`, `502`, `503`, `504`, timeout) và tự động chuyển sang model dự phòng nếu model chính vẫn quá tải.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log server thực tế ghi nhận lỗi `503 Service Unavailable` từ Google API.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,21s). Chạy kiểm thử end-to-end thật gửi 4 câu hỏi gợi ý liên tiếp tới `POST /api/rag/ask` trên FAISS index thật: cả 4/4 câu đều nhận `HTTP 200 OK` ổn định.
+- **Điều học được**. Các endpoint LLM công khai có thể trả `503 Service Unavailable` ngắt quãng khi cao tải; việc bổ sung retry backoff ngắn kết hợp model dự phòng giúp trải nghiệm chatbot mượt mà mà không để lỗi tạm thời tràn ra giao diện.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để áp dụng bản sửa và kiểm tra hỏi nhiều câu liên tiếp trên trình duyệt.

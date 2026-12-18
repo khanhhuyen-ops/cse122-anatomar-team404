@@ -68,6 +68,7 @@ def create_app(
         gen = generator or GeminiGenerator(
             api_key=cfg.gemini_api_key,
             model=cfg.llm_model,
+            fallback_model=cfg.llm_fallback_model,
             timeout_seconds=cfg.request_timeout,
         )
 
