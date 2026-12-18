@@ -568,7 +568,23 @@ export async function markAllNotificationsRead(userId) {
   localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notificationState));
 }
 
+const RAG_CHAT_STORAGE_PREFIX = "anatomar.rag.chat.v1:";
+
+function clearRagChatStorage() {
+  try {
+    const keys = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key && key.startsWith(RAG_CHAT_STORAGE_PREFIX)) keys.push(key);
+    }
+    keys.forEach((key) => sessionStorage.removeItem(key));
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
 export function saveSession(user) {
+  clearRagChatStorage();
   sessionStorage.setItem(
     SESSION_STORAGE_KEY,
     JSON.stringify({ userId: user.id, createdAt: now(), expiresAt: Date.now() + 8 * 3600_000 }),
@@ -601,6 +617,7 @@ export async function getCurrentSession() {
 
 export function clearSession() {
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  clearRagChatStorage();
 }
 
 export { clearSession as logout };

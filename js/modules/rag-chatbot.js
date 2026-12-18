@@ -210,14 +210,46 @@ function formatPageRange(singlePage, pageArray) {
   return null;
 }
 
+const SESSION_STORAGE_KEY = 'anatomar.session.v1';
+
+function getSessionStamp() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return 'none';
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.createdAt === 'string' && parsed.createdAt ? parsed.createdAt : 'active';
+  } catch {
+    return 'active';
+  }
+}
+
 function storageKey(userId) {
-  return `${STORAGE_PREFIX}${userId}`;
+  return `${STORAGE_PREFIX}${userId}:${getSessionStamp()}`;
+}
+
+function pruneStaleSessionHistory(currentKey) {
+  try {
+    const toDelete = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key && key.startsWith(STORAGE_PREFIX) && key !== currentKey) {
+        toDelete.push(key);
+      }
+    }
+    for (const key of toDelete) {
+      sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors.
+  }
 }
 
 function loadHistory(userId) {
   if (!userId) return [];
   try {
-    const raw = sessionStorage.getItem(storageKey(userId));
+    const key = storageKey(userId);
+    pruneStaleSessionHistory(key);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -247,19 +279,17 @@ function saveHistory(userId, messages) {
 
 export function clearRagChatSession(userId) {
   try {
-    if (userId) {
-      sessionStorage.removeItem(storageKey(userId));
-    } else {
-      const toDelete = [];
-      for (let i = 0; i < sessionStorage.length; i += 1) {
-        const key = sessionStorage.key(i);
-        if (key && key.startsWith(STORAGE_PREFIX)) {
-          toDelete.push(key);
-        }
+    const prefix = userId ? `${STORAGE_PREFIX}${userId}:` : STORAGE_PREFIX;
+    const legacyKey = userId ? `${STORAGE_PREFIX}${userId}` : null;
+    const toDelete = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key && (key.startsWith(prefix) || (legacyKey && key === legacyKey))) {
+        toDelete.push(key);
       }
-      for (const key of toDelete) {
-        sessionStorage.removeItem(key);
-      }
+    }
+    for (const key of toDelete) {
+      sessionStorage.removeItem(key);
     }
   } catch {
     // Ignore storage errors.

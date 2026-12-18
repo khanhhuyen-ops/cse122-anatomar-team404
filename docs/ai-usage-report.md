@@ -396,3 +396,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,18s). Chạy kiểm thử end-to-end thật qua `TestClient` gọi `POST /api/rag/ask` với câu hỏi «Tim có cấu tạo như thế nào?» trên FAISS index 1.063 chunk + `gemini-3.5-flash-lite`: nhận `HTTP 200`, `status="answered"`, câu trả lời đúng giáo trình kèm trích dẫn `[1] Bài 20 · Tim và hệ bạch huyết (PDF 221, trang in 217)`.
 - **Điều học được**. Tên model mặc định của LLM cần bám theo danh sách model đang khả dụng cho API key hiện hành và log mã lỗi HTTP an toàn giúp phát hiện nhanh lỗi ngừng hỗ trợ model.
 - **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để nạp `rag/.env` mới và kiểm tra hỏi đáp trực tiếp trên trình duyệt.
+
+
+## 2026-12-18 · Tự động xóa lịch sử tin nhắn chatbot theo từng phiên đăng nhập (session)
+
+- **Công cụ**. Antigravity, PowerShell, Node.js và Git.
+- **Prompt chính**. Xóa tin nhắn chatbot cho mỗi session.
+- **Phần AI sinh**. Cập nhật `js/api.js` bổ sung `clearRagChatStorage()` và gọi tự động trong cả `saveSession()` (mọi phiên đăng nhập mới) lẫn `clearSession()` (đăng xuất từ bất kỳ trang nào hoặc khi phiên hết hạn). Cập nhật `js/modules/rag-chatbot.js` gắn khóa lưu trữ theo cả `userId` và `createdAt` của `anatomar.session.v1` (`anatomar.rag.chat.v1:${userId}:${sessionStamp}`), dọn sạch khóa phiên cũ trong `loadHistory()` và xóa trọn khóa theo tiền tố trong `clearRagChatSession()`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tách và xóa sạch tin nhắn theo từng phiên đăng nhập. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Chạy `node --check` trên `js/api.js` và `js/modules/rag-chatbot.js`, `git diff --check`, cùng kiểm thử ESM mô phỏng `sessionStorage` xác nhận `clearSession()` và `saveSession()` đều xóa sạch toàn bộ khóa `anatomar.rag.chat.v1:*` (`SESSION_CLEAR_OK`).
+- **Điều học được**. Gắn khóa lịch sử chat vào dấu thời gian `createdAt` của phiên và dọn tại tầng quản lý phiên tập trung (`js/api.js`) đảm bảo không bao giờ sót tin nhắn cũ dù người dùng đăng xuất từ trang công khai hay phiên hết hạn tự động.
+- **Còn chờ nhóm**. Kiểm tra trực tiếp trên trình duyệt luồng đăng nhập → hỏi đáp → đăng xuất (hoặc đổi tài khoản) → đăng nhập lại để xác nhận hộp thoại trở về trạng thái trống.
