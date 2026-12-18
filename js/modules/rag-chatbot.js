@@ -668,6 +668,11 @@ function createChatbotInstance(user) {
       kind: 'loading'
     };
 
+    const priorHistory = messages
+      .filter((item) => item.role === 'user' || (item.role === 'assistant' && item.kind === 'answer'))
+      .slice(-4)
+      .map((item) => ({ role: item.role, content: String(item.text || '').slice(0, MAX_QUESTION_LENGTH) }));
+
     isLoading = true;
     messages = [...messages, userMsg, loadingMsg];
     if (fromInput) {
@@ -681,7 +686,7 @@ function createChatbotInstance(user) {
     const controller = activeController;
 
     try {
-      const result = await askAnatomyRag(question, { signal: controller.signal });
+      const result = await askAnatomyRag(question, { signal: controller.signal, history: priorHistory });
       if (controller !== activeController) return;
 
       const aiMsg = result.status === 'insufficient_evidence'

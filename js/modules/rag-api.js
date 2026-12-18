@@ -210,7 +210,7 @@ function validateAskResponse(payload) {
   };
 }
 
-export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_TIMEOUT_MS } = {}) {
+export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_TIMEOUT_MS, history } = {}) {
   const trimmed = typeof question === 'string' ? question.trim() : '';
   if (!trimmed) {
     throw new RagApiError('invalid_request', 'Vui lòng nhập câu hỏi.');
@@ -224,13 +224,21 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
   try {
     let response;
     try {
+      const body = { question: trimmed };
+      if (Array.isArray(history) && history.length) {
+        const cleanHistory = history
+          .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim())
+          .slice(-6)
+          .map((t) => ({ role: t.role, content: t.content.trim().slice(0, MAX_QUESTION_LENGTH) }));
+        if (cleanHistory.length) body.history = cleanHistory;
+      }
       response = await fetch(buildEndpoint('/api/rag/ask'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify(body),
         signal: timer.signal
       });
     } catch (error) {
