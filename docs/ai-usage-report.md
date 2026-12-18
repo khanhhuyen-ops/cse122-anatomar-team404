@@ -435,3 +435,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **36/36 PASS**; `node --check` trên `rag-api.js` và `rag-chatbot.js` PASS. Chạy benchmark thực tế **Trước vs Sau trên 65 câu hỏi**: Recall@K tăng **80,77% (42/52) → 96,15% (50/52)** (+15,38%), MRR tăng **0,7468 → 0,8782**, False Refusal (tầng retrieval) giảm **3/52 → 0/52 (0%)**, độ trễ trung bình giảm **113,5 ms → 71,6 ms**. Chạy kiểm thử live end-to-end với Gemini trên 10 câu hỏi (6 câu báo lỗi, 2 câu không dấu, 1 câu nối tiếp đa lượt, 1 câu ngoài phạm vi): **10/10 đạt yêu cầu**, trả lời đúng giáo trình kèm trích dẫn trang thật và từ chối chính xác câu ngoài phạm vi.
 - **Điều học được**. Nguyên nhân gốc của việc từ chối sai không chỉ nằm ở prompt mà chủ yếu do pure dense search bỏ sót kiến thức rải rác nhiều chương (như các phần của não ở Bài 30/32/34/35), bị nhiễu bởi ngân hàng câu hỏi trắc nghiệm cuối sách và thiếu tín hiệu từ khóa không dấu. Kết hợp Query Expansion + Hybrid BM25/FAISS RRF + Neighbor Expansion + Prompt tổng hợp giải quyết đồng thời cả độ phủ lẫn độ chính xác trích dẫn.
 - **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`, tải lại trình duyệt (`Ctrl+F5`) để kiểm thử trực tiếp hội thoại nhiều lượt và câu hỏi không dấu; có thể chạy `python -m rag.scripts.evaluate --e2e` nếu muốn xuất thêm báo cáo E2E đầy đủ trên cả 65 câu.
+
+## 2026-12-18 · Loại bỏ CSS nội tuyến trong AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, Microsoft Edge và Playwright Core.
+- **Prompt chính**. Rà toàn bộ dự án và sửa việc dùng style trực tiếp trong HTML và lúc chạy ở Mốc 2.
+- **Phần AI sinh**. Chuyển bảy khai báo HTML và bộ 36 biểu tượng sang CSS dựa trên `data-icon`. Chuyển kiểu canvas, ô nhập và vùng sao chép chatbot sang stylesheet. Tooltip dùng vị trí động qua hiệu ứng được tái sử dụng để vẫn bám theo con trỏ.
+- **Phần nhóm tự sửa**. Người dùng xác định vấn đề từ báo cáo Mốc 2 và yêu cầu sửa toàn bộ. Chưa ghi nhận sửa thủ công cho các dòng trong bản sửa này.
+- **Cách kiểm chứng**. Quét 36 HTML, 40 JS và 38 SVG. Có 0 thuộc tính style trong HTML/SVG được kiểm tra và 0 ghi style trực tiếp trong JS. Edge vượt 205/205 ca mở giao diện ở năm chiều rộng và 5/5 ca tương tác về icon, canvas, tooltip, chạm và chatbot.
+- **Điều học được**. Ngoài template cần kiểm tra DOM sau khi mô hình và hộp thoại xuất hiện. OrbitControls thêm kiểu khi khởi tạo và công cụ chụp ảnh có thể tự thêm kiểu cho ô nhập trong lúc kiểm thử.
+- **Còn chờ nhóm**. Tích hợp bản sửa từ nhánh làm việc vào nhánh bàn giao khi phù hợp và kiểm tra trên thiết bị thật. Ca chatbot lần này dùng phản hồi API mô phỏng để kiểm chứng giao diện.
