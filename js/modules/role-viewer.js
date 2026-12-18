@@ -149,16 +149,42 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     controls.addEventListener('change', render);
     host.append(renderer.domElement);
     stage.append(host);
+    const boundsSize = bounds.getSize(new T.Vector3());
+    const horizontalRadius = Math.max(boundsSize.x, boundsSize.z) * 0.5;
+    const resizeListeners = new Set();
+    let customZoomControl = false;
+    let adaptiveFitZoom = 1;
+    const computeFitZoom = (aspect) => {
+      if (!horizontalRadius || !distance || !aspect) return 1;
+      const halfVertical = distance * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+      const halfHorizontal = halfVertical * aspect;
+      return Math.min(1, (halfHorizontal * 0.88) / horizontalRadius);
+    };
     const size = () => {
       if (!host.clientWidth || !host.clientHeight) return;
+      const aspect = host.clientWidth / host.clientHeight;
       renderer.setSize(host.clientWidth, host.clientHeight, false);
-      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.aspect = aspect;
+      if (!customZoomControl) {
+        const nextFitZoom = computeFitZoom(aspect);
+        if (adaptiveFitZoom > 0 && Math.abs(nextFitZoom - adaptiveFitZoom) > 1e-4) {
+          camera.zoom = Math.max(0.2, camera.zoom * (nextFitZoom / adaptiveFitZoom));
+          adaptiveFitZoom = nextFitZoom;
+        }
+      }
       camera.updateProjectionMatrix();
-      render();
+      controls.update();
+      if (resizeListeners.size) {
+        resizeListeners.forEach((listener) => listener({ width: host.clientWidth, height: host.clientHeight, aspect }));
+      } else {
+        render();
+      }
     };
     size();
     observer = new ResizeObserver(size);
     observer.observe(host);
+    window.addEventListener('anatomar:layout-change', size, { signal: lifetime.signal });
+    window.addEventListener('resize', size, { signal: lifetime.signal });
     mutations = new MutationObserver(() => { if (!host.isConnected) dispose(); });
     const layout = stage.closest('main') || document.body;
     mutations.observe(layout, { childList: true, subtree: true });
@@ -189,8 +215,18 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     return {
       T, gltf, scene, host, canvas: renderer.domElement, camera, controls, render, dispose, animate,
       bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels,
+      syncSize: size,
+      onResize(listener, { ownsZoom = false } = {}) {
+        if (ownsZoom) customZoomControl = true;
+        resizeListeners.add(listener);
+        return () => resizeListeners.delete(listener);
+      },
       getCameraState: () => captureCameraState(camera, controls),
-      setCameraState: (state) => applyCameraState(camera, controls, render, state)
+      setCameraState: (state) => {
+        const applied = applyCameraState(camera, controls, render, state);
+        if (applied) adaptiveFitZoom = computeFitZoom(camera.aspect);
+        return applied;
+      }
     };
   } catch (error) {
     dispose();
@@ -227,7 +263,10 @@ function cameraActions(container, viewer, extra = '') {
       controls.update();
     };
   }
-  container.querySelector('[data-reset]').onclick = () => viewer.controls.reset();
+  container.querySelector('[data-reset]').onclick = () => {
+    viewer.controls.reset();
+    viewer.syncSize?.();
+  };
 }
 
 const atlasLayers = {
