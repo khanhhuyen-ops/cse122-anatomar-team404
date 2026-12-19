@@ -357,3 +357,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đối chiếu cây Git của `dev` với nhánh media và dùng `git worktree list` cùng danh sách thư mục để xác nhận chỉ còn `AnatomAR`. Kiểm tra cú pháp 13 module JavaScript, `db.json`, 36 SVG và `git diff --check`. Chạy lại Chrome từ thư mục chính sau khi gỡ worktree. Xác nhận icon trang chủ, phát và tạm dừng ba video có ghi nguồn ở 390 px, so sánh cơ quan, mở video từ S02 sang S03, lưu và tải lại ghi chú, mở đề thi thử có bộ đếm.
 - **Điều học được**. Fast-forward giữ nguyên ID các commit khi nhánh đích là tổ tiên của nhánh nguồn. Sau khi gộp, có thể gỡ một worktree sạch và tiếp tục dùng các commit đó trong thư mục chính.
 - **Còn chờ nhóm**. Nhóm duyệt khi đưa bản `dev` cục bộ vào đợt phát hành trên GitHub.
+
+## 2026-12-19 · Chặn truy cập nhanh vào khu vực quản trị
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và Chromium qua Playwright.
+- **Prompt chính**. Hoàn thiện authentication/authorization và role guard; chỉ làm trên `fix/auth-role-guard`, kiểm thử truy cập trực tiếp, reload và điều hướng; cập nhật báo cáo AI.
+- **Phần AI sinh**. Tạo nhánh `fix/auth-role-guard` từ HEAD hiện tại để giữ lịch sử commit sẵn có. Giữ auth/session và kiểm tra vai trò từ mock API hiện tại; bỏ nút đăng nhập nhanh bằng admin demo trên trang Admin khi chưa có session. Role không khớp tiếp tục dùng trang 403 hiện có. Không sửa CRUD, dữ liệu hay các trang Visitor.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi, nhánh đích và yêu cầu kiểm thử/commit/push. Chưa ghi nhận chỉnh sửa mã thủ công của nhóm.
+- **Cách kiểm chứng**. Qua trình duyệt với máy chủ tĩnh PowerShell, xác nhận khách/chưa đăng nhập bị chặn ở Admin và trang protected; Sinh viên/Giảng viên vào URL Admin nhận 403; Quản trị viên vào Dashboard, reload và chuyển đến Quản lý người dùng thành công; Quản trị viên vào trang Sinh viên nhận 403. Không ghi nhận uncaught exception hoặc console error trong các luồng đã chạy.
+- **Điều học được**. Guard ở route cần tính cả lối đăng nhập demo có sẵn trên màn hình lỗi 401, không chỉ kiểm tra role sau khi đã đăng nhập.
+- **Còn chờ nhóm**. Xác nhận trải nghiệm trên môi trường triển khai. Backend không nằm trong phạm vi; auth mock phía trình duyệt không thay thế kiểm soát quyền ở máy chủ.
