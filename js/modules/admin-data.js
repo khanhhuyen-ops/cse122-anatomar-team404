@@ -1,4 +1,4 @@
-import { check, now, record, withRole } from "../api.js";
+import { check, getPublicSettings, now, record, withRole } from "../api.js";
 import {
   archivePublished,
   confirmPublishedSuggestion,
@@ -42,11 +42,7 @@ export function adminSnapshot() {
     assets: db.organModels,
     suggestions: db.topicSuggestions,
     moderationRequests: db.moderationRequests,
-    settings: db.publicSettings || {
-      featuredSystemIds: db.bodySystems.map((entry) => entry.id),
-      featuredOrganIds: ["organ.heart", "bone.cranium"],
-      featuredAssetIds: ["asset.heart-model"],
-    },
+    settings: getPublicSettings(db),
     publishedContent: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
       .filter((entry) => entry.publishedVersionId && !entry.archivedAt),
     contentOwners: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]

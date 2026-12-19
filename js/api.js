@@ -299,13 +299,17 @@ function publicDatabase() {
   });
 }
 
-export async function getPublicCatalog() {
-  const db = await publicDatabase();
-  const settings = db.publicSettings || {
+export function getPublicSettings(db) {
+  return db.publicSettings || {
     featuredSystemIds: db.bodySystems.map((entry) => entry.id),
     featuredOrganIds: ["organ.heart", "bone.cranium"],
     featuredAssetIds: ["asset.heart-model"],
   };
+}
+
+export async function getPublicCatalog() {
+  const db = await publicDatabase();
+  const settings = getPublicSettings(db);
   const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
     ? settings.featuredSystemIds : db.bodySystems.map((entry) => entry.id);
   const systems = db.bodySystems

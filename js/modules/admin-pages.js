@@ -83,6 +83,16 @@ function userName(data, id) {
   return user ? `${user.displayName} · ${user.email}` : "Không có thông tin người gửi";
 }
 
+function suggestionRequester(data, suggestion) {
+  return suggestion.source === "visitor"
+    ? "Khách truy cập (ẩn danh)"
+    : userName(data, suggestion.requesterId);
+}
+
+function pendingAdminSuggestions(suggestions) {
+  return suggestions.filter((entry) => entry.status === "pending" && !entry.assigneeId);
+}
+
 function assetUrl(path) {
   const value = String(path || "");
   return /^https:\/\//i.test(value) ? value : `../${value.replace(/^(?:\.\.\/|\.\/)+/, "").replace(/^\/+/, "")}`;
@@ -166,7 +176,7 @@ function showSuggestionDetails(data, suggestion, onSave = () => {}) {
     ["Tên đề xuất", suggestion.requestedName], ["Hệ cơ quan", data.systems.find((entry) => entry.id === suggestion.systemId)?.nameVi],
     ["Cơ quan liên quan", suggestion.organId ? organName(data, suggestion.organId) : ""],
     ["Loại học liệu cần", kindNames[suggestion.kind] || suggestion.kind],
-    ["Người gửi", userName(data, suggestion.requesterId)], ["Gửi lúc", date(suggestion.createdAt)],
+    ["Người gửi", suggestionRequester(data, suggestion)], ["Gửi lúc", date(suggestion.createdAt)],
     ["Trạng thái", statusNames[suggestion.status] || suggestion.status],
     ["Người được giao", userName(data, suggestion.assigneeId)],
     ["Mã tra cứu", suggestion.trackingCode],
@@ -206,7 +216,7 @@ async function dashboard(root, _user, paint) {
     const data = await snapshot();
     const queue = await moderationQueue();
     const pendingModeration = data.moderationRequests.filter((entry) => entry.status === "pending").length;
-    const pendingSuggestions = data.suggestions.filter((entry) => entry.status === "pending").length;
+    const pendingSuggestions = pendingAdminSuggestions(data.suggestions);
     const incompleteAssets = data.assets.filter((entry) => !entry.path || !entry.sourceUrl || !entry.author || !entry.license || !entry.altText).length;
     const cards = [
       ["Tài khoản", data.users.length, "admin-user-management"],
@@ -229,10 +239,10 @@ async function dashboard(root, _user, paint) {
           open: () => showReviewContentDetails(data, request, version, async () => paint()),
         };
       }),
-      ...data.suggestions.filter((entry) => entry.status === "pending").map((entry) => ({
+      ...pendingSuggestions.map((entry) => ({
         id: entry.id,
         title: entry.requestedName,
-        description: `Đề xuất ${entry.topicType === "system" ? "hệ cơ quan" : "cơ quan"} · ${userName(data, entry.requesterId)} · ${date(entry.createdAt)}`,
+        description: `Đề xuất ${entry.topicType === "system" ? "hệ cơ quan" : "cơ quan"} · ${suggestionRequester(data, entry)} · ${date(entry.createdAt)}`,
         open: () => showSuggestionDetails(data, entry, async () => paint()),
       })),
     ];
@@ -850,7 +860,7 @@ async function reviewQueue(root, _user, paint) {
   try {
     const data = await snapshot();
     const queue = await moderationQueue();
-    const pendingSuggestions = data.suggestions.filter((entry) => entry.status === "pending" && !entry.assigneeId);
+    const pendingSuggestions = pendingAdminSuggestions(data.suggestions);
     const contentRows = queue.map((request) => {
       const version = request.version || data.contentVersions.find((entry) => entry.id === request.versionId);
       const ownerId = data.contentOwners.find((entry) => entry.contentId === request.contentId)?.ownerId;
@@ -896,7 +906,7 @@ async function reviewQueue(root, _user, paint) {
       `<article class="admin-review-item">
         <div><span class="badge warn">Đề xuất chủ đề · Đang chờ</span><h3>${esc(entry.requestedName)}</h3>
           <p>${esc(entry.topicType === "system" ? "Hệ cơ quan" : "Cơ quan")} · ${esc(data.systems.find((system) => system.id === entry.systemId)?.nameVi || "")}
-            · ${esc(userName(data, entry.requesterId))} · gửi ${esc(date(entry.createdAt))}</p><p>${esc(entry.note || "")}</p>
+            · ${esc(suggestionRequester(data, entry))} · gửi ${esc(date(entry.createdAt))}</p><p>${esc(entry.note || "")}</p>
           ${entry.trackingCode ? `<small>Mã tra cứu: <code>${esc(entry.trackingCode)}</code></small>` : ""}</div>
         <div class="actions"><button type="button" data-view-suggestion="${esc(entry.id)}">Xem chi tiết</button>
           <button type="button" class="primary" data-accept-suggestion="${esc(entry.id)}">Tiếp nhận</button>
