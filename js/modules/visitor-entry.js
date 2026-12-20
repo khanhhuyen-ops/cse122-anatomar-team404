@@ -255,11 +255,16 @@ function mountSuggestion(root, catalog) {
         </select></label>
         <label>Hệ cơ quan<select name="systemId" required><option value="">Chọn hệ</option>${systemOptions}</select></label>
         <label data-organ-field hidden>Cơ quan<select name="organId"><option value="">Chọn cơ quan</option>${organOptions}</select></label>
+        <label>Loại học liệu cần bổ sung<select name="kind" required>
+          <option value="theory">Lý thuyết</option><option value="model">Mô hình 3D</option>
+          <option value="animation">Hoạt ảnh</option><option value="svg">Sơ đồ SVG</option>
+          <option value="image">Ảnh</option><option value="pdf">PDF</option><option value="video">Video</option>
+        </select></label>
         <label>Tên chủ đề<input name="requestedName" minlength="2" maxlength="120" required></label>
         <label>Lý do cần bổ sung<textarea name="note" minlength="10" maxlength="1200" rows="5" required></textarea></label>
         <button type="submit" class="button button-primary">Gửi đề xuất</button>
       </form>
-      <div class="visitor-success" data-suggestion-success hidden></div>
+      <div class="visitor-success" data-suggestion-success role="status" aria-live="polite" hidden></div>
     </section>
     <section class="visitor-panel">
       <h2>Tra cứu phản hồi</h2>
@@ -276,6 +281,8 @@ function mountSuggestion(root, catalog) {
   const organField = root.querySelector("[name=organId]");
   const organLabel = root.querySelector("[data-organ-field]");
   const nameInput = root.querySelector("[name=requestedName]");
+  const noteInput = root.querySelector("[name=note]");
+  const suggestionForm = root.querySelector("[data-suggestion-form]");
   const presetOrgan = catalog.organs.find((entry) => entry.id === params.get("organ"));
   if (presetOrgan) {
     topicType.value = "organ";
@@ -307,16 +314,47 @@ function mountSuggestion(root, catalog) {
     const organ = catalog.organs.find((entry) => entry.id === organField.value);
     if (organ) nameInput.value = organ.nameVi;
   });
-  root.querySelector("[data-suggestion-form]").addEventListener("submit", async (event) => {
+  const validateText = (field, label, minimum, maximum) => {
+    const value = field.value.trim();
+    let message = "";
+    if (!value) message = `${label} không được để trống.`;
+    else if (value.length < minimum) message = `${label} cần có ít nhất ${minimum} ký tự.`;
+    else if (value.length > maximum) message = `${label} không được vượt quá ${maximum} ký tự.`;
+    field.setCustomValidity(message);
+    return !message;
+  };
+  nameInput.addEventListener("input", () => validateText(nameInput, "Tên chủ đề", 2, 120));
+  noteInput.addEventListener("input", () => validateText(noteInput, "Lý do cần bổ sung", 10, 1200));
+  suggestionForm.addEventListener("reset", () => {
+    nameInput.setCustomValidity("");
+    noteInput.setCustomValidity("");
+    const error = suggestionForm.querySelector(".visitor-form-status");
+    error.hidden = true;
+    error.textContent = "";
+  });
+  let submittingSuggestion = false;
+  suggestionForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submittingSuggestion) return;
     const form = event.currentTarget;
     const status = form.querySelector(".visitor-form-status");
     status.hidden = true;
+    validateText(nameInput, "Tên chủ đề", 2, 120);
+    validateText(noteInput, "Lý do cần bổ sung", 10, 1200);
     if (!form.reportValidity()) return;
     const submit = form.querySelector("[type=submit]");
+    const submitLabel = submit.textContent;
+    const values = Object.fromEntries(new FormData(form));
+    values.systemId = values.systemId.trim();
+    values.organId = values.organId.trim();
+    values.requestedName = nameInput.value.trim();
+    values.note = noteInput.value.trim();
+    submittingSuggestion = true;
     submit.disabled = true;
+    submit.textContent = "Đang gửi đề xuất…";
+    form.setAttribute("aria-busy", "true");
     try {
-      const result = await submitPublicSuggestion(Object.fromEntries(new FormData(form)));
+      const result = await submitPublicSuggestion(values);
       form.hidden = true;
       const success = root.querySelector("[data-suggestion-success]");
       success.hidden = false;
@@ -335,13 +373,16 @@ function mountSuggestion(root, catalog) {
         form.hidden = false;
         success.hidden = true;
         syncType();
+        topicType.focus();
       };
-      nameInput.value = "";
     } catch (error) {
       status.textContent = error.message || "Không gửi được đề xuất. Hãy thử lại.";
       status.hidden = false;
     } finally {
+      submittingSuggestion = false;
       submit.disabled = false;
+      submit.textContent = submitLabel;
+      form.removeAttribute("aria-busy");
     }
   });
 
@@ -354,7 +395,10 @@ function mountSuggestion(root, catalog) {
     resultRoot.replaceChildren();
     if (!form.reportValidity()) return;
     const submit = form.querySelector("[type=submit]");
+    const submitLabel = submit.textContent;
     submit.disabled = true;
+    submit.textContent = "Đang tra cứu…";
+    form.setAttribute("aria-busy", "true");
     try {
       const result = await getPublicSuggestion(new FormData(form).get("trackingCode"));
       resultRoot.innerHTML = `<article class="visitor-lookup-card">
@@ -368,6 +412,8 @@ function mountSuggestion(root, catalog) {
       status.hidden = false;
     } finally {
       submit.disabled = false;
+      submit.textContent = submitLabel;
+      form.removeAttribute("aria-busy");
     }
   });
 }

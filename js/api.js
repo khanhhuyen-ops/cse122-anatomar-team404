@@ -8,6 +8,7 @@ const NOTICE_KEY = "anatomar.authNotice.v1";
 const SETTINGS_STORAGE_KEY = "anatomar.settings.v1";
 const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 const ROLE_DATABASE_KEY = "anatomar.mock.v1";
+const PUBLIC_SUGGESTION_KINDS = new Set(["theory", "model", "animation", "svg", "image", "pdf", "video"]);
 let databaseRequest;
 
 export class MockError extends Error {
@@ -361,36 +362,52 @@ export async function getPublicCatalog() {
   };
 }
 
-export async function submitPublicSuggestion({ topicType, systemId, organId, requestedName, note }) {
+export async function submitPublicSuggestion(input = {}) {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu đề xuất không hợp lệ.");
+  const topicType = typeof input.topicType === "string" ? input.topicType.trim() : "";
+  const systemId = typeof input.systemId === "string" ? input.systemId.trim() : "";
+  const organId = typeof input.organId === "string" ? input.organId.trim() : "";
+  const requestedName = typeof input.requestedName === "string" ? input.requestedName.trim() : "";
+  const kind = typeof input.kind === "string" ? input.kind.trim() : "";
+  const detail = typeof input.note === "string" ? input.note.trim() : "";
   const db = await publicDatabase();
   check(["system", "organ"].includes(topicType), 422, "Chọn loại chủ đề đề xuất.");
-  const system = db.bodySystems.find((entry) => entry.id === systemId && !entry.archivedAt);
+  check(systemId, 422, "Chọn hệ cơ quan.");
+  check(PUBLIC_SUGGESTION_KINDS.has(kind), 422, "Chọn loại học liệu cần bổ sung.");
+  const systems = Array.isArray(db.bodySystems) ? db.bodySystems : [];
+  const system = systems.find((entry) => entry?.id === systemId && !entry.archivedAt);
   const publicSystems = db.publicSettings?.featuredSystemIds;
   check(system && system.isPublic !== false &&
     (!Array.isArray(publicSystems) || publicSystems.includes(systemId)),
   422, "Chọn một hệ cơ quan đang được công khai.");
-  const organ = organId && db.organs.find((entry) => entry.id === organId && !entry.archivedAt);
-  check(topicType !== "organ" || (organ && (organ.systemIds || [organ.systemId]).includes(systemId)),
+  const organs = Array.isArray(db.organs) ? db.organs : [];
+  const organ = organId && organs.find((entry) => entry?.id === organId && !entry.archivedAt);
+  const organSystemIds = Array.isArray(organ?.systemIds) ? organ.systemIds : [organ?.systemId];
+  check(topicType !== "organ" || (organ && organSystemIds.includes(systemId)),
     422, "Chọn cơ quan thuộc hệ đã chọn.");
-  const name = String(requestedName || (topicType === "system" ? system.nameVi : organ?.nameVi) || "").trim();
-  const detail = String(note || "").trim();
-  check(name.length >= 2, 422, "Tên chủ đề cần có ít nhất 2 ký tự.");
-  check(detail.length >= 10, 422, "Lý do đề xuất cần có ít nhất 10 ký tự.");
+  check(requestedName.length >= 2 && requestedName.length <= 120,
+    422, "Tên chủ đề cần có từ 2 đến 120 ký tự.");
+  check(detail.length >= 10 && detail.length <= 1200,
+    422, "Lý do cần bổ sung phải có từ 10 đến 1200 ký tự.");
 
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  check(saved.topicSuggestions === undefined || Array.isArray(saved.topicSuggestions),
+    503, "Dữ liệu đề xuất trong trình duyệt không hợp lệ. Không thể lưu đề xuất mới.");
+  const suggestions = Array.isArray(db.topicSuggestions) ? db.topicSuggestions : [];
   let trackingCode;
   do {
     trackingCode = newId().replace(/-/g, "").slice(0, 8).toUpperCase();
-  } while (db.topicSuggestions.some((entry) => entry.trackingCode === trackingCode));
+  } while (suggestions.some((entry) => entry?.trackingCode === trackingCode));
   const suggestion = record({
     source: "visitor",
     topicType,
+    kind,
     requesterId: null,
     trackingCode,
     status: "pending",
     systemId,
     organId: topicType === "organ" ? organId : null,
-    requestedName: name,
+    requestedName,
     note: detail,
     responseVi: "",
   });
@@ -400,15 +417,21 @@ export async function submitPublicSuggestion({ topicType, systemId, organId, req
 }
 
 export async function getPublicSuggestion(trackingCode) {
-  const normalized = String(trackingCode || "").trim().toUpperCase();
+  check(typeof trackingCode === "string", 422, "Nhập mã tra cứu gồm 8 ký tự.");
+  const normalized = trackingCode.trim().toUpperCase();
   check(normalized, 422, "Nhập mã tra cứu.");
   const db = await publicDatabase();
-  const suggestion = db.topicSuggestions.find((entry) => entry.trackingCode === normalized);
+  const suggestions = Array.isArray(db.topicSuggestions) ? db.topicSuggestions : [];
+  const suggestion = suggestions.find((entry) => entry?.trackingCode === normalized);
   check(suggestion, 404, "Không tìm thấy đề xuất. Kiểm tra lại mã tra cứu.");
+  check(typeof suggestion.requestedName === "string" && suggestion.requestedName.trim() &&
+    typeof suggestion.status === "string" && suggestion.status.trim() &&
+    typeof suggestion.createdAt === "string" && Number.isFinite(Date.parse(suggestion.createdAt)),
+  503, "Dữ liệu đề xuất chưa đầy đủ nên chưa thể hiển thị phản hồi.");
   return {
     requestedName: suggestion.requestedName,
     status: suggestion.status,
-    responseVi: suggestion.responseVi || "",
+    responseVi: typeof suggestion.responseVi === "string" ? suggestion.responseVi : "",
     createdAt: suggestion.createdAt,
   };
 }

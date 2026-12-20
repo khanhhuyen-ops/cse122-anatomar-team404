@@ -387,3 +387,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, rà 9 asset model/video công khai và các file cục bộ; xác nhận CSS/JS/import/route của P02 tồn tại; kiểm tra tĩnh các guard stale request, geometry, animation, metadata và retry; xác nhận P02 không có `href="#"`; `git diff --check` đạt.
 - **Kết quả cuối cùng**. Thiếu model, metadata hoặc geometry sẽ đi vào trạng thái lỗi có thể thử lại thay vì để model cũ hoặc nội dung `undefined` xuất hiện.
 - **Giới hạn kiểm thử**. Môi trường không có Node.js hoặc trình duyệt; chưa thể chạy HTTP, kiểm tra Console/runtime, thao tác xoay/zoom/reset/animation hoặc xem responsive tại 360, 390, 768, 1024, 1280 và 1440 px. Đây là kiểm tra tĩnh, không phải xác nhận runtime.
+
+## 2026-12-20 · Hoàn thiện Visitor – Topic Suggestion
+
+- **Branch**. `feature/visitor-suggestion`, tạo từ `dev` sau khi fetch và cập nhật `origin/dev`.
+- **Prompt/phạm vi chính**. Hoàn thiện riêng luồng Visitor đề xuất chủ đề/học liệu và tra cứu phản hồi, giữ kiến trúc HTML/CSS/ES module, mock API và `localStorage` hiện có.
+- **File đã thay đổi**. `js/api.js`, `js/modules/visitor-entry.js`, `docs/ai-usage-report.md`.
+- **AI đã hỗ trợ**. Rà schema `topicSuggestions` và catalog; bổ sung loại học liệu theo các giá trị hiện có; kiểm tra dữ liệu đầu vào đã trim và giới hạn độ dài; bảo vệ dữ liệu null/sai cấu trúc; lưu trạng thái `pending` cùng mã tra cứu qua `anatomar.mock.v1`; thêm trạng thái đang gửi/tra cứu, chặn submit lặp, thông báo lỗi/thành công và kiểm tra schema khi tra cứu.
+- **Nhóm tự sửa/đối chiếu**. Đối chiếu tên field với `db.json` và consumer quản trị hiện có; khi rà diff phát hiện và sửa tham chiếu biến tên chủ đề chưa khai báo thành `requestedName` đã kiểm tra.
+- **Kiểm thử/validation**. Đã kiểm tra tĩnh schema dữ liệu, danh sách loại học liệu, validation API/form, guard submit lặp, route và asset liên quan; kiểm tra `git diff --check`. Các xác nhận này không thay thế kiểm thử runtime.
+- **Lỗi/bug đã xử lý**. Form trước thiếu loại học liệu; dữ liệu chỉ có thể rỗng khoảng trắng hoặc vượt giới hạn; payload/storage không đúng cấu trúc có thể gây lỗi; thiếu trạng thái đang gửi và chặn gửi lặp; tra cứu có thể gặp record thiếu field; đồng thời sửa biến `requestedName` chưa khai báo trong patch.
+- **Kiểm tra thủ công**. Đã đọc luồng P03, cách API đọc catalog và ghi/đọc `topicSuggestions`, cùng các field được consumer quản trị dùng. Chưa thao tác thực tế trên trình duyệt.
+- **Giới hạn/còn chờ nhóm kiểm chứng**. Môi trường hiện tại không có Node.js hoặc trình duyệt khả dụng, nên chưa chạy server, Console/runtime, persistence thực tế hay responsive/keyboard trên trình duyệt. Nhóm cần kiểm tra flow gửi/tra cứu và các kích thước màn hình trước khi phát hành.
+- **Công cụ và điều học được**. Codex hỗ trợ audit và sửa code; PowerShell/`rg` dùng để kiểm tra source và dữ liệu. Các loại học liệu và status phải bám schema hiện có; validation giao diện cần được lặp lại ở data layer để dữ liệu lưu không lệch schema.
