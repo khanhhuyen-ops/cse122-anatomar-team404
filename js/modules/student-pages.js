@@ -4,7 +4,7 @@ import { bodySystemIcon } from './icons.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
 import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from './lesson-video.js';
-import { belongs, getOrgan3DPartLabel, getOrgan3DParts, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
+import { belongs, getOrgan3DPartLabel, getQuiz3DModel, mediaTypes, proposalLabels, safeUrl, stateLabels, studentCatalog, submitSuggestion } from './role-content.js';
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, studentQuestionPool, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
@@ -710,7 +710,7 @@ async function mockExamSession(root, user, mockId) {
     }
     const isUrgent = remainingMs <= 60_000;
     const isModel3d = question.kind === 'model3d';
-    const organModel = isModel3d ? getOrgan3DParts(data, question.organId) : null;
+    const organModel = isModel3d ? getQuiz3DModel(data, question) : null;
     const answerFieldset = '<fieldset class="answer-list"><legend>' +
       (isModel3d ? 'Chọn cấu trúc tương ứng hoặc bấm trực tiếp trên mô hình 3D' : 'Chọn một đáp án') + '</legend>' +
       question.options.map((entry, optionIndex) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
@@ -908,7 +908,7 @@ async function quiz(root, user) {
     const question = questions[index];
     const answered = Object.keys(answers).length;
     const isModel3d = question.kind === 'model3d';
-    const organModel = isModel3d ? getOrgan3DParts(data, question.organId) : null;
+    const organModel = isModel3d ? getQuiz3DModel(data, question) : null;
     const answerFieldset = '<fieldset class="answer-list"><legend>' +
       (isModel3d ? 'Chọn cấu trúc tương ứng hoặc bấm trực tiếp trên mô hình 3D' : 'Chọn một đáp án') + '</legend>' +
       question.options.map((entry, optionIndex) => '<label class="answer"><input type="radio" name="answer" value="' + esc(entry.id) + '"' +
@@ -1100,7 +1100,8 @@ async function result(root, user) {
         : 'Câu ' + (index + 1);
       if (isModel3d) {
         const chosenText = chosen ? chosenLetter + ' · ' + chosen.label : 'Chưa trả lời';
-        const expectedText = expected ? expectedLetter + ' · ' + expected.label : getOrgan3DPartLabel(catalog, entry.organId, entry.structureId);
+        const expectedText = expected ? expectedLetter + ' · ' + expected.label :
+          getOrgan3DPartLabel(getQuiz3DModel(catalog, entry), entry.structureId);
         return article(questionHeading,
           '<details class="result-3d-details"><summary>Xem cấu trúc đúng trên mô hình 3D</summary>' +
           '<div class="quiz-3d-legend" aria-label="Chú thích màu mô hình 3D">' +
@@ -1154,7 +1155,7 @@ async function result(root, user) {
         fallbackEl.textContent = message || 'Không thể hiển thị mô hình 3D. Bạn vẫn có thể xem đáp án đúng và giải thích bằng văn bản bên dưới.';
         fallbackEl.hidden = false;
       };
-      const organModel = getOrgan3DParts(catalog, question.organId);
+      const organModel = getQuiz3DModel(catalog, question);
       if (!organModel || !question.options.every((choice) => organModel.parts.some((part) => part.id === choice.structureId))) {
         viewerHost.hidden = true;
         showFallback('Mô hình 3D của cơ quan này hiện chưa khả dụng.');

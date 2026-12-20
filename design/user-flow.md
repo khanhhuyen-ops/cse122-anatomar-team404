@@ -161,7 +161,9 @@ T01 và T04 cho lọc sinh viên trong lớp đang mở theo nhiệm vụ chưa 
 
 **T03 → A05 → S04 → S06.** Giảng viên chọn kiểu định vị, bốn vùng SVG khác nhau, mô tả từng vị trí, đáp án thuộc hệ của bộ và lời giải. Sau duyệt, sinh viên chọn bằng sơ đồ hoặc radio và tiếp tục lượt nháp như quiz chữ. Sau khi nộp, S06 hiện đáp án và vùng đúng. Khi SVG lỗi, nhóm phương án văn bản vẫn dùng được.
 
-Với định vị 3D (`kind: "model3d"`), giảng viên tại T03 chọn cơ quan có mô hình phân tách (từ bộ dựng sẵn `organ-parts-data.js` hoặc bộ GLB đã duyệt), gán 1 cấu trúc đúng và 3 cấu trúc gây nhiễu trực tiếp trên mô hình 3D hoặc qua nhóm radio dự phòng khi WebGL lỗi, nhập giải thích, xem trước và kiểm tra hợp lệ trước khi lưu nháp hoặc gửi duyệt A05. Quản trị viên tại A05 xem trước mô hình highlight đáp án đúng kèm fallback văn bản. Sinh viên tại S04 quan sát mô hình 3D ở chế độ ẩn tên bộ phận, xoay/phân tách và bấm trực tiếp lên mesh đồng bộ với nhóm radio dự phòng (đảm bảo tiếp cận và fallback khi WebGL lỗi). Sau khi nộp, S06 hiển thị cấu trúc sinh viên đã chọn, highlight cấu trúc đúng kèm giải thích và liên kết ôn lại bài cơ quan 3D tại S03.
+Với định vị 3D, giảng viên chọn cơ quan và bộ mô hình có sẵn hoặc bộ GLB đã duyệt. Bấm trực tiếp lên mô hình hoặc dùng danh sách radio để gán bốn cấu trúc khác nhau, chọn đáp án đúng rồi xem trước và gửi duyệt. Bộ GLB phải được cấp quyền cho toàn bộ phạm vi của đề. A05 xem bộ mô hình đã chọn, đáp án và giải thích trước khi duyệt.
+
+Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và tiếp tục được lượt đang làm. S06 hiện cấu trúc đúng, lựa chọn của sinh viên và giải thích. Câu hỏi đã lưu giữ bộ mô hình và các ID cấu trúc đã gán. Nếu bộ đó không còn khả dụng hoặc WebGL lỗi, sinh viên vẫn dùng văn bản để làm bài và xem kết quả.
 
 ## F21 · Ôn câu sai, thẻ đến hạn và bài củng cố
 

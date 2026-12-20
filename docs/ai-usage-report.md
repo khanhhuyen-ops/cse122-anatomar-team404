@@ -430,3 +430,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Validation đã thực hiện**. Đọc/rà login/logout/session, role route và HTML direct URL; xác nhận các route Student/Teacher/Admin gắn `role-entry.js`, protected shared pages có `data-protected`, `db.json` parse được và role mẫu hợp lệ; kiểm tra tĩnh các điều kiện role/session, login latch và `git diff --check`.
 - **Giới hạn kiểm thử**. Môi trường không có Node.js, Deno, Bun, Playwright hoặc trình duyệt; chưa chạy kiểm thử syntax/import bằng runtime, Console, direct URL, Back/refresh hay thao tác Guest/Student/Teacher/Admin trên trình duyệt. Các flow đó cần được nhóm kiểm tra trên môi trường có browser.
 - **Công cụ và điều học được**. Codex, PowerShell, Git và `rg`. Guard cần xác thực session và role tại data layer trước khi dựng route; ẩn navigation không thay thế route guard. Mock client-side không cung cấp ranh giới bảo mật server-side.
+
+## 2026-12-20 · Hoàn thiện luồng trắc nghiệm định vị 3D
+
+- **Công cụ**. Codex, Git, Node.js, Edge và Playwright, dùng đặc tả `anatomar-design` và quy trình `web-ui-qa`.
+- **Prompt chính**. Sửa các điểm thiếu trong luồng soạn câu hỏi định vị 3D và tự commit vào đúng nhánh.
+- **Phần AI thực hiện**. Hợp nhất `origin/dev` vào `feature/quiz-3d-model` tại `7e98ed7`, giữ các mục báo cáo từ cả hai nhánh. Hoàn thiện chọn cấu trúc trực tiếp ở T03 cùng radio dự phòng, chọn và lưu đúng bộ GLB đã duyệt cho từng câu. A05 xem đúng mô hình và đáp án trước khi duyệt. S04 và S06 dùng lại bộ đã chọn. Đề cũ đối chiếu theo ID cấu trúc, còn phạm vi của đề phải phù hợp với quyền của bài học và bộ GLB.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu sửa luồng và tự commit trên nhánh tính năng. Chưa ghi nhận chỉnh sửa mã thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. `node --check` đạt cho 38 tệp JavaScript. Kiểm tra dữ liệu xác nhận đề Tim cũ vẫn chọn mẫu gốc, bộ đang chờ hoặc sai phạm vi bị loại và A05 tìm được bộ đã xuất bản. Playwright trên Edge đạt 18/18 ca, gồm chọn trực tiếp, T03 và A05 xem trước, duyệt bộ GLB Tụy và bộ Tim theo lớp, làm bài và chấm điểm, radio dự phòng cho giảng viên và sinh viên khi tắt WebGL.
+- **Điều học được**. Một cơ quan có thể có nhiều bộ mô hình. Cần lưu lựa chọn của câu hỏi để lúc duyệt và lúc làm bài cùng dùng một bộ, đồng thời kiểm tra quyền của bộ GLB theo phạm vi của đề.
+- **Còn chờ nhóm**. Duyệt thay đổi trước khi đưa vào nhánh dùng chung và kiểm tra lại trên thiết bị di động thật.

@@ -4,7 +4,7 @@ import { svgRegionIds } from './atlas-regions.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { modelMeshNodes, modelUploadLimitMb, validateModelFile } from './model-uploads.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
-import { belongs, contentPages, getOrgan3DPartLabel, getOrgan3DParts, listSeparable3DOrgans,
+import { belongs, contentPages, getOrgan3DPartLabel, getQuiz3DModel, listOrgan3DModels, listSeparable3DOrgans,
   mediaTypes, safeUrl, stateLabels, teacherContent, teacherMaterials, saveContent,
   teacherContentAction } from './role-content.js';
 import { library } from './teacher-library.js';
@@ -654,12 +654,12 @@ function editorPreview(type, input, data) {
   if (type === 'quiz') return input.questions.map((entry, index) => {
     const is3d = entry.kind === 'model3d';
     const isSvg = entry.kind === 'svg';
-    const organ3d = is3d && entry.organId ? getOrgan3DParts(data, entry.organId) : null;
+    const organ3d = is3d ? getQuiz3DModel(data, entry, input) : null;
     const organName = organ3d?.nameVi || data.organs.find((organ) => organ.id === entry.organId)?.nameVi || '';
     const tag = is3d ? '<div class="actions">' + badge('Định vị 3D', 'info') + (organName ? badge(organName) : '') + '</div>' :
       isSvg ? '<div class="actions">' + badge('Định vị SVG', 'info') + '</div>' : '';
     const list = '<ol type="A">' + entry.options.map(({ id, label, structureId }) => {
-      const partLabel = is3d && structureId ? getOrgan3DPartLabel(data, entry.organId, structureId) : '';
+      const partLabel = organ3d ? getOrgan3DPartLabel(organ3d, structureId) : '';
       const detail = partLabel && partLabel !== label ? ' (' + partLabel + ')' : '';
       return '<li>' + esc(label || partLabel || 'Chưa nhập') + esc(detail) +
         (id === entry.correctOptionId ? ' · Đáp án đúng' : '') + '</li>';
@@ -667,7 +667,7 @@ function editorPreview(type, input, data) {
     const viewer = is3d && organ3d?.modelEntry
       ? modelViewer('data-preview-quiz-model="' + index + '"') +
         '<p class="quiz-3d-fallback notice" data-preview-3d-fallback="' + index + '" hidden role="status"></p>'
-      : '';
+      : is3d ? '<p class="notice">Bộ mô hình 3D chưa khả dụng trong phạm vi của đề.</p>' : '';
     return '<section class="preview-item">' + tag + '<strong>' + esc(entry.promptVi || 'Chưa nhập câu hỏi') + '</strong>' +
       list + viewer + text('Giải thích', entry.explanationVi) + '</section>';
   }).join('') || empty('Chưa có câu hỏi.');
@@ -689,7 +689,7 @@ function validateQuizDraft(draft, data) {
     if (question.kind !== 'model3d') return;
     const label = 'Câu ' + (index + 1) + ': ';
     const organ = data.organs.find((entry) => entry.id === question.organId);
-    const organ3d = question.organId ? getOrgan3DParts(data, question.organId) : null;
+    const organ3d = getQuiz3DModel(data, question);
     check(organ && !organ.archivedAt && organ3d && belongs(organ, draft.systemId), 422,
       label + 'Chọn cơ quan đang hoạt động có mô hình 3D tách bộ phận thuộc hệ cơ quan của bộ.');
     check(question.promptVi?.trim(), 422, label + 'Nhập nội dung câu hỏi.');
@@ -698,6 +698,8 @@ function validateQuizDraft(draft, data) {
       label + 'Chọn cấu trúc 3D hợp lệ cho cả bốn phương án A–D.');
     check(new Set(question.options.map((opt) => opt.structureId)).size === 4, 422,
       label + 'Chọn 4 cấu trúc 3D khác nhau (1 đáp án đúng và 3 phương án nhiễu).');
+    check(getQuiz3DModel(data, question, draft), 422,
+      label + 'Bộ GLB đã chọn cần có quyền sử dụng cho toàn bộ phạm vi hiển thị của đề.');
     check(question.options.every((opt) => opt.label?.trim()), 422,
       label + 'Nhập nhãn hiển thị cho cả bốn phương án A–D.');
     check(new Set(question.options.map((opt) => opt.label.trim().toLowerCase())).size === 4, 422,
@@ -717,7 +719,8 @@ function collectionEditor(type, row, index, data, system) {
   const model3d = kind === 'model3d';
   const regions = svg ? data.organs.filter((entry) => svgRegionIds.has(entry.id) && !entry.archivedAt) : [];
   const organs3d = model3d ? listSeparable3DOrgans(data, system) : [];
-  const selected3d = model3d && row.organId ? organs3d.find((item) => item.organId === row.organId) || null : null;
+  const models3d = model3d ? listOrgan3DModels(data, row.organId) : [];
+  const selected3d = model3d ? getQuiz3DModel(data, row) : null;
   const parts3d = selected3d?.parts || [];
   const kindSelect = select('Kiểu câu hỏi', 'questionKind',
     option('choice', 'Trắc nghiệm chữ', kind) +
@@ -727,7 +730,12 @@ function collectionEditor(type, row, index, data, system) {
     return kindSelect +
       (organs3d.length ? '' : '<p class="notice">Hệ cơ quan này chưa có mô hình 3D tách bộ phận. Hãy chọn hệ khác hoặc đổi kiểu câu hỏi.</p>') +
       select('Cơ quan có mô hình 3D', 'rowOrgan', option('', 'Chọn cơ quan 3D') +
-        organs3d.map((item) => option(item.organId, item.nameVi, selected3d?.organId || '')).join(''), 'required') +
+        organs3d.map((item) => option(item.id, item.nameVi, row.organId)).join(''), 'required') +
+      (models3d.length ? select('Bộ mô hình 3D', 'rowModel',
+        (selected3d ? '' : option('', 'Chọn lại bộ mô hình')) +
+        models3d.map((model) => option(model.id,
+          model.modelEntry.title + (model.sourceType === 'bundled' ? ' · Mẫu có sẵn' : ' · GLB đã duyệt'),
+          selected3d?.id)).join(''), 'required') : '') +
       '<p class="muted">Chọn 1 cấu trúc đáp án đúng và 3 cấu trúc gây nhiễu khác nhau trên mô hình 3D. Nhóm lựa chọn văn bản đồng bộ làm phương án radio dự phòng khi WebGL lỗi.</p>' +
       (selected3d?.modelEntry ? '<div class="actions">' + button('Chọn bộ phận trên mô hình 3D', 'data-inspect-model="' + index + '"') + '</div>' : '') +
       textarea('Câu hỏi', 'promptVi', row.promptVi, 'rows="2"') +
@@ -880,7 +888,7 @@ async function editor(root, type, context = {}) {
           : '';
         return {
           id: row.id, organId, kind, promptVi: read('promptVi'), explanationVi: read('explanationVi'),
-          correctOptionId, ...(kind === 'model3d' ? { structureId } : {}), options: rowOptions
+          correctOptionId, ...(kind === 'model3d' ? { structureId, modelId: read('rowModel') } : {}), options: rowOptions
         };
       });
     };
@@ -906,8 +914,9 @@ async function editor(root, type, context = {}) {
       if (type === 'quiz' && /^structure[ABCD]$/.test(event.target.name)) {
         const letter = event.target.name.slice(-1);
         const rowEl = event.target.closest('[data-row]');
-        const organId = rowEl?.querySelector('[name=rowOrgan]')?.value || '';
-        const organ3d = organId ? getOrgan3DParts(data, organId) : null;
+        const organId = rowEl?.querySelector('[name=rowOrgan]')?.value;
+        const modelId = rowEl?.querySelector('[name=rowModel]')?.value;
+        const organ3d = listOrgan3DModels(data, organId).find((model) => model.id === modelId);
         const optInput = rowEl?.querySelector('[name=option' + letter + ']');
         const chosen = organ3d?.parts.find((part) => part.id === event.target.value);
         if (optInput && organ3d) {
@@ -917,35 +926,41 @@ async function editor(root, type, context = {}) {
         }
         dirty = true;
       }
-      if (['system', 'organ', 'kind', 'questionKind'].includes(event.target.name) ||
+      if (['system', 'organ', 'kind', 'questionKind', 'rowModel'].includes(event.target.name) ||
         (type === 'quiz' && event.target.name === 'rowOrgan' &&
           event.target.closest('[data-row]')?.querySelector('[name=questionKind]')?.value === 'model3d')) {
         const rowEl = event.target.closest('[data-row]');
         const rowIdx = rowEl ? Number(rowEl.dataset.row) : undefined;
-        const prevOrganId = rowIdx !== undefined ? draft[key][rowIdx]?.organId : '';
+        const previousQuestion = type === 'quiz' ? draft.questions[rowIdx] : null;
+        const previousModel = previousQuestion?.kind === 'model3d' ? getQuiz3DModel(data, previousQuestion) : null;
         saveInput();
         if (event.target.name === 'kind') draft.resources[rowIdx].assetId = '';
         if (type === 'quiz' && event.target.name === 'system') {
-          const validOrgans = new Set(listSeparable3DOrgans(data, draft.systemId).map((item) => item.organId));
+          const validOrgans = new Set(listSeparable3DOrgans(data, draft.systemId).map((item) => item.id));
           for (const question of draft.questions) {
             if (question.kind === 'model3d' && question.organId && !validOrgans.has(question.organId)) {
-              resetQuizModelParts(question, getOrgan3DParts(data, question.organId));
+              resetQuizModelParts(question, getQuiz3DModel(data, question));
               question.organId = '';
+              question.modelId = '';
             }
           }
         }
         if (type === 'quiz' && event.target.name === 'questionKind' && event.target.value === 'model3d') {
           const organs3d = listSeparable3DOrgans(data, draft.systemId);
           const question = draft.questions[rowIdx];
-          if (question && !organs3d.some((item) => item.organId === question.organId)) {
-            question.organId = organs3d.length === 1 ? organs3d[0].organId : '';
+          if (question && !organs3d.some((item) => item.id === question.organId)) {
+            question.organId = organs3d.length === 1 ? organs3d[0].id : '';
             resetQuizModelParts(question);
           }
         }
-        if (type === 'quiz' && event.target.name === 'rowOrgan' && rowIdx !== undefined && draft.questions[rowIdx]?.kind === 'model3d') {
-          const question = draft.questions[rowIdx];
-          if (question.organId !== prevOrganId) {
-            resetQuizModelParts(question, getOrgan3DParts(data, prevOrganId));
+        const question = type === 'quiz' ? draft.questions[rowIdx] : null;
+        if (question?.kind === 'model3d') {
+          if (event.target.name === 'rowOrgan' && question.organId !== previousQuestion?.organId) {
+            resetQuizModelParts(question, previousModel);
+            question.modelId = '';
+          }
+          if (event.target.name === 'rowModel' && question.modelId !== previousModel?.id) {
+            resetQuizModelParts(question, previousModel);
           }
         }
         const changed = event.target.name;
@@ -1103,12 +1118,12 @@ async function editor(root, type, context = {}) {
         saveInput();
         const idx = Number(control.dataset.inspectModel);
         const question = draft.questions[idx];
-        const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
+        const organ3d = getQuiz3DModel(data, question);
         if (!organ3d?.modelEntry) return;
         const rowEl = form.querySelector('[data-row="' + idx + '"]');
         let activeSlot = question.correctOptionId || 'A';
         const slotSummaryMarkup = () => question.options.map((opt) => {
-          const partLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : 'Chưa chọn';
+          const partLabel = opt.structureId ? getOrgan3DPartLabel(organ3d, opt.structureId) : 'Chưa chọn';
           const isCorrect = question.correctOptionId === opt.id;
           return '<label class="inspect-slot' + (activeSlot === opt.id ? ' is-active' : '') + '">' +
             '<input type="radio" name="inspectSlot" value="' + esc(opt.id) + '"' + (activeSlot === opt.id ? ' checked' : '') + '>' +
@@ -1147,7 +1162,7 @@ async function editor(root, type, context = {}) {
               strong.nextSibling.textContent = isCorrect ? ' · Đáp án đúng' : ' · Gây nhiễu';
             }
             const sub = labelEl.querySelector('[data-slot-label]');
-            if (sub) sub.textContent = opt?.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : 'Chưa chọn';
+            if (sub) sub.textContent = opt?.structureId ? getOrgan3DPartLabel(organ3d, opt.structureId) : 'Chưa chọn';
           });
           const activeOpt = question.options.find((item) => item.id === activeSlot);
           modal.querySelectorAll('input[name=inspectFallbackPart]').forEach((radio) => {
@@ -1165,7 +1180,7 @@ async function editor(root, type, context = {}) {
           }
           const opt = question.options.find((item) => item.id === activeSlot);
           if (!opt) return;
-          const prevLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : '';
+          const prevLabel = opt.structureId ? getOrgan3DPartLabel(organ3d, opt.structureId) : '';
           opt.structureId = part.id;
           if (!opt.label?.trim() || opt.label.trim() === prevLabel || organ3d.parts.some((p) => p.labelVi === opt.label.trim())) {
             opt.label = part.labelVi;
@@ -1253,7 +1268,7 @@ async function editor(root, type, context = {}) {
         control.onclick = () => run(control, async () => {
           const qIndex = Number(control.dataset.previewQuizModel);
           const question = visible.questions[qIndex];
-          const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
+          const organ3d = getQuiz3DModel(data, question, visible);
           if (!organ3d?.modelEntry) return;
           const fallbackEl = preview.querySelector('[data-preview-3d-fallback="' + qIndex + '"]');
           const correctPartId = question.structureId ||

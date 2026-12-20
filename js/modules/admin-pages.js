@@ -37,7 +37,7 @@ import {
 
 import { mountAssetPreview } from "./role-viewer.js";
 import { modelOverview, modelViewer } from "./organ-model-media.js";
-import { getOrgan3DPartLabel, getOrgan3DParts } from "./role-content.js";
+import { getOrgan3DPartLabel, getQuiz3DModel } from "./role-content.js";
 import { teachingPreview } from "./teaching-preview.js";
 import { bindModerationComparisons, coverageTable, moderationHistory, needsRightsReview } from './admin-curriculum.js';
 
@@ -942,21 +942,21 @@ async function reviewQueue(root, _user, paint) {
       }
       const markup = Array.isArray(version.questions) ? version.questions.map((question, index) => {
         if (question.kind === "model3d") {
-          const organ3d = question.organId ? getOrgan3DParts(data, question.organId) : null;
+          const organ3d = getQuiz3DModel(data, question, version);
           const organName = organ3d?.nameVi || data.organs.find((entry) => entry.id === question.organId)?.nameVi || question.organId || "";
           const correctOpt = question.options.find((opt) => opt.id === question.correctOptionId);
           const correctPartId = correctOpt?.structureId || question.structureId || "";
-          const correctPartLabel = correctPartId ? getOrgan3DPartLabel(data, question.organId, correctPartId) : "";
+          const correctPartLabel = organ3d ? getOrgan3DPartLabel(organ3d, correctPartId) : correctOpt?.label || "";
           return `<section class="preview-item">
             <div class="actions">${badge("Định vị 3D", "info")}${organName ? badge(organName) : ""}</div>
             <strong>${esc(question.promptVi)}</strong>
             <ol type="A">${question.options.map((opt) => {
               const isCorrect = opt.id === question.correctOptionId;
-              const partLabel = opt.structureId ? getOrgan3DPartLabel(data, question.organId, opt.structureId) : "";
+              const partLabel = organ3d ? getOrgan3DPartLabel(organ3d, opt.structureId) : "";
               const partNote = partLabel && partLabel !== opt.label ? ` (${partLabel})` : "";
               return `<li${isCorrect ? ` class="result-highlight-correct"` : ""}>${esc(opt.label || partLabel)}${esc(partNote)} · ${isCorrect ? "Đáp án đúng" : "Phương án nhiễu"}</li>`;
             }).join("")}</ol>
-            ${organ3d?.modelEntry ? `${modelViewer(`data-admin-quiz-model="${index}"`)}<p class="quiz-3d-fallback notice" data-admin-3d-fallback="${index}" hidden role="status"></p>` : ""}
+            ${organ3d?.modelEntry ? `${modelViewer(`data-admin-quiz-model="${index}"`)}<p class="quiz-3d-fallback notice" data-admin-3d-fallback="${index}" hidden role="status"></p>` : '<p class="notice">Bộ mô hình 3D chưa khả dụng trong phạm vi của đề.</p>'}
             <details open><summary>Đáp án và giải thích sau khi nộp</summary>
               <p><strong>${esc(question.correctOptionId)}${correctPartLabel ? ` · ${esc(correctPartLabel)}` : ""}</strong> — ${esc(question.explanationVi)}</p>
             </details>
@@ -972,7 +972,7 @@ async function reviewQueue(root, _user, paint) {
         btn.onclick = () => run(btn, async () => {
           const qIndex = Number(btn.dataset.adminQuizModel);
           const question = version.questions[qIndex];
-          const organ3d = question?.organId ? getOrgan3DParts(data, question.organId) : null;
+          const organ3d = getQuiz3DModel(data, question, version);
           if (!organ3d?.modelEntry) return;
           const fallbackEl = modal.querySelector(`[data-admin-3d-fallback="${qIndex}"]`);
           const correctPartId = question.options.find((opt) => opt.id === question.correctOptionId)?.structureId || question.structureId || "";
