@@ -1,13 +1,15 @@
 # Trình xem 3D
 
-X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ quan với điều khiển HTML và diễn giải bằng văn bản. Mỗi trình xem có một lựa chọn đang học. Khi cần đọc mà chưa có 3D, dùng danh sách cấu trúc và chi tiết dạng văn bản. T06/A04 dùng cùng trình xem ở chế độ xem trước. T05 tiếp tục dùng SVG cho học liệu riêng. [Màn hình](../../../../design/screen-list.md).
+X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ quan với điều khiển HTML và diễn giải bằng văn bản. Mỗi trình xem có một lựa chọn. Khi cần đọc mà chưa có 3D, dùng danh sách cấu trúc và chi tiết dạng văn bản. T06/A04 dùng cùng trình xem ở chế độ xem trước. T05 tiếp tục dùng SVG cho học liệu riêng. [Màn hình](../../../../design/screen-list.md).
 
-## Lớp giải phẫu toàn thân
+## Atlas toàn thân X01 và S02
 
-- Bảng lớp điều khiển Hệ xương khớp, Hệ cơ, Nội tạng, Động mạch, Tĩnh mạch, Hệ thần kinh và Da. Mỗi lớp có ô chọn riêng. Mặc định hiện Hệ xương khớp và Nội tạng.
-- Màn rộng đặt bảng lớp bên cạnh mô hình. Màn hẹp đặt bảng lớp dưới vùng xem. Bật hoặc tắt lớp giữ góc nhìn hiện tại. «Đặt lại góc nhìn» trả camera về mặt trước và giữ các lớp đang hiện.
-- Kéo ngang trong vùng xem để quay đủ vòng 360° theo cả hai chiều. Kéo dọc để nghiêng góc nhìn, giới hạn gần hai cực để giữ hướng lên của cơ thể. Góc nhìn dừng tại vị trí người học thả tay. Ba nút «Thu nhỏ», «Phóng to» và «Đặt lại góc nhìn» đặt dưới mô hình. Cách kéo trực tiếp và nhóm nút riêng tham chiếu trình xem mô hình của Giaiphau3D. [Mẫu phổi trái](https://app.giaiphau3d.com/respiratory-system/left-lung).
-- Các hình minh họa trong Figma được kết xuất lại từ bản GLB giản lược của Human Anatomy 3D, dựa trên Z-Anatomy và BodyParts3D. Bản kết xuất của lớp Nội tạng bỏ mẫu thận có giấy phép khác. [Nguồn và giấy phép mô hình](https://github.com/SeemaBansal1/3d-human-body-anatomy#credits-and-licences).
+- Atlas dùng hai GLB Open Anatomy 3D và danh mục đã dịch tên tiếng Việt, ghi nguồn và giấy phép CC BY 4.0. Tên node khớp khóa bộ phận của nguồn. Khớp dùng tọa độ trong danh mục cho từng mẫu. [Nguồn Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b) · [Danh mục của trình xem](../../../../assets/data/open-anatomy-catalog.json).
+- Bật/tắt riêng từng lớp Da, Cơ vân và gân, Xương và sụn, Khớp, Nội tạng, Mạch máu và Cấu trúc thần kinh. Mặc định hiện Xương và sụn cùng Nội tạng. Đổi mẫu Nam/Nữ giữ các lớp đang hiện. Bật/tắt lớp giữ góc nhìn.
+- Xoay, dịch và thu phóng. Rê hiển thị tên bộ phận đang hiện. Click hoặc chạm ngắn làm nổi bộ phận và hiện tên, nhóm, vị trí, vai trò chính cùng nguồn tổng quan dưới vùng xem. «Bỏ chọn» xóa lựa chọn và ẩn tổng quan. Dùng phím mũi tên để dịch vùng xem và Enter để chọn ở tâm khi canvas có focus.
+- Trình xem rộng đặt bảng lớp bên trái. Trình xem hẹp mở hộp thoại, lưu thay đổi khi bấm «Áp dụng». X01 và S02 khôi phục mẫu, lớp và camera của từng mẫu trong cùng tab trình duyệt.
+- «Di chuyển» đổi thao tác kéo một ngón hoặc chuột trái giữa dịch và xoay. «Đặt lại» trả camera về mặt trước và giữ các lớp đang hiện. Điều khiển camera dùng chung với mô hình cơ quan S03 và xem trước T06.
+- X01 công khai và dẫn tới thẻ hệ cơ quan trên trang. Luồng tìm cơ quan, xem bài và đề xuất học liệu của S02 đi qua tab Sơ đồ SVG. Lỗi tải mô hình giữ lối đi tương ứng và cho thử lại.
 
 ## Cấu tạo và chọn cấu trúc
 
@@ -17,7 +19,7 @@ X01 và S02 có mô hình 3D toàn thân. P02 xem mô hình mẫu. S03 xem cơ q
 4. Nếu cấu trúc nằm trong lớp vừa ẩn, giữ thẻ chi tiết và hiển thị «Cấu trúc nằm trong lớp đang ẩn» kèm «Hiện lớp». Nếu mô hình không ánh xạ được cấu trúc đó, giữ lựa chọn trong danh sách và giải thích phạm vi mô hình.
 5. Khi đổi cơ quan, dừng hoạt ảnh và về góc nhìn mặc định của cơ quan mới. «Đặt lại góc nhìn» đặt camera mặc định, giữ cơ quan, lựa chọn, lớp và trạng thái phát. «Xóa lựa chọn» chỉ bỏ cấu trúc đang chọn.
 
-Tại S02, nhấn mesh thuộc lớp đang hiện để chọn cơ quan theo ID và hiển thị thẻ học liệu. Đồng bộ vùng tô sáng, tên và hệ với lựa chọn trong danh sách. Khi có mô hình 3D đã xuất bản trong phạm vi người học, thẻ có nút «Xem mô hình». Khi đã xác nhận không có, hiện «Chưa có học liệu» và «Gửi đề xuất học liệu» để mở biểu mẫu với cơ quan và hệ hiện tại. Trạng thái đang kiểm tra hoặc lỗi vẫn giữ lựa chọn. Các thao tác kéo, cuộn và chụm không mở thẻ. [Luồng chọn cơ quan và gửi đề xuất](../../../../design/user-flow.md#f02--định-vị-cơ-quan-và-khám-phá-mô-hình).
+Quy tắc thẻ học liệu áp dụng cho lối học bằng danh mục hoặc SVG tại S02. Thẻ có «Mở học liệu» khi bài hiện hành thuộc phạm vi người học. Khi thiếu bài, dùng «Gửi đề xuất học liệu» với cơ quan và hệ hiện tại. [Luồng chọn cơ quan và gửi đề xuất](../../../../design/user-flow.md#f02--định-vị-cơ-quan-và-khám-phá-mô-hình).
 
 ## Object Picking và tooltip động
 
@@ -96,7 +98,11 @@ Hoạt ảnh minh họa một quá trình, ví dụ cơ quan chuyển động th
 - Dùng một viewer Three.js cho mỗi trang. Dự kiến `GLTFLoader` cho GLB và `OrbitControls` cho camera. Raycast các mesh con được ánh xạ, giới hạn chọn vào những lớp đang hiện. Module Three.js và add-on dùng cùng một phiên bản. [GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html) · [OrbitControls](https://threejs.org/docs/pages/OrbitControls.html).
 - Tải ảnh tĩnh và phần thông tin trước. Nạp các lớp GLB mặc định trước rồi nạp lớp khác theo lựa chọn. Bản tải gần nhất quyết định nội dung xuất hiện. Dừng vòng lặp hiển thị khi trang ẩn, giải phóng geometry, material, texture và listener khi bỏ khỏi phạm vi dùng. [Quản lý tài nguyên Three.js](https://threejs.org/manual/pages/how-to-dispose-of-objects.html).
 - Mục tiêu thử nghiệm cho mẫu mobile là GLB ban đầu khoảng 2 MB trở xuống, có thể thay bằng bản nhẹ hơn. Đo dung lượng thực khi chọn tài nguyên. Dashboard không phụ thuộc vào WebGL.
-- Mỗi mô hình có đường dẫn, phiên bản, nguồn, giấy phép, văn bản thay thế, góc mặc định, lớp, ánh xạ cấu trúc và danh sách clip nếu có. T05 chỉnh vị trí trên SVG theo tọa độ chuẩn hóa, bằng click/kéo hoặc nhập số và nút dịch điểm. Chỉ dùng SVG mẫu đã đăng ký. [Hợp đồng dữ liệu](mock-data.md).
+- Mỗi mô hình có đường dẫn, phiên bản, nguồn, giấy phép, văn bản thay thế và ánh xạ cấu trúc. T05 chọn cơ quan trực tiếp trên SVG hoặc trong danh mục. Vị trí giải phẫu là văn bản. Mesh tải lên có thể liên kết ID cơ quan hoặc cấu trúc con. [Hợp đồng dữ liệu](mock-data.md).
+- Chế độ giảng dạy mở SVG hoặc trình xem 3D hiện có trong workspace mở rộng. Thao tác phát/dừng clip riêng xuất hiện khi trình chiếu có clip. Trình xem trong bài học dùng thiết lập phát hiện hành.
+
+- Tim tải `heart_full_animated.glb` trước và tải 13 GLB bộ phận khi người xem bắt đầu phân tách. Ở 0% clip gốc tự phát theo cài đặt chuyển động. Từ 1–100% dùng mesh tĩnh đã được tách. Thanh điều chỉnh dịch các bộ phận từ vị trí ban đầu, giữ góc xoay của camera và tự thu khung để thấy các phần. Rê hoặc chọn một bộ phận hiện viền theo màu nhấn của Atlas. Chọn trên mô hình hoặc trong danh sách cùng cập nhật thẻ vị trí và vai trò chính. Hoạt ảnh tự dừng khi tab ẩn hoặc khi đang xem các phần rời.
+- Não, Phổi, Thận và Dạ dày dùng cùng điều khiển với Tim. Trình xem tải lần lượt 10, 9, 9 và 7 tệp phần rời theo từng mô hình khi người dùng bắt đầu phân tách. Metadata mô tả các phần này là vùng cắt gần đúng. Khi rê trên một phần khác, trình xem cơ quan giữ viền của phần đang chọn. Escape xóa tooltip và bỏ chọn. Tụy dùng mô hình tĩnh nguyên vẹn.
 
 ## Kiểm tra khi triển khai
 

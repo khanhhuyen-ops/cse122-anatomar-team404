@@ -4,30 +4,34 @@ Các mã màn hình trỏ đến [bảng kiểm kê](screen-list.md). Phạm vi 
 
 ## F01 · Khám phá khóa học và học liệu mẫu
 
-**Khách · X01 → P01 → P02.** Từ trang chủ chọn «Khám phá các hệ cơ quan». Xem tổng quan, lọc theo tên hoặc hệ rồi chọn mô hình công khai, ví dụ tim hoặc xương. P02 hiển thị tên, phần học mẫu, nguồn và điều khiển mô hình. Từ đây có thể mở mô hình mẫu khác, trở lại danh sách hoặc đăng ký bằng X03 để học sâu hơn.
+**Khách · X01 → P01 → P02.** Từ trang chủ chọn «Khám phá các hệ cơ quan». P01 cho lọc theo tên hoặc hệ và hiển thị số mẫu có mô hình 3D công khai trong từng hệ, ví dụ «01 mô hình» cho Hệ tuần hoàn khi chỉ có Tim. Mẫu dạng văn bản hoặc ảnh vẫn mở được từ nút «Xem mẫu». P02 hiển thị tên, phần học mẫu, nguồn và điều khiển mô hình nếu có. «Mẫu công khai» chỉ liệt kê mẫu của hệ đang xem. Quay về P01 để chọn hệ khác hoặc đăng ký tại X03 để học sâu hơn.
 
 Nếu lọc không có kết quả, «Xóa bộ lọc» khôi phục danh sách công khai. Nếu mẫu đang lưu trữ hoặc đã bị gỡ, trở về P01 qua X09. Nút quay về giữ bộ lọc còn hợp lệ.
 
-Tại X01, khách có thể khám phá mô hình 3D toàn thân ngay trên trang chủ. Mỗi lớp giải phẫu có điều khiển riêng để quan sát một lớp hoặc chồng nhiều lớp.
+Tại X01, khách dùng cùng trình xem toàn thân với tab Atlas S02. Khách chọn mẫu Nam/Nữ, bật một hoặc nhiều lớp và đọc vị trí, vai trò chính của bộ phận đang chọn. Trình xem hẹp mở lớp qua hộp thoại «Lớp hiển thị». Khi tải lỗi, «Thử tải lại» giữ lựa chọn mẫu và lớp. Nút «Khám phá các hệ cơ quan» dẫn tới thẻ tổng quan ngay trên trang chủ.
 
 Người học kéo để xoay tự do quanh cơ thể. Trên desktop, rê trên hình học hợp lệ để đọc tên, click để xem chi tiết và cuộn khi đang điều khiển để thu phóng. Trên mobile, chạm ngắn để chọn, kéo một ngón để xoay và chụm hai ngón để thu phóng. Các cử chỉ giữ lựa chọn đang đọc.
 
 ## F02 · Định vị cơ quan và khám phá mô hình
 
-**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tại S02, sinh viên chọn hệ hoặc bật lớp giải phẫu. Rê chuột hiện một tooltip tên và viền nhẹ trên cơ quan hợp lệ gần nhất đang thấy. Khi rời cơ quan hoặc bắt đầu cử chỉ camera, tooltip và viền hover biến mất. Click hoặc chạm ngắn thay ID đang chọn bằng ID của hit mới nhất. Thẻ hiển thị tên, hệ, mô tả và tình trạng học liệu của bộ phận đang học. Chọn bằng danh sách mở cùng thẻ. Trên mobile, chi tiết nằm dưới vùng xem và chạm không giữ tooltip.
+**Khách · P02. Sinh viên · S02 → S03 hoặc F03.** P02 mở mô hình mẫu. Tab Atlas S02 dùng để quan sát vị trí trên mẫu Nam/Nữ. Người xem xoay, dịch, thu phóng và bật/tắt từng lớp của Open Anatomy 3D. Trên mobile, mở «Lớp hiển thị», chọn các lớp rồi bấm «Áp dụng». Rê chuột hiện tên bộ phận đang hiển thị. Click hoặc chạm ngắn hiển thị tên, nhóm, vị trí và vai trò chính. Khi ẩn lớp của bộ phận đang chọn, phần tổng quan có nút «Hiện lớp». «Bỏ chọn» thu gọn phần tổng quan. Tải lỗi hiện nút thử lại và tab Sơ đồ SVG vẫn mở được.
 
-- **Có mô hình 3D đã xuất bản và được phép xem.** «Xem mô hình» mở S03 đúng cơ quan. Quay lại atlas khôi phục góc nhìn, lớp đang hiện, hệ và cơ quan đã chọn.
-- **Chưa có học liệu.** Thẻ hiện «Chưa có học liệu» và nút «Gửi đề xuất học liệu». Nút mở biểu mẫu tại S02 với tên cơ quan, hệ và người nhận được điền sẵn. Xem F03 để gửi và theo dõi phản hồi.
+Tab Sơ đồ SVG dùng sơ đồ toàn thân và danh mục hệ, cơ quan của AnatomAR. Lần mở đầu hiện lớp Da và hệ đang xem nếu tệp có lớp tương ứng. Người học bật hoặc tắt từng hệ tại «Hệ hiển thị», lựa chọn được giữ trong tab trình duyệt. Hình đã ánh xạ trên sơ đồ, danh mục và chú thích đã duyệt của hệ cùng mở một `organId`.
 
-Atlas mở trực tiếp ở 3D để xoay 360°, thu phóng và bật/tắt từng lớp. Nếu đang kiểm tra học liệu, hiện «Đang kiểm tra học liệu…». Khi kiểm tra lỗi, cho thử lại và giữ lựa chọn.
+- **Có học liệu đã xuất bản và được phép xem.** «Mở học liệu» chuyển sang S03 đúng hệ và cơ quan. Khi có GLB riêng, «Xem mô hình 3D» mở phương tiện tại S03.
+- **Chưa có học liệu.** «Gửi đề xuất học liệu» mở biểu mẫu tại S02 với tên cơ quan và hệ đã chọn. Xem F03 để gửi và theo dõi phản hồi.
 
 Ở P02/S03, người dùng chọn một cấu trúc từ danh sách hoặc hình học đã ánh xạ. Sau xoay, dịch, zoom, reset hoặc thay lớp, hover tính theo hình đang thấy. Khi phát hoạt ảnh, hover được kiểm tra theo pose hiện tại ngay cả khi con trỏ đứng yên. Khi lớp chứa ID đang chọn bị ẩn, thẻ chi tiết giữ ID và cho «Hiện lớp». Khi WebGL hoặc GLB lỗi, danh sách và chi tiết bằng văn bản giữ bộ phận đang học. [Điều khiển và trạng thái 3D](../.agents/skills/anatomar-design/references/viewer-3d.md).
+
+Với Phổi, Dạ dày và Não bộ, «Xem hoạt ảnh» mở video minh họa ngay trong P02 hoặc dẫn từ thẻ cơ quan ở S02 tới tab «Video / Hoạt ảnh» ở S03. Video hiện ảnh xem trước, mô tả tiếng Việt và nguồn. Người xem chủ động phát, tạm dừng hoặc tua. Khi tệp lỗi, mô tả và nguồn vẫn đọc được.
+
+Tim, Não, Phổi, Thận và Dạ dày hiển thị mô hình nguyên vẹn ở 0% và tự phát clip nếu người xem cho phép chuyển động. Kéo «Mức phân tách» hoặc chọn từ danh sách để xem các phần rời. Rê chuột hiện tên và viền xanh nhạt. Bấm, chạm hoặc chọn từ danh sách giữ lựa chọn và hiện vị trí, vai trò chính. Đưa thanh về 0% để xem lại mô hình nguyên vẹn. Khi tải bộ phận lỗi, trình xem trở về 0% và cho thử lại qua thanh điều chỉnh. Tụy dùng chế độ xem nguyên vẹn với các điều khiển camera.
 
 ## F03 · Gửi và tra cứu đề xuất chủ đề
 
 **Khách · P01 → P03.** Chọn «Đề xuất chủ đề». Chọn loại «Hệ cơ quan» hoặc «Cơ quan», nhập tên chủ đề và lý do. Kiểm tra các trường rồi «Gửi đề xuất». Thành công hiển thị mã tra cứu và trạng thái «Đang chờ». Khách dùng mã ở phần «Tra cứu đề xuất» để đọc trạng thái và phản hồi hiển thị công khai cho chính đề xuất đó.
 
-**Sinh viên · S02 → X07.** Từ cơ quan chưa có học liệu, mở biểu mẫu, xem người nhận, nhập nội dung rồi xác nhận gửi. Theo cách phân công đề xuất, hệ thống ưu tiên giảng viên phụ trách trong phạm vi lớp hoặc hệ. Nếu không xác định được giảng viên phụ trách, đề xuất đến hàng đợi quản trị viên. Sau khi gửi, S02 hiện «Đã gửi đề xuất» và «Đang chờ phản hồi». Sinh viên xem phản hồi trong Thông báo. Nếu đã có đề xuất đang chờ cho cơ quan này của cùng sinh viên, hiển thị trạng thái hiện tại và giữ lựa chọn trên atlas.
+**Sinh viên · S02 → X07.** Chọn cơ quan, loại học liệu và ghi nội dung. Hệ thống ưu tiên giảng viên phụ trách bài cơ quan rồi đến giảng viên của hệ. A05 nhận đề xuất chưa phân công. S01 hiện các bước chờ tiếp nhận, tiếp nhận, biên soạn, chờ duyệt hoặc hoàn thành. X07 báo thay đổi trạng thái. Yêu cầu trùng khi đang xử lý giữ cùng ID.
 
 Khi ghi lỗi, giữ nội dung rồi «Thử gửi lại». Chặn tạo bản ghi trùng nếu người dùng gửi lại cùng yêu cầu đang xử lý. Mã sai có hướng dẫn kiểm tra lại. Sau F13, P03 hiển thị «Đã chấp nhận» hoặc «Bị từ chối» cùng lý do phù hợp. Chấp nhận ghi nhận đề xuất cho danh mục cần bổ sung.
 
@@ -43,9 +47,9 @@ Khi ghi lỗi, giữ nội dung rồi «Thử gửi lại». Chặn tạo bản 
 
 ## F05 · Học theo hệ và cập nhật mức ghi nhớ
 
-**Sinh viên · S01 → S02 → S03 → S01.** Mở hệ cần học từ bảng điều khiển. Chọn cơ quan và đọc hoặc xem mô hình theo F02. Nút «Đánh dấu đã thuộc» tạo dấu ghi nhớ cho sinh viên và cơ quan hiện tại. Thành công đổi trạng thái thành «Đã thuộc», đồng thời cho phép «Bỏ đánh dấu» nếu chọn nhầm.
+**Sinh viên · S01 → S02 Sơ đồ SVG → S03 → S01.** Mở hệ cần học từ bảng điều khiển. Chọn cơ quan và đọc hoặc xem mô hình theo F02. Nút «Đánh dấu đã thuộc» tạo dấu ghi nhớ cho sinh viên và cơ quan hiện tại. Thành công đổi trạng thái thành «Đã thuộc», đồng thời cho phép «Bỏ đánh dấu» nếu chọn nhầm.
 
-Khi quay về S01, từng hệ hiện số cơ quan đã đánh dấu trên tổng cơ quan đang xuất bản của hệ. Hiển thị «Chưa học», «Đang học» hoặc «Hoàn thành» theo số đếm. Hệ chưa có cơ quan hiển thị «Chưa có học liệu». Khi ghi thất bại, giữ trạng thái đã xác nhận trước đó và cho phép thử lại. S01 và T04 dùng cùng cách tính.
+S01 và T04 tính số cơ quan đang xuất bản, sinh viên có quyền xem và đã đánh dấu thuộc chia cho tổng cơ quan đang xuất bản và được phép xem. Tổng bằng 0 hiển thị «Chưa có học liệu». Tỷ lệ ghi nhớ, điểm bài làm và hoàn thành nhiệm vụ hiển thị độc lập.
 
 ## F06 · Ôn thẻ ghi nhớ
 
@@ -63,30 +67,39 @@ S06 hiển thị số đúng/tổng, tỷ lệ, đáp án đã chọn, đáp án
 
 ## F08 · Quản lý lớp và đọc tiến độ
 
-**Giảng viên · T01 → T07 → T04.** Tạo lớp, nhập tên và lưu. Chọn các tài khoản sinh viên mẫu để thêm thành viên. Thao tác lặp lại báo sinh viên đã có trong lớp. Có thể sửa tên lớp, gỡ thành viên khỏi lớp đang mở sau xác nhận hoặc lưu trữ lớp. Lưu trữ giữ danh sách và báo cáo ở chế độ chỉ đọc.
+**Giảng viên · T01 → T07 → T04.** Tạo lớp, nhập tên và mô tả. T07 có Tổng quan, Thành viên, Nhiệm vụ, Học liệu và Tiến độ. Thao tác lặp lại báo sinh viên đã có trong lớp. Gỡ thành viên giữ dữ liệu cá nhân và thu hồi quyền theo lớp. Lưu trữ chốt báo cáo và dừng việc giao nhiệm vụ.
 
-T04 yêu cầu giảng viên chọn một lớp mình quản lý, một sinh viên trong danh sách và hệ hoặc «Tất cả hệ». Báo cáo ghi tỷ lệ cơ quan đã thuộc theo hệ, tình hình ôn thẻ và lượt trắc nghiệm gần nhất. Giữ trạng thái «Chưa có dữ liệu» riêng với «0 câu đúng». Giảng viên có thể quay về T07 để cập nhật danh sách. Dữ liệu học cá nhân được giữ khi gỡ một sinh viên. Phạm vi xem sinh viên đó được cập nhật theo danh sách lớp.
+T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo lớp lấy trung bình các tỷ lệ ghi nhớ có mẫu số, trung bình phần trăm bài làm đã nộp và số lượt sinh viên hoàn thành nhiệm vụ trên tổng lượt giao. Chọn tên sinh viên để xem chi tiết. Giá trị 0 được giữ khi có dữ liệu đo.
+
+«Xuất báo cáo (.csv)» trên T07 tải tiến độ cả lớp. Trên T04 tệp theo lớp, sinh viên, hệ và nhiệm vụ đang xem. Lớp lưu trữ dùng số liệu đã chốt. Tệp UTF-8 có họ tên, email, mức ghi nhớ, điểm trung bình, thẻ, xác nhận bài đọc và trạng thái nhiệm vụ.
 
 ## F09 · Soạn cơ quan, trắc nghiệm, sơ đồ và thẻ
 
-**Giảng viên · T01 → T02/T03/T05/T08.**
+**Giảng viên · T01 → T09 → T03/T05/T08.** T02 và T06 chuyển tới Biên soạn Atlas T05, giữ tham số bản ghi.
 
 | Loại | Trình tự | Kiểm tra trước khi gửi duyệt |
 | --- | --- | --- |
-| Cơ quan và mô hình | T02 lọc theo hệ/trạng thái → T06 tạo/sửa → chọn hệ, vị trí trên sơ đồ và tệp mẫu từ thư viện → đặt góc mặc định, lớp hiển thị và kiểm tra ánh xạ 3D → xem trước | Tên, hệ hợp lệ, vị trí, chức năng, nguồn và ID khớp hình học đã duyệt |
-| Trắc nghiệm | T03 tạo bản nháp theo hệ → thêm câu/lựa chọn → chọn đáp án đúng, nhập giải thích → xem thử | Ít nhất một câu, mỗi câu có ít nhất hai lựa chọn khác nhau, đúng một đáp án và có giải thích |
-| Học liệu SVG | T05 chọn mẫu sơ đồ và hệ → thêm cơ quan → đặt điểm chú thích và chọn mô hình nếu có → xem trước desktop/mobile | Điểm nằm trong vùng vẽ, có nhãn tiếng Việt và cơ quan tương ứng, có danh sách có thể dùng bằng bàn phím |
+| Tài liệu cơ quan | T05 chọn cơ quan trên SVG hoặc danh mục → nhập tên, tên khoa học, vị trí giải phẫu, cấu tạo, chức năng và nguồn → lưu nháp hoặc gửi duyệt | Giữ ID cơ quan, dữ liệu vị trí cũ và quyền sở hữu. Chức năng, cấu tạo và nguồn HTTPS bắt buộc khi gửi duyệt |
+| Bộ mô hình cơ quan do giảng viên tải lên | T05 chọn cơ quan → «Thêm bộ mô hình 3D (.glb)» → chọn các GLB bộ phận → nhập tên, vị trí và chức năng của từng mesh → xem trước → lưu nháp hoặc gửi duyệt | Các tệp dùng chung hệ tọa độ, gốc và tỷ lệ. GLB 2.0 có dữ liệu nhúng, tối đa 100 MB mỗi tệp. Có thể thêm GLB nguyên vẹn ở 0%. Vị trí và chức năng theo mesh, tác giả và giấy phép cần có khi gửi duyệt |
+| Trắc nghiệm | T03 tạo bản nháp theo hệ → thêm câu/lựa chọn → chọn đáp án đúng, nhập giải thích → xem thử | Ít nhất một câu, mỗi câu có bốn lựa chọn khác nhau, đúng một đáp án và có giải thích |
+| Sơ đồ chú thích đã soạn | T05 → Sơ đồ chú thích đã soạn → mở hoặc tạo sơ đồ → chọn cơ quan trực tiếp trên SVG toàn thân hoặc trong danh sách → nhập nhãn chú thích → xem trước | Dùng SVG toàn thân cho mọi hệ. Giữ nhãn và ID cơ quan của nội dung đã soạn. Biểu mẫu và dữ liệu mới bỏ tọa độ X/Y |
 | Thẻ ghi nhớ | T08 chọn hệ → soạn mặt gợi nhớ và mặt đáp án → sắp thứ tự, xem trước hai mặt | Có mặt gợi nhớ, đáp án và mô tả văn bản phù hợp nếu dùng hình |
 
 Mỗi form có «Lưu bản nháp» và «Xem trước». «Gửi duyệt» kiểm tra dữ liệu và đưa phiên bản vừa gửi sang «Đang chờ». Bản nháp chưa xuất bản có thể lưu trữ. Muốn sửa mục đã xuất bản thì tạo bản nháp mới. Rời trang khi chưa lưu có «Ở lại» hoặc «Rời trang». Dữ liệu vừa nhập được giữ nếu gửi lỗi.
 
+Trên T03/T08, «Nhập hàng loạt» mở tệp mẫu CSV hoặc JSON và bảng xem trước có lỗi theo dòng. Sau khi xác nhận, các mục hợp lệ được thêm vào cuối bản đang soạn. Chọn «Lưu bản nháp» hoặc «Gửi duyệt» để lưu. T03 nhập câu chữ và câu định vị SVG qua tệp. Câu định vị 3D được soạn trong biểu mẫu.
+
+Phạm vi mới gồm «Dùng chung cho sinh viên» và «Chỉ các lớp được chọn». Chỉ giảng viên phụ trách chọn được lớp mở của mình. Mẫu công khai dùng cấu hình A06. Dữ liệu lớp và tài liệu của lớp được kiểm tra lại ở mock API khi mở.
+
 ## F10 · Duyệt, xuất bản và lưu trữ học liệu
 
-**Giảng viên · T02/T03/T05/T06/T08 → Quản trị viên A05 → Thông báo X07.** A05 lọc mục đang chờ theo loại, hệ hoặc tác giả. Quản trị viên xem nội dung, nguồn, hiển thị SVG/3D nếu có và xem trước như sinh viên. «Duyệt và xuất bản» xác nhận khi các liên kết còn hợp lệ. «Từ chối» yêu cầu lý do cho người soạn. Sau quyết định, giảng viên mở thông báo và có thể sửa bản bị từ chối rồi gửi duyệt lại.
+**Giảng viên · T03/T05/T08 → Quản trị viên A05 → Thông báo X07.** A05 xem số phiên bản, nội dung, nguồn, lớp và bản xem trước SVG/3D. Khi duyệt, mock API kiểm tra phạm vi và nguồn tệp rồi cập nhật bản xuất bản. Phiên bản trước vẫn được sinh viên dùng trong thời gian chờ, và tiếp tục phục vụ nhiệm vụ đã ghim phiên bản nếu còn được phép xem. Khi từ chối, giảng viên nhận lý do, sửa và gửi lại.
 
 Giảng viên có thể «Hủy gửi duyệt» khi yêu cầu còn đang chờ. Bản nháp được giữ để sửa. Nếu trạng thái đã thay đổi ở nơi khác, tải lại hàng đợi và giữ ngữ cảnh. Quản trị viên lưu trữ nội dung đã xuất bản khi không còn phụ thuộc đang hoạt động. Kết quả học đã lưu vẫn hiển thị theo phiên bản tại thời điểm làm. Liên kết đến nội dung không còn được công bố dùng X09.
 
 T01 hiện số học liệu chờ duyệt. Sau khi duyệt một học liệu SVG, sinh viên thấy mục đó trong danh sách học liệu của hệ tại S02.
+
+Quản trị viên có thể xem trước bộ GLB trong hàng đợi duyệt. Sau khi duyệt, sinh viên trong phạm vi được cấp quyền mở tab «Mô hình 3D» của S03. Kéo thanh phân tách và chọn mesh trên hình hoặc trong danh sách để xem vị trí và chức năng. Các mô tả vẫn đọc được khi WebGL lỗi. Dữ liệu mô phỏng dùng chung giữa các vai trò trong cùng hồ sơ trình duyệt và địa chỉ web.
 
 ## F11 · Quản lý tài khoản và phân quyền
 
@@ -96,7 +109,7 @@ Khi tài khoản giảng viên còn phụ trách lớp đang mở, hướng dẫ
 
 ## F12 · Cấu hình hệ, thư viện mô hình và nội dung công khai
 
-**Quản trị viên · A01 → A03/A04/A06.** A03 tạo/sửa hệ, tên, mô tả, đề mục và thứ tự. A04 đăng ký tham chiếu tệp GLB/SVG/ảnh, chọn cơ quan hoặc chế độ sử dụng, nhập tác giả, nguồn, giấy phép và mô tả thay thế. Chạy xem trước, kiểm tra tệp và khai báo hoạt ảnh nếu có. A06 chọn các mẫu công khai và thứ tự hiển thị ở P01/P02.
+**Quản trị viên · A01 → A03/A04/A06.** A03 tạo/sửa hệ, tên, mô tả, đề mục và thứ tự; xem danh sách cơ quan cùng tài nguyên gắn kèm; thêm cơ quan con, sửa tên/mô tả hoặc gỡ cơ quan khỏi hệ đang cấu hình. Gỡ chỉ xóa liên kết với hệ này, không xóa bản ghi cơ quan hay quan hệ với hệ khác. A04 đăng ký tham chiếu tệp GLB/SVG/ảnh, chọn cơ quan hoặc chế độ sử dụng, nhập tác giả, nguồn, giấy phép và mô tả thay thế. Chạy xem trước, kiểm tra tệp và khai báo hoạt ảnh nếu có. A06 chọn các mẫu công khai và thứ tự hiển thị ở P01/P02.
 
 Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi còn cơ quan, mô hình mẫu hoặc học liệu xuất bản tham chiếu, hiển thị danh sách phụ thuộc và hướng dẫn đổi liên kết trước. Chỉ cấu hình mẫu từ các cơ quan đã xuất bản và mô hình còn dùng được. «Hủy» bỏ thay đổi đang nhập theo quy tắc dữ liệu chưa lưu. Công khai đọc cấu hình đã lưu gần nhất.
 
@@ -104,7 +117,7 @@ Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi cò
 
 **Quản trị viên · A01 → A05. Khách · P03.** Mở nhóm «Đề xuất chủ đề», lọc đang chờ và đọc tên, loại, lý do. «Chấp nhận đề xuất» ghi nhận phạm vi cần bổ sung. «Từ chối đề xuất» yêu cầu lý do hiển thị cho người gửi. Quản trị viên đọc kết quả trong hàng đợi. Khách xem kết quả ở P03 bằng mã tra cứu. Nếu một quản trị viên khác đã xử lý, tải lại trạng thái trước khi thao tác tiếp.
 
-**Đề xuất từ atlas · S02 → X07 → T01/T06 hoặc A05.** Giảng viên nhận đề xuất được phân công qua Thông báo và có thể mở cơ quan để soạn học liệu ở T06. Quản trị viên nhận các đề xuất chuyển đến A05 và xử lý theo trạng thái hiện có. Giảng viên gửi bản soạn qua F10 để duyệt. Sinh viên nhận phản hồi qua X07 và thấy nút «Xem mô hình» trên S02 khi mô hình được xuất bản và được phép xem.
+**Đề xuất từ atlas · S02 → X07 → T11 hoặc A05.** T11 xử lý đề xuất được giao và mở T05 để biên soạn. A05 tiếp nhận đề xuất chưa được phân công hoặc được chuyển lên. Xem chu trình F18.
 
 ## AI-1 đến AI-3 · Nhánh tùy chọn (§12)
 
@@ -115,3 +128,57 @@ Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi cò
 | AI-3 · Giải thích cấu trúc | S03 | Chọn cấu trúc → xem giải thích và nguồn kiểm chứng nếu có → dùng hoặc bỏ qua. | Thẻ mô tả giải phẫu đã xuất bản |
 
 Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tích…», «Chưa đủ dữ liệu», kết quả có giải thích, chưa chắc chắn và lỗi. Cung cấp «Thử lại», «Dùng cách thủ công» và đường báo cáo phản hồi sai. Cho phép chấp nhận, sửa hoặc từ chối trước khi lưu gợi ý phù hợp. Bản gợi ý giữ nhãn và nằm ngoài nội dung đã duyệt cho tới khi được kiểm chứng.
+
+## F14 · Tìm hiểu AnatomAR
+
+**Khách · X01/X10 → X01 hoặc X03.** Từ liên kết «Giới thiệu» ở Header/Footer, đọc mục tiêu của nguyên mẫu, các cách học dự kiến và trạng thái triển khai. «Quay về trang chủ» trở lại X01; «Tạo tài khoản» bắt đầu luồng X03. Nội dung giới thiệu chỉ mô tả phạm vi dự án, không thay thế học liệu giải phẫu đã duyệt.
+
+## F15 · Quản lý kho học liệu
+
+**Giảng viên · T01 → T09 → T03/T05/T08.** Lọc học liệu của mình theo tên, hệ, cơ quan, loại, trạng thái, phạm vi và ngày. Xem trước, tạo bản sửa, nhân bản, gửi hoặc hủy gửi duyệt và lưu trữ bản nháp. Bản sao bài cơ quan chọn cơ quan cùng hệ hiện chưa có bài. Phiên bản xuất bản tiếp tục được dùng trong lúc bản sửa chờ duyệt.
+
+## F16 · Tạo và giao nhiệm vụ
+
+**Giảng viên · T07/T09 → T10 → X07 → S01.** Chọn lớp mở do mình quản lý, nhập mục tiêu và hạn, chọn học liệu đã duyệt dành cho lớp, lưu nháp hoặc xác nhận giao. Sinh viên mở nhiệm vụ từ thông báo hoặc S01 và dùng S02–S06. Xác nhận đọc và khám phá được ghi riêng. Lượt quiz/ôn thẻ có ID nhiệm vụ và mục được giao. Quiz có thể yêu cầu ngưỡng phần trăm. Mỗi mục giữ ID phiên bản đã giao. Quá hạn tính theo hạn và mốc hoàn thành, trong khi nhiệm vụ đã giao vẫn có thể được làm đến khi giảng viên đóng.
+
+«Sao chép nhiệm vụ» mở biểu mẫu mới có tên, mục tiêu, học liệu đủ quyền cho lớp nhận và ngưỡng điểm đã chọn. Nếu đã có phiên bản xuất bản mới, biểu mẫu chọn bản mới và thông báo. Học liệu ngoài phạm vi của lớp được liệt kê để giảng viên chọn mục khác. Giảng viên đặt lịch mới và xác nhận giao để sinh viên nhận thông báo.
+
+## F17 · Theo dõi kết quả nhiệm vụ
+
+**Giảng viên · T10 → T04.** Xem số mục hoàn thành theo sinh viên. Lọc báo cáo theo nhiệm vụ rồi mở hồ sơ sinh viên trong lớp. T10 cho chỉnh hạn, nhắc trong ứng dụng, đóng hoặc hủy. Kết quả giữ sau đóng, hủy và lưu trữ lớp.
+
+T01 và T04 cho lọc sinh viên trong lớp đang mở theo nhiệm vụ chưa hoàn thành có hạn trong 48 giờ, nhiệm vụ quá hạn hoặc lượt trắc nghiệm cuối dưới ngưỡng. Dùng điểm tối thiểu của mục được giao hoặc 70% mặc định. Giảng viên xác nhận nhắc theo danh sách đang lọc, sau đó hệ thống kiểm tra lại tiến độ và thành viên. Mỗi sinh viên nhận tối đa một lời nhắc cho mỗi nhiệm vụ hoặc một lời nhắc ôn theo lớp trong ngày theo giờ Việt Nam.
+
+## F18 · Tiếp nhận và xử lý đề xuất
+
+**Giảng viên · T11 → T05 → A05 → X07 → S02/S03.** Tiếp nhận đề xuất được giao, liên kết bản soạn, gửi duyệt. Nếu bản bị từ chối, đề xuất trở lại đang biên soạn. Hoàn thành khi bản đã xuất bản đáp ứng đúng loại và người gửi có quyền mở. T11 cho từ chối kèm lý do hoặc chuyển về A05.
+
+## F19 · Trình chiếu giảng dạy
+
+**Giảng viên · T05/T09 → Chế độ giảng dạy.** Mở SVG toàn thân, Atlas 3D hoặc mô hình của bài. Bật/tắt lớp phù hợp, xoay, dịch, thu phóng, phân tách và phát/dừng clip khi có. Có thể ẩn tên hoặc mô tả để đặt câu hỏi trong lớp. Bấm thoát hoặc Escape để về biểu mẫu.
+
+## F20 · Thực hành định vị SVG và 3D
+
+**T03 → A05 → S04 → S06.** Giảng viên chọn kiểu định vị, bốn vùng SVG khác nhau, mô tả từng vị trí, đáp án thuộc hệ của bộ và lời giải. Sau duyệt, sinh viên chọn bằng sơ đồ hoặc radio và tiếp tục lượt nháp như quiz chữ. Sau khi nộp, S06 hiện đáp án và vùng đúng. Khi SVG lỗi, nhóm phương án văn bản vẫn dùng được.
+
+Với định vị 3D, giảng viên chọn một mô hình phân tách có sẵn, gán bốn cấu trúc và xem trước. Quản trị viên xem đáp án khi duyệt. Sinh viên chọn cấu trúc bằng mô hình hoặc radio rồi tiếp tục lượt đã lưu. S06 cho xem cấu trúc đúng, lựa chọn của sinh viên và giải thích. Chọn bằng radio vẫn dùng được khi WebGL hoặc tệp mô hình gặp lỗi.
+
+## F21 · Ôn câu sai, thẻ đến hạn và bài củng cố
+
+**S06 → S03/S05.** Lọc câu sai hoặc bỏ trống. Mở bài hoặc thẻ gắn cơ quan theo phạm vi được cấp. Khi thiếu liên kết, mở danh mục của hệ. **S01 → S05.** Thẻ cần ôn lại đến hạn sau 1 ngày, thẻ đã thuộc sau 3 ngày. Lịch lấy đánh giá gần nhất trong phiên bản hiện hành. S05 lưu lượt ôn đến hạn hoặc theo cơ quan độc lập với lượt ôn toàn nhóm và lượt theo nhiệm vụ.
+
+**T04 → T10.** Trong phạm vi lớp, lấy lượt nộp cuối của từng thành viên theo phiên bản và mục nhiệm vụ. T04 hiển thị số sai trên số đã nộp và số chưa nộp. T10 nhận học liệu đã duyệt có quyền giao để điền trước cho bản nháp. Giảng viên chọn hạn, xem lại học liệu và xác nhận giao.
+
+## F22 · Hỏi đáp theo bài cơ quan
+
+**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời và có thể chọn bài mà sinh viên có quyền đọc. Sinh viên nhận thông báo và đọc lại lịch sử. Nếu quyền học liệu đính kèm thay đổi, liên kết được lọc theo quyền hiện tại.
+
+## F23 · Đối chiếu phiên bản và theo dõi độ phủ
+
+**A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 lưu và lọc trạng thái xác nhận nguồn, giấy phép của tài nguyên thư viện.
+
+## F24 · Đọc giáo trình theo bài
+
+**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Mở tệp tại trang đầu của bài, với đường dẫn Drive tham khảo khi thiếu tệp cục bộ.
+
+**T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.

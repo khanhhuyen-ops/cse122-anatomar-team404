@@ -7,6 +7,7 @@ AnatomAR hỗ trợ dạy và học giải phẫu cơ thể người trong học
 [Tài liệu yêu cầu dự án](../.agents/skills/AnatomAR-project-requirements.md) là căn cứ về chức năng, tên tệp, phạm vi vai trò và minh chứng. Brief thiết kế bổ sung yêu cầu hoạt ảnh cơ quan 3D, giao diện tiếng Việt và ưu tiên HTML, CSS, JavaScript thuần, SVG, Three.js, API JSON mô phỏng.
 
 - **Cốt lõi** gồm 16 tệp nền tảng, 9 trang dùng chung và các màn hình bổ sung cần để hoàn thành luồng. [Bảng kiểm kê](screen-list.md) ghi CRUD, trạng thái, luồng và phụ trách theo yêu cầu §§08–09, 15.
+- X10 · Giới thiệu là trang công khai bổ sung cho X01, mô tả phạm vi nguyên mẫu và các cách học; Header/Footer dùng chung điều hướng về X01, X10 và các trang tài khoản phù hợp.
 - **Cách vận hành đề xuất** gồm phạm vi tài khoản và lớp, phân công duyệt học liệu và đề xuất chủ đề, cách tính tiến độ, chấm điểm, cách giả lập phiên và lưu dữ liệu. Các quyết định này cụ thể hóa luồng để nhóm triển khai và có thể điều chỉnh khi duyệt.
 - **Mở rộng** gồm ba ý tưởng AI ở §12, đặc tả ở cuối [luồng người dùng](user-flow.md). Chế độ tối toàn trang, PWA và cá nhân hóa lộ trình ở ngoài phạm vi MVP. Vùng 3D có nền tối cố định như một phần định hướng hình ảnh.
 
@@ -26,27 +27,36 @@ UI/UX Pro Max gợi ý tương phản cao, sắc xanh y khoa, vùng chạm rộn
 | --- | --- | --- | --- |
 | Khách (Visitor) | X01 · Trang chủ công khai | Xem tổng quan các hệ, khám phá mô hình mẫu, gửi đề xuất chủ đề và xem trạng thái. | Hệ công khai, mô hình mẫu đã xuất bản, đề xuất của mình qua mã tra cứu. |
 | Sinh viên (Student) | S01 · Bảng điều khiển | Học theo hệ, khám phá mô hình, đánh dấu cơ quan đã thuộc, ôn thẻ, tự làm trắc nghiệm và xem tiến độ. | Học liệu đã xuất bản, dữ liệu học của mình. |
-| Giảng viên (Teacher) | T01 · Bảng điều khiển | Tạo và quản lý cơ quan/mô hình, dựng học liệu SVG, soạn trắc nghiệm và thẻ, quản lý lớp, xem tiến độ. | Học liệu mình phụ trách, danh sách lớp mình quản lý và tiến độ của sinh viên trong lớp. |
+| Giảng viên (Teacher) | T01 · Bảng điều khiển | Chọn cơ quan trên SVG toàn thân để biên tập lý thuyết, tài liệu đính kèm và bộ GLB có vị trí, chức năng riêng theo mesh. Soạn trắc nghiệm và thẻ, quản lý lớp, xem tiến độ. | Học liệu mình phụ trách, danh sách lớp mình quản lý và tiến độ của sinh viên trong lớp. |
 | Quản trị viên (Admin) | A01 · Bảng điều khiển | Thêm và phân quyền tài khoản, vô hiệu hóa, cấu hình hệ và đề mục, quản lý thư viện mô hình, xử lý học liệu và đề xuất. | Tài khoản, danh mục, nội dung chờ xử lý và cấu hình. |
 
 Tài khoản tự đăng ký nhận vai trò Sinh viên. Quản trị viên cấp vai trò và trạng thái tài khoản theo phạm vi đề xuất trong luồng F11. Các tài khoản Quản trị viên dùng để trình diễn có sẵn trong dữ liệu mẫu. Sau khi đăng nhập, «Khu vực của tôi» luôn về dashboard của phiên hiện tại. Những tài liệu riêng của lớp và tài khoản được lọc theo quyền của bản ghi. [Hợp đồng dữ liệu mô phỏng](../.agents/skills/anatomar-design/references/mock-data.md).
+
+Sidebar giảng viên có nhóm «Giảng dạy» gồm Tổng quan, Lớp học, Nhiệm vụ và Tiến độ. Nhóm «Học liệu» gồm Kho học liệu, Biên soạn Atlas và Đề xuất. Trình soạn quiz và nhóm thẻ mở từ kho. Mock API kiểm tra chủ sở hữu và quyền lớp. Phiên bản nhiệm vụ giữ độc lập với phiên bản xuất bản mới.
 
 ## Bốn cách truyền đạt kiến thức (§11)
 
 | Cách | Màn hình | Cách thể hiện |
 | --- | --- | --- |
-| Học liệu SVG riêng | T05 · Dựng học liệu SVG | Giảng viên tạo sơ đồ có chú thích và danh sách tên theo mục tiêu bài học. Học liệu đã duyệt xuất hiện trong danh sách học liệu của hệ. |
-| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Kéo trực tiếp để xoay tự do 360° quanh cơ thể, nghiêng góc nhìn, thu phóng và bật nhiều lớp cùng lúc. Mỗi lần chỉ chọn một bộ phận để học. |
-| Mô hình cơ quan và hoạt ảnh | P02 · Mô hình mẫu, S03 · Mô hình cơ quan | Đổi góc nhìn, xoay, phóng to, chọn một cấu trúc và chủ động phát hoạt ảnh có sẵn. Danh sách và chi tiết bằng văn bản vẫn dùng khi 3D gặp lỗi. |
+| Học liệu SVG | T05 · Học liệu SVG | Dùng chung SVG toàn thân. Chọn cơ quan trên hình hoặc trong danh mục để mở bài tương ứng, biên tập chức năng, cấu tạo và đính kèm tài liệu. Sơ đồ chú thích dùng cùng SVG và liên kết từng nhãn bằng ID cơ quan. |
+| Mô hình 3D toàn thân | X01 · Trang chủ, S02 · Học theo hệ | Dùng chung trình xem Open Anatomy 3D. Đổi mẫu Nam/Nữ, bật/tắt từng lớp, xoay, dịch, thu phóng và chọn bộ phận đang hiện để xem vị trí và vai trò chính. |
+| Mô hình cơ quan và hoạt ảnh | T05 · Soạn học liệu, P02 · Mô hình mẫu, S03 · Mô hình cơ quan | T05 gom mô hình thư viện và tệp tải lên trong mục «Mô hình cơ quan 3D». Giảng viên tải nhiều GLB bộ phận và mô tả vị trí, chức năng theo từng mesh. Có thể kèm GLB nguyên vẹn cho mức 0% và hoạt ảnh. Trình xem dùng chung cho phép xoay, phóng to, tăng mức phân tách và chọn bộ phận để đọc mô tả. |
 | Thẻ ghi nhớ | S05 · Thẻ ghi nhớ | Nhớ trước khi hiện đáp án. Tự đánh giá «Đã thuộc» hoặc «Cần ôn lại» từng thẻ và ôn lại nhóm cần củng cố. |
 | Trắc nghiệm kèm giải thích | S04 · Trắc nghiệm, S06 · Kết quả | Câu hỏi về vị trí hoặc chức năng. Sau khi nộp, hiển thị đáp án, điểm và giải thích, kể cả các câu trả lời sai. |
+
+Trắc nghiệm có thêm kiểu định vị trên SVG. Mỗi phương án ghép mô tả vị trí với một vùng có ID trong Atlas. Người học có thể chọn bằng hình hoặc bằng nhóm radio. Kết quả hiện vùng đúng và liên kết sang học liệu được phép xem. Thẻ đến hạn dùng đánh giá gần nhất trên phiên bản hiện hành. Lượt ôn theo lịch có dữ liệu riêng cho phần tiến độ của lượt.
+
+Giáo trình có mục lục theo bài, liên kết bằng ID cơ quan hoặc hệ. Mỗi bài sử dụng một khoảng trang trên cùng bản PDF, với cả số trang in và số trang trong tệp. Sinh viên mở bài theo nhiệm vụ rồi tự xác nhận đã đọc. Kết quả trắc nghiệm đi kèm dùng dữ liệu chấm điểm của lượt làm.
+
+Giảng viên mở bản nháp củng cố từ báo cáo câu sai. Sinh viên hỏi theo bài cơ quan và lớp đang học. Quản trị viên xem trước và sau của phiên bản gửi duyệt, lịch sử quyết định, nhiệm vụ còn tham chiếu và độ phủ học liệu của từng hệ. Các luồng mở rộng dùng những màn hình hiện có trong bảng kiểm kê.
 
 ## Bố cục và hành vi chung
 
 | Mẫu | Công việc chính | Nội dung luôn có |
 | --- | --- | --- |
 | Public | Khám phá, xem mẫu, gửi đề xuất | Điều hướng, tiêu đề, nội dung theo nhiệm vụ và lối quay về. |
-| Atlas | Chọn cơ quan và bắt đầu học | Chọn hệ hoặc lớp, nhấn cơ quan trong vùng xem hoặc chọn từ danh sách. Thẻ cơ quan hiện «Xem mô hình» khi có học liệu hoặc «Gửi đề xuất học liệu» khi chưa có. |
+| Atlas X01 / S02 | Quan sát vị trí các bộ phận trên toàn thân | Vùng xem tối với điều khiển camera phía dưới. Thẻ sáng «Thông tin cấu trúc» nằm bên dưới, hiện tên, nhóm, vị trí và vai trò chính của bộ phận đã chọn. Khi vùng xem đủ rộng, bảng «Lớp hiển thị» nằm cạnh mô hình. Vùng hẹp có nút mở hộp thoại. |
+| Sơ đồ SVG S02 | Tìm cơ quan và vào học liệu | Sơ đồ toàn thân có ô bật/tắt từng hệ. Chọn hình đã gắn với cơ quan, chọn trong danh mục hoặc mở danh sách chú thích đã duyệt của hệ. Mở bài hoặc gửi đề xuất học liệu theo trạng thái hiện tại. |
 | Auth | Đăng nhập, đăng ký, đặt lại mật khẩu | Một cột, nhãn trường, lỗi gần trường và hành động tiếp theo. |
 | Study | Học bằng thẻ hoặc trắc nghiệm | Một thẻ/câu mỗi lượt, chỉ báo tiến trình, điều khiển đi tiếp và phản hồi. |
 | Dashboard | Xem tiến độ và việc cần xử lý | Số liệu có mẫu số hoặc kỳ thống kê, liên kết đến danh sách liên quan. |
@@ -60,13 +70,14 @@ Các mẫu và wireframe desktop/mobile nằm trong [bố cục](../.agents/skil
 - Dùng HTML ngữ nghĩa, CSS custom properties và JavaScript dạng module theo nhiệm vụ. SVG và Three.js dùng ID ổn định để nối hình minh họa với dữ liệu học. Giữ điều khiển là phần tử HTML.
 - Dữ liệu xuất phát từ `db.json`. Khi triển khai, để một module dữ liệu đọc JSON và áp dụng các thao tác ghi mô phỏng. Dùng tài khoản, mật khẩu và thông tin giả lập. [Mô hình dữ liệu](../.agents/skills/anatomar-design/references/mock-data.md).
 - Thiết kế mô hình, chú thích và điều khiển theo [đặc tả trình xem](../.agents/skills/anatomar-design/references/viewer-3d.md). Ghi nguồn và giấy phép riêng của mỗi tài nguyên khi chọn dữ liệu cho sản phẩm.
+- S02 dùng [body_atlas.svg](../assets/organ-svg/body_atlas.svg) do người dùng cung cấp. Tác giả và giấy phép của tệp đang chờ nhóm xác nhận.
 - Dùng WCAG 2.2 AA làm mục tiêu thiết kế. Kiểm tra bàn phím, trình đọc màn hình, zoom, giảm chuyển động và khả năng đọc chi tiết khi WebGL lỗi. [Đặc tả tiếp cận](../.agents/skills/anatomar-design/references/accessibility.md).
 
 ## Duyệt và bàn giao
 
 Tệp Figma chứa tổng quan và thành phần, thiết kế desktop và thiết kế mobile. Tên frame dùng mã trong bảng kiểm kê. Hình tim được tạo bằng ImageGen cho bản mô phỏng giao diện, chờ đối chiếu giải phẫu trước khi dùng làm học liệu. [Thiết kế trên Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1).
 
-Prototype X01 và S02 dùng ảnh kết xuất để minh họa các lớp giải phẫu. Kéo chuyển qua ba góc nhìn dựng sẵn. Nút thu phóng có hai mức, nút đặt lại về mặt trước và giữ lớp đã chọn. Hover chỉ hiện tên và làm nổi cấu trúc theo đặc tả. Click hoặc chạm ngắn thay lựa chọn hiện tại bằng ID mới, dùng cùng bản ghi với danh sách. Luồng xem mô hình chỉ dùng 3D. Trong prototype S02, chọn từ bảng «Cơ quan» để duyệt hai nhánh. Tim dẫn đến mô hình cơ quan, Phổi trái minh họa nhánh chưa có học liệu và gửi đề xuất. Kiểm tra raycast, che khuất, camera liên tục và hoạt ảnh thực hiện khi có viewer Three.js. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Quy tắc Object Picking](../.agents/skills/anatomar-design/references/viewer-3d.md#object-picking-và-tooltip-động).
+Prototype Figma X01 và S02 dùng ảnh kết xuất cùng các góc nhìn dựng sẵn. Trên web, hai màn hình dùng chung trình xem, hai GLB và danh mục bộ phận của Open Anatomy 3D. Tab Sơ đồ SVG của S02 dẫn tới bài Tim và biểu mẫu đề xuất học liệu cho Phổi trái. [Bảng trạng thái Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=70-1020) · [Demo Open Anatomy 3D](https://mervinr07.github.io/open-anatomy-3d/).
 
 <details>
 <summary>Nguồn hình minh họa tim</summary>

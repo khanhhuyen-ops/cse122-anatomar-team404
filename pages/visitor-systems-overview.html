@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Khám phá các hệ cơ quan và học liệu giải phẫu công khai của AnatomAR.">
+  <title>Khám phá hệ cơ quan · AnatomAR</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/visitor-pages.css">
+  <script type="module" src="../js/modules/site-shell.js"></script>
+  <script type="module" src="../js/modules/visitor-entry.js"></script>
+</head>
+<body class="site-page visitor-page" data-page="visitor-systems-overview">
+  <a class="skip-link" href="#visitor-main">Bỏ qua điều hướng</a>
+  <header class="site-header" data-site-header><div class="site-header__inner" aria-hidden="true"></div></header>
+  <main id="main-content">
+    <div id="visitor-main" class="content-main" tabindex="-1">
+      <section class="visitor-heading">
+        <p class="eyebrow">KHÁM PHÁ · P01</p>
+        <h1>Hệ cơ quan</h1>
+        <p>Khám phá danh mục công khai, xem trước mô hình mẫu và tìm hiểu nội dung giải phẫu đang được bổ sung.</p>
+        <a class="button button-primary" href="visitor-topic-suggestion.html">Đề xuất chủ đề</a>
+      </section>
+      <section class="visitor-filters" aria-label="Tìm và lọc hệ cơ quan">
+        <label><span class="with-icon"><span class="asset-icon" aria-hidden="true" style="mask-image: url(../assets/icons/interface/search.svg)"></span>Tìm hệ hoặc cơ quan</span><input name="search" type="search" placeholder="Ví dụ: tuần hoàn, tim" disabled></label>
+        <label>Lọc theo hệ<select name="system" disabled><option value="">Tất cả hệ cơ quan</option></select></label>
+      </section>
+      <div class="visitor-system-grid" data-system-results aria-live="polite">
+        <div class="visitor-system-placeholder"><p role="status">Đang tải hệ cơ quan…</p></div>
+        <div class="visitor-system-placeholder" aria-hidden="true"></div>
+        <div class="visitor-system-placeholder" aria-hidden="true"></div>
+        <div class="visitor-system-placeholder" aria-hidden="true"></div>
+        <div class="visitor-system-placeholder" aria-hidden="true"></div>
+        <div class="visitor-system-placeholder" aria-hidden="true"></div>
+      </div>
+    </div>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

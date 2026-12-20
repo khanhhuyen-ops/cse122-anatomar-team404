@@ -1,6 +1,6 @@
 # Hệ thống thiết kế
 
-Các tên dưới đây là tên CSS custom properties dự kiến. Dùng token theo vai trò để nút, form, atlas và dashboard nhất quán. Màu tài liệu và màu mô hình được quản lý riêng.
+Các trang web dùng token màu và kiểu chữ từ [style.css](../../../../css/style.css) cho nút, form, atlas và dashboard. [viewer.css](../../../../css/viewer.css) dùng các token đó cho Atlas toàn thân, mô hình cơ quan và trình xem trước. Màu tài liệu và màu mô hình được quản lý riêng.
 
 ## Màu giao diện sáng
 

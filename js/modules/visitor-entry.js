@@ -1,0 +1,439 @@
+import {
+  getPublicCatalog,
+  getPublicSuggestion,
+  submitPublicSuggestion,
+} from "../api.js";
+import { mountOrganModel } from "./role-viewer.js";
+import { esc, filterText, icon } from "./role-ui.js";
+import { requireUser } from "./site-shell.js";
+import { bodySystemIcon } from "./icons.js";
+import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from "./lesson-video.js";
+import { publicOrganVideos, safeUrl } from "./role-content.js";
+
+const page = document.body.dataset.page;
+const labels = {
+  pending: "Đang chờ xử lý",
+  accepted: "Đã tiếp nhận",
+  rejected: "Bị từ chối",
+  fulfilled: "Đã có học liệu",
+};
+const previewModelRequests = new WeakMap();
+
+function localAsset(path) {
+  return /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(path || "") ? `../${path}` : path;
+}
+
+function systemName(systems, id) {
+  return systems.find((entry) => entry.id === id)?.nameVi || "Hệ cơ quan";
+}
+
+function belongsToSystem(organ, systemId) {
+  return (organ.systemIds || [organ.systemId]).includes(systemId);
+}
+
+function featuredOrgans(catalog) {
+  const organsById = new Map(catalog.organs.map((organ) => [organ.id, organ]));
+  return catalog.featuredOrganIds.map((id) => organsById.get(id)).filter(Boolean);
+}
+
+function previewHref(systemId, organId) {
+  return `visitor-organ-preview.html?system=${encodeURIComponent(systemId)}&amp;organ=${encodeURIComponent(organId)}`;
+}
+
+function previewMedia(organ, catalog) {
+  const version = catalog.publishedLessons.find((entry) => entry.organId === organ.id)?.version;
+  const resources = version?.resources || [];
+  const resourceAssets = resources.map((resource) => catalog.assets.find((entry) =>
+    entry.id === resource.assetId)).filter(Boolean);
+  const meshName = organ.id.split(".").at(-1);
+  const featuredAssets = catalog.featuredAssets.filter((entry) =>
+    entry.organId ? entry.organId === organ.id : entry.meshName === meshName);
+  const isModel = (entry) => entry.kind === "model" && entry.path?.trim();
+  const model = resourceAssets.find(isModel) || featuredAssets.find(isModel);
+  const asset = model || resourceAssets.find((entry) => entry.kind !== "model") ||
+    featuredAssets.find((entry) => entry.kind !== "model");
+  const image = asset?.kind === "image" ? asset : resources.find((resource) => resource.kind === "image");
+  return { version, asset, model, image };
+}
+
+function loadFailure(root, error, retry, headingTag = "h1") {
+  root.innerHTML = `<section class="visitor-panel" role="alert">
+    <${headingTag}>Chưa tải được dữ liệu</${headingTag}>
+    <p>${esc(error.message || "Có lỗi khi tải nội dung.")}</p>
+    <button class="button button-primary" type="button" data-retry>Thử lại</button>
+  </section>`;
+  root.querySelector("[data-retry]").addEventListener("click", retry);
+}
+
+function mountSystems(root, catalog) {
+  const search = new URLSearchParams(location.search);
+  const initialQuery = search.get("q") || "";
+  const initialSystem = search.get("system") || "";
+  let invalidInitialSystem = Boolean(initialSystem && !catalog.systems.some((system) => system.id === initialSystem));
+  const systemOptions = catalog.systems.map((system) =>
+    `<option value="${esc(system.id)}"${system.id === initialSystem ? " selected" : ""}>${esc(system.nameVi)}</option>`
+  ).join("");
+  const samples = featuredOrgans(catalog).map((organ) => ({ organ, model: previewMedia(organ, catalog).model }));
+  const searchInput = root.querySelector("[name=search]");
+  const systemSelect = root.querySelector("[name=system]");
+  const results = root.querySelector("[data-system-results]");
+
+  function render() {
+    const searchText = searchInput.value.trim();
+    const query = filterText(searchText);
+    const selectedSystem = systemSelect.value;
+    const visible = catalog.systems.filter((system) => {
+      const organs = catalog.organs.filter((organ) => belongsToSystem(organ, system.id));
+      const text = filterText(`${system.nameVi} ${system.nameEn} ${system.summary || ""} ${organs.map((organ) => organ.nameVi).join(" ")}`);
+      return (!selectedSystem || selectedSystem === system.id) && (!query || text.includes(query));
+    });
+    const hasFilter = Boolean(searchText || selectedSystem || invalidInitialSystem);
+    const emptyTitle = invalidInitialSystem
+      ? "Hệ cơ quan không tồn tại hoặc chưa được công khai"
+      : catalog.systems.length === 0 ? "Chưa có hệ cơ quan công khai" : "Không tìm thấy hệ phù hợp";
+    const emptyText = invalidInitialSystem
+      ? "Liên kết có thể đã cũ hoặc hệ cơ quan không còn được công khai."
+      : catalog.systems.length === 0 ? "Danh mục hệ cơ quan công khai hiện chưa có nội dung."
+        : "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ hệ cơ quan.";
+    results.innerHTML = !invalidInitialSystem && visible.length
+      ? visible.map((system) => {
+        const systemSamples = samples.filter(({ organ }) => belongsToSystem(organ, system.id));
+        const models = systemSamples.filter(({ model }) => model);
+        const sample = models[0] || systemSamples[0];
+        const action = sample
+          ? `<a class="button button-primary" href="${previewHref(system.id, sample.organ.id)}">${sample.model ? "Xem mô hình mẫu" : "Xem mẫu"}</a>`
+          : `<a class="button button-secondary" href="visitor-topic-suggestion.html?system=${encodeURIComponent(system.id)}">Đề xuất học liệu</a>`;
+        return `<article class="visitor-system-card">
+          <h2 class="with-icon">${bodySystemIcon(system.id)}${esc(system.nameVi)}</h2>
+          ${system.summary ? `<p>${esc(system.summary)}</p>` : ""}
+          <p class="visitor-meta">${String(models.length).padStart(2, "0")} mô hình</p>
+          ${action}
+        </article>`;
+      }).join("")
+      : `<div class="visitor-empty" role="status"><h2>${esc(emptyTitle)}</h2>
+        <p>${esc(emptyText)}</p>
+        ${hasFilter ? '<button class="button" type="button" data-clear>Xóa bộ lọc</button>' : ""}</div>`;
+    results.querySelector("[data-clear]")?.addEventListener("click", () => {
+      searchInput.value = "";
+      systemSelect.value = "";
+      invalidInitialSystem = false;
+      render();
+    });
+    const url = new URL(location.href);
+    query ? url.searchParams.set("q", searchText) : url.searchParams.delete("q");
+    selectedSystem ? url.searchParams.set("system", selectedSystem) : url.searchParams.delete("system");
+    history.replaceState(null, "", url);
+  }
+
+  searchInput.value = initialQuery;
+  systemSelect.innerHTML = `<option value="">Tất cả hệ cơ quan</option>${systemOptions}`;
+  searchInput.disabled = false;
+  systemSelect.disabled = false;
+  searchInput.oninput = () => {
+    invalidInitialSystem = false;
+    render();
+  };
+  systemSelect.onchange = () => {
+    invalidInitialSystem = false;
+    render();
+  };
+  render();
+}
+
+function mountPreview(root, catalog) {
+  const modelRequest = Symbol("visitor-model-request");
+  previewModelRequests.set(root, modelRequest);
+  const params = new URLSearchParams(location.search);
+  const requestedId = params.get("organ");
+  const requestedSystem = params.get("system");
+  const system = catalog.systems.find((entry) => entry.id === requestedSystem);
+  const organs = featuredOrgans(catalog);
+  const candidates = requestedSystem === null ? organs : organs.filter((entry) =>
+    system && belongsToSystem(entry, system.id));
+  const organ = requestedId === null ? candidates[0] : candidates.find((entry) => entry.id === requestedId);
+  if (!organ) {
+    const unavailable = requestedId !== null || (requestedSystem !== null && !system);
+    const title = unavailable ? "Mẫu không khả dụng" : "Chưa có mô hình mẫu";
+    let message = "Danh mục công khai chưa có cơ quan để xem trước.";
+    if (unavailable) {
+      message = "Không tìm thấy mẫu công khai phù hợp với liên kết này.";
+    } else if (system) {
+      message = `Chưa có cơ quan mẫu công khai cho ${system.nameVi}.`;
+    }
+    root.innerHTML = `<section class="visitor-panel"><h1>${title}</h1>
+      <p>${esc(message)}</p>
+      <a class="button button-primary" href="visitor-systems-overview.html">Về hệ cơ quan</a></section>`;
+    return;
+  }
+
+  const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
+    .find((id) => catalog.systems.some((entry) => entry.id === id));
+  const { version, asset, model, image } = previewMedia(organ, catalog);
+  const mediaCredit = asset ? [
+    typeof asset.author === "string" && asset.author.trim() ? esc(asset.author.trim()) : "",
+    typeof asset.license === "string" && asset.license.trim() ? esc(asset.license.trim()) : "",
+    safeUrl(asset.sourceUrl)
+      ? `<a href="${esc(safeUrl(asset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
+  ].filter(Boolean) : [];
+  const lessonSource = safeUrl(version?.sourceUrl);
+  const videos = publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo);
+  const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
+    `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
+      ${esc(entry.nameVi)} <span aria-hidden="true">→</span></a>`).join("");
+
+  root.innerHTML = `<div class="visitor-preview-top">
+    <a href="visitor-systems-overview.html">← Tất cả hệ cơ quan</a>
+    <a href="visitor-topic-suggestion.html?system=${encodeURIComponent(primarySystemId)}&organ=${encodeURIComponent(organ.id)}">Đề xuất học liệu</a>
+  </div>
+  <section class="visitor-heading">
+    <p class="eyebrow">MÔ HÌNH MẪU · P02</p>
+    <h1>${esc(organ.nameVi)}</h1>
+    <p>${esc(systemName(catalog.systems, primarySystemId))}${organ.nameEn ? ` · ${esc(organ.nameEn)}` : ""}</p>
+  </section>
+  <div class="visitor-preview-grid">
+    <section class="visitor-model-panel" aria-label="Mô hình giải phẫu">
+      ${model ? `<div class="viewer compact-viewer">
+        <div class="viewer-stage" data-organ-stage><p role="status">Đang chuẩn bị mô hình 3D…</p></div>
+        <div class="viewer-controls" data-organ-controls></div>
+      </div>` : image ? `<img class="visitor-organ-image" src="${esc(localAsset(image.path || image.url))}" alt="${esc(image.altText || organ.nameVi)}">`
+      : `<div class="visitor-text-preview"><span aria-hidden="true">✦</span><strong>Mẫu xem trước dạng văn bản</strong>
+        <p>${esc(organ.nameVi)} thuộc ${esc(systemName(catalog.systems, primarySystemId))}. Chưa có mô hình được cấp phép và xác minh cho mục này.</p>
+      </div>`}
+      ${mediaCredit.length ? `<p class="media-credit">${mediaCredit.join(" · ")}</p>` : ""}
+    </section>
+    <aside class="visitor-panel">
+      <h2>Tổng quan</h2>
+      <dl class="visitor-facts">
+        <div><dt>Hệ cơ quan</dt><dd>${esc(systemName(catalog.systems, primarySystemId))}</dd></div>
+        <div><dt>Vị trí</dt><dd>${esc(version?.location || organ.locationVi || "Thông tin vị trí đang được bổ sung.")}</dd></div>
+        <div><dt>Vai trò chính</dt><dd>${esc(version?.function || organ.functionVi || "Thông tin chức năng đang được bổ sung.")}</dd></div>
+      </dl>
+      ${lessonSource ? `<a href="${esc(lessonSource)}" target="_blank" rel="noopener noreferrer">Xem nguồn học liệu</a>` : ""}
+      ${videos.length ? `<a class="button button-secondary" href="#organ-animations">${icon('play')}Xem hoạt ảnh</a>` : ""}
+      <p class="visitor-note">Đây là bản xem thử công khai, không thay thế học liệu đã được giảng viên kiểm chứng.</p>
+      <h3>Mẫu công khai</h3><nav class="visitor-samples" aria-label="Mẫu công khai · ${esc(systemName(catalog.systems, primarySystemId))}">${choices}</nav>
+      <a class="button button-primary visitor-register" href="register.html">Tạo tài khoản để học</a>
+    </aside>
+  </div>
+  ${videos.length ? `<section class="visitor-panel" id="organ-animations" aria-labelledby="organ-animations-heading">
+    <h2 id="organ-animations-heading">Hoạt ảnh minh họa</h2>
+    ${videos.map((video) => `<article><h3>${esc(video.title)}</h3>${lessonVideo(video)}${resourceCredit(video)}</article>`).join("")}
+  </section>` : ""}`;
+  bindLessonVideos(root);
+  if (model) {
+    mountOrganModel(root, { url: localAsset(model.path), meshName: model.meshName }, {
+      isCurrent: () => previewModelRequests.get(root) === modelRequest,
+    });
+  }
+}
+
+function statusLabel(status) {
+  return labels[status] || "Trạng thái chưa xác định";
+}
+
+function mountSuggestion(root, catalog) {
+  const params = new URLSearchParams(location.search);
+  const systemOptions = catalog.systems.map((entry) =>
+    `<option value="${esc(entry.id)}"${entry.id === params.get("system") ? " selected" : ""}>${esc(entry.nameVi)}</option>`
+  ).join("");
+  const organOptions = catalog.organs.map((entry) =>
+    `<option value="${esc(entry.id)}"${entry.id === params.get("organ") ? " selected" : ""}>${esc(entry.nameVi)}</option>`
+  ).join("");
+
+  root.innerHTML = `<section class="visitor-heading">
+    <p class="eyebrow">GÓP Ý HỌC LIỆU · P03</p>
+    <h1>Đề xuất chủ đề</h1>
+    <p>Gửi nhu cầu bổ sung hệ hoặc cơ quan. Bạn sẽ nhận mã để tra cứu trạng thái và phản hồi sau này.</p>
+  </section>
+  <div class="visitor-form-grid">
+    <section class="visitor-panel">
+      <h2>Gửi đề xuất</h2>
+      <form data-suggestion-form>
+        <p class="visitor-form-status" role="alert" hidden></p>
+        <label>Loại đề xuất<select name="topicType" required>
+          <option value="system">Hệ cơ quan</option><option value="organ">Cơ quan</option>
+        </select></label>
+        <label>Hệ cơ quan<select name="systemId" required><option value="">Chọn hệ</option>${systemOptions}</select></label>
+        <label data-organ-field hidden>Cơ quan<select name="organId"><option value="">Chọn cơ quan</option>${organOptions}</select></label>
+        <label>Loại học liệu cần bổ sung<select name="kind" required>
+          <option value="theory">Lý thuyết</option><option value="model">Mô hình 3D</option>
+          <option value="animation">Hoạt ảnh</option><option value="svg">Sơ đồ SVG</option>
+          <option value="image">Ảnh</option><option value="pdf">PDF</option><option value="video">Video</option>
+        </select></label>
+        <label>Tên chủ đề<input name="requestedName" minlength="2" maxlength="120" required></label>
+        <label>Lý do cần bổ sung<textarea name="note" minlength="10" maxlength="1200" rows="5" required></textarea></label>
+        <button type="submit" class="button button-primary">Gửi đề xuất</button>
+      </form>
+      <div class="visitor-success" data-suggestion-success role="status" aria-live="polite" hidden></div>
+    </section>
+    <section class="visitor-panel">
+      <h2>Tra cứu phản hồi</h2>
+      <form data-lookup-form>
+        <p class="visitor-form-status" role="alert" hidden></p>
+        <label>Mã tra cứu<input name="trackingCode" autocomplete="off" maxlength="8" pattern="[A-Za-z0-9]{8}" required></label>
+        <button class="button" type="submit">Tra cứu</button>
+      </form>
+      <div class="visitor-lookup-result" data-lookup-result aria-live="polite"></div>
+    </section>
+  </div>`;
+  const topicType = root.querySelector("[name=topicType]");
+  const systemField = root.querySelector("[name=systemId]");
+  const organField = root.querySelector("[name=organId]");
+  const organLabel = root.querySelector("[data-organ-field]");
+  const nameInput = root.querySelector("[name=requestedName]");
+  const noteInput = root.querySelector("[name=note]");
+  const suggestionForm = root.querySelector("[data-suggestion-form]");
+  const presetOrgan = catalog.organs.find((entry) => entry.id === params.get("organ"));
+  if (presetOrgan) {
+    topicType.value = "organ";
+    systemField.value = (presetOrgan.systemIds || [presetOrgan.systemId])[0];
+    nameInput.value = presetOrgan.nameVi;
+  }
+  const updateOrganChoices = () => {
+    const currentId = organField.value || params.get("organ");
+    const available = catalog.organs.filter((entry) =>
+      (entry.systemIds || [entry.systemId]).includes(systemField.value));
+    organField.innerHTML = `<option value="">Chọn cơ quan</option>` + available.map((entry) =>
+      `<option value="${esc(entry.id)}"${entry.id === currentId ? " selected" : ""}>${esc(entry.nameVi)}</option>`
+    ).join("");
+    if (currentId && available.some((entry) => entry.id === currentId)) organField.value = currentId;
+  };
+  const syncType = () => {
+    const isOrgan = topicType.value === "organ";
+    organLabel.hidden = !isOrgan;
+    organField.required = isOrgan;
+    if (!isOrgan) organField.value = "";
+  };
+  updateOrganChoices();
+  topicType.addEventListener("change", syncType);
+  syncType();
+  systemField.addEventListener("change", () => {
+    updateOrganChoices();
+  });
+  organField.addEventListener("change", () => {
+    const organ = catalog.organs.find((entry) => entry.id === organField.value);
+    if (organ) nameInput.value = organ.nameVi;
+  });
+  const validateText = (field, label, minimum, maximum) => {
+    const value = field.value.trim();
+    let message = "";
+    if (!value) message = `${label} không được để trống.`;
+    else if (value.length < minimum) message = `${label} cần có ít nhất ${minimum} ký tự.`;
+    else if (value.length > maximum) message = `${label} không được vượt quá ${maximum} ký tự.`;
+    field.setCustomValidity(message);
+    return !message;
+  };
+  nameInput.addEventListener("input", () => validateText(nameInput, "Tên chủ đề", 2, 120));
+  noteInput.addEventListener("input", () => validateText(noteInput, "Lý do cần bổ sung", 10, 1200));
+  suggestionForm.addEventListener("reset", () => {
+    nameInput.setCustomValidity("");
+    noteInput.setCustomValidity("");
+    const error = suggestionForm.querySelector(".visitor-form-status");
+    error.hidden = true;
+    error.textContent = "";
+  });
+  let submittingSuggestion = false;
+  suggestionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submittingSuggestion) return;
+    const form = event.currentTarget;
+    const status = form.querySelector(".visitor-form-status");
+    status.hidden = true;
+    validateText(nameInput, "Tên chủ đề", 2, 120);
+    validateText(noteInput, "Lý do cần bổ sung", 10, 1200);
+    if (!form.reportValidity()) return;
+    const submit = form.querySelector("[type=submit]");
+    const submitLabel = submit.textContent;
+    const values = Object.fromEntries(new FormData(form));
+    values.systemId = values.systemId.trim();
+    values.organId = values.organId.trim();
+    values.requestedName = nameInput.value.trim();
+    values.note = noteInput.value.trim();
+    submittingSuggestion = true;
+    submit.disabled = true;
+    submit.textContent = "Đang gửi đề xuất…";
+    form.setAttribute("aria-busy", "true");
+    try {
+      const result = await submitPublicSuggestion(values);
+      form.hidden = true;
+      const success = root.querySelector("[data-suggestion-success]");
+      success.hidden = false;
+      success.innerHTML = `<h3>Đã gửi đề xuất</h3><p>Hãy lưu mã này để tra cứu phản hồi:</p><code>${esc(result.trackingCode)}</code>
+        <button type="button" class="button" data-copy-code>Sao chép mã</button><button type="button" class="button" data-new-request>Gửi đề xuất khác</button>`;
+      success.querySelector("[data-copy-code]").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(result.trackingCode);
+          success.querySelector("[data-copy-code]").textContent = "Đã sao chép";
+        } catch {
+          success.querySelector("[data-copy-code]").textContent = result.trackingCode;
+        }
+      };
+      success.querySelector("[data-new-request]").onclick = () => {
+        form.reset();
+        form.hidden = false;
+        success.hidden = true;
+        syncType();
+        topicType.focus();
+      };
+    } catch (error) {
+      status.textContent = error.message || "Không gửi được đề xuất. Hãy thử lại.";
+      status.hidden = false;
+    } finally {
+      submittingSuggestion = false;
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+      form.removeAttribute("aria-busy");
+    }
+  });
+
+  root.querySelector("[data-lookup-form]").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = form.querySelector(".visitor-form-status");
+    const resultRoot = root.querySelector("[data-lookup-result]");
+    status.hidden = true;
+    resultRoot.replaceChildren();
+    if (!form.reportValidity()) return;
+    const submit = form.querySelector("[type=submit]");
+    const submitLabel = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = "Đang tra cứu…";
+    form.setAttribute("aria-busy", "true");
+    try {
+      const result = await getPublicSuggestion(new FormData(form).get("trackingCode"));
+      resultRoot.innerHTML = `<article class="visitor-lookup-card">
+        <span class="visitor-status-chip">${esc(statusLabel(result.status))}</span>
+        <h3>${esc(result.requestedName)}</h3>
+        <p>Gửi ngày ${new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" }).format(new Date(result.createdAt))}</p>
+        ${result.responseVi ? `<p>${esc(result.responseVi)}</p>` : "<p>Chưa có phản hồi từ quản trị viên.</p>"}
+      </article>`;
+    } catch (error) {
+      status.textContent = error.message || "Không tra cứu được đề xuất.";
+      status.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+      form.removeAttribute("aria-busy");
+    }
+  });
+}
+
+async function mount() {
+  const root = document.querySelector(page === "visitor-organ-preview" ? "#role-main" : "#visitor-main");
+  if (!root) return;
+  try {
+    const catalog = await getPublicCatalog();
+    if (page === "visitor-systems-overview") mountSystems(root, catalog);
+    else if (page === "visitor-organ-preview") {
+      await requireUser();
+      mountPreview(root, catalog);
+    }
+    else mountSuggestion(root, catalog);
+  } catch (error) {
+    if (page === "visitor-systems-overview") {
+      loadFailure(root.querySelector("[data-system-results]"), error, mount, "h2");
+    } else loadFailure(root, error, mount);
+  }
+}
+
+mount();
