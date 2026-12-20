@@ -445,3 +445,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Quét 36 HTML, 40 JS và 38 SVG. Có 0 thuộc tính style trong HTML/SVG được kiểm tra và 0 ghi style trực tiếp trong JS. Edge vượt 205/205 ca mở giao diện ở năm chiều rộng và 5/5 ca tương tác về icon, canvas, tooltip, chạm và chatbot.
 - **Điều học được**. Ngoài template cần kiểm tra DOM sau khi mô hình và hộp thoại xuất hiện. OrbitControls thêm kiểu khi khởi tạo và công cụ chụp ảnh có thể tự thêm kiểu cho ô nhập trong lúc kiểm thử.
 - **Còn chờ nhóm**. Tích hợp bản sửa từ nhánh làm việc vào nhánh bàn giao khi phù hợp và kiểm tra trên thiết bị thật. Ca chatbot lần này dùng phản hồi API mô phỏng để kiểm chứng giao diện.
+
+## 2026-12-20 · Kiểm tra luồng trắc nghiệm định vị 3D
+
+- **Công cụ**. Codex, `anatomar-design`, `web-ui-qa`, Git, Node.js và Playwright trên Edge.
+- **Prompt chính**. Kiểm tra phần soạn câu hỏi bằng cách chọn cấu trúc 3D, dùng bộ GLB đã duyệt, xem trước khi duyệt, làm bài và chấm điểm kèm phương án dự phòng WebGL đã hoàn thiện chưa.
+- **Phần AI thực hiện**. Đối chiếu luồng T03–A05–S04–S06 trên `origin/main` (`fee7f5a`) và nhánh local `feature/quiz-3d-model` (`1d9ef6a`). Tạo câu hỏi Tim và bộ bốn GLB hình học cho bài Tụy trong dữ liệu kiểm thử cục bộ. Lưu bảng kết quả và ảnh trong `qa-artifacts/2026-12-20-quiz-3d-8a88186b/`.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công sau lần kiểm tra.
+- **Kiểm chứng**. `main` đạt 10/12 ca. T03 chưa gán đáp án khi bấm trực tiếp vào Tim và chưa nhận bộ GLB Tụy đã duyệt. Xem trước, duyệt, lưu lượt làm và chấm điểm hoạt động. Khi tắt WebGL ở 390 px, radio vẫn nộp được bài và chấm đúng 2/2. Nhánh tính năng đạt 13/13 ca, gồm gán trực tiếp và làm bài bằng bốn mesh GLB vừa được duyệt.
+- **Điều học được**. Duyệt được bộ GLB ở A05 và chọn được bộ đó ở T03 là hai bước cần được thử riêng. Cần tắt WebGL trong trình duyệt để kiểm tra khả năng nộp và truy cập kết quả qua radio.
+- **Còn chờ nhóm**. Tích hợp hai phần còn thiếu vào nhánh dùng chung, chạy lại các ca T03 và kiểm tra thay phiên bản GLB khi còn lượt làm đang mở. Chưa thử trên thiết bị di động thật.
