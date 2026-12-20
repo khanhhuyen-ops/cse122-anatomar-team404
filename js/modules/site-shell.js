@@ -86,6 +86,11 @@ function renderHeader(user) {
       menu.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
     });
+    menu.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      menu.dataset.open = "false";
+      toggle.setAttribute("aria-expanded", "false");
+    });
     header.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && menu.dataset.open === "true") {
         menu.dataset.open = "false";

@@ -357,3 +357,15 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đối chiếu cây Git của `dev` với nhánh media và dùng `git worktree list` cùng danh sách thư mục để xác nhận chỉ còn `AnatomAR`. Kiểm tra cú pháp 13 module JavaScript, `db.json`, 36 SVG và `git diff --check`. Chạy lại Chrome từ thư mục chính sau khi gỡ worktree. Xác nhận icon trang chủ, phát và tạm dừng ba video có ghi nguồn ở 390 px, so sánh cơ quan, mở video từ S02 sang S03, lưu và tải lại ghi chú, mở đề thi thử có bộ đếm.
 - **Điều học được**. Fast-forward giữ nguyên ID các commit khi nhánh đích là tổ tiên của nhánh nguồn. Sau khi gộp, có thể gỡ một worktree sạch và tiếp tục dùng các commit đó trong thư mục chính.
 - **Còn chờ nhóm**. Nhóm duyệt khi đưa bản `dev` cục bộ vào đợt phát hành trên GitHub.
+
+## 2026-12-20 · Hoàn thiện Trang chủ dành cho Khách
+
+- **Branch**. `feature/visitor-home` (tạo từ `dev` sau khi fetch/pull `origin/dev`; `dev` đã cập nhật).
+- **Công cụ AI**. Codex, PowerShell và Git.
+- **Mục đích/công việc**. Hoàn thiện điều hướng, CTA, danh sách hệ công khai và trạng thái khôi phục trình xem 3D tại Trang chủ; giữ nguyên JavaScript thuần, API mock và dữ liệu hiện có.
+- **Các file đã thay đổi**. `index.html`, `js/main.js`, `js/modules/site-shell.js`, `css/style.css` và mục này trong `docs/ai-usage-report.md`.
+- **AI đã hỗ trợ**. Thay thẻ hệ tĩnh bằng danh sách lấy từ `getPublicCatalog()` trong `js/api.js`, thêm liên kết tới trang hệ đã lọc, bổ sung CTA xem mẫu và đề xuất chủ đề, đóng menu di động sau khi chọn liên kết, thêm trạng thái thử lại khi module Atlas không khởi tạo được và cải thiện bố cục/focus của thẻ.
+- **Các test đã thực hiện**. PowerShell đọc `db.json` thành công và xác nhận có 11 hệ; kiểm tra 9 đích liên kết cục bộ của `index.html` và sự tồn tại của các module liên quan; `git diff --check` đạt. Đã thử `node --check` nhưng môi trường không cài Node.js. Lệnh Python cũng không chạy được do executable WindowsApps không truy cập được.
+- **Lỗi/bug đã sửa**. Các thẻ hệ trên Trang chủ trước đây là nội dung tĩnh, không mở chức năng liên quan; CTA thiếu đường vào xem mô hình mẫu và đề xuất chủ đề; menu di động không tự đóng sau khi chọn liên kết; lỗi import Atlas không có nút thử lại.
+- **Kiểm tra thủ công đã thực hiện**. Đọc và rà mã HTML, luồng navbar, URL đích, trạng thái loading/error, nhãn điều khiển Atlas và quy tắc responsive/focus trong CSS. Chưa thể mở trang, kiểm tra Console hoặc thao tác ở 360, 390, 768, 1024, 1280 và 1440 px vì môi trường không có trình duyệt/Playwright và máy chủ Python không chạy được.
+- **Còn chờ nhóm**. Chạy lại trang qua HTTP trên máy có Python và trình duyệt, thử xoay/zoom/reset Atlas, luồng retry, navbar/keyboard và các kích thước đã nêu; xác nhận Console, rồi ghi nhận kết quả kiểm tra trình duyệt.
