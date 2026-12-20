@@ -409,3 +409,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Kiểm tra thủ công**. Đã đọc luồng P03, cách API đọc catalog và ghi/đọc `topicSuggestions`, cùng các field được consumer quản trị dùng. Chưa thao tác thực tế trên trình duyệt.
 - **Giới hạn/còn chờ nhóm kiểm chứng**. Môi trường hiện tại không có Node.js hoặc trình duyệt khả dụng, nên chưa chạy server, Console/runtime, persistence thực tế hay responsive/keyboard trên trình duyệt. Nhóm cần kiểm tra flow gửi/tra cứu và các kích thước màn hình trước khi phát hành.
 - **Công cụ và điều học được**. Codex hỗ trợ audit và sửa code; PowerShell/`rg` dùng để kiểm tra source và dữ liệu. Các loại học liệu và status phải bám schema hiện có; validation giao diện cần được lặp lại ở data layer để dữ liệu lưu không lệch schema.
+
+## 2026-12-20 · Audit Authentication + Role Guard
+
+- **Branch**. `fix/auth-role-guard`; branch đã tồn tại trên remote với commit auth trước đó. Đã fetch/pull `origin/dev`, giữ nguyên commit cũ và hợp nhất `origin/dev` vào branch; không reset hoặc force-push.
+- **Prompt/phạm vi chính**. Audit login, logout, session, truy cập URL trực tiếp và điều hướng theo role; giữ HTML/ES modules và mock API hiện tại.
+- **File do lượt này thay đổi**. `js/api.js`, `js/modules/auth.js`, `js/modules/site-shell.js`, `docs/ai-usage-report.md`. Merge nền `origin/dev` cũng mang các file `dev` mới nhất vào branch.
+- **AI đã hỗ trợ**. Siết validation email/password và role/active account trước khi đăng nhập; chỉ cho tạo session với user hợp lệ; từ chối và xóa session thiếu/sai cấu trúc, thiếu expiry, hết hạn hoặc gắn với user inactive/role không hợp lệ; thêm latch submit và `aria-busy` cho form login; làm mới session/header khi khôi phục trang từ BFCache để logout không giữ lại trạng thái protected cũ. Role page tiếp tục dùng `getSession(role)` trước khi render và trang 403 hiện có.
+- **Nhóm tự sửa/đối chiếu**. Đối chiếu role với routes và user schema hiện có; giữ các entry AI Usage Report từ hai nhánh khi xử lý xung đột append trong bước merge.
+- **Validation đã thực hiện**. Đọc/rà login/logout/session, role route và HTML direct URL; xác nhận các route Student/Teacher/Admin gắn `role-entry.js`, protected shared pages có `data-protected`, `db.json` parse được và role mẫu hợp lệ; kiểm tra tĩnh các điều kiện role/session, login latch và `git diff --check`.
+- **Giới hạn kiểm thử**. Môi trường không có Node.js, Deno, Bun, Playwright hoặc trình duyệt; chưa chạy kiểm thử syntax/import bằng runtime, Console, direct URL, Back/refresh hay thao tác Guest/Student/Teacher/Admin trên trình duyệt. Các flow đó cần được nhóm kiểm tra trên môi trường có browser.
+- **Công cụ và điều học được**. Codex, PowerShell, Git và `rg`. Guard cần xác thực session và role tại data layer trước khi dựng route; ẩn navigation không thay thế route guard. Mock client-side không cung cấp ranh giới bảo mật server-side.

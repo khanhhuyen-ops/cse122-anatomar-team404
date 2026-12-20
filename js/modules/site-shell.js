@@ -160,6 +160,24 @@ async function initializeShell() {
 
 const shellReady = initializeShell();
 
+window.addEventListener("pageshow", async (event) => {
+  if (!event.persisted) return;
+  await shellReady;
+  if (isAuthPage) return;
+  let user = null;
+  try {
+    user = await getCurrentSession();
+  } catch (error) {
+    showShellError(error.message);
+  }
+  document.body.classList.toggle("reduce-motion", Boolean(user &&
+    (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion)));
+  renderHeader(user);
+  if (isProtectedPage && !user) {
+    window.location.replace(`${prefix}403.html?reason=expired`);
+  }
+});
+
 export async function requireUser() {
   return shellReady;
 }

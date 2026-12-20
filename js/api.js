@@ -8,6 +8,7 @@ const NOTICE_KEY = "anatomar.authNotice.v1";
 const SETTINGS_STORAGE_KEY = "anatomar.settings.v1";
 const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 const ROLE_DATABASE_KEY = "anatomar.mock.v1";
+const AUTH_ROLES = new Set(["student", "teacher", "admin"]);
 const PUBLIC_SUGGESTION_KINDS = new Set(["theory", "model", "animation", "svg", "image", "pdf", "video"]);
 let databaseRequest;
 
@@ -437,12 +438,15 @@ export async function getPublicSuggestion(trackingCode) {
 }
 
 export async function signIn(email, password) {
+  check(typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),
+    422, "Nhập địa chỉ email hợp lệ.");
+  check(typeof password === "string" && password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
   const normalizedEmail = email.trim().toLowerCase();
-  const user = (await getUsers()).find(
-    (item) => item.email.toLowerCase() === normalizedEmail,
-  );
+  const user = (await getUsers()).find((item) =>
+    item && typeof item.email === "string" && item.email.toLowerCase() === normalizedEmail);
   check(user && (await hashPassword(password)) === user.passwordHash, 401, "Email hoặc mật khẩu chưa chính xác.");
-  check(user.isActive, 401, "Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+  check(user.isActive === true, 401, "Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+  check(AUTH_ROLES.has(user.role), 403, "Tài khoản chưa có vai trò hợp lệ. Vui lòng liên hệ quản trị viên.");
   return user;
 }
 
@@ -606,6 +610,8 @@ export async function markAllNotificationsRead(userId) {
 }
 
 export function saveSession(user) {
+  check(user && typeof user.id === "string" && user.id && AUTH_ROLES.has(user.role) && user.isActive === true,
+    403, "Không thể tạo phiên cho tài khoản không hợp lệ.");
   sessionStorage.setItem(
     SESSION_STORAGE_KEY,
     JSON.stringify({ userId: user.id, createdAt: now(), expiresAt: Date.now() + 8 * 3600_000 }),
@@ -623,9 +629,15 @@ function currentUser(users) {
     clearSession();
     return null;
   }
-  const user = users.find((item) => item.id === session?.userId);
-  const expired = session?.expiresAt !== undefined && !(session.expiresAt > Date.now());
-  if (!user?.isActive || expired) {
+  const validSession = session && typeof session === "object" && !Array.isArray(session) &&
+    typeof session.userId === "string" && session.userId &&
+    typeof session.createdAt === "string" && Number.isFinite(Date.parse(session.createdAt)) &&
+    Number.isFinite(session.expiresAt) && session.expiresAt > Date.now() &&
+    session.expiresAt > Date.parse(session.createdAt);
+  const user = validSession && Array.isArray(users)
+    ? users.find((item) => item && item.id === session.userId)
+    : null;
+  if (!validSession || !user || user.isActive !== true || !AUTH_ROLES.has(user.role)) {
     clearSession();
     return null;
   }
@@ -653,6 +665,7 @@ function roleUser({ id, name, email, role, isActive, reducedMotion }) {
 function authenticate(users, role) {
   const user = currentUser(users);
   check(user, 401, "Phiên đã hết hạn. Vui lòng đăng nhập.");
+  check(role === undefined || AUTH_ROLES.has(role), 403, "Vai trò yêu cầu không hợp lệ.");
   check(!role || user.role === role, 403, "Tài khoản hiện tại không có quyền vào khu vực này.");
   const account = roleUser(user);
   account.reducedMotion = getUserSettings(user.id)?.reduceMotion ?? account.reducedMotion;
