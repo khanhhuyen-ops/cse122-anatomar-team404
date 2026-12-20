@@ -124,7 +124,7 @@ body.role-pages {
 @media (min-width: 851px) {
   body.role-pages.sidebar-collapsed { --sidebar: 4.5rem; }
   .role-pages.sidebar-collapsed .role-sidebar nav a { justify-content: center; padding-inline: .4rem; }
-  .role-pages.sidebar-collapsed .role-sidebar nav a > span,
+  .role-pages.sidebar-collapsed .role-sidebar nav a > span:not(.asset-icon),
   .role-pages.sidebar-collapsed .sidebar-account > div,
   .role-pages.sidebar-collapsed .sidebar-label,
   .role-pages.sidebar-collapsed .sidebar-nav-group > span {
@@ -486,7 +486,15 @@ body.role-pages {
 .role-pages .diagram-editor-atlas .body-atlas-canvas > svg { width: min(100%, 13rem); }
 .role-pages .media-credit { margin-top: .55rem; font-size: .8rem; color: var(--ink-muted); }
 .role-pages .lesson-image { display: block; width: 100%; height: auto; border: 1px solid var(--divider); border-radius: 8px; }
-.role-pages .lesson-video { width: 100%; border-radius: 8px; background: var(--atlas-stage); }
+.role-pages .lesson-motion { display: grid; gap: .65rem; margin: 0; }
+.role-pages .lesson-motion figcaption { color: var(--ink-muted); }
+.role-pages .lesson-video {
+  width: min(100%, 40rem);
+  max-height: min(65vh, 27rem);
+  border-radius: 8px;
+  background: var(--atlas-stage);
+  object-fit: contain;
+}
 
 .role-pages .study { display: grid; min-width: 0; width: min(100%, 53rem); margin: 0 auto; gap: 1rem; }
 .role-pages .study > .button { justify-self: start; }

@@ -1,5 +1,5 @@
 
-import { button, esc } from './role-ui.js';
+import { button, esc, icon } from './role-ui.js';
 import { resolveOrganModel } from './organ-parts-data.js';
 import { mountOrganParts } from './organ-parts-viewer.js';
 import { getModelFile, validateModelFile } from './model-uploads.js';
@@ -201,10 +201,10 @@ async function viewport(stage, url, configure, prepare = () => {}) {
 function cameraActions(container, viewer, extra = '') {
   container.innerHTML = `
     <button type="button" data-orbit aria-label="Xoay góc"><span class="camera-full">Xoay góc</span><span class="camera-short" aria-hidden="true">Xoay</span></button>
-    ${button('Di chuyển', 'data-pan aria-pressed="false"')}
-    <button type="button" data-out aria-label="Thu nhỏ"><span class="camera-full">Thu nhỏ</span><span class="camera-short" aria-hidden="true">−</span></button>
-    <button type="button" data-in aria-label="Phóng to"><span class="camera-full">Phóng to</span><span class="camera-short" aria-hidden="true">+</span></button>
-    ${button('Đặt lại', 'data-reset')}${extra}`;
+    ${button('Di chuyển', 'data-pan aria-pressed="false"', 'secondary', 'hand')}
+    <button type="button" data-out aria-label="Thu nhỏ">${icon('zoom-out')}<span class="camera-full">Thu nhỏ</span></button>
+    <button type="button" data-in aria-label="Phóng to">${icon('zoom-in')}<span class="camera-full">Phóng to</span></button>
+    ${button('Đặt lại', 'data-reset', 'secondary', 'rotate-ccw')}${extra}`;
   container.querySelector('[data-orbit]').onclick = () => {
     const { T, camera, controls } = viewer;
     camera.position.sub(controls.target).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 5).add(controls.target);
@@ -291,7 +291,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
           ${button('Nam', 'data-model="male"')}
           ${button('Nữ', 'data-model="female"')}
         </div>
-        ${button('Lớp hiển thị', 'data-atlas-open-layers aria-haspopup="dialog" disabled')}
+        ${button('Lớp hiển thị', 'data-atlas-open-layers aria-haspopup="dialog" disabled', 'secondary', 'layers')}
       </div>
       <div class="atlas-scene">
         <fieldset class="atlas-layer-panel" data-atlas-layers aria-label="Lớp hiển thị" disabled>
@@ -302,15 +302,15 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       <div class="viewer-controls" data-atlas-controls></div>
     </section>
     <section class="atlas-details" aria-label="Thông tin cấu trúc">
-      <h3>Thông tin cấu trúc</h3>
+      <h3 class="with-icon">${icon('info')}Thông tin cấu trúc</h3>
       <div class="atlas-selection">
-        <p data-atlas-selection role="status">Chọn một bộ phận trên mô hình.</p>
-        ${button('Bỏ chọn', 'data-atlas-clear hidden')}
+        <div class="with-icon">${icon('mouse-pointer-2')}<p data-atlas-selection role="status">Chọn một bộ phận trên mô hình.</p></div>
+        ${button('Bỏ chọn', 'data-atlas-clear hidden', 'secondary', 'x')}
       </div>
       <div class="atlas-overview" data-atlas-overview hidden>
         <div class="atlas-hidden-layer" data-atlas-hidden-layer hidden>
-          <p>Cấu trúc nằm trong lớp đang ẩn.</p>
-          ${button('Hiện lớp', 'data-atlas-show-layer')}
+          <p class="with-icon">${icon('eye-off')}Cấu trúc nằm trong lớp đang ẩn.</p>
+          ${button('Hiện lớp', 'data-atlas-show-layer', 'secondary', 'eye')}
         </div>
         <dl aria-label="Tổng quan bộ phận">
           <div><dt>Vị trí</dt><dd data-atlas-position></dd></div>
@@ -327,8 +327,8 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
         <p>Chọn lớp muốn hiển thị trên mô hình.</p>
         <div data-atlas-layer-options></div>
         <div class="atlas-dialog-actions">
-          <button class="primary" type="button" data-atlas-apply-layers>Áp dụng</button>
-          ${button('Đóng', 'data-atlas-close-layers')}
+          ${button('Áp dụng', 'data-atlas-apply-layers', 'primary', 'check')}
+          ${button('Đóng', 'data-atlas-close-layers', 'secondary', 'x')}
         </div>
       </div>
     </dialog>`;
@@ -762,10 +762,25 @@ async function loadUploadedParts(T, loadModel, files) {
   }
 }
 
+function clearOrganPartControls(controls) {
+  controls.replaceChildren();
+  const extra = controls.nextElementSibling;
+  if (!extra?.matches('.organ-parts-controls')) return;
+  if (extra.nextElementSibling?.querySelector('[data-organ-part-overview]')) {
+    extra.nextElementSibling.remove();
+  }
+  extra.remove();
+}
+
 export async function mountOrganModel(root, entry, options = {}) {
+  const isCurrent = () => typeof options.isCurrent !== 'function' || options.isCurrent();
+  if (!root || !entry || !isCurrent()) return;
   const stage = root.querySelector('[data-organ-stage]');
   const controls = root.querySelector('[data-organ-controls]');
-  stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
+  if (!stage || !controls) return;
+  stage.innerHTML = '<p role="status">Đang tải mô hình 3D…</p>';
+  clearOrganPartControls(controls);
+  let viewer;
   try {
     const hasWhole = Boolean(entry.file || entry.upload?.id);
     const uploadedParts = entry.partFiles?.length ? {
@@ -778,7 +793,9 @@ export async function mountOrganModel(root, entry, options = {}) {
     const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url) : null;
     const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
     const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
-    const viewer = await viewport(stage, load, (T, gltf, fit) => {
+    if (!load) throw new Error('Thiếu đường dẫn mô hình.');
+    viewer = await viewport(stage, load, (T, gltf, fit) => {
+      if (!isCurrent()) throw new Error('Stale visitor model request');
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
         if (!selected) throw new Error('Mesh missing');
@@ -787,9 +804,13 @@ export async function mountOrganModel(root, entry, options = {}) {
         gltf.scene.traverse((mesh) => { if (mesh.isMesh) mesh.visible = members.has(mesh.id); });
         fit = new T.Box3().setFromObject(selected);
       }
+      if (fit.isEmpty()) throw new Error('Model has no geometry');
       const size = fit.getSize(new T.Vector3());
-      const distance = Math.max(size.x, size.y, size.z) * 2.7 || 1;
-      return { target: fit.getCenter(new T.Vector3()), distance };
+      const target = fit.getCenter(new T.Vector3());
+      const dimensions = [...size.toArray(), ...target.toArray()];
+      const maximum = Math.max(size.x, size.y, size.z);
+      if (!dimensions.every(Number.isFinite) || maximum <= 0) throw new Error('Invalid model bounds');
+      return { target, distance: maximum * 2.7 };
     }, (T, model) => {
       if (!entry.url?.startsWith(source)) return;
       model.traverse((mesh) => {
@@ -799,10 +820,16 @@ export async function mountOrganModel(root, entry, options = {}) {
       });
     });
     if (!viewer) return;
-    stage.querySelector('p').remove();
+    if (!isCurrent()) {
+      viewer.dispose();
+      return;
+    }
+    stage.querySelector('[role="status"]')?.remove();
     if (bundled?.staticPreview) viewer.gltf.animations = [];
-    const clips = viewer.gltf.animations;
-    cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"') : '');
+    const clips = Array.isArray(viewer.gltf.animations)
+      ? viewer.gltf.animations.filter((clip) => clip && Array.isArray(clip.tracks)) : [];
+    viewer.gltf.animations = clips;
+    cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"', 'secondary', 'play') : '');
     if (modelParts) {
       return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
     }
@@ -818,7 +845,7 @@ export async function mountOrganModel(root, entry, options = {}) {
           stop = undefined;
         } else stop = viewer.animate(clips[0]);
         play.setAttribute('aria-pressed', String(Boolean(stop)));
-        play.textContent = stop ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
+        play.innerHTML = stop ? 'Dừng hoạt ảnh' : icon('play') + 'Phát hoạt ảnh';
       };
     }
     return {
@@ -829,7 +856,9 @@ export async function mountOrganModel(root, entry, options = {}) {
       }
     };
   } catch (error) {
-    if (!root.isConnected) return;
+    viewer?.dispose();
+    if (!root.isConnected || !isCurrent()) return;
+    clearOrganPartControls(controls);
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
     stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';

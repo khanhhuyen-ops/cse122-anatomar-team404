@@ -109,6 +109,16 @@ export function catalog(db, publicOnly = false) {
   return { systems, organs, layers: Array.isArray(db?.visualLayers) ? db.visualLayers : [] };
 }
 
+export function publicOrganVideos(assets, organId) {
+  if (!organId) return [];
+  return (Array.isArray(assets) ? assets : []).flatMap((asset) => {
+    if (asset?.kind !== 'video' || asset.organId !== organId || asset.status !== 'ready' || !asset.publicUseAllowed) return [];
+    const url = safeUrl(asset.path, true);
+    if (!url) return [];
+    return [{ ...asset, assetId: asset.id, url, poster: safeUrl(asset.poster, true) }];
+  });
+}
+
 export function studentCatalog() {
   return withRole('student', (db, user) => {
     const catalogData = catalog(db, true);
@@ -128,6 +138,7 @@ export function studentCatalog() {
         const organKey = organ.id.split('.').at(-1);
         const resources = (Array.isArray(db.organModels) ? db.organModels : [])
           .filter((asset) => asset?.status === 'ready' &&
+            (asset.kind !== 'video' || (!asset.organId && asset.publicUseAllowed)) &&
             (asset.organId === organ.id ||
               asset.meshName === organKey ||
               asset.meshName === organ.nameEn?.toLowerCase()))
@@ -162,9 +173,14 @@ export function studentCatalog() {
           classIds: [],
         };
       });
+    const lessons = [...publishedLessons, ...fallbackLessons].map((lesson) => {
+      const linked = new Set(lesson.resources.map((entry) => entry.assetId || entry.id));
+      const videos = publicOrganVideos(db.organModels, lesson.organId).filter((entry) => !linked.has(entry.id));
+      return videos.length ? { ...lesson, resources: [...lesson.resources, ...videos] } : lesson;
+    });
     return {
       ...catalogData,
-      lessons: [...publishedLessons, ...fallbackLessons],
+      lessons,
       visuals: available(db, 'visual', user.id),
       quizzes: available(db, 'quiz', user.id),
       groups: available(db, 'flash', user.id),

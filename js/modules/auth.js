@@ -120,12 +120,16 @@ async function initializeLogin() {
     setStatus(error.message, "error");
   }
 
+  let submitting = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitting) return;
     clearFieldErrors(form);
     setStatus("");
     if (!form.reportValidity()) return;
 
+    submitting = true;
+    form.setAttribute("aria-busy", "true");
     setBusy(submitButton, true, "Đang đăng nhập…");
     try {
       const user = await signIn(emailInput.value, form.elements.namedItem("password").value);
@@ -138,7 +142,9 @@ async function initializeLogin() {
         emailInput.focus();
       }
     } finally {
+      submitting = false;
       setBusy(submitButton, false);
+      form.removeAttribute("aria-busy");
     }
   });
 }

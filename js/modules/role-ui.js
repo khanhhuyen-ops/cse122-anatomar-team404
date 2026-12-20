@@ -1,5 +1,6 @@
 
 import { getSession, login, logout } from '../api.js';
+import { interfaceIcon } from './icons.js';
 
 const demoEmails = {
   student: 'demo.sv01@anatomar.test',
@@ -35,36 +36,31 @@ export const routes = {
   ]
 };
 
-const paths = {
-  home: '<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>',
-  layers: '<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
-  cards: '<rect x="4" y="7" width="12" height="14" rx="1"/><path d="M8 3h12v14"/>',
-  quiz: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
-  box: '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5M3 7l9 5v10"/>',
-  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-15a3 3 0 0 1 0 6m0 3a4 4 0 0 1 4 4v2"/>',
-  chart: '<path d="M4 3v17h17M8 16l4-6 4 3 5-7"/>',
-  pulse: '<path d="M3 12h4l3-6 4 12 3-6h4"/>',
-  bell: '<path d="M18 8a6 6 0 1 0-12 0v5l-2 4h16l-2-4zm-8 12a2 2 0 0 0 4 0"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.5 7.5 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a7.5 7.5 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7.5 7.5 0 0 1 0-1.7l-1.4-1.1 1.4-2.4 1.7.7a7.5 7.5 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a7.5 7.5 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7.5 7.5 0 0 1 0 1.7z"/>'
+const iconNames = {
+  home: 'house', cards: 'files', quiz: 'clipboard-list', people: 'users-round', chart: 'chart-column-increasing',
 };
-export const icon = (name) => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + '</svg>';
+export const icon = (name) => name === 'pulse'
+  ? '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>'
+  : interfaceIcon(iconNames[name] || name);
 const escapeChars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => escapeChars[char]);
+const iconLabel = (label, symbol) => icon(symbol) + esc(label);
 export const href = (page, values = {}) => {
   const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
   return page + '.html' + (query.size ? '?' + query : '');
 };
-export const link = (page, label, values, type = 'secondary') =>
-  '<a class="button ' + type + '" href="' + esc(href(page, values)) + '">' + esc(label) + '</a>';
-export const button = (label, attributes = '', type = 'secondary') =>
-  '<button type="button" class="' + type + '" ' + attributes + '>' + esc(label) + '</button>';
+export const link = (page, label, values, type = 'secondary', symbol) =>
+  '<a class="button ' + type + '" href="' + esc(href(page, values)) + '">' + iconLabel(label, symbol) + '</a>';
+export const button = (label, attributes = '', type = 'secondary', symbol) =>
+  '<button type="button" class="' + type + '" ' + attributes + '>' + iconLabel(label, symbol) + '</button>';
 export const badge = (label, color = '') => '<span class="badge ' + color + '">' + esc(label) + '</span>';
 export const empty = (label) => '<p class="empty">' + esc(label) + '</p>';
 export const option = (value, label, selected = '') =>
   '<option value="' + esc(value) + '"' + (value === selected ? ' selected' : '') + '>' + esc(label) + '</option>';
 export const options = (entries, selected, text = 'nameVi') => entries.map((entry) => option(entry.id, entry[text], selected)).join('');
 export const field = (label, name, value, type = 'text', attrs = '') =>
-  '<label>' + esc(label) + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + attrs + '></label>';
+  '<label>' + (type === 'search' ? '<span class="with-icon">' + iconLabel(label, 'search') + '</span>' : esc(label)) +
+  '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + attrs + '></label>';
 export const textarea = (label, name, value, attrs = '') =>
   '<label>' + esc(label) + '<textarea name="' + name + '" ' + attrs + '>' + esc(value) + '</textarea></label>';
 export const select = (label, name, choices, attrs = '') =>
@@ -124,7 +120,7 @@ export function dialog(title, body, onSubmit, action, danger = false) {
   const previous = document.activeElement;
   const modal = document.createElement('dialog');
   modal.innerHTML = '<form><h2 id="dialog-title">' + esc(title) + '</h2>' + body + formError +
-    '<div class="actions"><button type="button" autofocus data-close>' + (onSubmit ? 'Hủy' : 'Đóng') + '</button>' +
+    '<div class="actions"><button type="button" autofocus data-close>' + iconLabel(onSubmit ? 'Hủy' : 'Đóng', 'x') + '</button>' +
     (onSubmit ? '<button type="submit" class="' + (danger ? 'danger' : 'primary') + '">' + esc(action) + '</button>' : '') + '</div></form>';
   modal.setAttribute('aria-labelledby', 'dialog-title');
   document.body.append(modal);
@@ -167,13 +163,15 @@ function recovery(role, error, paint) {
   if (error.status === 401) {
     root.innerHTML = '<div class="access panel"><div class="brand"><span>' + icon('pulse') + '</span> AnatomAR</div>' +
       heading('Đăng nhập để tiếp tục', 'Khu vực ' + label.toLocaleLowerCase('vi') + ' yêu cầu phiên hợp lệ.') +
-      '<div class="actions">' + button('Mở bản mô phỏng', 'data-demo', 'primary') +
+      '<div class="actions">' + (role === 'admin' ? '' : button('Mở bản mô phỏng', 'data-demo', 'primary')) +
       '<span data-login></span></div></div>';
-    root.querySelector('[data-demo]').onclick = (event) => run(event.currentTarget, async () => {
-      await login(demoEmails[role], 'AnatomAR-demo');
-      await paint();
-      root.focus();
-    });
+    if (role !== 'admin') {
+      root.querySelector('[data-demo]').onclick = (event) => run(event.currentTarget, async () => {
+        await login(demoEmails[role], 'AnatomAR-demo');
+        await paint();
+        root.focus();
+      });
+    }
     const loginSlot = root.querySelector('[data-login]');
     sharedPageExists('login').then((exists) => {
       if (exists) loginSlot.innerHTML = link('login', 'Đăng nhập', { next: location.pathname.split('/').at(-1) + location.search });
@@ -217,7 +215,7 @@ function shell(user, page) {
     '</span> AnatomAR</a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
-    '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">Menu</button>' +
+    '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">' + iconLabel('Menu', 'menu') + '</button>' +
     (teacher ? button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') : '') + '<strong>Không gian ' +
     (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
@@ -262,6 +260,7 @@ function shell(user, page) {
 export async function mount(role, page, render) {
   const root = document.querySelector('#role-main');
   async function paint() {
+    root.querySelectorAll('[data-lesson-video]').forEach((video) => video.pause());
     root.innerHTML = '<p class="loading" role="status">Đang tải…</p>';
     feedback('');
     let user;

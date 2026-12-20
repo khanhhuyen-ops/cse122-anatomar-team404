@@ -57,7 +57,8 @@ export async function library(root, _user, paint) {
         '<td>' + esc(labels[kind]) + '</td><td>' + badge(stateLabels[status], statusColor(status)) + '</td><td>' +
         (scope === 'class' ? 'Theo lớp' : 'Dùng chung') + '</td><td>' + esc(date(version.updatedAt)) + '</td><td><div class="actions">' +
         link(contentPages[entry.type], 'Xem trước', { edit: entry.id, preview: '1', resource: resource?.id }) +
-        (kind === 'model' || ['visual', 'organ'].includes(kind) ? link(contentPages[entry.type], 'Trình chiếu', { edit: entry.id, teach: '1' }) : '') +
+        (kind === 'model' || ['visual', 'organ'].includes(kind) ? link(contentPages[entry.type], 'Trình chiếu',
+          { edit: entry.id, teach: '1' }, 'secondary', 'maximize') : '') +
         (resource && entry.published?.resources?.some((item) => item.id === resource.id) && !entry.archivedAt ?
           link('teacher-assignments', 'Giao cho lớp', { new: '1', material: entry.id, type: entry.type, resource: resource.id }) : '') +
         (!resource ? button('Thao tác', 'data-material="' + index + '"') : '') + '</div></td></tr>').join('') +

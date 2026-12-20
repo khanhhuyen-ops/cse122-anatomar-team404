@@ -41,7 +41,7 @@ function renderHeader(user) {
     : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
   const nav = isAuthPage
     ? ""
-    : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>Menu</button>
+    : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>${icon('menu')}Menu</button>
        <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
@@ -85,6 +85,11 @@ function renderHeader(user) {
       const open = menu.dataset.open !== "true";
       menu.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
+    });
+    menu.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      menu.dataset.open = "false";
+      toggle.setAttribute("aria-expanded", "false");
     });
     header.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && menu.dataset.open === "true") {
@@ -154,6 +159,24 @@ async function initializeShell() {
 }
 
 const shellReady = initializeShell();
+
+window.addEventListener("pageshow", async (event) => {
+  if (!event.persisted) return;
+  await shellReady;
+  if (isAuthPage) return;
+  let user = null;
+  try {
+    user = await getCurrentSession();
+  } catch (error) {
+    showShellError(error.message);
+  }
+  document.body.classList.toggle("reduce-motion", Boolean(user &&
+    (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion)));
+  renderHeader(user);
+  if (isProtectedPage && !user) {
+    window.location.replace(`${prefix}403.html?reason=expired`);
+  }
+});
 
 export async function requireUser() {
   return shellReady;

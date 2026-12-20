@@ -337,3 +337,96 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `node --check` trên 10 module JS liên quan (`role-content.js`, `role-learning.js`, `role-viewer.js`, `organ-parts-data.js`, `organ-parts-viewer.js`, `teacher-pages.js`, `teacher-import.js`, `admin-pages.js`, `student-pages.js`, `student-study-tools.js`) đều đạt mã thoát 0. Chạy kiểm tra JSON và đối chiếu toàn vẹn `db.json` bằng Node.js xác nhận 16 phiên bản quiz (51 câu chữ, 5 câu `model3d` của `quiz.heart-3d.v1` có đủ `organId`, `structureId` hợp lệ theo `organ-parts-data.js` và 4 phương án không trùng). Rà bố cục responsive desktop/mobile cho `.quiz-3d-layout`, `.inspect-slot-grid`, `.result-3d-details` trong `css/role-pages.css`.
 - **Điều học được**. Kết hợp chọn trực tiếp trên mesh 3D với nhóm radio dự phòng giúp luồng soạn bài (T03), duyệt (A05) và làm bài (S04) giữ được tính tiếp cận WCAG 2.2 AA và vẫn hoàn thành được khi WebGL không khả dụng. Việc hỗ trợ đồng thời `organ-parts-data.js` và `partFiles` của GLB đã duyệt giữ tương thích ngược hoàn toàn với dữ liệu quiz hiện có.
 - **Còn chờ nhóm**. Chạy ứng dụng qua HTTP server cục bộ và kiểm thử trực tiếp trên trình duyệt desktop/mobile có WebGL lẫn giả lập tắt WebGL cho toàn bộ luồng T03 (soạn mới + gửi duyệt) → A05 (xem trước + duyệt) → S04 (làm bộ `quiz.heart-3d` bằng click mesh 3D và radio) → S06 (kiểm tra highlight cấu trúc đúng/sai và link ôn S03); quay video OBS minh chứng và tạo PR vào `dev`.
+
+## 2026-12-15 · Tích hợp icon và hoạt ảnh vào web
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Python, FFmpeg và Chrome qua Chrome DevTools Protocol.
+- **Prompt chính**. Bổ sung bộ icon và hoạt ảnh vào web AnatomAR, tạo nhánh riêng và commit chi tiết theo từng nhiệm vụ.
+- **Phần AI sinh**. Dùng icon Health Icons cho các thẻ hệ cơ quan và Lucide cho điều hướng, tìm kiếm, hộp thoại và công cụ Atlas. Thêm ba video có ảnh xem trước, mô tả tiếng Việt và credit vào mẫu công khai P02, bài cơ quan S02/S03 và thư viện A04. Dùng nút phát của trình duyệt và hỗ trợ tua khi máy chủ Python trả tệp nguyên khối. Cập nhật bảng kiểm kê, luồng người xem và báo cáo nguồn.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tách nhánh và commit theo nhiệm vụ. Chưa ghi nhận chỉnh sửa thủ công trên nhánh tích hợp. Dùng worktree riêng để giữ phần trắc nghiệm 3D đang làm ở thư mục ban đầu.
+- **Cách kiểm chứng**. Chạy kiểm tra cú pháp JavaScript, dữ liệu JSON, metadata tài nguyên và Git. Trên Chrome, chạy chín kịch bản ở 1440 px và 390 px, gồm icon tải đúng, Atlas 3D, điều hướng bàn phím, ba video, kho A04, hồ sơ mock cũ, giảm chuyển động và lỗi tải. Thử thêm cả ba video qua máy chủ Python tĩnh và xác nhận phát, tạm dừng, tua.
+- **Điều học được**. Đường dẫn trong biến CSS cần xét nơi dùng biến khi triển khai dưới thư mục con. Video phát được qua HTTP thường vẫn có thể cần bản tải đủ để tua khi máy chủ thiếu hỗ trợ Range.
+- **Còn chờ nhóm**. Rà nội dung chuyên môn trước khi dùng video trong lớp và xem lại giao diện trên thiết bị cảm ứng thật.
+
+## 2026-12-15 · Xác nhận commit bộ tài nguyên web
+
+- **Công cụ**. Codex, Git, PowerShell và Python.
+- **Prompt chính**. Tự commit các thay đổi tích hợp icon và hoạt ảnh vào web.
+- **Phần AI sinh**. Kiểm tra các commit `f5c9bca`, `8eeb345`, `360944c` và `999dd7b` trên nhánh `feature/anatomar-web-media`. Ghi lại kết quả xác nhận trong báo cáo.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tự commit. Chưa ghi nhận chỉnh sửa thủ công trong lượt xác nhận.
+- **Cách kiểm chứng**. Dùng `git log`, `git ls-tree`, `git diff --check` và `git status` để xác nhận đủ commit, 36 SVG, ba MP4 và thư mục làm việc sạch.
+- **Điều học được**. Worktree dùng chung lịch sử Git nhưng mỗi thư mục có nhánh đang mở và trạng thái tệp riêng.
+- **Còn chờ nhóm**. Duyệt nhánh khi đưa các thay đổi vào đợt tích hợp của nhóm.
+
+## 2026-12-16 · Hợp nhất worktree media vào thư mục AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, máy chủ HTTP Python và Chrome qua Playwright. Đối chiếu các màn hình liên quan theo skill `anatomar-design`.
+- **Prompt chính**. Tích hợp hai thư mục AnatomAR thành một sau khi xác định chúng dùng chung kho Git.
+- **Phần AI sinh**. Gộp fast-forward 9 commit vào `dev`, từ `a1347a6` đến `61d8db6`, gồm phần media và tiện ích học tập đã có trên nhánh nguồn. Xác nhận 41 tệp tài nguyên và giấy phép đã stage trùng khớp theo nội dung, còn tài liệu nguồn có bản mở rộng trên nhánh media. Lưu trạng thái stage ban đầu tại `2d8bb44` để có thể đối chiếu lại. Gỡ `AnatomAR-web-media` bằng `git worktree remove` sau khi xác nhận worktree sạch. Nhánh quiz 3D vẫn truy cập được tại `feature/quiz-3d-model`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu hợp nhất hai thư mục. Chưa ghi nhận chỉnh sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Đối chiếu cây Git của `dev` với nhánh media và dùng `git worktree list` cùng danh sách thư mục để xác nhận chỉ còn `AnatomAR`. Kiểm tra cú pháp 13 module JavaScript, `db.json`, 36 SVG và `git diff --check`. Chạy lại Chrome từ thư mục chính sau khi gỡ worktree. Xác nhận icon trang chủ, phát và tạm dừng ba video có ghi nguồn ở 390 px, so sánh cơ quan, mở video từ S02 sang S03, lưu và tải lại ghi chú, mở đề thi thử có bộ đếm.
+- **Điều học được**. Fast-forward giữ nguyên ID các commit khi nhánh đích là tổ tiên của nhánh nguồn. Sau khi gộp, có thể gỡ một worktree sạch và tiếp tục dùng các commit đó trong thư mục chính.
+- **Còn chờ nhóm**. Nhóm duyệt khi đưa bản `dev` cục bộ vào đợt phát hành trên GitHub.
+
+## 2026-12-19 · Chặn truy cập nhanh vào khu vực quản trị
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và Chromium qua Playwright.
+- **Prompt chính**. Hoàn thiện authentication/authorization và role guard; chỉ làm trên `fix/auth-role-guard`, kiểm thử truy cập trực tiếp, reload và điều hướng; cập nhật báo cáo AI.
+- **Phần AI sinh**. Tạo nhánh `fix/auth-role-guard` từ HEAD hiện tại để giữ lịch sử commit sẵn có. Giữ auth/session và kiểm tra vai trò từ mock API hiện tại; bỏ nút đăng nhập nhanh bằng admin demo trên trang Admin khi chưa có session. Role không khớp tiếp tục dùng trang 403 hiện có. Không sửa CRUD, dữ liệu hay các trang Visitor.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi, nhánh đích và yêu cầu kiểm thử/commit/push. Chưa ghi nhận chỉnh sửa mã thủ công của nhóm.
+- **Cách kiểm chứng**. Qua trình duyệt với máy chủ tĩnh PowerShell, xác nhận khách/chưa đăng nhập bị chặn ở Admin và trang protected; Sinh viên/Giảng viên vào URL Admin nhận 403; Quản trị viên vào Dashboard, reload và chuyển đến Quản lý người dùng thành công; Quản trị viên vào trang Sinh viên nhận 403. Không ghi nhận uncaught exception hoặc console error trong các luồng đã chạy.
+- **Điều học được**. Guard ở route cần tính cả lối đăng nhập demo có sẵn trên màn hình lỗi 401, không chỉ kiểm tra role sau khi đã đăng nhập.
+- **Còn chờ nhóm**. Xác nhận trải nghiệm trên môi trường triển khai. Backend không nằm trong phạm vi; auth mock phía trình duyệt không thay thế kiểm soát quyền ở máy chủ.
+## 2026-12-20 · Hoàn thiện Trang chủ dành cho Khách
+
+- **Branch**. `feature/visitor-home` (tạo từ `dev` sau khi fetch/pull `origin/dev`; `dev` đã cập nhật).
+- **Công cụ AI**. Codex, PowerShell và Git.
+- **Mục đích/công việc**. Hoàn thiện điều hướng, CTA, danh sách hệ công khai và trạng thái khôi phục trình xem 3D tại Trang chủ; giữ nguyên JavaScript thuần, API mock và dữ liệu hiện có.
+- **Các file đã thay đổi**. `index.html`, `js/main.js`, `js/modules/site-shell.js`, `css/style.css` và mục này trong `docs/ai-usage-report.md`.
+- **AI đã hỗ trợ**. Thay thẻ hệ tĩnh bằng danh sách lấy từ `getPublicCatalog()` trong `js/api.js`, thêm liên kết tới trang hệ đã lọc, bổ sung CTA xem mẫu và đề xuất chủ đề, đóng menu di động sau khi chọn liên kết, thêm trạng thái thử lại khi module Atlas không khởi tạo được và cải thiện bố cục/focus của thẻ.
+- **Các test đã thực hiện**. PowerShell đọc `db.json` thành công và xác nhận có 11 hệ; kiểm tra 9 đích liên kết cục bộ của `index.html` và sự tồn tại của các module liên quan; `git diff --check` đạt. Đã thử `node --check` nhưng môi trường không cài Node.js. Lệnh Python cũng không chạy được do executable WindowsApps không truy cập được.
+- **Lỗi/bug đã sửa**. Các thẻ hệ trên Trang chủ trước đây là nội dung tĩnh, không mở chức năng liên quan; CTA thiếu đường vào xem mô hình mẫu và đề xuất chủ đề; menu di động không tự đóng sau khi chọn liên kết; lỗi import Atlas không có nút thử lại.
+- **Kiểm tra thủ công đã thực hiện**. Đọc và rà mã HTML, luồng navbar, URL đích, trạng thái loading/error, nhãn điều khiển Atlas và quy tắc responsive/focus trong CSS. Chưa thể mở trang, kiểm tra Console hoặc thao tác ở 360, 390, 768, 1024, 1280 và 1440 px vì môi trường không có trình duyệt/Playwright và máy chủ Python không chạy được.
+- **Còn chờ nhóm**. Chạy lại trang qua HTTP trên máy có Python và trình duyệt, thử xoay/zoom/reset Atlas, luồng retry, navbar/keyboard và các kích thước đã nêu; xác nhận Console, rồi ghi nhận kết quả kiểm tra trình duyệt.
+
+## 2026-12-20 · Hoàn thiện Visitor – Body Systems
+
+- **Branch**. `feature/visitor-systems`, tạo từ `dev` sau khi fetch/pull `origin/dev`.
+- **Phạm vi đã audit/sửa**. P01 (`pages/visitor-systems-overview.html`), catalog công khai trong `js/api.js`, luồng lọc/tìm trong `js/modules/visitor-entry.js`, điều hướng P01 → P02/P03 và CSS responsive trong `css/visitor-pages.css`. Giữ data layer hiện có, không thêm backend hoặc nguồn dữ liệu riêng.
+- **Vấn đề chính đã xử lý**. Catalog công khai bỏ qua record null/sai dạng, thiếu mảng, ID hoặc tên; system ID không tồn tại/không công khai có trạng thái giải thích và nút xóa lọc; trạng thái rỗng phân biệt danh mục chưa có dữ liệu với truy vấn không có kết quả. Search, lọc theo hệ, URL trực tiếp và reset tiếp tục dùng query string hiện có.
+- **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, xác nhận 6 hệ công khai hợp lệ; xác nhận route P01/P02/P03 và icon tìm kiếm tồn tại; rà sự hiện diện của flow tìm/lọc/rỗng/URL sai cùng breakpoint CSS 900px và 680px; `git diff --check` đạt.
+- **Kết quả cuối cùng**. Danh sách P01 vẫn được tạo từ `getPublicCatalog()` và link mẫu/đề xuất dùng ID hệ, cơ quan cùng route đang có.
+- **Giới hạn/chưa xử lý**. Môi trường không có Node.js hoặc trình duyệt/Playwright; Python WindowsApps không chạy được. Vì vậy chưa thể chạy server, kiểm tra runtime/Console hay thao tác ở 360, 390, 768, 1024, 1280 và 1440 px. Nhóm cần kiểm tra trên máy có runtime/trình duyệt trước khi phát hành.
+
+## 2026-12-20 · Hoàn thiện Visitor – 3D Model Viewer
+
+- **Branch**. `feature/visitor-model`, tạo từ `dev` sau khi fetch/pull `origin/dev`.
+- **Phạm vi đã audit/sửa**. P02 (`pages/visitor-organ-preview.html`), model mount trong `js/modules/role-viewer.js`, tích hợp Visitor và metadata trong `js/modules/visitor-entry.js`, CSS Visitor liên quan trong `css/visitor-pages.css`. Viewer vẫn dùng Three.js 0.180.0 và catalog/API hiện tại.
+- **AI đã hỗ trợ**. Làm rõ loading dữ liệu và loading model; chặn request Visitor cũ cập nhật model mới và dispose model trả về muộn; từ chối geometry/bounds rỗng hoặc không hợp lệ; chỉ dùng animation clip hợp lệ; dọn control/model phụ khi tải lỗi trước khi hiện retry; chỉ render link source HTTPS khi metadata có URL hợp lệ; loại bỏ nút retry ẩn không có handler.
+- **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, rà 9 asset model/video công khai và các file cục bộ; xác nhận CSS/JS/import/route của P02 tồn tại; kiểm tra tĩnh các guard stale request, geometry, animation, metadata và retry; xác nhận P02 không có `href="#"`; `git diff --check` đạt.
+- **Kết quả cuối cùng**. Thiếu model, metadata hoặc geometry sẽ đi vào trạng thái lỗi có thể thử lại thay vì để model cũ hoặc nội dung `undefined` xuất hiện.
+- **Giới hạn kiểm thử**. Môi trường không có Node.js hoặc trình duyệt; chưa thể chạy HTTP, kiểm tra Console/runtime, thao tác xoay/zoom/reset/animation hoặc xem responsive tại 360, 390, 768, 1024, 1280 và 1440 px. Đây là kiểm tra tĩnh, không phải xác nhận runtime.
+
+## 2026-12-20 · Hoàn thiện Visitor – Topic Suggestion
+
+- **Branch**. `feature/visitor-suggestion`, tạo từ `dev` sau khi fetch và cập nhật `origin/dev`.
+- **Prompt/phạm vi chính**. Hoàn thiện riêng luồng Visitor đề xuất chủ đề/học liệu và tra cứu phản hồi, giữ kiến trúc HTML/CSS/ES module, mock API và `localStorage` hiện có.
+- **File đã thay đổi**. `js/api.js`, `js/modules/visitor-entry.js`, `docs/ai-usage-report.md`.
+- **AI đã hỗ trợ**. Rà schema `topicSuggestions` và catalog; bổ sung loại học liệu theo các giá trị hiện có; kiểm tra dữ liệu đầu vào đã trim và giới hạn độ dài; bảo vệ dữ liệu null/sai cấu trúc; lưu trạng thái `pending` cùng mã tra cứu qua `anatomar.mock.v1`; thêm trạng thái đang gửi/tra cứu, chặn submit lặp, thông báo lỗi/thành công và kiểm tra schema khi tra cứu.
+- **Nhóm tự sửa/đối chiếu**. Đối chiếu tên field với `db.json` và consumer quản trị hiện có; khi rà diff phát hiện và sửa tham chiếu biến tên chủ đề chưa khai báo thành `requestedName` đã kiểm tra.
+- **Kiểm thử/validation**. Đã kiểm tra tĩnh schema dữ liệu, danh sách loại học liệu, validation API/form, guard submit lặp, route và asset liên quan; kiểm tra `git diff --check`. Các xác nhận này không thay thế kiểm thử runtime.
+- **Lỗi/bug đã xử lý**. Form trước thiếu loại học liệu; dữ liệu chỉ có thể rỗng khoảng trắng hoặc vượt giới hạn; payload/storage không đúng cấu trúc có thể gây lỗi; thiếu trạng thái đang gửi và chặn gửi lặp; tra cứu có thể gặp record thiếu field; đồng thời sửa biến `requestedName` chưa khai báo trong patch.
+- **Kiểm tra thủ công**. Đã đọc luồng P03, cách API đọc catalog và ghi/đọc `topicSuggestions`, cùng các field được consumer quản trị dùng. Chưa thao tác thực tế trên trình duyệt.
+- **Giới hạn/còn chờ nhóm kiểm chứng**. Môi trường hiện tại không có Node.js hoặc trình duyệt khả dụng, nên chưa chạy server, Console/runtime, persistence thực tế hay responsive/keyboard trên trình duyệt. Nhóm cần kiểm tra flow gửi/tra cứu và các kích thước màn hình trước khi phát hành.
+- **Công cụ và điều học được**. Codex hỗ trợ audit và sửa code; PowerShell/`rg` dùng để kiểm tra source và dữ liệu. Các loại học liệu và status phải bám schema hiện có; validation giao diện cần được lặp lại ở data layer để dữ liệu lưu không lệch schema.
+
+## 2026-12-20 · Audit Authentication + Role Guard
+
+- **Branch**. `fix/auth-role-guard`; branch đã tồn tại trên remote với commit auth trước đó. Đã fetch/pull `origin/dev`, giữ nguyên commit cũ và hợp nhất `origin/dev` vào branch; không reset hoặc force-push.
+- **Prompt/phạm vi chính**. Audit login, logout, session, truy cập URL trực tiếp và điều hướng theo role; giữ HTML/ES modules và mock API hiện tại.
+- **File do lượt này thay đổi**. `js/api.js`, `js/modules/auth.js`, `js/modules/site-shell.js`, `docs/ai-usage-report.md`. Merge nền `origin/dev` cũng mang các file `dev` mới nhất vào branch.
+- **AI đã hỗ trợ**. Siết validation email/password và role/active account trước khi đăng nhập; chỉ cho tạo session với user hợp lệ; từ chối và xóa session thiếu/sai cấu trúc, thiếu expiry, hết hạn hoặc gắn với user inactive/role không hợp lệ; thêm latch submit và `aria-busy` cho form login; làm mới session/header khi khôi phục trang từ BFCache để logout không giữ lại trạng thái protected cũ. Role page tiếp tục dùng `getSession(role)` trước khi render và trang 403 hiện có.
+- **Nhóm tự sửa/đối chiếu**. Đối chiếu role với routes và user schema hiện có; giữ các entry AI Usage Report từ hai nhánh khi xử lý xung đột append trong bước merge.
+- **Validation đã thực hiện**. Đọc/rà login/logout/session, role route và HTML direct URL; xác nhận các route Student/Teacher/Admin gắn `role-entry.js`, protected shared pages có `data-protected`, `db.json` parse được và role mẫu hợp lệ; kiểm tra tĩnh các điều kiện role/session, login latch và `git diff --check`.
+- **Giới hạn kiểm thử**. Môi trường không có Node.js, Deno, Bun, Playwright hoặc trình duyệt; chưa chạy kiểm thử syntax/import bằng runtime, Console, direct URL, Back/refresh hay thao tác Guest/Student/Teacher/Admin trên trình duyệt. Các flow đó cần được nhóm kiểm tra trên môi trường có browser.
+- **Công cụ và điều học được**. Codex, PowerShell, Git và `rg`. Guard cần xác thực session và role tại data layer trước khi dựng route; ẩn navigation không thay thế route guard. Mock client-side không cung cấp ranh giới bảo mật server-side.
