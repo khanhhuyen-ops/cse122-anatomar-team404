@@ -762,10 +762,25 @@ async function loadUploadedParts(T, loadModel, files) {
   }
 }
 
+function clearOrganPartControls(controls) {
+  controls.replaceChildren();
+  const extra = controls.nextElementSibling;
+  if (!extra?.matches('.organ-parts-controls')) return;
+  if (extra.nextElementSibling?.querySelector('[data-organ-part-overview]')) {
+    extra.nextElementSibling.remove();
+  }
+  extra.remove();
+}
+
 export async function mountOrganModel(root, entry, options = {}) {
+  const isCurrent = () => typeof options.isCurrent !== 'function' || options.isCurrent();
+  if (!root || !entry || !isCurrent()) return;
   const stage = root.querySelector('[data-organ-stage]');
   const controls = root.querySelector('[data-organ-controls]');
-  stage.innerHTML = '<p role="status">Đang tải mô hình…</p>';
+  if (!stage || !controls) return;
+  stage.innerHTML = '<p role="status">Đang tải mô hình 3D…</p>';
+  clearOrganPartControls(controls);
+  let viewer;
   try {
     const hasWhole = Boolean(entry.file || entry.upload?.id);
     const uploadedParts = entry.partFiles?.length ? {
@@ -778,7 +793,9 @@ export async function mountOrganModel(root, entry, options = {}) {
     const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url) : null;
     const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
     const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
-    const viewer = await viewport(stage, load, (T, gltf, fit) => {
+    if (!load) throw new Error('Thiếu đường dẫn mô hình.');
+    viewer = await viewport(stage, load, (T, gltf, fit) => {
+      if (!isCurrent()) throw new Error('Stale visitor model request');
       if (entry.meshName) {
         const selected = gltf.scene.getObjectByName(entry.meshName);
         if (!selected) throw new Error('Mesh missing');
@@ -787,9 +804,13 @@ export async function mountOrganModel(root, entry, options = {}) {
         gltf.scene.traverse((mesh) => { if (mesh.isMesh) mesh.visible = members.has(mesh.id); });
         fit = new T.Box3().setFromObject(selected);
       }
+      if (fit.isEmpty()) throw new Error('Model has no geometry');
       const size = fit.getSize(new T.Vector3());
-      const distance = Math.max(size.x, size.y, size.z) * 2.7 || 1;
-      return { target: fit.getCenter(new T.Vector3()), distance };
+      const target = fit.getCenter(new T.Vector3());
+      const dimensions = [...size.toArray(), ...target.toArray()];
+      const maximum = Math.max(size.x, size.y, size.z);
+      if (!dimensions.every(Number.isFinite) || maximum <= 0) throw new Error('Invalid model bounds');
+      return { target, distance: maximum * 2.7 };
     }, (T, model) => {
       if (!entry.url?.startsWith(source)) return;
       model.traverse((mesh) => {
@@ -799,9 +820,15 @@ export async function mountOrganModel(root, entry, options = {}) {
       });
     });
     if (!viewer) return;
-    stage.querySelector('p').remove();
+    if (!isCurrent()) {
+      viewer.dispose();
+      return;
+    }
+    stage.querySelector('[role="status"]')?.remove();
     if (bundled?.staticPreview) viewer.gltf.animations = [];
-    const clips = viewer.gltf.animations;
+    const clips = Array.isArray(viewer.gltf.animations)
+      ? viewer.gltf.animations.filter((clip) => clip && Array.isArray(clip.tracks)) : [];
+    viewer.gltf.animations = clips;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"', 'secondary', 'play') : '');
     if (modelParts) {
       return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
@@ -829,7 +856,9 @@ export async function mountOrganModel(root, entry, options = {}) {
       }
     };
   } catch (error) {
-    if (!root.isConnected) return;
+    viewer?.dispose();
+    if (!root.isConnected || !isCurrent()) return;
+    clearOrganPartControls(controls);
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
     stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';
