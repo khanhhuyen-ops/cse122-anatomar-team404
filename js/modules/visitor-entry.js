@@ -8,7 +8,7 @@ import { esc, filterText, icon } from "./role-ui.js";
 import { requireUser } from "./site-shell.js";
 import { bodySystemIcon } from "./icons.js";
 import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from "./lesson-video.js";
-import { publicOrganVideos } from "./role-content.js";
+import { publicOrganVideos, safeUrl } from "./role-content.js";
 
 const page = document.body.dataset.page;
 const labels = {
@@ -17,6 +17,7 @@ const labels = {
   rejected: "Bị từ chối",
   fulfilled: "Đã có học liệu",
 };
+const previewModelRequests = new WeakMap();
 
 function localAsset(path) {
   return /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(path || "") ? `../${path}` : path;
@@ -140,6 +141,8 @@ function mountSystems(root, catalog) {
 }
 
 function mountPreview(root, catalog) {
+  const modelRequest = Symbol("visitor-model-request");
+  previewModelRequests.set(root, modelRequest);
   const params = new URLSearchParams(location.search);
   const requestedId = params.get("organ");
   const requestedSystem = params.get("system");
@@ -166,6 +169,13 @@ function mountPreview(root, catalog) {
   const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
     .find((id) => catalog.systems.some((entry) => entry.id === id));
   const { version, asset, model, image } = previewMedia(organ, catalog);
+  const mediaCredit = asset ? [
+    typeof asset.author === "string" && asset.author.trim() ? esc(asset.author.trim()) : "",
+    typeof asset.license === "string" && asset.license.trim() ? esc(asset.license.trim()) : "",
+    safeUrl(asset.sourceUrl)
+      ? `<a href="${esc(safeUrl(asset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
+  ].filter(Boolean) : [];
+  const lessonSource = safeUrl(version?.sourceUrl);
   const videos = publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo);
   const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
     `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
@@ -189,8 +199,7 @@ function mountPreview(root, catalog) {
       : `<div class="visitor-text-preview"><span aria-hidden="true">✦</span><strong>Mẫu xem trước dạng văn bản</strong>
         <p>${esc(organ.nameVi)} thuộc ${esc(systemName(catalog.systems, primarySystemId))}. Chưa có mô hình được cấp phép và xác minh cho mục này.</p>
       </div>`}
-      ${asset ? `<p class="media-credit">Nguồn: <a href="${esc(asset.sourceUrl)}" target="_blank" rel="noreferrer">${esc(asset.author)}</a> · ${esc(asset.license)}</p>` : ""}
-      ${model ? `<div class="visitor-viewer-retry" hidden><button type="button" class="button" data-viewer-retry>Tải lại mô hình</button></div>` : ""}
+      ${mediaCredit.length ? `<p class="media-credit">${mediaCredit.join(" · ")}</p>` : ""}
     </section>
     <aside class="visitor-panel">
       <h2>Tổng quan</h2>
@@ -199,7 +208,7 @@ function mountPreview(root, catalog) {
         <div><dt>Vị trí</dt><dd>${esc(version?.location || organ.locationVi || "Thông tin vị trí đang được bổ sung.")}</dd></div>
         <div><dt>Vai trò chính</dt><dd>${esc(version?.function || organ.functionVi || "Thông tin chức năng đang được bổ sung.")}</dd></div>
       </dl>
-      ${version?.sourceUrl ? `<a href="${esc(version.sourceUrl)}" target="_blank" rel="noreferrer">Xem nguồn học liệu</a>` : ""}
+      ${lessonSource ? `<a href="${esc(lessonSource)}" target="_blank" rel="noopener noreferrer">Xem nguồn học liệu</a>` : ""}
       ${videos.length ? `<a class="button button-secondary" href="#organ-animations">${icon('play')}Xem hoạt ảnh</a>` : ""}
       <p class="visitor-note">Đây là bản xem thử công khai, không thay thế học liệu đã được giảng viên kiểm chứng.</p>
       <h3>Mẫu công khai</h3><nav class="visitor-samples" aria-label="Mẫu công khai · ${esc(systemName(catalog.systems, primarySystemId))}">${choices}</nav>
@@ -212,7 +221,9 @@ function mountPreview(root, catalog) {
   </section>` : ""}`;
   bindLessonVideos(root);
   if (model) {
-    mountOrganModel(root, { url: localAsset(model.path), meshName: model.meshName });
+    mountOrganModel(root, { url: localAsset(model.path), meshName: model.meshName }, {
+      isCurrent: () => previewModelRequests.get(root) === modelRequest,
+    });
   }
 }
 

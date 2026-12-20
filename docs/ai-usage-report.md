@@ -378,3 +378,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, xác nhận 6 hệ công khai hợp lệ; xác nhận route P01/P02/P03 và icon tìm kiếm tồn tại; rà sự hiện diện của flow tìm/lọc/rỗng/URL sai cùng breakpoint CSS 900px và 680px; `git diff --check` đạt.
 - **Kết quả cuối cùng**. Danh sách P01 vẫn được tạo từ `getPublicCatalog()` và link mẫu/đề xuất dùng ID hệ, cơ quan cùng route đang có.
 - **Giới hạn/chưa xử lý**. Môi trường không có Node.js hoặc trình duyệt/Playwright; Python WindowsApps không chạy được. Vì vậy chưa thể chạy server, kiểm tra runtime/Console hay thao tác ở 360, 390, 768, 1024, 1280 và 1440 px. Nhóm cần kiểm tra trên máy có runtime/trình duyệt trước khi phát hành.
+
+## 2026-12-20 · Hoàn thiện Visitor – 3D Model Viewer
+
+- **Branch**. `feature/visitor-model`, tạo từ `dev` sau khi fetch/pull `origin/dev`.
+- **Phạm vi đã audit/sửa**. P02 (`pages/visitor-organ-preview.html`), model mount trong `js/modules/role-viewer.js`, tích hợp Visitor và metadata trong `js/modules/visitor-entry.js`, CSS Visitor liên quan trong `css/visitor-pages.css`. Viewer vẫn dùng Three.js 0.180.0 và catalog/API hiện tại.
+- **AI đã hỗ trợ**. Làm rõ loading dữ liệu và loading model; chặn request Visitor cũ cập nhật model mới và dispose model trả về muộn; từ chối geometry/bounds rỗng hoặc không hợp lệ; chỉ dùng animation clip hợp lệ; dọn control/model phụ khi tải lỗi trước khi hiện retry; chỉ render link source HTTPS khi metadata có URL hợp lệ; loại bỏ nút retry ẩn không có handler.
+- **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, rà 9 asset model/video công khai và các file cục bộ; xác nhận CSS/JS/import/route của P02 tồn tại; kiểm tra tĩnh các guard stale request, geometry, animation, metadata và retry; xác nhận P02 không có `href="#"`; `git diff --check` đạt.
+- **Kết quả cuối cùng**. Thiếu model, metadata hoặc geometry sẽ đi vào trạng thái lỗi có thể thử lại thay vì để model cũ hoặc nội dung `undefined` xuất hiện.
+- **Giới hạn kiểm thử**. Môi trường không có Node.js hoặc trình duyệt; chưa thể chạy HTTP, kiểm tra Console/runtime, thao tác xoay/zoom/reset/animation hoặc xem responsive tại 360, 390, 768, 1024, 1280 và 1440 px. Đây là kiểm tra tĩnh, không phải xác nhận runtime.
