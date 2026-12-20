@@ -301,14 +301,19 @@ function publicDatabase() {
 
 export async function getPublicCatalog() {
   const db = await publicDatabase();
-  const settings = db.publicSettings || {
-    featuredSystemIds: db.bodySystems.map((entry) => entry.id),
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
+  const bodySystems = records(db.bodySystems).filter((entry) =>
+    typeof entry.id === "string" && entry.id.trim() && typeof entry.nameVi === "string" && entry.nameVi.trim());
+  const settings = isRecord(db.publicSettings) ? db.publicSettings : {
+    featuredSystemIds: bodySystems.map((entry) => entry.id),
     featuredOrganIds: ["organ.heart", "bone.cranium"],
     featuredAssetIds: ["asset.heart-model"],
   };
   const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
-    ? settings.featuredSystemIds : db.bodySystems.map((entry) => entry.id);
-  const systems = db.bodySystems
+    ? [...new Set(settings.featuredSystemIds.filter((id) => typeof id === "string"))]
+    : bodySystems.map((entry) => entry.id);
+  const systems = bodySystems
     .filter((entry) => !entry.archivedAt && entry.isPublic !== false &&
       featuredSystemIds.includes(entry.id))
     .sort((left, right) => {
@@ -317,28 +322,37 @@ export async function getPublicCatalog() {
       return leftOrder - rightOrder || (left.order || 0) - (right.order || 0);
     });
   const systemIds = new Set(systems.map((entry) => entry.id));
-  const organs = db.organs.filter((entry) => !entry.archivedAt &&
-    (entry.systemIds || [entry.systemId]).some((id) => systemIds.has(id)));
-  const featuredOrganIds = (settings.featuredOrganIds || [])
+  const organs = records(db.organs).map((entry) => ({
+    ...entry,
+    systemIds: (Array.isArray(entry.systemIds) ? entry.systemIds : [entry.systemId])
+      .filter((id) => typeof id === "string"),
+  })).filter((entry) =>
+    typeof entry.id === "string" && typeof entry.nameVi === "string" && !entry.archivedAt &&
+    entry.systemIds.some((id) => systemIds.has(id)));
+  const featuredOrganIds = (Array.isArray(settings.featuredOrganIds) ? settings.featuredOrganIds : [])
+    .filter((id) => typeof id === "string")
     .filter((id) => organs.some((entry) => entry.id === id));
-  const featuredAssetIds = settings.featuredAssetIds || [];
-  const featuredAssets = db.organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
+  const featuredAssetIds = (Array.isArray(settings.featuredAssetIds) ? settings.featuredAssetIds : [])
+    .filter((id) => typeof id === "string");
+  const organModels = records(db.organModels).filter((entry) => typeof entry.id === "string");
+  const featuredAssets = organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
     entry.status === "ready" && entry.publicUseAllowed);
-  const publicAssets = db.organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
-  const publishedLessons = db.organLessons
+  const publicAssets = organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
+  const versions = records(db.contentVersions).filter((entry) => typeof entry.id === "string");
+  const publishedLessons = records(db.organLessons)
     .filter((entry) => entry.publishedVersionId && !entry.archivedAt)
     .map((entry) => ({
       ...entry,
-      version: db.contentVersions.find((version) => version.id === entry.publishedVersionId),
+      version: versions.find((version) => version.id === entry.publishedVersionId),
     }))
     .filter((entry) => entry.version?.visibility === "public")
     .map((entry) => ({ ...entry, version: { ...entry.version,
-      resources: (entry.version.resources || []).filter((resource) => resource.visibility === "public") } }));
+      resources: records(entry.version.resources).filter((resource) => resource.visibility === "public") } }));
   return {
     systems,
     organs,
-    subdivisions: db.systemSubdivisions.filter((entry) => systemIds.has(entry.systemId)),
-    featuredSystemIds: (settings.featuredSystemIds || []).filter((id) => systemIds.has(id)),
+    subdivisions: records(db.systemSubdivisions).filter((entry) => systemIds.has(entry.systemId)),
+    featuredSystemIds: featuredSystemIds.filter((id) => systemIds.has(id)),
     featuredOrganIds,
     featuredAssetIds,
     assets: publicAssets,

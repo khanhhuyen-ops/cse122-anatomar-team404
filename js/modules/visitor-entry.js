@@ -68,6 +68,7 @@ function mountSystems(root, catalog) {
   const search = new URLSearchParams(location.search);
   const initialQuery = search.get("q") || "";
   const initialSystem = search.get("system") || "";
+  let invalidInitialSystem = Boolean(initialSystem && !catalog.systems.some((system) => system.id === initialSystem));
   const systemOptions = catalog.systems.map((system) =>
     `<option value="${esc(system.id)}"${system.id === initialSystem ? " selected" : ""}>${esc(system.nameVi)}</option>`
   ).join("");
@@ -85,7 +86,15 @@ function mountSystems(root, catalog) {
       const text = filterText(`${system.nameVi} ${system.nameEn} ${system.summary || ""} ${organs.map((organ) => organ.nameVi).join(" ")}`);
       return (!selectedSystem || selectedSystem === system.id) && (!query || text.includes(query));
     });
-    results.innerHTML = visible.length
+    const hasFilter = Boolean(searchText || selectedSystem || invalidInitialSystem);
+    const emptyTitle = invalidInitialSystem
+      ? "Hệ cơ quan không tồn tại hoặc chưa được công khai"
+      : catalog.systems.length === 0 ? "Chưa có hệ cơ quan công khai" : "Không tìm thấy hệ phù hợp";
+    const emptyText = invalidInitialSystem
+      ? "Liên kết có thể đã cũ hoặc hệ cơ quan không còn được công khai."
+      : catalog.systems.length === 0 ? "Danh mục hệ cơ quan công khai hiện chưa có nội dung."
+        : "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ hệ cơ quan.";
+    results.innerHTML = !invalidInitialSystem && visible.length
       ? visible.map((system) => {
         const systemSamples = samples.filter(({ organ }) => belongsToSystem(organ, system.id));
         const models = systemSamples.filter(({ model }) => model);
@@ -100,12 +109,13 @@ function mountSystems(root, catalog) {
           ${action}
         </article>`;
       }).join("")
-      : `<div class="visitor-empty"><h2>Không tìm thấy hệ phù hợp</h2>
-        <p>Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ hệ cơ quan.</p>
-        <button class="button" type="button" data-clear> Xóa bộ lọc</button></div>`;
+      : `<div class="visitor-empty" role="status"><h2>${esc(emptyTitle)}</h2>
+        <p>${esc(emptyText)}</p>
+        ${hasFilter ? '<button class="button" type="button" data-clear>Xóa bộ lọc</button>' : ""}</div>`;
     results.querySelector("[data-clear]")?.addEventListener("click", () => {
       searchInput.value = "";
       systemSelect.value = "";
+      invalidInitialSystem = false;
       render();
     });
     const url = new URL(location.href);
@@ -118,8 +128,14 @@ function mountSystems(root, catalog) {
   systemSelect.innerHTML = `<option value="">Tất cả hệ cơ quan</option>${systemOptions}`;
   searchInput.disabled = false;
   systemSelect.disabled = false;
-  searchInput.oninput = render;
-  systemSelect.onchange = render;
+  searchInput.oninput = () => {
+    invalidInitialSystem = false;
+    render();
+  };
+  systemSelect.onchange = () => {
+    invalidInitialSystem = false;
+    render();
+  };
   render();
 }
 

@@ -369,3 +369,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Lỗi/bug đã sửa**. Các thẻ hệ trên Trang chủ trước đây là nội dung tĩnh, không mở chức năng liên quan; CTA thiếu đường vào xem mô hình mẫu và đề xuất chủ đề; menu di động không tự đóng sau khi chọn liên kết; lỗi import Atlas không có nút thử lại.
 - **Kiểm tra thủ công đã thực hiện**. Đọc và rà mã HTML, luồng navbar, URL đích, trạng thái loading/error, nhãn điều khiển Atlas và quy tắc responsive/focus trong CSS. Chưa thể mở trang, kiểm tra Console hoặc thao tác ở 360, 390, 768, 1024, 1280 và 1440 px vì môi trường không có trình duyệt/Playwright và máy chủ Python không chạy được.
 - **Còn chờ nhóm**. Chạy lại trang qua HTTP trên máy có Python và trình duyệt, thử xoay/zoom/reset Atlas, luồng retry, navbar/keyboard và các kích thước đã nêu; xác nhận Console, rồi ghi nhận kết quả kiểm tra trình duyệt.
+
+## 2026-12-20 · Hoàn thiện Visitor – Body Systems
+
+- **Branch**. `feature/visitor-systems`, tạo từ `dev` sau khi fetch/pull `origin/dev`.
+- **Phạm vi đã audit/sửa**. P01 (`pages/visitor-systems-overview.html`), catalog công khai trong `js/api.js`, luồng lọc/tìm trong `js/modules/visitor-entry.js`, điều hướng P01 → P02/P03 và CSS responsive trong `css/visitor-pages.css`. Giữ data layer hiện có, không thêm backend hoặc nguồn dữ liệu riêng.
+- **Vấn đề chính đã xử lý**. Catalog công khai bỏ qua record null/sai dạng, thiếu mảng, ID hoặc tên; system ID không tồn tại/không công khai có trạng thái giải thích và nút xóa lọc; trạng thái rỗng phân biệt danh mục chưa có dữ liệu với truy vấn không có kết quả. Search, lọc theo hệ, URL trực tiếp và reset tiếp tục dùng query string hiện có.
+- **Kiểm thử/validation đã thực hiện**. PowerShell parse `db.json`, xác nhận 6 hệ công khai hợp lệ; xác nhận route P01/P02/P03 và icon tìm kiếm tồn tại; rà sự hiện diện của flow tìm/lọc/rỗng/URL sai cùng breakpoint CSS 900px và 680px; `git diff --check` đạt.
+- **Kết quả cuối cùng**. Danh sách P01 vẫn được tạo từ `getPublicCatalog()` và link mẫu/đề xuất dùng ID hệ, cơ quan cùng route đang có.
+- **Giới hạn/chưa xử lý**. Môi trường không có Node.js hoặc trình duyệt/Playwright; Python WindowsApps không chạy được. Vì vậy chưa thể chạy server, kiểm tra runtime/Console hay thao tác ở 360, 390, 768, 1024, 1280 và 1440 px. Nhóm cần kiểm tra trên máy có runtime/trình duyệt trước khi phát hành.
