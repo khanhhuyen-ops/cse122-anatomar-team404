@@ -170,7 +170,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch5"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "skeletal",
@@ -183,7 +185,9 @@
         "openstax-ch6",
         "openstax-ch8",
         "openstax-ch9"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscular",
@@ -195,7 +199,9 @@
         "openstax-1.2",
         "openstax-ch10",
         "openstax-ch11"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nervous",
@@ -207,7 +213,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch12"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "endocrine",
@@ -218,7 +226,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch17"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "circulatory",
@@ -232,7 +242,9 @@
         "openstax-ch18",
         "openstax-ch19",
         "openstax-ch20"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "lymphatic",
@@ -243,7 +255,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch21"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "respiratory",
@@ -255,7 +269,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch22"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "digestive",
@@ -267,7 +283,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch23"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "urinary",
@@ -278,7 +296,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch25"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "reproductive",
@@ -289,7 +309,9 @@
       "sourceIds": [
         "openstax-1.2",
         "openstax-ch27"
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     }
   ],
   "systemSubdivisions": [
@@ -608,7 +630,9 @@
           "subdivisionId": "integumentary.skin",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "tissue.epidermis",
@@ -635,7 +659,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "tissue.skin"
+      "parentId": "tissue.skin",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "tissue.dermis",
@@ -662,7 +688,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "tissue.skin"
+      "parentId": "tissue.skin",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "tissue.subcutis",
@@ -688,7 +716,9 @@
           "subdivisionId": "integumentary.skin",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.hair",
@@ -714,7 +744,9 @@
           "subdivisionId": "integumentary.appendages",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.nail",
@@ -740,7 +772,9 @@
           "subdivisionId": "integumentary.appendages",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.nail-plate",
@@ -767,7 +801,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.nail"
+      "parentId": "structure.nail",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.sweat-gland",
@@ -793,7 +829,9 @@
           "subdivisionId": "integumentary.glands",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.sebaceous-gland",
@@ -819,7 +857,9 @@
           "subdivisionId": "integumentary.glands",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.cranium",
@@ -845,7 +885,9 @@
           "subdivisionId": "skeletal.axial",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.frontal",
@@ -872,7 +914,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.cranium"
+      "parentId": "bone.cranium",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.parietal",
@@ -900,7 +944,9 @@
         }
       ],
       "parentId": "bone.cranium",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.sphenoid",
@@ -927,7 +973,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.cranium"
+      "parentId": "bone.cranium",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.mandible",
@@ -954,7 +1002,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.cranium"
+      "parentId": "bone.cranium",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.hyoid",
@@ -980,7 +1030,9 @@
           "subdivisionId": "skeletal.axial",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.vertebral-column",
@@ -1006,7 +1058,9 @@
           "subdivisionId": "skeletal.axial",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.atlas",
@@ -1033,7 +1087,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.vertebral-column"
+      "parentId": "bone.vertebral-column",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.axis",
@@ -1060,7 +1116,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.vertebral-column"
+      "parentId": "bone.vertebral-column",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.sacrum",
@@ -1087,7 +1145,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.vertebral-column"
+      "parentId": "bone.vertebral-column",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.coccyx",
@@ -1114,7 +1174,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.vertebral-column"
+      "parentId": "bone.vertebral-column",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.sternum",
@@ -1140,7 +1202,9 @@
           "subdivisionId": "skeletal.axial",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.sternum-body",
@@ -1167,7 +1231,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "bone.sternum"
+      "parentId": "bone.sternum",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.rib",
@@ -1194,7 +1260,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.clavicle",
@@ -1221,7 +1289,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.scapula",
@@ -1248,7 +1318,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.humerus",
@@ -1275,7 +1347,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.radius",
@@ -1302,7 +1376,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.ulna",
@@ -1329,7 +1405,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.hip",
@@ -1356,7 +1434,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.femur",
@@ -1383,7 +1463,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.tibia",
@@ -1410,7 +1492,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.fibula",
@@ -1437,7 +1521,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.patella",
@@ -1464,7 +1550,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "joint.knee",
@@ -1491,7 +1579,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "joint.hip",
@@ -1518,7 +1608,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "joint.shoulder",
@@ -1545,7 +1637,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "cartilage.costal",
@@ -1572,7 +1666,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "cartilage.articular",
@@ -1598,7 +1694,9 @@
           "subdivisionId": "skeletal.cartilage",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.diaphragm",
@@ -1631,7 +1729,9 @@
           "role": "functional",
           "sourceId": "openstax-22.3"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.deltoid",
@@ -1658,7 +1758,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.biceps-brachii",
@@ -1685,7 +1787,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.triceps-brachii",
@@ -1712,7 +1816,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.rectus-abdominis",
@@ -1739,7 +1845,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.trapezius",
@@ -1772,7 +1880,9 @@
           "sourceId": "openstax-11.5"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.gluteus-maximus",
@@ -1799,7 +1909,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.quadriceps",
@@ -1826,7 +1938,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "muscle.gastrocnemius",
@@ -1853,7 +1967,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.calcaneal-tendon",
@@ -1880,7 +1996,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.brain",
@@ -1908,7 +2026,9 @@
         }
       ],
       "locationVi": "Nằm trong hộp sọ.",
-      "functionVi": "Xử lý thông tin và điều phối các hoạt động của cơ thể."
+      "functionVi": "Xử lý thông tin và điều phối các hoạt động của cơ thể.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cerebrum",
@@ -1935,7 +2055,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.brain"
+      "parentId": "organ.brain",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.diencephalon",
@@ -1962,7 +2084,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.brain"
+      "parentId": "organ.brain",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.hypothalamus",
@@ -1996,7 +2120,9 @@
           "sourceId": "openstax-17.3"
         }
       ],
-      "parentId": "structure.diencephalon"
+      "parentId": "structure.diencephalon",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cerebellum",
@@ -2023,7 +2149,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.brain"
+      "parentId": "organ.brain",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.brainstem",
@@ -2050,7 +2178,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.brain"
+      "parentId": "organ.brain",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.midbrain",
@@ -2077,7 +2207,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.brainstem"
+      "parentId": "structure.brainstem",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pons",
@@ -2104,7 +2236,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.brainstem"
+      "parentId": "structure.brainstem",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.medulla-oblongata",
@@ -2131,7 +2265,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.brainstem"
+      "parentId": "structure.brainstem",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.spinal-cord",
@@ -2157,7 +2293,9 @@
           "subdivisionId": "nervous.cns.spinal",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.optic-chiasm",
@@ -2185,7 +2323,9 @@
         }
       ],
       "parentId": "structure.diencephalon",
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.optic-tract",
@@ -2213,7 +2353,9 @@
         }
       ],
       "parentId": "structure.diencephalon",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.stria-terminalis",
@@ -2241,7 +2383,9 @@
         }
       ],
       "parentId": "structure.cerebrum",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cauda-equina",
@@ -2267,7 +2411,9 @@
           "subdivisionId": "nervous.pns.spinal",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.spinal-ganglion",
@@ -2294,7 +2440,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.olfactory",
@@ -2321,7 +2469,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.optic",
@@ -2355,7 +2505,9 @@
         }
       ],
       "laterality": "paired",
-      "classificationNoteVi": "Dây sọ II theo danh mục TA2. Có đặc điểm mô học và phát triển của đường dẫn truyền trung ương."
+      "classificationNoteVi": "Dây sọ II theo danh mục TA2. Có đặc điểm mô học và phát triển của đường dẫn truyền trung ương.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.oculomotor",
@@ -2382,7 +2534,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.trochlear",
@@ -2409,7 +2563,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.trigeminal",
@@ -2436,7 +2592,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.abducens",
@@ -2463,7 +2621,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.facial",
@@ -2490,7 +2650,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.vestibulocochlear",
@@ -2517,7 +2679,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.glossopharyngeal",
@@ -2544,7 +2708,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.vagus",
@@ -2577,7 +2743,9 @@
           "sourceId": "openstax-15.1"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.accessory",
@@ -2604,7 +2772,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.hypoglossal",
@@ -2631,7 +2801,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.phrenic",
@@ -2658,7 +2830,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.median",
@@ -2685,7 +2859,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.ulnar",
@@ -2712,7 +2888,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "nerve.sciatic",
@@ -2739,7 +2917,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.brachial-plexus",
@@ -2766,7 +2946,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.sympathetic-trunk",
@@ -2793,7 +2975,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.enteric-plexus",
@@ -2819,7 +3003,9 @@
           "subdivisionId": "nervous.pns.autonomic.enteric",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.eyeball",
@@ -2846,7 +3032,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cornea",
@@ -2874,7 +3062,9 @@
         }
       ],
       "parentId": "organ.eyeball",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.sclera",
@@ -2902,7 +3092,9 @@
         }
       ],
       "parentId": "organ.eyeball",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.iris",
@@ -2930,7 +3122,9 @@
         }
       ],
       "parentId": "organ.eyeball",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.retina",
@@ -2958,7 +3152,9 @@
         }
       ],
       "parentId": "organ.eyeball",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.ear",
@@ -2985,7 +3181,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.auricle-ear",
@@ -3013,7 +3211,9 @@
         }
       ],
       "parentId": "organ.ear",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.malleus",
@@ -3046,7 +3246,9 @@
           "role": "context"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.incus",
@@ -3079,7 +3281,9 @@
           "role": "context"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "bone.stapes",
@@ -3112,7 +3316,9 @@
           "role": "context"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.pituitary",
@@ -3138,7 +3344,9 @@
           "subdivisionId": "endocrine.hypothalamic",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.adenohypophysis",
@@ -3165,7 +3373,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.pituitary"
+      "parentId": "organ.pituitary",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.neurohypophysis",
@@ -3192,7 +3402,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.pituitary"
+      "parentId": "organ.pituitary",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.pineal",
@@ -3218,7 +3430,9 @@
           "subdivisionId": "endocrine.glands",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.thyroid",
@@ -3244,7 +3458,9 @@
           "subdivisionId": "endocrine.glands",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.parathyroid",
@@ -3270,7 +3486,9 @@
           "subdivisionId": "endocrine.glands",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.adrenal",
@@ -3297,7 +3515,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.heart",
@@ -3324,7 +3544,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-atrium",
@@ -3351,7 +3573,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.left-atrium",
@@ -3378,7 +3602,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-ventricle",
@@ -3405,7 +3631,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.left-ventricle",
@@ -3432,7 +3660,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.tricuspid-valve",
@@ -3459,7 +3689,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.mitral-valve",
@@ -3486,7 +3718,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.mitral-posterior-leaflet",
@@ -3513,7 +3747,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.mitral-valve"
+      "parentId": "structure.mitral-valve",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pulmonary-valve",
@@ -3540,7 +3776,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.aortic-valve",
@@ -3567,7 +3805,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.heart"
+      "parentId": "organ.heart",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.aorta",
@@ -3594,7 +3834,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.ascending-aorta",
@@ -3621,7 +3863,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "vessel.aorta"
+      "parentId": "vessel.aorta",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.pulmonary-trunk",
@@ -3648,7 +3892,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.vena-cava-superior",
@@ -3674,7 +3920,9 @@
           "subdivisionId": "circulatory.veins",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.vena-cava-inferior",
@@ -3700,7 +3948,9 @@
           "subdivisionId": "circulatory.veins",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.portal-hepatic",
@@ -3733,7 +3983,9 @@
           "role": "context",
           "sourceId": "openstax-20.5"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.hepatic-artery-proper",
@@ -3759,7 +4011,9 @@
           "subdivisionId": "circulatory.arteries",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.capillary",
@@ -3785,7 +4039,9 @@
           "subdivisionId": "circulatory.microvascular",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.thymus",
@@ -3811,7 +4067,9 @@
           "subdivisionId": "lymphatic.primary",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "tissue.red-bone-marrow",
@@ -3844,7 +4102,9 @@
           "role": "context",
           "sourceId": "openstax-21.1"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.spleen",
@@ -3870,7 +4130,9 @@
           "subdivisionId": "lymphatic.secondary",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.lymph-node",
@@ -3896,7 +4158,9 @@
           "subdivisionId": "lymphatic.secondary",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.palatine-tonsil",
@@ -3930,7 +4194,9 @@
           "sourceId": "openstax-21.1"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pharyngeal-tonsil",
@@ -3963,7 +4229,9 @@
           "role": "context",
           "sourceId": "openstax-21.1"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.thoracic-duct",
@@ -3989,7 +4257,9 @@
           "subdivisionId": "lymphatic.vessels",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.right-lymphatic-duct",
@@ -4015,7 +4285,9 @@
           "subdivisionId": "lymphatic.vessels",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.nasal-cavity",
@@ -4041,7 +4313,9 @@
           "subdivisionId": "respiratory.nasal",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.frontal-sinus",
@@ -4074,7 +4348,9 @@
           "role": "context"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.sphenoidal-sinus",
@@ -4107,7 +4383,9 @@
           "role": "context"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.pharynx",
@@ -4140,7 +4418,9 @@
           "role": "functional",
           "sourceId": "openstax-23.3"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.nasopharynx",
@@ -4167,7 +4447,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.pharynx"
+      "parentId": "organ.pharynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.oropharynx",
@@ -4201,7 +4483,9 @@
           "sourceId": "openstax-23.3"
         }
       ],
-      "parentId": "organ.pharynx"
+      "parentId": "organ.pharynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.laryngopharynx",
@@ -4235,7 +4519,9 @@
           "sourceId": "openstax-23.3"
         }
       ],
-      "parentId": "organ.pharynx"
+      "parentId": "organ.pharynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.larynx",
@@ -4261,7 +4547,9 @@
           "subdivisionId": "respiratory.pharyngolaryngeal",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.epiglottis",
@@ -4288,7 +4576,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.larynx"
+      "parentId": "organ.larynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "cartilage.thyroid",
@@ -4315,7 +4605,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.larynx"
+      "parentId": "organ.larynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "cartilage.cricoid",
@@ -4342,7 +4634,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.larynx"
+      "parentId": "organ.larynx",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.trachea",
@@ -4368,7 +4662,9 @@
           "subdivisionId": "respiratory.airways",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.left-main-bronchus",
@@ -4395,7 +4691,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-main-bronchus",
@@ -4422,7 +4720,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.intermediate-bronchus",
@@ -4449,7 +4749,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.lungs",
@@ -4470,7 +4772,9 @@
       ],
       "laterality": "paired",
       "locationVi": "Hai bên lồng ngực, phía trên cơ hoành.",
-      "functionVi": "Trao đổi oxy và carbon dioxide giữa không khí và máu."
+      "functionVi": "Trao đổi oxy và carbon dioxide giữa không khí và máu.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.lung-left",
@@ -4497,7 +4801,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.lung-right",
@@ -4524,7 +4830,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.left-lung-superior-lobe",
@@ -4552,7 +4860,9 @@
         }
       ],
       "parentId": "organ.lung-left",
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.left-lung-inferior-lobe",
@@ -4580,7 +4890,9 @@
         }
       ],
       "parentId": "organ.lung-left",
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-lung-superior-lobe",
@@ -4608,7 +4920,9 @@
         }
       ],
       "parentId": "organ.lung-right",
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-lung-middle-lobe",
@@ -4636,7 +4950,9 @@
         }
       ],
       "parentId": "organ.lung-right",
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.right-lung-inferior-lobe",
@@ -4664,7 +4980,9 @@
         }
       ],
       "parentId": "organ.lung-right",
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pleura",
@@ -4691,7 +5009,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.tooth",
@@ -4717,7 +5037,9 @@
           "subdivisionId": "digestive.oral",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.canine",
@@ -4743,7 +5065,9 @@
           "subdivisionId": "digestive.oral",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.tongue",
@@ -4769,7 +5093,9 @@
           "subdivisionId": "digestive.oral",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.parotid",
@@ -4796,7 +5122,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.submandibular",
@@ -4823,7 +5151,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.sublingual",
@@ -4850,7 +5180,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.esophagus",
@@ -4876,7 +5208,9 @@
           "subdivisionId": "digestive.tract",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.stomach",
@@ -4904,7 +5238,9 @@
         }
       ],
       "locationVi": "Vùng bụng trên, giữa thực quản và tá tràng.",
-      "functionVi": "Chứa và trộn thức ăn với dịch vị trước khi chuyển xuống tá tràng."
+      "functionVi": "Chứa và trộn thức ăn với dịch vị trước khi chuyển xuống tá tràng.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.small-intestine",
@@ -4930,7 +5266,9 @@
           "subdivisionId": "digestive.tract",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.duodenum",
@@ -4957,7 +5295,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.small-intestine"
+      "parentId": "organ.small-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.jejunum",
@@ -4984,7 +5324,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.small-intestine"
+      "parentId": "organ.small-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.ileum",
@@ -5011,7 +5353,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.small-intestine"
+      "parentId": "organ.small-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.large-intestine",
@@ -5037,7 +5381,9 @@
           "subdivisionId": "digestive.tract",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cecum",
@@ -5064,7 +5410,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.large-intestine"
+      "parentId": "organ.large-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.appendix",
@@ -5098,7 +5446,9 @@
           "sourceId": "openstax-21.1"
         }
       ],
-      "parentId": "structure.cecum"
+      "parentId": "structure.cecum",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.colon",
@@ -5125,7 +5475,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.large-intestine"
+      "parentId": "organ.large-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.rectum",
@@ -5152,7 +5504,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.large-intestine"
+      "parentId": "organ.large-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.liver",
@@ -5178,7 +5532,9 @@
           "subdivisionId": "digestive.accessory",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.gallbladder",
@@ -5204,7 +5560,9 @@
           "subdivisionId": "digestive.accessory",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.pancreas",
@@ -5240,7 +5598,9 @@
       ],
       "laterality": "unpaired",
       "locationVi": "Sau dạ dày, từ khung tá tràng về phía lách.",
-      "functionVi": "Tiết dịch tiêu hóa vào tá tràng và tiết hormone điều hòa đường huyết."
+      "functionVi": "Tiết dịch tiêu hóa vào tá tràng và tiết hormone điều hòa đường huyết.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pancreatic-islet",
@@ -5267,7 +5627,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.pancreas"
+      "parentId": "organ.pancreas",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.pancreatic-duct",
@@ -5294,7 +5656,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.pancreas"
+      "parentId": "organ.pancreas",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.bile-duct",
@@ -5320,7 +5684,9 @@
           "subdivisionId": "digestive.accessory",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.kidney",
@@ -5356,7 +5722,9 @@
       ],
       "laterality": "paired",
       "locationVi": "Sau phúc mạc, hai bên cột sống ở vùng bụng sau.",
-      "functionVi": "Lọc máu, điều hòa nước và chất điện giải, tạo nước tiểu."
+      "functionVi": "Lọc máu, điều hòa nước và chất điện giải, tạo nước tiểu.",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.kidney-left",
@@ -5391,7 +5759,9 @@
         }
       ],
       "laterality": "left",
-      "variantOfId": "organ.kidney"
+      "variantOfId": "organ.kidney",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.kidney-right",
@@ -5426,7 +5796,9 @@
         }
       ],
       "laterality": "right",
-      "variantOfId": "organ.kidney"
+      "variantOfId": "organ.kidney",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.renal-cortex",
@@ -5454,7 +5826,9 @@
         }
       ],
       "parentId": "organ.kidney",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.renal-medulla",
@@ -5482,7 +5856,9 @@
         }
       ],
       "parentId": "organ.kidney",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.renal-pelvis",
@@ -5510,7 +5886,9 @@
         }
       ],
       "parentId": "organ.kidney",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.ureter",
@@ -5537,7 +5915,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.bladder",
@@ -5564,7 +5944,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.urethra-female",
@@ -5590,7 +5972,9 @@
           "subdivisionId": "urinary.tract",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.urethra-male",
@@ -5623,7 +6007,9 @@
           "role": "functional",
           "sourceId": "openstax-27.1"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.testis",
@@ -5657,7 +6043,9 @@
           "sourceId": "openstax-27.1"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.epididymis",
@@ -5684,7 +6072,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.ductus-deferens",
@@ -5711,7 +6101,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.seminal-vesicle",
@@ -5738,7 +6130,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.prostate",
@@ -5764,7 +6158,9 @@
           "subdivisionId": "reproductive.male",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.penis",
@@ -5790,7 +6186,9 @@
           "subdivisionId": "reproductive.male",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.ovary",
@@ -5824,7 +6222,9 @@
           "sourceId": "openstax-27.2"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.uterine-tube",
@@ -5851,7 +6251,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.uterus",
@@ -5877,7 +6279,9 @@
           "subdivisionId": "reproductive.female",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cervix-uterus",
@@ -5904,7 +6308,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.uterus"
+      "parentId": "organ.uterus",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.vagina",
@@ -5930,7 +6336,9 @@
           "subdivisionId": "reproductive.female",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.vulva",
@@ -5956,7 +6364,9 @@
           "subdivisionId": "reproductive.female",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "organ.mammary-gland",
@@ -5990,7 +6400,9 @@
           "sourceId": "openstax-27.2"
         }
       ],
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.coronary-right",
@@ -6017,7 +6429,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "vessel.coronary-left",
@@ -6044,7 +6458,9 @@
           "role": "primary"
         }
       ],
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.thymus-lobe-left",
@@ -6072,7 +6488,9 @@
         }
       ],
       "parentId": "organ.thymus",
-      "laterality": "left"
+      "laterality": "left",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.thymus-lobe-right",
@@ -6100,7 +6518,9 @@
         }
       ],
       "parentId": "organ.thymus",
-      "laterality": "right"
+      "laterality": "right",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.auricular-concha",
@@ -6128,7 +6548,9 @@
         }
       ],
       "parentId": "structure.auricle-ear",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.cystic-duct",
@@ -6154,7 +6576,9 @@
           "subdivisionId": "digestive.accessory",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.hepatopancreatic-ampulla",
@@ -6180,7 +6604,9 @@
           "subdivisionId": "digestive.accessory",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.anal-canal",
@@ -6207,7 +6633,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.large-intestine"
+      "parentId": "organ.large-intestine",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "tissue.blood",
@@ -6233,7 +6661,9 @@
           "subdivisionId": "circulatory.blood",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.scrotum",
@@ -6259,7 +6689,9 @@
           "subdivisionId": "reproductive.male",
           "role": "primary"
         }
-      ]
+      ],
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.clitoris",
@@ -6286,7 +6718,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "structure.vulva"
+      "parentId": "structure.vulva",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.fimbriae-uterine-tube",
@@ -6314,7 +6748,9 @@
         }
       ],
       "parentId": "organ.uterine-tube",
-      "laterality": "paired"
+      "laterality": "paired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.uterine-endometrium",
@@ -6341,7 +6777,9 @@
           "role": "primary"
         }
       ],
-      "parentId": "organ.uterus"
+      "parentId": "organ.uterus",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.prostatic-urethra",
@@ -6375,7 +6813,9 @@
           "sourceId": "openstax-27.1"
         }
       ],
-      "parentId": "structure.urethra-male"
+      "parentId": "structure.urethra-male",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     },
     {
       "id": "structure.umbilicus",
@@ -6394,7 +6834,9 @@
       "systemId": null,
       "systemIds": [],
       "memberships": [],
-      "laterality": "unpaired"
+      "laterality": "unpaired",
+      "createdAt": "2026-11-29T02:00:00.000Z",
+      "updatedAt": "2026-11-29T02:00:00.000Z"
     }
   ],
   "anatomicalRelationships": [
@@ -7981,10 +8423,22 @@
           "organId": "organ.heart",
           "promptVi": "Vị trí nào mô tả đúng tương quan của tim với phổi và cơ hoành?",
           "options": [
-            { "id": "A", "label": "Giữa hai phổi, dưới cơ hoành" },
-            { "id": "B", "label": "Giữa hai phổi, trên cơ hoành" },
-            { "id": "C", "label": "Phía ngoài phổi phải, trên cơ hoành" },
-            { "id": "D", "label": "Phía ngoài phổi trái, dưới cơ hoành" }
+            {
+              "id": "A",
+              "label": "Giữa hai phổi, dưới cơ hoành"
+            },
+            {
+              "id": "B",
+              "label": "Giữa hai phổi, trên cơ hoành"
+            },
+            {
+              "id": "C",
+              "label": "Phía ngoài phổi phải, trên cơ hoành"
+            },
+            {
+              "id": "D",
+              "label": "Phía ngoài phổi trái, dưới cơ hoành"
+            }
           ],
           "correctOptionId": "B",
           "explanationVi": "Tim nằm giữa hai phổi và trên cơ hoành. Xem Bài 20, trang in 214 (trang PDF 218)."
@@ -7994,10 +8448,22 @@
           "organId": "organ.heart",
           "promptVi": "Buồng tim nào nhận máu từ tĩnh mạch chủ trên và tĩnh mạch chủ dưới?",
           "options": [
-            { "id": "A", "label": "Tâm thất trái" },
-            { "id": "B", "label": "Tâm nhĩ trái" },
-            { "id": "C", "label": "Tâm thất phải" },
-            { "id": "D", "label": "Tâm nhĩ phải" }
+            {
+              "id": "A",
+              "label": "Tâm thất trái"
+            },
+            {
+              "id": "B",
+              "label": "Tâm nhĩ trái"
+            },
+            {
+              "id": "C",
+              "label": "Tâm thất phải"
+            },
+            {
+              "id": "D",
+              "label": "Tâm nhĩ phải"
+            }
           ],
           "correctOptionId": "D",
           "explanationVi": "Hai tĩnh mạch chủ đổ vào tâm nhĩ phải. Xem Bài 20, trang in 216 (trang PDF 220)."
@@ -8007,10 +8473,22 @@
           "organId": "organ.heart",
           "promptVi": "Cặp động mạch nào cấp máu trực tiếp cho tim?",
           "options": [
-            { "id": "A", "label": "Động mạch vành phải và trái" },
-            { "id": "B", "label": "Động mạch cảnh chung phải và trái" },
-            { "id": "C", "label": "Động mạch dưới đòn phải và trái" },
-            { "id": "D", "label": "Động mạch thận phải và trái" }
+            {
+              "id": "A",
+              "label": "Động mạch vành phải và trái"
+            },
+            {
+              "id": "B",
+              "label": "Động mạch cảnh chung phải và trái"
+            },
+            {
+              "id": "C",
+              "label": "Động mạch dưới đòn phải và trái"
+            },
+            {
+              "id": "D",
+              "label": "Động mạch thận phải và trái"
+            }
           ],
           "correctOptionId": "A",
           "explanationVi": "Tim được cấp máu bởi động mạch vành phải và trái. Xem Bài 20, trang in 219 (trang PDF 223)."
@@ -11007,7 +11485,8 @@
       "message": "Hoàn thiện tên hiển thị trong hồ sơ để bắt đầu hành trình học giải phẫu.",
       "createdAt": "2026-11-29T08:00:00.000Z",
       "isRead": false,
-      "href": "profile.html"
+      "href": "profile.html",
+      "updatedAt": "2026-11-29T08:00:00.000Z"
     },
     {
       "id": "notification-student-settings",
@@ -11016,7 +11495,8 @@
       "message": "Bạn có thể bật giảm chuyển động trong phần Cài đặt.",
       "createdAt": "2026-11-28T08:00:00.000Z",
       "isRead": true,
-      "href": "settings.html"
+      "href": "settings.html",
+      "updatedAt": "2026-11-28T08:00:00.000Z"
     },
     {
       "id": "notification-teacher-profile",
@@ -11025,7 +11505,8 @@
       "message": "Cập nhật hồ sơ cá nhân để sinh viên dễ nhận biết giảng viên phụ trách.",
       "createdAt": "2026-11-29T08:00:00.000Z",
       "isRead": false,
-      "href": "profile.html"
+      "href": "profile.html",
+      "updatedAt": "2026-11-29T08:00:00.000Z"
     },
     {
       "id": "demo.assignment.circulatory.demo.student.01",
