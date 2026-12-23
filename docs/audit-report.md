@@ -1,111 +1,103 @@
 # Báo cáo rà soát yêu cầu dự án AnatomAR
 
-- **Nhánh rà soát**: `fix/audit-requirements` (`1080cb5`)
+- **Nhánh rà soát & khắc phục**: `fix/audit-requirements` (nền `1080cb5` → sau khắc phục `cf23567`)
 - **Tài liệu đối chiếu**: [AnatomAR-project-requirements.md](../.agents/skills/AnatomAR-project-requirements.md)
 - **Tham chiếu Git**: `dev` = `1080cb5`, `origin/dev` = `6b88b57`, `origin/main` = `fee7f5a`
-- **Ngày lập báo cáo**: 2026-12-23
-- **Phạm vi**: Kiểm tra chỉ đọc trên HTML/CSS/giao diện (§§08, 09, 11, 20), JavaScript/`db.json`/xác thực (§§05, 07, 09, 10, 12, 13, 22), tài liệu/tài nguyên/bản quyền/nhánh Git (§§14–23).
+- **Ngày cập nhật báo cáo**: 2026-12-23
+- **Phạm vi**: Rà soát và khắc phục trên HTML/CSS/giao diện (§§08, 09, 11, 20), JavaScript/`db.json`/xác thực (§§05, 07, 09, 10, 12, 13, 22), tài liệu/tài nguyên/bản quyền/nhánh Git (§§14–23).
 
-## 1. Tổng quan
+## 1. Tổng quan (Trước vs Sau khắc phục)
 
-- **Tổng số mục yêu cầu rà soát**: **26**
-- **ĐẠT**: **9**
-- **ĐẠT MỘT PHẦN**: **10**
-- **CHƯA ĐẠT**: **2**
-- **`[BLOCKED]`** (minh chứng ngoài kho mã nguồn hoặc cần xác nhận thủ công): **5**
+Tổng số mục yêu cầu rà soát: **26**.
 
-### Kết quả kiểm tra tự động nhanh
+| Trạng thái | Trước khắc phục (`1080cb5`) | Sau khắc phục (`cf23567`) | Thay đổi |
+| :--- | :---: | :---: | :--- |
+| **ĐẠT** | 9 | **11** | +2 (`§07 Auth`, `§09 Inline CSS`) |
+| **ĐẠT MỘT PHẦN** | 10 | **9** | -1 (-2 lên ĐẠT, +1 `§16` từ CHƯA ĐẠT lên ĐẠT MỘT PHẦN) |
+| **CHƯA ĐẠT** | 2 | **1** | -1 (`§16` đã sửa `.gitignore` & gỡ tracking `.pyc`; còn lệch tên khóa thô `db.json` dù đã ánh xạ trong `README.md`) |
+| **`[BLOCKED]`** (ngoài repo / thủ công) | 5 | **5** | Giữ nguyên (`§15`, `§17`, `§18`, `§19`, `§23`) |
 
-| Hạng mục | Kết quả |
-| --- | --- |
-| `node --check` trên các tệp JS ngoài `vendor` | **37/37 PASS, 0 FAIL** (loại trừ `js/vendor/sha256.js`) |
-| Kiểm tra ES module `import` trong `js/` | **107/107 hợp lệ, 0 lỗi** |
-| Kiểm tra JSON `db.json` | Hợp lệ (`368,680` byte, 26 khóa cấp cao nhất) |
-| Kiểm tra đường dẫn cục bộ `href`/`src` trong HTML (36 tệp) | **0 liên kết hỏng** |
-| Kiểm tra liên kết Markdown tương đối (`README.md` + `docs/*.md`) | **45 liên kết, 1 hỏng** (`docs/ai-usage-report.md:36 -> anatomy-audit.md`) |
-| Cân bằng dấu ngoặc `{}` trong 5 tệp CSS | Hợp lệ (`style.css` 181/181, `responsive.css` 38/38, `role-pages.css` 498/498, `viewer.css` 101/101, `visitor-pages.css` 62/62) |
-| Quét bí mật trong `rag/storage/index/manifest.json` & `ingestion_report.json` | **0 phát hiện** (`rag/.env` chỉ có cục bộ, đã bị `.gitignore` bỏ qua) |
+### Kết quả kiểm tra tự động sau khắc phục (`cf23567`)
+
+| Hạng mục | Kết quả trước | Kết quả sau (`cf23567`) |
+| :--- | :--- | :--- |
+| `node --check` trên các tệp JS ngoài `vendor` | 37/37 PASS | **37/37 PASS, 0 FAIL** |
+| Kiểm tra ES module `import` trong `js/` | 107/107 hợp lệ | **107/107 hợp lệ, 0 lỗi** |
+| Kiểm tra JSON `db.json` & timestamps | Hợp lệ, thiếu timestamps | **Hợp lệ**; thiếu `id`/`createdAt`/`updatedAt`: `notifications` (11) = `0/0/0`, `bodySystems` (11) = `0/0/0`, `organs` (210) = `0/0/0` |
+| Inline `style=` / `<style>` trong HTML & JS ngoài `vendor` | 2 HTML + JS props | **0 hits trong 36 HTML; 0 hits trong JS ngoài `vendor`** |
+| Cân bằng dấu ngoặc `{}` trong 5 tệp CSS | Hợp lệ | **PASS** (`responsive.css` 38/38, `role-pages.css` 506/506, `style.css` 217/217, `viewer.css` 101/101, `visitor-pages.css` 62/62) |
+| Đường dẫn cục bộ `href`/`src` trong HTML (36 tệp) | 0 lỗi | **0 lỗi** |
+| `git diff --check 1080cb5..HEAD` & conflict markers | — | **PASS** (exit `0`, 0 conflict marker) |
+| `rag/` bytecode đã track & `.gitignore` | 26 tệp `.pyc` bị track | **0 tệp `__pycache__/*.pyc` bị track**; `.gitignore` đã có `__pycache__/`, `*.pyc`, `.pytest_cache/`, `debug.log` |
+| Liên kết Markdown tương đối (`README.md` + `docs/*.md`) | 45 liên kết, 1 hỏng (`ai-usage-report.md:36`) | **53 liên kết, 1 hỏng** (`ai-usage-report.md:36` đã hết lỗi; phát hiện mới `docs/anatomy-audit.md:28 -> ../assets/data/anatomy-source-audit.csv`) |
 
 ## 2. Bảng đối chiếu chi tiết (Traceability Matrix)
 
-| Mã YC | Nội dung yêu cầu | File/Vị trí liên quan | Trạng thái | Mức độ | Mô tả lỗi / Ghi chú |
+| Mã YC | Nội dung yêu cầu | File/Vị trí liên quan | Trạng thái (Sau sửa) | Mức độ | Mô tả / Commit khắc phục |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| §05 (O4) | JS/DOM tương tác, tìm kiếm, lọc theo hệ, kiểm tra hợp lệ | `js/*.js` | ĐẠT | — | Cú pháp 37/37 PASS, import 107/107 hợp lệ. Tìm kiếm/lọc theo `systemId` ở 21 tệp; kiểm tra hợp lệ (`check`/`reportValidity`/`setCustomValidity`/`aria-invalid`) ở 13 tệp. |
-| §05 (O5) | Dữ liệu mock API / LocalStorage qua `db.json` | `js/api.js`, `db.json` | ĐẠT | — | Mock API đầy đủ trên `db.json` + snapshot `localStorage` (`anatomar.mock.v1`), có `reconcileSharedKnowledge` và mã lỗi `MockError` (401/403/404/409/422/503). |
-| §07 | Bao phủ trạng thái nghiệp vụ (Tải, Rỗng, Thành công, Lỗi, Vô hiệu hóa, Đang chờ, Từ chối, Hoàn thành, Lưu trữ/Hủy) | `js/modules/role-ui.js`, `js/modules/auth.js`, `js/modules/*-pages.js` | ĐẠT | — | Có trạng thái tải (`Đang tải…`, `aria-busy`), rỗng (23 tệp), lỗi + thử lại (18 tệp, `role="alert"`), các trạng thái nghiệp vụ (25 tệp) và xóa mềm/lưu trữ/vô hiệu hóa (27 tệp). |
-| §07 (Auth) | Bảo vệ vai trò / phân quyền (401/403) | `js/api.js:247,271`, `js/modules/role-ui.js:170` | ĐẠT MỘT PHẦN | Minor | `withRole`/`authenticate` kiểm tra phiên, `isActive` và vai trò nghiêm ngặt; chặn đăng nhập demo một chạm cho `admin`. Tuy nhiên `createManagedUser` (`api.js:247`) và `updateManagedUser` (`api.js:271`) chưa tự gọi `authenticate(..., 'admin')` ở nội bộ (phụ thuộc vào `mount('admin', ...)`). `role-ui.js:170` nhúng mật khẩu demo `'AnatomAR-demo'` cho mock login SV/GV. |
-| §07 (Nav) | Nhất quán tệp trang và luồng điều hướng cũ | `js/modules/role-entry.js:5-7` | ĐẠT MỘT PHẦN | Minor | `teacher-anatomy-manage.html` và `teacher-organ-editor.html` chuyển hướng ngay về `teacher-visual-builder.html` (khớp luồng mới nhưng cần đồng bộ ghi chú trên bảng kiểm kê). |
-| §08 | Đủ 16 màn hình cốt lõi + 9 màn hình dùng chung + mở rộng | `index.html`, `pages/*.html` (36 tệp) | ĐẠT | — | Đủ mã màn hình X01–X10, P01–P03, S01–S06, T01–T11, A01–A06 với đúng tên tệp theo `design/screen-list.md`. |
-| §09 (Paths) | Đường dẫn tương đối hợp lệ trong HTML | `index.html`, `pages/*.html` | ĐẠT | — | 0 đường dẫn cục bộ `href`/`src` hỏng (`css/`, `js/`, `assets/`, `favicon.ico`) trên toàn bộ 36 tệp HTML. |
-| §09 (Nav) | Điều hướng nhất quán giữa các vai trò | `js/modules/site-shell.js:46-54`, `js/modules/role-ui.js:13-36,208-218` | ĐẠT | — | Thanh điều hướng công khai (`#primary-navigation`) và theo vai trò (`#role-sidebar`, `aria-label="Điều hướng vai trò"`) có `aria-current="page"` và nút mở menu trên di động. |
-| §09 (A11y) | HTML ngữ nghĩa và khả năng tiếp cận cơ bản | `index.html`, `pages/*.html` (36 tệp) | ĐẠT MỘT PHẦN | Minor | Đủ `lang="vi"`, viewport, `<title>`, skip link, `<main>`, 0 `<img>` thiếu `alt`. Tuy nhiên 25 trang render bằng JS (`admin-*`, `student-*`, `teacher-*`, `visitor-organ-preview.html`, `visitor-topic-suggestion.html`) có HTML tĩnh `h1=0` (23 trang shell vai trò thiếu `<header>`/`<nav>` tĩnh trước khi JS chạy). |
-| §09 (Inline CSS) | Tránh CSS nội tuyến trong HTML/JS | `pages/settings.html:26`, `pages/visitor-systems-overview.html:27`, `js/modules/icons.js:14`, `js/modules/role-viewer.js:281-282` | ĐẠT MỘT PHẦN | Minor | Có 0 thẻ `<style>`. Còn 2 tệp HTML dùng `style="mask-image: url(...)"` cho icon. Trong JS, `icons.js:14` gán `style="--icon-source: url(...)"`; `role-viewer.js:281-282` cập nhật `tooltip.style.left/top` động (hợp lý về chức năng). |
-| §09 (CSS) | Cú pháp CSS, responsive, giảm chuyển động | `css/style.css`, `css/responsive.css`, `css/role-pages.css`, `css/viewer.css`, `css/visitor-pages.css` | ĐẠT | — | Đủ cân bằng dấu ngoặc; breakpoint bao phủ `340–1279px`; có `@media (prefers-reduced-motion: reduce)` trong `responsive.css:176-184` và `role-pages.css`. Số `!important`: 4 (`responsive.css`), 5 (`style.css`), 2 (`role-pages.css`). |
-| §10, §13 (Entities) | 8 entity bắt buộc trong `db.json` | `db.json` | CHƯA ĐẠT | Major | Thiếu 2 tên khóa bắt buộc cấp cao nhất: `quizQuestions` và `flashcards` (ứng dụng đang dùng `quizzes` (15), `flashcardGroups` (14), `contentVersions` (29), `flashcardReviews` (10)). 6 khóa còn lại có đủ (`users` 19, `bodySystems` 11, `organs` 210, `organModels` 12, `quizAttempts` 12, `memorizedMarkers` 7). |
-| §10, §13 (Fields) | Đủ `id`, `createdAt`, `updatedAt` và dữ liệu mẫu | `db.json` | ĐẠT MỘT PHẦN | Minor | `bodySystems` (0/11) và `organs` (0/210) thiếu `createdAt`/`updatedAt` (`organs` cũng không có `position {x,y}`/`image` trên bản ghi gốc). `notifications` thiếu `updatedAt` trên 3/11 bản ghi (`notification-student-welcome`, `notification-student-settings`, `notification-teacher-profile`). `anatomicalRelationships` (21) và `anatomyPrototypeBindings` (5) thiếu `id`/`createdAt`/`updatedAt`; `systemSubdivisions` (45), `visualLayers` (7), `anatomyReferenceAssets` (13) thiếu timestamps. `moderationRequests` và `lessonQuestions` rỗng (0 bản ghi). |
-| §11 | Tối thiểu 3 cách truyền đạt kiến thức trực quan | `js/modules/body-atlas.js`, `js/modules/role-viewer.js`, `js/modules/student-pages.js` | ĐẠT | — | Đủ 4 phương thức: (1) Sơ đồ SVG tương tác (`body_atlas.svg`), (2) Trình xem mô hình 3D GLB (Three.js, xoay/phóng to/đánh dấu đã thuộc), (3) Thẻ flashcard lật + tự đánh giá, (4) Trắc nghiệm vị trí/chức năng kèm giải thích `explanationVi`. |
-| §12 | Ý tưởng AI / RAG (tùy chọn) | `rag/`, `css/rag-chatbot.css` | ĐẠT MỘT PHẦN | Minor | `rag/.env` đã gitignore, không lộ bí mật trong chỉ mục. Tuy nhiên nhánh hiện tại không có mã nguồn `.py`, `css/rag-chatbot.css` hay `js/modules/rag-*.js`; chỉ có tệp biên dịch `.pyc` và index bị commit nhầm (xem §16). |
-| §15 | Phân công nhóm (3 SV theo yêu cầu vs 2 SV thực tế) | `docs/team-assignment.md`, `README.md`, `AGENTS.md` | `[BLOCKED]` | Minor | Yêu cầu §15 ghi 3 sinh viên (SV1–SV3); tài liệu dự án hiện phân công cho nhóm 2 thành viên (SV1–SV2). Cần xác nhận/ghi chú rõ với giảng viên. |
-| §16 | Kho mã nguồn GitHub & vệ sinh commit trên `dev` | Commit `7bc2e5d`, `.gitignore`, nhánh từ xa | CHƯA ĐẠT | Critical | Commit `7bc2e5d` trên `dev` đã đưa 30 tệp nhị phân/sinh tự động trong `rag/` (`__pycache__/*.pyc`, `rag/storage/index/*`, `ingestion_report.json`) nhưng **0 tệp mã nguồn `.py`**. `.gitignore` thiếu `__pycache__/`, `*.pyc`, `.pytest_cache/`, `debug.log`. Còn 6 nhánh từ xa chưa hợp nhất (xem Mục 4). |
-| §17 | Bảng công việc Trello / Jira / Notion | Bảng ngoài repo | `[BLOCKED]` | Major | Không thể kiểm chứng tự động từ kho mã nguồn cục bộ. |
-| §18 | Video OBS giảng giải (1 video/màn hình) | Minh chứng ngoài repo | `[BLOCKED]` | Critical | Không có đường dẫn/tệp xác thực trong repo; cần nhóm quay và gắn mã task/PR. |
-| §19 | Figma / Canva (wireframe, mockup, prototype) | `design/figma-link.txt`, `design/mockups/Minh-hoa-tim.png` | `[BLOCKED]` | Minor | Có tệp `figma-link.txt` và 1 ảnh mockup cục bộ; không thể xác thực trạng thái frame/prototype trực tuyến trên Figma ở chế độ chỉ đọc. |
-| §20 (Root & Design) | Cấu trúc thư mục gốc và `design/` | Root, `design/` | ĐẠT | — | Đủ `README.md`, `docs/`, `design/`, `pages/`, `assets/`, `css/`, `js/`, `db.json`, `figma-link.txt`, `mockups/`. Thư mục gốc có thêm tệp tạm không theo dõi (`debug.log`, `.pytest_cache/`). |
-| §20 (Docs & Links) | Tài liệu `docs/`, sơ đồ `README.md` và liên kết nội bộ | `README.md`, `docs/*.md` | ĐẠT MỘT PHẦN | Minor | **1 liên kết hỏng**: `docs/ai-usage-report.md:36 -> anatomy-audit.md` (tệp `docs/anatomy-audit.md` chỉ tồn tại trên `origin/feature/svg-atlas-redesign`). Sơ đồ thư mục trong `README.md` đã lỗi thời (thiếu `css/viewer.css`, `docs/icon-animation-sources.md`, `docs/teacher-refactor-report.md`, `pages/student-*`, `pages/teacher-*`, và nhiều tệp `js/modules/`). |
-| §20 (Assets & Licenses) | Nguồn gốc và giấy phép tài nguyên | `assets/`, `docs/icon-animation-sources.md`, `README.md` | ĐẠT MỘT PHẦN | Major | 36 SVG icon (CC0/ISC) + 3 hoạt ảnh MP4/WebP (CC0/CC BY-SA 4.0) ghi đầy đủ. `heart_full_animated.glb` (CC BY 4.0) và mô hình Grab3D (CC0) đã ghi. **Cần bổ sung/xác nhận**: 13 GLB bộ phận tim (`assets/models/heart/`) chưa có metadata tác giả/giấy phép; `assets/images/heart-openstax.jpg`, `assets/organ-svg/thorax.svg`, `assets/data/open-anatomy-catalog.json` chưa có mục ghi nguồn trong `README.md`/`docs/*.md`; PDF `Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61,6 MB) cần xác nhận điều kiện chia sẻ. |
-| §21 | Khai báo sử dụng AI | `docs/ai-usage-report.md` | ĐẠT MỘT PHẦN | Minor | Có lịch sử chi tiết (91 KB), nhưng cần sửa liên kết hỏng dòng 36 và tiếp tục ghi bổ sung sau mỗi phiên làm việc liên quan. |
-| §22 | Phạm vi sản phẩm tối thiểu (MVP) | Toàn dự án | ĐẠT MỘT PHẦN | Major | Giao diện, điều hướng, CRUD mô phỏng, tìm kiếm/lọc và 4 phương thức trực quan (§11) đã hoàn chỉnh; còn thiếu/lệch tên 2 entity `db.json` (§10/§13), vệ sinh commit `rag/` (§16), xác nhận giấy phép một số tài nguyên (§20) và minh chứng ngoài repo (§§17–19). |
-| §23 | Chuỗi minh chứng duyệt đề đầu-cuối | Toàn dự án | `[BLOCKED]` | Major | Chưa thể xác nhận trọn vẹn vì còn các hạng mục ngoài repo (Trello, Figma trực tuyến, video OBS, xác nhận nhóm 2 SV). |
+| §05 (O4) | JS/DOM tương tác, tìm kiếm, lọc theo hệ, kiểm tra hợp lệ | `js/*.js` | ĐẠT | — | Cú pháp 37/37 PASS, import 107/107 hợp lệ. Tìm kiếm/lọc theo `systemId` ở 21 tệp; kiểm tra hợp lệ ở 13 tệp. |
+| §05 (O5) | Dữ liệu mock API / LocalStorage qua `db.json` | `js/api.js`, `db.json` | ĐẠT | — | Mock API đầy đủ (`anatomar.mock.v1`), `MockError` (401/403/404/409/422/503). Đã gộp đồng bộ dữ liệu Visitor/Admin (`cd33266`). |
+| §07 | Bao phủ trạng thái nghiệp vụ | `js/modules/role-ui.js`, `js/modules/auth.js`, `js/modules/*-pages.js` | ĐẠT | — | Đủ trạng thái tải (`aria-busy`), rỗng, lỗi + thử lại (`role="alert"`), các trạng thái nghiệp vụ và lưu trữ/vô hiệu hóa. |
+| §07 (Auth) | Bảo vệ vai trò / phân quyền (401/403) | `js/api.js:247-249,272-274` | **ĐẠT** *(trước: ĐẠT MỘT PHẦN)* | — | Đã sửa tại `4609809`: bổ sung `authenticate(users, "admin")` trực tiếp trong `createManagedUser` và `updateManagedUser`. `withRole`, `getSession`, `isRecord`, `signIn` giữ nguyên. |
+| §07 (Nav) | Nhất quán tệp trang và luồng điều hướng cũ | `js/modules/role-entry.js:5-7` | ĐẠT MỘT PHẦN | Minor | `teacher-anatomy-manage.html` và `teacher-organ-editor.html` chuyển hướng về `teacher-visual-builder.html` (khớp luồng mới; cần đồng bộ ghi chú trên bảng kiểm kê). |
+| §08 | Đủ 16 màn hình cốt lõi + 9 dùng chung + mở rộng | `index.html`, `pages/*.html` (36 tệp) | ĐẠT | — | Đủ mã màn hình X01–X10, P01–P03, S01–S06, T01–T11, A01–A06 với đúng tên tệp theo `design/screen-list.md`. |
+| §09 (Paths) | Đường dẫn tương đối hợp lệ trong HTML | `index.html`, `pages/*.html` | ĐẠT | — | 0 đường dẫn cục bộ `href`/`src` hỏng trên 36 tệp HTML. |
+| §09 (Nav) | Điều hướng nhất quán giữa các vai trò | `js/modules/site-shell.js`, `js/modules/role-ui.js` | ĐẠT | — | Đã gộp cải tiến sidebar thu gọn chỉ hiện logo + thích ứng camera 3D (`437414c`). |
+| §09 (A11y) | HTML ngữ nghĩa và khả năng tiếp cận cơ bản | `index.html`, `pages/*.html` (36 tệp) | ĐẠT MỘT PHẦN | Minor | Đủ `lang="vi"`, viewport, `<title>`, skip link, `<main>`, 0 `<img>` thiếu `alt`. 25 trang render bằng JS chưa có `<h1>` tĩnh trước khi mount. |
+| §09 (Inline CSS) | Tránh CSS nội tuyến trong HTML/JS | `pages/*.html`, `js/modules/icons.js`, `js/modules/role-viewer.js` | **ĐẠT** *(trước: ĐẠT MỘT PHẦN)* | — | Đã sửa tại `24fce88`: cherry-pick `0107124` (loại trừ `rag-chatbot.*`). Kiểm chứng #15: **0 hits** trong 36 HTML và 0 hits trong JS ngoài `vendor`. |
+| §09 (CSS) | Cú pháp CSS, responsive, giảm chuyển động | `css/style.css`, `css/responsive.css`, `css/role-pages.css`, `css/viewer.css`, `css/visitor-pages.css` | ĐẠT | — | Cân bằng ngoặc 5/5 tệp; breakpoint `340–1279px` và `62rem`; có `prefers-reduced-motion`. |
+| §10, §13 (Entities) | 8 entity bắt buộc trong `db.json` | `db.json`, `README.md` | CHƯA ĐẠT | Major | Giữ nguyên khóa `quizzes` (15), `flashcardGroups` (14), `contentVersions` (29) để không phá vỡ ứng dụng. Đã tài liệu hóa rõ ánh xạ với `quizQuestions`/`flashcards` trong `README.md` (`cf23567`). |
+| §10, §13 (Fields) | Đủ `id`, `createdAt`, `updatedAt` và dữ liệu mẫu | `db.json` | ĐẠT MỘT PHẦN | Minor | Đã sửa tại `de13193`: bổ sung đủ `updatedAt` cho 3 `notifications`, `createdAt`/`updatedAt` cho 11 `bodySystems` và 210 `organs` (0 thiếu). Còn các bảng phụ thiếu timestamps và `moderationRequests`/`lessonQuestions` rỗng (0 bản ghi). |
+| §11 | Tối thiểu 3 cách truyền đạt kiến thức trực quan | `js/modules/body-atlas.js`, `js/modules/role-viewer.js`, `js/modules/student-pages.js` | ĐẠT | — | Đủ 4 phương thức: SVG tương tác, mô hình 3D GLB, thẻ flashcard lật, trắc nghiệm có giải thích `explanationVi`. |
+| §12 | Ý tưởng AI / RAG (tùy chọn) | `rag/`, `css/rag-chatbot.css` | ĐẠT MỘT PHẦN | Minor | `rag/.env` đã gitignore, 0 lộ bí mật. Mã nguồn Python/JS/CSS của RAG được khuyến nghị tách PR riêng (xem Mục 4). |
+| §15 | Phân công nhóm (3 SV vs 2 SV thực tế) | `docs/team-assignment.md`, `README.md`, `AGENTS.md` | `[BLOCKED]` | Minor | Cần xác nhận/ghi chú với giảng viên về quy mô nhóm 2 thành viên (SV1–SV2). |
+| §16 | Kho mã nguồn GitHub & vệ sinh commit trên `dev` | `.gitignore`, `rag/` | **ĐẠT MỘT PHẦN** *(trước: CHƯA ĐẠT)* | Minor | Đã sửa tại `1d7214d`: thêm `__pycache__/`, `*.pyc`, `.pytest_cache/`, `debug.log` vào `.gitignore` và gỡ tracking 26 tệp `.pyc` dưới `rag/`. Còn 4 tệp `rag/storage/*` từ `7bc2e5d` và PR RAG riêng cần xử lý sau. |
+| §17 | Bảng công việc Trello / Jira / Notion | Bảng ngoài repo | `[BLOCKED]` | Major | Không thể kiểm chứng tự động từ repo cục bộ. |
+| §18 | Video OBS giảng giải (1 video/màn hình) | Minh chứng ngoài repo | `[BLOCKED]` | Critical | Cần nhóm quay và gắn mã task/PR. |
+| §19 | Figma / Canva (wireframe, mockup, prototype) | `design/figma-link.txt`, `design/mockups/` | `[BLOCKED]` | Minor | Cần nhóm kiểm tra và đồng bộ trực tiếp trên Figma. |
+| §20 (Root & Design) | Cấu trúc thư mục gốc và `design/` | Root, `design/` | ĐẠT | — | Đủ `README.md`, `docs/`, `design/`, `pages/`, `assets/`, `css/`, `js/`, `db.json`. |
+| §20 (Docs & Links) | Tài liệu `docs/`, sơ đồ `README.md` và liên kết nội bộ | `README.md`, `docs/*.md` | ĐẠT MỘT PHẦN | Minor | Đã đồng bộ sơ đồ `README.md` (`cf23567`) và khôi phục `docs/anatomy-audit.md` (`e5cb70e`), sửa xong liên kết `ai-usage-report.md:36`. Còn 1 liên kết hỏng trong tệp vừa khôi phục: `docs/anatomy-audit.md:28 -> ../assets/data/anatomy-source-audit.csv`. |
+| §20 (Assets & Licenses) | Nguồn gốc và giấy phép tài nguyên | `assets/`, `docs/icon-animation-sources.md`, `README.md` | ĐẠT MỘT PHẦN | Major | Đã bổ sung ghi chú nguồn OpenStax / Open Anatomy catalog (`cf23567`). 13 GLB bộ phận tim (`assets/models/heart/`) và tệp PDF giáo trình (61,6 MB) vẫn chờ nhóm xác nhận giấy phép trước khi phát hành. |
+| §21 | Khai báo sử dụng AI | `docs/ai-usage-report.md` | ĐẠT MỘT PHẦN | Minor | Đã giữ nguyên lịch sử (append-only) qua mọi lượt merge/cherry-pick và bổ sung mục ghi nhận phiên rà soát/khắc phục này. |
+| §22 | Phạm vi sản phẩm tối thiểu (MVP) | Toàn dự án | ĐẠT MỘT PHẦN | Major | Phần kỹ thuật frontend cốt lõi đạt; còn xác nhận giấy phép tài nguyên và minh chứng ngoài repo (§§17–19). |
+| §23 | Chuỗi minh chứng duyệt đề đầu-cuối | Toàn dự án | `[BLOCKED]` | Major | Phụ thuộc vào §§15, 17, 18, 19. |
 
-## 3. Danh sách lỗi cần sửa (theo mức độ ưu tiên)
+## 3. Các commit khắc phục đã thực hiện trên `fix/audit-requirements`
 
-### Critical
-1. **Commit `7bc2e5d` trên `dev` đưa tệp nhị phân/cache của `rag/` thay vì mã nguồn (§16)**
-   - **Nguyên nhân**: Thiếu quy tắc loại trừ `__pycache__/`, `*.pyc`, `.pytest_cache/`, `debug.log` trong `.gitignore` và quá trình commit chưa chọn đúng tệp nguồn.
-   - **Hướng sửa**: Bổ sung các mẫu bỏ qua vào `.gitignore`; gỡ tracking các tệp `__pycache__/*.pyc` (và quyết định giữ hoặc hợp nhất mã nguồn từ `origin/fix/anatomar-inline-css` / `origin/feat/rag-chatbot-integration`).
+| Bước | Commit | Nội dung |
+| :-: | :--- | :--- |
+| 1 | `1d7214d` | `fix(repo): ignore python bytecode and untrack rag __pycache__` — bổ sung `.gitignore` và gỡ tracking 26 tệp `.pyc`. |
+| 2 | `437414c` | `feat(viewer): merge sidebar collapse camera adaptation and live-teaching docs` — hợp nhất `origin/feat/sidebar-collapse-camera-adaptation` (chứa cả `origin/feature/teacher-live-teaching-tools`). |
+| 3 | `cd33266` | `fix(data): synchronize visitor and admin data` — cherry-pick `c260a5a` và giữ nguyên kiểm tra bảo mật từ `fix/auth-role-guard`. |
+| 4 | `24fce88` | `fix(ui): remove remaining inline CSS in HTML and JS` — cherry-pick `0107124` cho các tệp hiện có (loại trừ `css/rag-chatbot.css` và `js/modules/rag-chatbot.js`). |
+| 5 | `4609809` | `fix(auth): enforce admin check in managed user mutations` — thêm `authenticate(users, "admin")` trong `createManagedUser` và `updateManagedUser`. |
+| 6 | `de13193` | `fix(data): add missing timestamps to db.json seed records` — bổ sung `updatedAt` cho 3 `notifications`, `createdAt`/`updatedAt` cho 11 `bodySystems` và 210 `organs`. |
+| 7 | `e5cb70e` | `docs: restore anatomy-audit.md referenced by ai-usage-report` — khôi phục từ `origin/feature/svg-atlas-redesign`. |
+| 8 | `cf23567` | `docs(readme): sync project structure, db schema mapping, and asset sources` — đồng bộ cây thư mục, ánh xạ schema và nguồn tài nguyên. |
 
-### Major
-2. **Thiếu 2 khóa cấp cao nhất bắt buộc `quizQuestions` và `flashcards` trong `db.json` (§10, §13)**
-   - **Nguyên nhân**: Kiến trúc dữ liệu đã chuyển sang `quizzes`, `flashcardGroups`, `contentVersions` nhưng chưa giữ hoặc ánh xạ tên entity chuẩn theo đặc tả.
-   - **Hướng sửa**: Đối chiếu và cập nhật tài liệu đặc tả hoặc bổ sung lớp tương thích/tài liệu hóa rõ ánh xạ trong `README.md` và `docs/`.
-3. **Thiếu xác nhận nguồn gốc/giấy phép cho một số tài nguyên `assets/` (§20)**
-   - **Nguyên nhân**: 13 GLB bộ phận tim (`assets/models/heart/`) thiếu metadata giấy phép; `assets/images/heart-openstax.jpg`, `assets/organ-svg/thorax.svg`, `assets/data/open-anatomy-catalog.json` chưa được liệt kê trong `README.md`/`docs/*.md`; PDF giáo trình (61,6 MB) cần xác nhận quyền phát hành.
-   - **Hướng sửa**: Ghi nguồn và điều kiện sử dụng vào `README.md` hoặc `docs/icon-animation-sources.md` (hoặc tài liệu nguồn tài nguyên riêng); nhóm xác nhận quyền chia sẻ cho 13 GLB tim và tệp PDF.
+### Lỗi còn tồn tại / cần xử lý tiếp
 
-### Minor
-4. **Liên kết Markdown hỏng tại `docs/ai-usage-report.md:36 -> anatomy-audit.md` (§20, §21)**
-   - **Hướng sửa**: Khôi phục tệp `docs/anatomy-audit.md` (có trên `origin/feature/svg-atlas-redesign`) hoặc sửa liên kết trỏ tới tài liệu hiện hành.
-5. **Sơ đồ thư mục trong `README.md` lỗi thời (§20)**
-   - **Hướng sửa**: Cập nhật cây thư mục khớp với `css/viewer.css`, `docs/`, `pages/student-*`, `pages/teacher-*`, và `js/modules/`.
-6. **Thiếu `createdAt`/`updatedAt` (và `id` ở một số bảng phụ) trong `db.json` (§10, §13)**
-   - **Hướng sửa**: Bổ sung `createdAt`/`updatedAt` cho `bodySystems`, `organs`, 3 bản ghi `notifications` còn thiếu, và chuẩn hóa trường định danh/thời gian cho các bảng phụ nếu cần.
-7. **2 tệp HTML còn `style="mask-image: url(...)"` và `icons.js:14` dùng inline CSS custom property (§09)**
-   - **Hướng sửa**: Chuyển 2 icon tĩnh tại `pages/settings.html:26` và `pages/visitor-systems-overview.html:27` sang lớp CSS trong `css/style.css` (hoặc `css/visitor-pages.css`).
-8. **25 trang HTML render bằng JS chưa có thẻ `<h1>` tĩnh (§09 A11y)**
-   - **Hướng sửa**: Ghi chú đây là kiến trúc SPA-lite/client-rendered hoặc bổ sung tiêu đề `<h1>` dự phòng trước khi JS mount.
-9. **Kiểm tra quyền nội bộ trong `createManagedUser` / `updateManagedUser` (`js/api.js:247,271`) (§07 Auth)**
-   - **Hướng sửa**: Bổ sung kiểm tra `authenticate(..., 'admin')` trực tiếp bên trong hai hàm ghi để tránh phụ thuộc hoàn toàn vào lớp gọi `mount('admin', ...)`.
-10. **`moderationRequests` và `lessonQuestions` trong `db.json` chưa có dữ liệu mẫu (§10)**
-    - **Hướng sửa**: Thêm bản ghi mẫu để trình diễn trạng thái mặc định mà không cần thao tác tay.
-11. **`role-entry.js:5-7` chuyển hướng 2 trang cũ (`teacher-anatomy-manage`, `teacher-organ-editor`) (§07 Nav)**
-    - **Hướng sửa**: Giữ chuyển hướng an toàn và ghi chú rõ trong bảng kiểm kê màn hình.
+- **Major — `db.json` tên khóa gốc (§10, §13)**: Đã tài liệu hóa ánh xạ (`quizzes`/`flashcardGroups`/`contentVersions`) trong `README.md`; không đổi tên khóa để tránh phá vỡ ứng dụng.
+- **Major — Giấy phép tài nguyên (§20)**: 13 GLB bộ phận tim (`assets/models/heart/`) và PDF giáo trình (61,6 MB) cần nhóm xác nhận điều kiện phát hành/chia sẻ.
+- **Minor — Liên kết `docs/anatomy-audit.md:28 -> ../assets/data/anatomy-source-audit.csv`**: Xuất hiện sau khi khôi phục `docs/anatomy-audit.md` từ `origin/feature/svg-atlas-redesign` (tệp CSV chưa được khôi phục).
+- **Minor — Dữ liệu mẫu trống & timestamps bảng phụ (§10, §13)**: `moderationRequests` và `lessonQuestions` hiện rỗng; một số bảng phụ thiếu timestamps.
+- **Minor — A11y HTML tĩnh (§09)**: 25 trang render bằng JS chưa có `<h1>` tĩnh trước khi mount.
+- **Minor — Điều hướng cũ (§07 Nav)**: Cập nhật ghi chú bảng kiểm kê cho 2 trang chuyển hướng (`teacher-anatomy-manage.html`, `teacher-organ-editor.html`).
 
 ### Hạng mục `[BLOCKED]` (không sửa được bằng mã nguồn)
-- **§15 Phân công nhóm**: Đối chiếu chính sách 3 SV (yêu cầu gốc) so với nhóm 2 SV thực tế (`docs/team-assignment.md`).
+- **§15 Phân công nhóm**: Xác nhận quy mô 2 SV thay cho 3 SV.
 - **§17 Bảng Trello**: Minh chứng bên ngoài repo.
 - **§18 Video OBS**: Minh chứng bắt buộc bên ngoài repo (1 video/màn hình đã duyệt).
-- **§19 Figma**: Cần nhóm kiểm tra và đồng bộ trực tiếp trên Figma (`design/figma-link.txt`).
-- **§23 Chuỗi minh chứng duyệt đề**: Phụ thuộc vào việc hoàn tất §§15, 17, 18, 19.
+- **§19 Figma**: Kiểm tra và đồng bộ trực tiếp trên Figma (`design/figma-link.txt`).
+- **§23 Chuỗi minh chứng duyệt đề**: Phụ thuộc vào §§15, 17, 18, 19.
 
-## 4. Đánh giá trạng thái các nhánh Git chưa hợp nhất
+## 4. Trạng thái các nhánh Git chưa hợp nhất (sau đợt khắc phục)
 
-So sánh với `dev` (`1080cb5`). Cả 6 nhánh đều đi trước `origin/dev` (`6b88b57`) và `origin/main` (`fee7f5a`) cùng số commit tương ứng.
-
-| Nhánh | Trước/Sau `dev` | Số tệp thay đổi (từ merge-base) | Xung đột với `dev` | Bị thay thế bởi nhánh khác? | Khuyến nghị |
-| :--- | :---: | :---: | :--- | :--- | :--- |
-| `origin/feat/sidebar-collapse-camera-adaptation` | +5 / -14 | 6 (`css/role-pages.css`, `design/user-flow.md`, `docs/ai-usage-report.md`, `organ-parts-viewer.js`, `role-ui.js`, `role-viewer.js`) | `docs/ai-usage-report.md` | **Không** (chứa trọn `feature/teacher-live-teaching-tools`) | **MERGE** (giải quyết xung đột nối cuối `ai-usage-report.md`) |
-| `origin/feature/teacher-live-teaching-tools` | +2 / -14 | 2 (`design/user-flow.md`, `docs/ai-usage-report.md`) | `docs/ai-usage-report.md` | **Có** — cả 2 commit (`96cb82d`, `2f674a6`) đều đã nằm trong `sidebar-collapse-camera-adaptation` | **SKIP** (đã bao gồm nếu merge nhánh trên) |
-| `origin/fix/data-consistency` | +1 / -12 | 4 (`docs/ai-usage-report.md`, `js/api.js`, `admin-data.js`, `admin-pages.js`) | `docs/ai-usage-report.md`, `js/api.js` | **Không** (commit duy nhất `c260a5a`, +35/-15) | **CHERRY-PICK** `c260a5a` (rà kỹ xung đột trong `js/api.js`) |
-| `origin/fix/anatomar-inline-css` | +18 / -14 | 49 (RAG + dọn CSS nội tuyến) | `docs/ai-usage-report.md`, `index.html`, `js/api.js` | **Không** (chứa trọn `feat/rag-chatbot-integration` + commit `0107124` xóa CSS nội tuyến) | **MERGE** (sau khi dọn rác `.pyc`/index của `7bc2e5d` trên `dev`) |
-| `origin/feat/rag-chatbot-integration` | +15 / -14 | 42 (mã nguồn Python RAG + chatbot JS/CSS) | `docs/ai-usage-report.md`, `js/api.js` | **Có** — toàn bộ 15 commit đã nằm trong `fix/anatomar-inline-css` | **SKIP** (nếu merge `fix/anatomar-inline-css`) |
-| `origin/feature/svg-atlas-redesign` | +5 / -89 | 15 (tài liệu thiết kế/skill/db/audit cũ) | 9 xung đột (`SKILL.md`, `DESIGN.md`, `db.json`, `screen-list.md`, `user-flow.md`, `ai-usage-report.md`, 3 tài liệu tham chiếu) | **Có** (merge-base `07cdfb1`, chậm hơn `dev` 89 commit) | **SKIP** (tùy chọn **CHERRY-PICK** riêng `docs/anatomy-audit.md` để sửa liên kết hỏng tại `docs/ai-usage-report.md:36`) |
+| Nhánh | Trước/Sau `dev` (`1080cb5`) | Trạng thái / Khuyến nghị |
+| :--- | :---: | :--- |
+| `origin/feat/sidebar-collapse-camera-adaptation` | +5 / -14 | **ĐÃ MERGE** vào `fix/audit-requirements` tại `437414c`. |
+| `origin/feature/teacher-live-teaching-tools` | +2 / -14 | **SKIP** — cả 2 commit (`96cb82d`, `2f674a6`) đã nằm trong `437414c`. |
+| `origin/fix/data-consistency` | +1 / -12 | **ĐÃ CHERRY-PICK** `c260a5a` tại `cd33266` (giữ nguyên guard bảo mật). |
+| `origin/fix/anatomar-inline-css` | +18 / -14 | **CHỈ CHERRY-PICK `0107124`** (phần tệp hiện có) tại `24fce88`. **14 commit mã nguồn RAG (`b070f24..1a873fa`, 38 tệp, +9.067/-8, sạch `.pyc`/`.env`)** nên tách thành **PR riêng** (ví dụ `feat/rag-chatbot-source`) kèm cleanup CSS cho `css/rag-chatbot.css` và `js/modules/rag-chatbot.js`. |
+| `origin/feat/rag-chatbot-integration` | +15 / -14 | **SKIP** — toàn bộ 15 commit đã nằm trong `origin/fix/anatomar-inline-css`. |
+| `origin/feature/svg-atlas-redesign` | +5 / -89 | **SKIP** (lỗi thời, 9 xung đột). Đã lấy riêng `docs/anatomy-audit.md` tại `e5cb70e`; tùy chọn khôi phục thêm `assets/data/anatomy-source-audit.csv` nếu muốn đóng liên kết ở `docs/anatomy-audit.md:28`. |
