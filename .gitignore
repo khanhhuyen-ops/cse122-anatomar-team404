@@ -10,6 +10,12 @@ node_modules/
 
 # Logs
 *.log
+debug.log
+
+# Python bytecode & test caches
+__pycache__/
+*.pyc
+.pytest_cache/
 
 # QA testing artifacts
 /qa-artifacts/
