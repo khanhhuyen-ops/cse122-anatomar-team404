@@ -367,6 +367,7 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Qua trình duyệt với máy chủ tĩnh PowerShell, xác nhận khách/chưa đăng nhập bị chặn ở Admin và trang protected; Sinh viên/Giảng viên vào URL Admin nhận 403; Quản trị viên vào Dashboard, reload và chuyển đến Quản lý người dùng thành công; Quản trị viên vào trang Sinh viên nhận 403. Không ghi nhận uncaught exception hoặc console error trong các luồng đã chạy.
 - **Điều học được**. Guard ở route cần tính cả lối đăng nhập demo có sẵn trên màn hình lỗi 401, không chỉ kiểm tra role sau khi đã đăng nhập.
 - **Còn chờ nhóm**. Xác nhận trải nghiệm trên môi trường triển khai. Backend không nằm trong phạm vi; auth mock phía trình duyệt không thay thế kiểm soát quyền ở máy chủ.
+
 ## 2026-12-20 · Hoàn thiện Trang chủ dành cho Khách
 
 - **Branch**. `feature/visitor-home` (tạo từ `dev` sau khi fetch/pull `origin/dev`; `dev` đã cập nhật).
@@ -441,3 +442,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy `node --check` cho `role-ui.js`, `role-viewer.js`, `organ-parts-viewer.js` và `git diff --check` đều hợp lệ. Chạy kiểm thử tự động trên Microsoft Edge (WebGL) tại 1440×900 trên trang mô hình 3D Tim (`student-organ-model.html`) và Dashboard Giảng viên (`teacher-dashboard.html`): xác nhận khi thu gọn sidebar rộng 228 px → 72 px, logo `.brand-mark` giữ kích thước 28×28 px căn giữa tuyệt đối (`centerDelta = 0`), tên `.brand-name` ẩn trực quan (`1×1 px`), canvas WebGL tự co giãn 1066×400 → 1222×400 → 1066×400 px không có lỗi Console/PageError, và trạng thái thu gọn giữ nguyên qua reload.
 - **Điều học được**. Quy tắc cũ dùng `text-indent` và `margin-left: -4rem` trên flex container dễ làm lệch logo hoặc lộ chữ khi thu gọn; tách phần tử `.brand-mark` và `.brand-name` kết hợp lớp ẩn trực quan giúp hiển thị gọn gàng mà vẫn giữ nhãn truy cập cho trình đọc màn hình. Ngoài ra, đồng bộ thứ tự `renderer.setSize`/`camera.aspect` trước `frameParts()` qua hook `onResize` tránh lệch khung hình khi sidebar có hiệu ứng chuyển động.
 - **Còn chờ nhóm**. Kiểm tra trực quan bằng mắt trên trình duyệt desktop với cả Atlas 3D, mô hình cơ quan phân tách và chế độ trình chiếu; duyệt và gộp nhánh `feat/sidebar-collapse-camera-adaptation` vào `dev`.
+
+## 2026-12-19 · Đồng bộ dữ liệu giữa Visitor và Admin
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và Chromium qua Playwright.
+- **Prompt chính**. Tiếp tục từ code hiện tại trên `fix/data-consistency`, rà soát tính nhất quán dữ liệu Visitor/Admin, số liệu dashboard, đề xuất, hệ cơ quan, mô hình và user; kiểm thử, cập nhật báo cáo, commit và push.
+- **Phần AI sinh**. Tạo `fix/data-consistency` từ branch auth hiện tại, kế thừa các commit của `dev`. Gom fallback `publicSettings` dùng chung giữa public catalog và Admin snapshot. Đồng nhất bộ lọc đề xuất có thể xử lý giữa Dashboard và Review Queue, loại mục đã giao giảng viên khỏi tác vụ Admin. Hiển thị rõ người gửi Visitor là khách ẩn danh. Không đổi cấu trúc database/mock API.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi dữ liệu, yêu cầu chỉ tiếp tục phát triển từ code hiện tại và quy trình commit/push. Chưa ghi nhận sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Qua trình duyệt, gửi đề xuất Visitor và xác nhận nó xuất hiện ở Admin Review; approve và reject đều cập nhật trạng thái/phản hồi khi tra cứu mã. Sửa tên/mô tả hệ tuần hoàn trong Admin và xác nhận Visitor nhận dữ liệu mới. Tắt/bật quyền công khai model tim trong Admin và xác nhận catalog Visitor bỏ/nhận lại asset. Cập nhật tên user qua API và xác nhận `getUsers` cùng Admin snapshot thấy cùng giá trị; khôi phục dữ liệu sau test. Xác nhận đề xuất đã giao giảng viên không xuất hiện trong Dashboard hoặc Review Queue, số lượng chờ khớp; không có console error hoặc request lỗi trong các luồng kiểm tra. Chạy `git diff --check`.
+- **Điều học được**. Dashboard và hàng đợi phải dùng cùng tiêu chí “đang chờ và chưa được giao”; trạng thái dữ liệu đã có ở API nhưng cách tổng hợp khác nhau vẫn tạo hành động sai.
+- **Còn chờ nhóm**. Chạy thêm kiểm thử trên môi trường triển khai/đa trình duyệt. Ứng dụng tiếp tục dùng mock data trong trình duyệt theo kiến trúc hiện tại.
