@@ -245,12 +245,13 @@ export async function getUsers() {
 }
 
 export async function createManagedUser({ name, email, role, password }) {
+  const users = await getUsers();
+  authenticate(users, "admin");
   const normalizedEmail = email.trim().toLowerCase();
   check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
   check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail), 422, "Email không hợp lệ.");
   check(["student", "teacher"].includes(role), 422, "Chỉ có thể tạo tài khoản Sinh viên hoặc Giảng viên.");
   check(password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
-  const users = await getUsers();
   check(!users.some((user) => user.email.toLowerCase() === normalizedEmail), 409, "Email này đã được sử dụng.");
 
   const timestamp = now();
@@ -270,6 +271,7 @@ export async function createManagedUser({ name, email, role, password }) {
 
 export async function updateManagedUser(userId, { name, role, isActive }) {
   const users = await getUsers();
+  authenticate(users, "admin");
   const user = users.find((entry) => entry.id === userId);
   check(user && user.role !== "admin", 404, "Không thể chỉnh sửa tài khoản quản trị mẫu.");
   check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
@@ -301,17 +303,25 @@ function publicDatabase() {
   });
 }
 
+export function getPublicSettings(db) {
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const bodySystems = Array.isArray(db?.bodySystems)
+    ? db.bodySystems.filter((entry) => isRecord(entry) && typeof entry.id === "string" && entry.id.trim())
+    : [];
+  return isRecord(db?.publicSettings) ? db.publicSettings : {
+    featuredSystemIds: bodySystems.map((entry) => entry.id),
+    featuredOrganIds: ["organ.heart", "bone.cranium"],
+    featuredAssetIds: ["asset.heart-model"],
+  };
+}
+
 export async function getPublicCatalog() {
   const db = await publicDatabase();
   const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
   const bodySystems = records(db.bodySystems).filter((entry) =>
     typeof entry.id === "string" && entry.id.trim() && typeof entry.nameVi === "string" && entry.nameVi.trim());
-  const settings = isRecord(db.publicSettings) ? db.publicSettings : {
-    featuredSystemIds: bodySystems.map((entry) => entry.id),
-    featuredOrganIds: ["organ.heart", "bone.cranium"],
-    featuredAssetIds: ["asset.heart-model"],
-  };
+  const settings = getPublicSettings(db);
   const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
     ? [...new Set(settings.featuredSystemIds.filter((id) => typeof id === "string"))]
     : bodySystems.map((entry) => entry.id);
