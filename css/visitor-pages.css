@@ -35,8 +35,7 @@
 .visitor-system-card,
 .visitor-system-placeholder,
 .visitor-empty,
-.visitor-status,
-.visitor-viewer-retry {
+.visitor-status {
   border: 1px solid var(--divider);
   border-radius: 12px;
   background: var(--surface);

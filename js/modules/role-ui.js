@@ -163,13 +163,15 @@ function recovery(role, error, paint) {
   if (error.status === 401) {
     root.innerHTML = '<div class="access panel"><div class="brand"><span>' + icon('pulse') + '</span> AnatomAR</div>' +
       heading('Đăng nhập để tiếp tục', 'Khu vực ' + label.toLocaleLowerCase('vi') + ' yêu cầu phiên hợp lệ.') +
-      '<div class="actions">' + button('Mở bản mô phỏng', 'data-demo', 'primary') +
+      '<div class="actions">' + (role === 'admin' ? '' : button('Mở bản mô phỏng', 'data-demo', 'primary')) +
       '<span data-login></span></div></div>';
-    root.querySelector('[data-demo]').onclick = (event) => run(event.currentTarget, async () => {
-      await login(demoEmails[role], 'AnatomAR-demo');
-      await paint();
-      root.focus();
-    });
+    if (role !== 'admin') {
+      root.querySelector('[data-demo]').onclick = (event) => run(event.currentTarget, async () => {
+        await login(demoEmails[role], 'AnatomAR-demo');
+        await paint();
+        root.focus();
+      });
+    }
     const loginSlot = root.querySelector('[data-login]');
     sharedPageExists('login').then((exists) => {
       if (exists) loginSlot.innerHTML = link('login', 'Đăng nhập', { next: location.pathname.split('/').at(-1) + location.search });

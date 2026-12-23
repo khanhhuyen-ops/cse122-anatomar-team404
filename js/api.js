@@ -8,6 +8,8 @@ const NOTICE_KEY = "anatomar.authNotice.v1";
 const SETTINGS_STORAGE_KEY = "anatomar.settings.v1";
 const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 const ROLE_DATABASE_KEY = "anatomar.mock.v1";
+const AUTH_ROLES = new Set(["student", "teacher", "admin"]);
+const PUBLIC_SUGGESTION_KINDS = new Set(["theory", "model", "animation", "svg", "image", "pdf", "video"]);
 let databaseRequest;
 
 export class MockError extends Error {
@@ -301,14 +303,19 @@ function publicDatabase() {
 
 export async function getPublicCatalog() {
   const db = await publicDatabase();
-  const settings = db.publicSettings || {
-    featuredSystemIds: db.bodySystems.map((entry) => entry.id),
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
+  const bodySystems = records(db.bodySystems).filter((entry) =>
+    typeof entry.id === "string" && entry.id.trim() && typeof entry.nameVi === "string" && entry.nameVi.trim());
+  const settings = isRecord(db.publicSettings) ? db.publicSettings : {
+    featuredSystemIds: bodySystems.map((entry) => entry.id),
     featuredOrganIds: ["organ.heart", "bone.cranium"],
     featuredAssetIds: ["asset.heart-model"],
   };
   const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
-    ? settings.featuredSystemIds : db.bodySystems.map((entry) => entry.id);
-  const systems = db.bodySystems
+    ? [...new Set(settings.featuredSystemIds.filter((id) => typeof id === "string"))]
+    : bodySystems.map((entry) => entry.id);
+  const systems = bodySystems
     .filter((entry) => !entry.archivedAt && entry.isPublic !== false &&
       featuredSystemIds.includes(entry.id))
     .sort((left, right) => {
@@ -317,28 +324,37 @@ export async function getPublicCatalog() {
       return leftOrder - rightOrder || (left.order || 0) - (right.order || 0);
     });
   const systemIds = new Set(systems.map((entry) => entry.id));
-  const organs = db.organs.filter((entry) => !entry.archivedAt &&
-    (entry.systemIds || [entry.systemId]).some((id) => systemIds.has(id)));
-  const featuredOrganIds = (settings.featuredOrganIds || [])
+  const organs = records(db.organs).map((entry) => ({
+    ...entry,
+    systemIds: (Array.isArray(entry.systemIds) ? entry.systemIds : [entry.systemId])
+      .filter((id) => typeof id === "string"),
+  })).filter((entry) =>
+    typeof entry.id === "string" && typeof entry.nameVi === "string" && !entry.archivedAt &&
+    entry.systemIds.some((id) => systemIds.has(id)));
+  const featuredOrganIds = (Array.isArray(settings.featuredOrganIds) ? settings.featuredOrganIds : [])
+    .filter((id) => typeof id === "string")
     .filter((id) => organs.some((entry) => entry.id === id));
-  const featuredAssetIds = settings.featuredAssetIds || [];
-  const featuredAssets = db.organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
+  const featuredAssetIds = (Array.isArray(settings.featuredAssetIds) ? settings.featuredAssetIds : [])
+    .filter((id) => typeof id === "string");
+  const organModels = records(db.organModels).filter((entry) => typeof entry.id === "string");
+  const featuredAssets = organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
     entry.status === "ready" && entry.publicUseAllowed);
-  const publicAssets = db.organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
-  const publishedLessons = db.organLessons
+  const publicAssets = organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
+  const versions = records(db.contentVersions).filter((entry) => typeof entry.id === "string");
+  const publishedLessons = records(db.organLessons)
     .filter((entry) => entry.publishedVersionId && !entry.archivedAt)
     .map((entry) => ({
       ...entry,
-      version: db.contentVersions.find((version) => version.id === entry.publishedVersionId),
+      version: versions.find((version) => version.id === entry.publishedVersionId),
     }))
     .filter((entry) => entry.version?.visibility === "public")
     .map((entry) => ({ ...entry, version: { ...entry.version,
-      resources: (entry.version.resources || []).filter((resource) => resource.visibility === "public") } }));
+      resources: records(entry.version.resources).filter((resource) => resource.visibility === "public") } }));
   return {
     systems,
     organs,
-    subdivisions: db.systemSubdivisions.filter((entry) => systemIds.has(entry.systemId)),
-    featuredSystemIds: (settings.featuredSystemIds || []).filter((id) => systemIds.has(id)),
+    subdivisions: records(db.systemSubdivisions).filter((entry) => systemIds.has(entry.systemId)),
+    featuredSystemIds: featuredSystemIds.filter((id) => systemIds.has(id)),
     featuredOrganIds,
     featuredAssetIds,
     assets: publicAssets,
@@ -347,36 +363,52 @@ export async function getPublicCatalog() {
   };
 }
 
-export async function submitPublicSuggestion({ topicType, systemId, organId, requestedName, note }) {
+export async function submitPublicSuggestion(input = {}) {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu đề xuất không hợp lệ.");
+  const topicType = typeof input.topicType === "string" ? input.topicType.trim() : "";
+  const systemId = typeof input.systemId === "string" ? input.systemId.trim() : "";
+  const organId = typeof input.organId === "string" ? input.organId.trim() : "";
+  const requestedName = typeof input.requestedName === "string" ? input.requestedName.trim() : "";
+  const kind = typeof input.kind === "string" ? input.kind.trim() : "";
+  const detail = typeof input.note === "string" ? input.note.trim() : "";
   const db = await publicDatabase();
   check(["system", "organ"].includes(topicType), 422, "Chọn loại chủ đề đề xuất.");
-  const system = db.bodySystems.find((entry) => entry.id === systemId && !entry.archivedAt);
+  check(systemId, 422, "Chọn hệ cơ quan.");
+  check(PUBLIC_SUGGESTION_KINDS.has(kind), 422, "Chọn loại học liệu cần bổ sung.");
+  const systems = Array.isArray(db.bodySystems) ? db.bodySystems : [];
+  const system = systems.find((entry) => entry?.id === systemId && !entry.archivedAt);
   const publicSystems = db.publicSettings?.featuredSystemIds;
   check(system && system.isPublic !== false &&
     (!Array.isArray(publicSystems) || publicSystems.includes(systemId)),
   422, "Chọn một hệ cơ quan đang được công khai.");
-  const organ = organId && db.organs.find((entry) => entry.id === organId && !entry.archivedAt);
-  check(topicType !== "organ" || (organ && (organ.systemIds || [organ.systemId]).includes(systemId)),
+  const organs = Array.isArray(db.organs) ? db.organs : [];
+  const organ = organId && organs.find((entry) => entry?.id === organId && !entry.archivedAt);
+  const organSystemIds = Array.isArray(organ?.systemIds) ? organ.systemIds : [organ?.systemId];
+  check(topicType !== "organ" || (organ && organSystemIds.includes(systemId)),
     422, "Chọn cơ quan thuộc hệ đã chọn.");
-  const name = String(requestedName || (topicType === "system" ? system.nameVi : organ?.nameVi) || "").trim();
-  const detail = String(note || "").trim();
-  check(name.length >= 2, 422, "Tên chủ đề cần có ít nhất 2 ký tự.");
-  check(detail.length >= 10, 422, "Lý do đề xuất cần có ít nhất 10 ký tự.");
+  check(requestedName.length >= 2 && requestedName.length <= 120,
+    422, "Tên chủ đề cần có từ 2 đến 120 ký tự.");
+  check(detail.length >= 10 && detail.length <= 1200,
+    422, "Lý do cần bổ sung phải có từ 10 đến 1200 ký tự.");
 
   const saved = readStoredObject(ROLE_DATABASE_KEY);
+  check(saved.topicSuggestions === undefined || Array.isArray(saved.topicSuggestions),
+    503, "Dữ liệu đề xuất trong trình duyệt không hợp lệ. Không thể lưu đề xuất mới.");
+  const suggestions = Array.isArray(db.topicSuggestions) ? db.topicSuggestions : [];
   let trackingCode;
   do {
     trackingCode = newId().replace(/-/g, "").slice(0, 8).toUpperCase();
-  } while (db.topicSuggestions.some((entry) => entry.trackingCode === trackingCode));
+  } while (suggestions.some((entry) => entry?.trackingCode === trackingCode));
   const suggestion = record({
     source: "visitor",
     topicType,
+    kind,
     requesterId: null,
     trackingCode,
     status: "pending",
     systemId,
     organId: topicType === "organ" ? organId : null,
-    requestedName: name,
+    requestedName,
     note: detail,
     responseVi: "",
   });
@@ -386,26 +418,35 @@ export async function submitPublicSuggestion({ topicType, systemId, organId, req
 }
 
 export async function getPublicSuggestion(trackingCode) {
-  const normalized = String(trackingCode || "").trim().toUpperCase();
+  check(typeof trackingCode === "string", 422, "Nhập mã tra cứu gồm 8 ký tự.");
+  const normalized = trackingCode.trim().toUpperCase();
   check(normalized, 422, "Nhập mã tra cứu.");
   const db = await publicDatabase();
-  const suggestion = db.topicSuggestions.find((entry) => entry.trackingCode === normalized);
+  const suggestions = Array.isArray(db.topicSuggestions) ? db.topicSuggestions : [];
+  const suggestion = suggestions.find((entry) => entry?.trackingCode === normalized);
   check(suggestion, 404, "Không tìm thấy đề xuất. Kiểm tra lại mã tra cứu.");
+  check(typeof suggestion.requestedName === "string" && suggestion.requestedName.trim() &&
+    typeof suggestion.status === "string" && suggestion.status.trim() &&
+    typeof suggestion.createdAt === "string" && Number.isFinite(Date.parse(suggestion.createdAt)),
+  503, "Dữ liệu đề xuất chưa đầy đủ nên chưa thể hiển thị phản hồi.");
   return {
     requestedName: suggestion.requestedName,
     status: suggestion.status,
-    responseVi: suggestion.responseVi || "",
+    responseVi: typeof suggestion.responseVi === "string" ? suggestion.responseVi : "",
     createdAt: suggestion.createdAt,
   };
 }
 
 export async function signIn(email, password) {
+  check(typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),
+    422, "Nhập địa chỉ email hợp lệ.");
+  check(typeof password === "string" && password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
   const normalizedEmail = email.trim().toLowerCase();
-  const user = (await getUsers()).find(
-    (item) => item.email.toLowerCase() === normalizedEmail,
-  );
+  const user = (await getUsers()).find((item) =>
+    item && typeof item.email === "string" && item.email.toLowerCase() === normalizedEmail);
   check(user && (await hashPassword(password)) === user.passwordHash, 401, "Email hoặc mật khẩu chưa chính xác.");
-  check(user.isActive, 401, "Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+  check(user.isActive === true, 401, "Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+  check(AUTH_ROLES.has(user.role), 403, "Tài khoản chưa có vai trò hợp lệ. Vui lòng liên hệ quản trị viên.");
   return user;
 }
 
@@ -569,6 +610,8 @@ export async function markAllNotificationsRead(userId) {
 }
 
 export function saveSession(user) {
+  check(user && typeof user.id === "string" && user.id && AUTH_ROLES.has(user.role) && user.isActive === true,
+    403, "Không thể tạo phiên cho tài khoản không hợp lệ.");
   sessionStorage.setItem(
     SESSION_STORAGE_KEY,
     JSON.stringify({ userId: user.id, createdAt: now(), expiresAt: Date.now() + 8 * 3600_000 }),
@@ -586,9 +629,15 @@ function currentUser(users) {
     clearSession();
     return null;
   }
-  const user = users.find((item) => item.id === session?.userId);
-  const expired = session?.expiresAt !== undefined && !(session.expiresAt > Date.now());
-  if (!user?.isActive || expired) {
+  const validSession = session && typeof session === "object" && !Array.isArray(session) &&
+    typeof session.userId === "string" && session.userId &&
+    typeof session.createdAt === "string" && Number.isFinite(Date.parse(session.createdAt)) &&
+    Number.isFinite(session.expiresAt) && session.expiresAt > Date.now() &&
+    session.expiresAt > Date.parse(session.createdAt);
+  const user = validSession && Array.isArray(users)
+    ? users.find((item) => item && item.id === session.userId)
+    : null;
+  if (!validSession || !user || user.isActive !== true || !AUTH_ROLES.has(user.role)) {
     clearSession();
     return null;
   }
@@ -616,6 +665,7 @@ function roleUser({ id, name, email, role, isActive, reducedMotion }) {
 function authenticate(users, role) {
   const user = currentUser(users);
   check(user, 401, "Phiên đã hết hạn. Vui lòng đăng nhập.");
+  check(role === undefined || AUTH_ROLES.has(role), 403, "Vai trò yêu cầu không hợp lệ.");
   check(!role || user.role === role, 403, "Tài khoản hiện tại không có quyền vào khu vực này.");
   const account = roleUser(user);
   account.reducedMotion = getUserSettings(user.id)?.reduceMotion ?? account.reducedMotion;

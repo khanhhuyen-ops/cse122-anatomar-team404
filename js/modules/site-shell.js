@@ -86,6 +86,11 @@ function renderHeader(user) {
       menu.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
     });
+    menu.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      menu.dataset.open = "false";
+      toggle.setAttribute("aria-expanded", "false");
+    });
     header.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && menu.dataset.open === "true") {
         menu.dataset.open = "false";
@@ -154,6 +159,24 @@ async function initializeShell() {
 }
 
 const shellReady = initializeShell();
+
+window.addEventListener("pageshow", async (event) => {
+  if (!event.persisted) return;
+  await shellReady;
+  if (isAuthPage) return;
+  let user = null;
+  try {
+    user = await getCurrentSession();
+  } catch (error) {
+    showShellError(error.message);
+  }
+  document.body.classList.toggle("reduce-motion", Boolean(user &&
+    (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion)));
+  renderHeader(user);
+  if (isProtectedPage && !user) {
+    window.location.replace(`${prefix}403.html?reason=expired`);
+  }
+});
 
 export async function requireUser() {
   return shellReady;
