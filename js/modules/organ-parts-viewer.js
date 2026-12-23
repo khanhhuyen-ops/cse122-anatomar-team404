@@ -418,10 +418,15 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
     clearHover();
     frameParts();
   });
-  const resize = new ResizeObserver(frameParts);
-  resize.observe(host);
+  const offResize = viewer.onResize
+    ? viewer.onResize(frameParts, { ownsZoom: true })
+    : (() => {
+      const resize = new ResizeObserver(frameParts);
+      resize.observe(host);
+      return () => resize.disconnect();
+    })();
   signal.addEventListener('abort', () => {
-    resize.disconnect();
+    offResize();
     cancelAnimationFrame(hoverFrame);
   }, { once: true });
   document.addEventListener('visibilitychange', playback, { signal });
