@@ -504,3 +504,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Truy vấn `information_schema.columns` xác nhận `is_nullable = 'YES'` và `column_default = null` trên Supabase live.
 - **Điều học được**. Khi biểu diễn trạng thái tiến độ `chưa hoàn thành` bằng `completed_at = NULL`, ràng buộc `NOT NULL DEFAULT now()` trong schema sẽ chặn các bản ghi `in-progress`.
 - **Còn chờ nhóm**. Bấm **Run** lại `supabase/seed.sql` trong Supabase SQL Editor và kiểm tra `select count(*) from public.organs;` (`210`) cùng `select count(*) from public.assignment_progress;` (`15`).
+
+## 2026-12-24 · Cải thiện khu vực tài khoản demo trên trang đăng nhập để dễ trình bày
+
+- **Công cụ**. Antigravity, Node.js và Git.
+- **Prompt chính**. Kiểm tra trạng thái tích hợp Supabase trên web, liệt kê tài khoản demo và chỉnh sửa phần tài khoản demo trên web để dễ trình bày dự án.
+- **Phần AI sinh**. Mở sẵn mục «Tài khoản demo trình bày đồ án» trên `pages/login.html`, thêm mô tả ngắn cho từng vai trò (`Sinh viên · Có lớp, bài đọc & tiến độ`, `Giảng viên · Quản lý 5 lớp & nhiệm vụ`, `Quản trị viên · Nhập thủ công để đảm bảo bảo mật`), thêm nút **Điền nhanh** cho `Sinh viên` (`demo.sv01@anatomar.test`) và `Giảng viên` (`teacher@anatomar.test`), và nút **Sao chép** mật khẩu dùng chung (`AnatomAR-demo`) trong `js/modules/auth.js` cùng kiểu `.demo-account-item`, `.demo-password-row`, `.button-sm` trong `css/style.css` (không CSS inline, giữ nguyên quy tắc bảo mật không cho đăng nhập nhanh `admin`).
+- **Phần nhóm tự sửa**. Người dùng yêu cầu tối ưu trải nghiệm demo khi trình bày.
+- **Cách kiểm chứng**. `node --check js/modules/auth.js` đạt exit 0; kiểm tra cân bằng ngoặc `css/style.css` và `0` CSS inline trong `pages/login.html`. Đối chiếu danh sách toàn bộ 19 tài khoản trong `db.json` cùng số lớp tham gia/phụ trách.
+- **Điều học được**. Nút **Điền nhanh** chỉ điền form (`email`/`password`) cho tài khoản trình bày không đặc quyền giúp demo mượt mà hơn mà không phá vỡ luồng `signIn()` hay chốt bảo mật của vai trò Quản trị viên.
+- **Còn chờ nhóm**. Nếu muốn chuyển toàn bộ các trang web từ chế độ Local Demo (`db.json` + `localStorage`) sang đọc/ghi trực tiếp Supabase Cloud (`zqxwkgvnrnyigdegsqsn`), cần nạp `js/config.local.js` trước `js/main.js` và nối từng trang sang `js/services/*`.
