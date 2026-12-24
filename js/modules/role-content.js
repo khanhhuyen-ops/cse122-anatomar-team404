@@ -82,6 +82,10 @@ export function available(db, type, studentId) {
       const entries = Array.isArray(data[key]) ? data[key] : [];
       data.relatedOrganIds = [...new Set(entries.map((entry) => entry?.organId).filter(Boolean))];
       data.count = entries.length;
+      if (type === 'quiz') {
+        data.count3d = entries.filter((entry) => entry?.kind === 'model3d').length;
+        data.countSvg = entries.filter((entry) => entry?.kind === 'svg').length;
+      }
       delete data[key];
     }
 
@@ -187,37 +191,70 @@ export function studentCatalog() {
   });
 }
 
-export function getOrgan3DParts(data, organId) {
-  const model = bundledModelsByOrgan.get(organId);
-  if (!model) return null;
-  const organ = data.organs.find((entry) => entry.id === organId);
-  return {
-    organId,
-    nameVi: organ?.nameVi || model.name,
-    modelEntry: { kind: 'model', url: model.url, title: model.name, sourceUrl: model.source },
-    parts: model.parts.map(([id, labelVi]) => ({ id, labelVi }))
-  };
+function approvedOrganLessons(data) {
+  const entities = data.organLessons || data.publishedContent || [];
+  return entities.flatMap((entity) => {
+    const lesson = current(data, entity);
+    const organId = entity?.organId || lesson?.organId;
+    return organId && lesson?.state === 'published' ? [{ ...lesson, organId }] : [];
+  });
+}
+
+function coversQuizScope(material, quiz) {
+  if (!quiz || material.visibility !== 'class') return true;
+  return quiz.visibility === 'class' && Array.isArray(quiz.classIds) && quiz.classIds.length > 0 &&
+    Array.isArray(material.classIds) && quiz.classIds.every((classId) => material.classIds.includes(classId));
+}
+
+export function listOrgan3DModels(data, organId, scope) {
+  if (!organId) return [];
+  const organ = (data.organs || []).find((entry) => entry.id === organId);
+  const lessons = Array.isArray(data.lessons) ? data.lessons : approvedOrganLessons(data);
+  const models = lessons.filter((lesson) => lesson.organId === organId && coversQuizScope(lesson, scope))
+    .flatMap((lesson) => (lesson.resources || [])
+      .filter((resource) => resource?.partFiles?.length && coversQuizScope(resource, scope))
+      .flatMap((resource) => {
+        const parts = resource.partFiles.flatMap((file) => (file.meshes || []).map((mesh) => ({
+          id: `${file.id}:${mesh.nodeIndex}`,
+          labelVi: mesh.name || mesh.sourceName || `Cấu trúc ${mesh.nodeIndex}`
+        })));
+        if (new Set(parts.map((part) => part.id)).size < 4) return [];
+        return [{
+          id: 'glb:' + (resource.id || resource.partFiles[0].id),
+          nameVi: organ?.nameVi || resource.title || 'Cơ quan',
+          sourceType: 'approved-glb',
+          modelEntry: { ...resource, title: resource.title || organ?.nameVi || 'Cơ quan' },
+          parts
+        }];
+      }));
+  const bundled = bundledModelsByOrgan.get(organId);
+  if (bundled?.parts.length >= 4) {
+    models.push({
+      id: 'bundled',
+      nameVi: organ?.nameVi || bundled.name,
+      sourceType: 'bundled',
+      modelEntry: { kind: 'model', url: bundled.url, title: bundled.name, sourceUrl: bundled.source },
+      parts: bundled.parts.map(([id, labelVi]) => ({ id, labelVi }))
+    });
+  }
+  return models;
 }
 
 export function listSeparable3DOrgans(data, systemId = '') {
-  const organs = (data?.organs || []).filter((entry) => !entry.archivedAt && (!systemId || belongs(entry, systemId)));
-  const seen = new Set();
-  const result = [];
-  for (const organ of organs) {
-    if (seen.has(organ.id)) continue;
-    const info = getOrgan3DParts(data, organ.id);
-    if (info && info.parts.length >= 4) {
-      seen.add(organ.id);
-      result.push(info);
-    }
-  }
-  return result;
+  return (data.organs || []).filter((organ) =>
+    !organ.archivedAt && (!systemId || belongs(organ, systemId)) && listOrgan3DModels(data, organ.id).length);
 }
 
-export function getOrgan3DPartLabel(data, organId, structureId) {
-  if (!structureId) return '';
-  const info = getOrgan3DParts(data, organId);
-  return info?.parts.find((part) => part.id === structureId)?.labelVi || structureId;
+export function getQuiz3DModel(data, question, scope) {
+  if (!question?.organId) return null;
+  const assignedParts = (question.options || []).map((option) => option.structureId).filter(Boolean);
+  return listOrgan3DModels(data, question.organId, scope).find((model) =>
+    (!question.modelId || model.id === question.modelId) &&
+    assignedParts.every((id) => model.parts.some((part) => part.id === id))) || null;
+}
+
+export function getOrgan3DPartLabel(model, structureId) {
+  return model?.parts.find((part) => part.id === structureId)?.labelVi || structureId || '';
 }
 
 function owned(db, type, id, user) {
@@ -229,9 +266,19 @@ function owned(db, type, id, user) {
 export function teacherContent(type, id) {
   return withRole('teacher', (db, user) => {
     const entities = id ? [owned(db, type, id, user)] : db[collections[type]].filter((entry) => entry.ownerId === user.id);
+    const classes = db.classes.filter((entry) => entry.teacherId === user.id);
+    const scopes = [{ visibility: 'students' }, ...classes.filter((entry) => entry.status === 'open')
+      .map((entry) => ({ visibility: 'class', classIds: [entry.id] }))];
+    const lessons = type === 'quiz' ? approvedOrganLessons(db).flatMap((lesson) => {
+      const { organId, visibility, classIds } = lesson;
+      const resources = (lesson.resources || []).filter((resource) => resource?.partFiles?.length &&
+        scopes.some((scope) => coversQuizScope(lesson, scope) && coversQuizScope(resource, scope)));
+      return resources.length ? [{ organId, visibility, classIds, resources: structuredClone(resources) }] : [];
+    }) : [];
     return {
       ...catalog(db),
-      classes: db.classes.filter((entry) => entry.teacherId === user.id),
+      lessons,
+      classes,
       assets: db.organModels.filter((entry) => entry.status === 'ready'),
       unavailableOrganIds: type === 'organ' ? db.organLessons.filter((entry) =>
         !entry.archivedAt && entry.ownerId !== user.id).map((entry) => entry.organId) : [],
@@ -430,13 +477,14 @@ function payload(db, user, type, input, sending, base, uploads) {
       check(belongs(db.organs.find((organ) => organ.id === common.organId), systemId), 422, 'Vùng đúng phải thuộc hệ của bộ câu hỏi.');
     }
     if (model3d) {
-      const modelInfo = getOrgan3DParts(db, organId);
-      check(modelInfo && db.organs.some((organ) => organ.id === organId && !organ.archivedAt),
+      check(db.organs.some((organ) => organ.id === organId && !organ.archivedAt),
         422, 'Chọn cơ quan đang sử dụng có mô hình 3D phân tách.');
-      const validIds = new Set(modelInfo.parts.map((part) => part.id));
       const structureIds = new Set(options.map((option) => option.structureId));
-      check(structureIds.size === options.length && [...structureIds].every((id) => validIds.has(id)),
+      check(structureIds.size === options.length && !structureIds.has(''),
         422, 'Chọn bốn cấu trúc 3D khác nhau thuộc mô hình của cơ quan.');
+      const model = getQuiz3DModel(db, { ...entry, options }, data);
+      check(model, 422, 'Chọn bốn cấu trúc thuộc cùng một bộ mô hình 3D có sẵn trong phạm vi hiển thị.');
+      common.modelId = model.id;
       common.structureId = options.find((option) => option.id === entry.correctOptionId).structureId;
     }
     return {
@@ -688,6 +736,11 @@ export async function decideContent(requestId, approve, reason = '', confirmedOr
       const owner = db.users.find((entry) => entry.id === entity.ownerId && entry.role === 'teacher' && entry.status === 'active');
       check(owner, 409, 'Cần bàn giao học liệu cho giảng viên đang hoạt động trước khi duyệt.');
       visibility(db, owner, data);
+      if (request.contentType === 'quiz') {
+        check((data.questions || []).every((question) =>
+          question.kind !== 'model3d' || getQuiz3DModel(db, question, data)), 409,
+          'Bộ mô hình của một câu định vị 3D đã thay đổi hoặc không còn dùng được trong phạm vi này. Yêu cầu giảng viên chọn lại.');
+      }
       const atlasScope = request.contentType === 'visual' && visualResourceScope(data);
       if (atlasScope) visibility(db, owner, atlasScope);
       const resources = data.resources || [];

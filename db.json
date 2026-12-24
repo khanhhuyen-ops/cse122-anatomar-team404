@@ -7942,6 +7942,14 @@
       "archivedAt": null
     },
     {
+      "id": "quiz.heart-3d",
+      "createdAt": "2026-12-15T08:00:00.000Z",
+      "updatedAt": "2026-12-15T08:00:00.000Z",
+      "ownerId": "teacher.ma",
+      "publishedVersionId": "quiz.heart-3d.v1",
+      "archivedAt": null
+    },
+    {
       "id": "quiz.heart",
       "createdAt": "2026-11-29T02:00:00.000Z",
       "updatedAt": "2026-11-29T02:00:00.000Z",
@@ -8492,6 +8500,96 @@
           ],
           "correctOptionId": "A",
           "explanationVi": "Tim được cấp máu bởi động mạch vành phải và trái. Xem Bài 20, trang in 219 (trang PDF 223)."
+        }
+      ]
+    },
+    {
+      "id": "quiz.heart-3d.v1",
+      "createdAt": "2026-12-15T08:00:00.000Z",
+      "updatedAt": "2026-12-15T08:00:00.000Z",
+      "contentType": "quiz",
+      "contentId": "quiz.heart-3d",
+      "versionNumber": 1,
+      "state": "published",
+      "visibility": "public",
+      "classIds": [],
+      "title": "Định vị cấu trúc Tim trên mô hình 3D",
+      "systemId": "circulatory",
+      "questions": [
+        {
+          "id": "q.heart3d.1",
+          "kind": "model3d",
+          "organId": "organ.heart",
+          "structureId": "aorta",
+          "promptVi": "Hãy định vị động mạch lớn xuất phát từ tâm thất trái để đưa máu giàu oxy vào hệ tuần hoàn cơ thể.",
+          "options": [
+            { "id": "A", "label": "Động mạch phổi", "structureId": "pulmonary_artery" },
+            { "id": "B", "label": "Động mạch chủ", "structureId": "aorta" },
+            { "id": "C", "label": "Tĩnh mạch chủ trên", "structureId": "superior_vena_cava" },
+            { "id": "D", "label": "Tĩnh mạch phổi", "structureId": "pulmonary_veins" }
+          ],
+          "correctOptionId": "B",
+          "explanationVi": "Động mạch chủ bắt đầu tại lối ra của tâm thất trái, uốn cong thành cung động mạch chủ và đưa máu giàu oxy đi nuôi toàn bộ cơ thể."
+        },
+        {
+          "id": "q.heart3d.2",
+          "kind": "model3d",
+          "organId": "organ.heart",
+          "structureId": "left_ventricle_region",
+          "promptVi": "Chọn buồng tim dưới bên trái có thành cơ dày và tạo nên phần lớn mỏm tim.",
+          "options": [
+            { "id": "A", "label": "Tâm nhĩ phải", "structureId": "right_atrium" },
+            { "id": "B", "label": "Tâm nhĩ trái", "structureId": "left_atrium" },
+            { "id": "C", "label": "Vùng tâm thất trái", "structureId": "left_ventricle_region" },
+            { "id": "D", "label": "Vùng tâm thất phải", "structureId": "right_ventricle_region" }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Vùng tâm thất trái là buồng dưới bên trái có thành cơ tim dày nhất để tạo áp lực lớn bơm máu giàu oxy vào động mạch chủ."
+        },
+        {
+          "id": "q.heart3d.3",
+          "kind": "model3d",
+          "organId": "organ.heart",
+          "structureId": "mitral_valve",
+          "promptVi": "Định vị van tim nằm giữa tâm nhĩ trái và tâm thất trái giúp ngăn máu trào ngược khi tâm thất co.",
+          "options": [
+            { "id": "A", "label": "Van hai lá", "structureId": "mitral_valve" },
+            { "id": "B", "label": "Van ba lá", "structureId": "tricuspid_valve" },
+            { "id": "C", "label": "Van động mạch chủ", "structureId": "aortic_valve" },
+            { "id": "D", "label": "Van động mạch phổi", "structureId": "pulmonary_valve" }
+          ],
+          "correctOptionId": "A",
+          "explanationVi": "Van hai lá nằm giữa tâm nhĩ trái và tâm thất trái, đóng kín khi tâm thất trái co bóp để ngăn máu trào ngược lên tâm nhĩ trái."
+        },
+        {
+          "id": "q.heart3d.4",
+          "kind": "model3d",
+          "organId": "organ.heart",
+          "structureId": "right_atrium",
+          "promptVi": "Hãy chọn buồng tim trên bên phải tiếp nhận máu từ các tĩnh mạch chủ và xoang vành.",
+          "options": [
+            { "id": "A", "label": "Tâm nhĩ trái", "structureId": "left_atrium" },
+            { "id": "B", "label": "Vùng tâm thất phải", "structureId": "right_ventricle_region" },
+            { "id": "C", "label": "Tĩnh mạch chủ dưới", "structureId": "inferior_vena_cava" },
+            { "id": "D", "label": "Tâm nhĩ phải", "structureId": "right_atrium" }
+          ],
+          "correctOptionId": "D",
+          "explanationVi": "Tâm nhĩ phải nằm ở phần trên bên phải của tim, nhận máu nghèo oxy từ tĩnh mạch chủ trên, tĩnh mạch chủ dưới và xoang vành rồi chuyển xuống tâm thất phải."
+        },
+        {
+          "id": "q.heart3d.5",
+          "kind": "model3d",
+          "organId": "organ.heart",
+          "structureId": "inferior_vena_cava",
+          "promptVi": "Định vị tĩnh mạch lớn đi qua cơ hoành và đổ vào phần dưới của tâm nhĩ phải.",
+          "options": [
+            { "id": "A", "label": "Tĩnh mạch chủ trên", "structureId": "superior_vena_cava" },
+            { "id": "B", "label": "Tĩnh mạch phổi", "structureId": "pulmonary_veins" },
+            { "id": "C", "label": "Tĩnh mạch chủ dưới", "structureId": "inferior_vena_cava" },
+            { "id": "D", "label": "Động mạch chủ", "structureId": "aorta" }
+          ],
+          "correctOptionId": "C",
+          "explanationVi": "Tĩnh mạch chủ dưới đi qua cơ hoành và đổ vào phần dưới tâm nhĩ phải, dẫn máu từ phần cơ thể dưới cơ hoành trở về tim."
         }
       ]
     },

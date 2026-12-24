@@ -252,9 +252,9 @@ function quizView(db, attempt, reveal = false) {
   const questions = orderByIds(data.questions, attempt.questionOrder).map((question) => {
     const options = orderByIds(question.options, attempt.optionOrders?.[question.id])
       .map((option, optionIndex) => ({ ...option, displayLetter: optionDisplayLetter(optionIndex) }));
-    return reveal
-      ? { ...question, options }
-      : { id: question.id, kind: question.kind, ...(question.kind === 'model3d' ? { organId: question.organId } : {}), promptVi: question.promptVi, options };
+    const { id, kind, organId, modelId, promptVi } = question;
+    return reveal ? { ...question, options } :
+      { id, kind, promptVi, options, ...(kind === 'model3d' ? { organId, modelId } : {}) };
   });
   return { ...attempt, questions };
 }
