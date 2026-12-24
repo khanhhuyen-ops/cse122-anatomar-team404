@@ -1,4 +1,5 @@
 import { clearSession, getCurrentSession, getNotifications, getUserSettings } from "../api.js";
+import { getDataModeInfo, subscribeDataMode } from "../services/mode-state.js";
 import { icon } from "./role-ui.js";
 
 const page = document.body.dataset.page;
@@ -121,7 +122,19 @@ function renderFooter() {
         <a href="${prefix}login.html">Đăng nhập</a>
       </nav>
       <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>
+      <span class="data-mode-badge" data-data-mode-badge role="status" aria-live="polite"></span>
     </div>`;
+  const badge = footer.querySelector("[data-data-mode-badge]");
+  const syncBadge = (info) => {
+    if (!badge) return;
+    badge.dataset.mode = info.mode;
+    badge.textContent = info.unsyncedChanges > 0
+      ? `${info.label} (${info.unsyncedChanges} chưa đồng bộ)`
+      : info.label;
+    badge.title = info.lastError || info.label;
+  };
+  syncBadge(getDataModeInfo());
+  subscribeDataMode(syncBadge);
 }
 
 async function initializeShell() {

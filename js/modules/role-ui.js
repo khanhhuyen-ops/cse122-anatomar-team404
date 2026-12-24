@@ -1,5 +1,6 @@
 
 import { getSession, login, logout } from '../api.js';
+import { getDataModeInfo, subscribeDataMode } from '../services/mode-state.js';
 import { interfaceIcon } from './icons.js';
 
 const demoEmails = {
@@ -218,10 +219,23 @@ function shell(user, page) {
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
     '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">' + iconLabel('Menu', 'menu') + '</button>' +
     button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') + '<strong>Không gian ' +
-    (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
+    (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><span class="data-mode-badge" data-data-mode-badge role="status" aria-live="polite"></span><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
     '</summary><div class="account-menu"><strong>' + esc(user.displayName) + '</strong><button type="button" data-profile>Hồ sơ</button>' +
     '<button type="button" data-settings>Cài đặt</button><button type="button" data-logout>Đăng xuất</button></div></details></div></header>';
+  const modeBadge = root.querySelector('[data-data-mode-badge]');
+  if (modeBadge) {
+    const syncModeBadge = (info) => {
+      if (!modeBadge.isConnected) return;
+      modeBadge.dataset.mode = info.mode;
+      modeBadge.textContent = info.unsyncedChanges > 0
+        ? `${info.label} (${info.unsyncedChanges})`
+        : info.label;
+      modeBadge.title = info.lastError || info.label;
+    };
+    syncModeBadge(getDataModeInfo());
+    subscribeDataMode(syncModeBadge);
+  }
   const menu = root.querySelector('.menu-toggle');
   const collapse = root.querySelector('[data-collapse-sidebar]');
   const sidebarKey = 'anatomar.' + user.role + '.sidebar';

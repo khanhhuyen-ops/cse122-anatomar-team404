@@ -1222,3 +1222,40 @@ p {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
 }
+
+.data-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.data-mode-badge[data-mode="cloud"] {
+  border-color: var(--success-ink);
+  background: var(--success-bg);
+  color: var(--success-ink);
+}
+
+.data-mode-badge[data-mode="offline-fallback"] {
+  border-color: var(--warning-ink);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
+@media (max-width: 640px) {
+  .role-header .data-mode-badge {
+    max-width: 11.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem;
+  }
+}
