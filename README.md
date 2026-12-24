@@ -12,6 +12,7 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 - [Rà soát giải phẫu 11 hệ](docs/anatomy-audit.md)
 - [Nguồn icon và animation](docs/icon-animation-sources.md)
 - [Báo cáo kiểm toán yêu cầu](docs/audit-report.md)
+- [Kiến trúc cơ sở dữ liệu & Supabase](docs/database-architecture.md)
 - [Báo cáo sử dụng AI](docs/ai-usage-report.md)
 
 ## Cấu trúc thư mục
@@ -25,6 +26,7 @@ AnatomAR/
 │   ├── ai-usage-report.md
 │   ├── anatomy-audit.md
 │   ├── audit-report.md
+│   ├── database-architecture.md
 │   ├── icon-animation-sources.md
 │   ├── project-proposal.md
 │   ├── screen-list.md
@@ -64,6 +66,10 @@ AnatomAR/
 ├── js/
 │   ├── main.js
 │   ├── api.js
+│   ├── config.example.js        # Mẫu cấu hình runtime (sao chép sang js/config.local.js)
+│   ├── services/                # Lớp dịch vụ dữ liệu hai chế độ (Cloud Supabase / Local Demo)
+│   │   ├── index.js, config.js, mode-state.js, http-client.js, local-adapter.js
+│   │   └── auth-service.js, atlas-service.js, learning-service.js, assessment-service.js, user-service.js
 │   └── modules/                 # 35 module ES theo nghiệp vụ
 │       ├── site-shell.js, auth.js, icons.js, profile.js, settings.js, notifications.js
 │       ├── visitor-entry.js, role-entry.js, role-ui.js, role-content.js, role-learning.js, role-assignments.js
@@ -72,6 +78,16 @@ AnatomAR/
 │       ├── teacher-pages.js, teacher-library.js, teacher-proposals.js, teacher-analytics.js, teacher-import.js, assignment-pages.js, lesson-questions.js, teaching-preview.js
 │       └── admin-pages.js, admin-data.js, admin-curriculum.js
 ├── db.json
+├── .env.example                 # Mẫu biến môi trường (chỉ dùng publishable/anon key)
+├── scripts/
+│   └── db/                      # migrate-db-json.mjs, verify-seed.mjs
+├── supabase/
+│   ├── config.toml
+│   ├── seed.sql                 # 537 dòng dữ liệu idempotent (đã bỏ mật khẩu)
+│   ├── seed-report.json
+│   └── migrations/
+│       ├── 0001_initial_schema.sql
+│       └── 0002_rls_policies.sql
 ├── rag/                         # Dữ liệu RAG cục bộ (đang chờ hợp nhất mã nguồn Python riêng)
 ├── third-part/
 └── .agents/
@@ -88,6 +104,13 @@ AnatomAR/
 | Tài nguyên | `assets/` chứa tài nguyên của AnatomAR theo loại. `assets/data/` dành cho dữ liệu phụ trợ. `third-part/` giữ hai demo tham khảo riêng. |
 
 Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Màn hình Sinh viên và Giảng viên dùng `css/role-pages.css` và `js/modules/role-entry.js`. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
+
+## Chế độ dữ liệu: Local Demo vs. Supabase Cloud
+
+AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
+
+- **Local Demo (mặc định hiện tại):** Hoạt động trực tiếp với `db.json`, `localStorage` (`anatomar.mock.v1`) và `sessionStorage` (`anatomar.session.v1`), không cần tài khoản Cloud hay kết nối Internet tới backend.
+- **Supabase Cloud (`[PENDING CLOUD CREDENTIALS]`):** Khi nhóm đã tạo dự án Supabase Free, chạy `supabase/migrations/0001_initial_schema.sql`, `0002_rls_policies.sql` và `supabase/seed.sql`, sau đó sao chép [`js/config.example.js`](js/config.example.js) thành `js/config.local.js` (không commit lên Git) với `supabaseUrl` và **chỉ dùng `publishable`/`anon` key** (tuyệt đối không dùng `service_role`). Nếu Cloud tạm dừng hoặc mất mạng, ứng dụng chuyển sang trạng thái `Ngoại tuyến (Local Demo)` một cách trung thực.
 
 ## Chạy bản demo
 

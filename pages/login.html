@@ -8,6 +8,7 @@
     <link rel="icon" href="../favicon.ico">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
+    <script src="../js/config.js"></script>
     <script type="module" src="../js/modules/site-shell.js"></script>
     <script type="module" src="../js/modules/auth.js"></script>
   </head>
@@ -62,14 +63,25 @@
           <button class="button button-secondary button-full" type="button" data-logout>Đăng xuất</button>
         </section>
 
-        <details class="demo-accounts" data-demo-accounts>
-          <summary>Tài khoản demo để trải nghiệm</summary>
+        <details class="demo-accounts" data-demo-accounts open>
+          <summary>Tài khoản demo trình bày đồ án</summary>
           <div class="demo-list">
-            <p><strong>Sinh viên</strong><br><span>demo.sv01@anatomar.test</span></p>
-            <p><strong>Giảng viên</strong><br><span>teacher@anatomar.test</span></p>
-            <p><strong>Quản trị viên</strong><br><span>admin@anatomar.test</span></p>
-            <p><strong>Mật khẩu dùng chung</strong><br><code>AnatomAR-demo</code></p>
-            <p class="demo-warning">Tài khoản trình bày dùng dữ liệu mẫu lưu trong trình duyệt.</p>
+            <div class="demo-account-item">
+              <p><strong>Sinh viên</strong> <small>· Nhiều dữ liệu nhất (1 lớp, 3 quiz, 2 thẻ, 3 nhiệm vụ)</small><br><span>demo.sv02@anatomar.test</span></p>
+              <button class="button button-secondary button-sm" type="button" data-demo-fill="student">Điền nhanh</button>
+            </div>
+            <div class="demo-account-item">
+              <p><strong>Giảng viên</strong> <small>· Nhiều dữ liệu nhất (5 lớp, 15 quiz, 5 bài học)</small><br><span>teacher@anatomar.test</span></p>
+              <button class="button button-secondary button-sm" type="button" data-demo-fill="teacher">Điền nhanh</button>
+            </div>
+            <div class="demo-account-item demo-account-item--full">
+              <p><strong>Quản trị viên</strong> <small>· Nhập thủ công để đảm bảo bảo mật</small><br><span>admin@anatomar.test</span></p>
+            </div>
+            <div class="demo-password-row">
+              <p><strong>Mật khẩu dùng chung:</strong> <code data-demo-password>AnatomAR-demo</code></p>
+              <button class="button button-secondary button-sm" type="button" data-copy-demo-password>Sao chép</button>
+            </div>
+            <p class="demo-warning">Sinh viên khác có đủ dữ liệu: <code>demo.sv01@anatomar.test</code>, <code>demo.sv06@anatomar.test</code>. Tài khoản tạm khóa để kiểm thử lỗi: <code>tamkhoa@anatomar.vn</code>.</p>
           </div>
         </details>
 

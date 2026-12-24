@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-24T03:22:40.674Z",
+  "sourceFile": "db.json",
+  "seedFile": "supabase/seed.sql",
+  "tableCounts": {
+    "profiles": 19,
+    "anatomy_sources": 38,
+    "body_systems": 11,
+    "system_subdivisions": 45,
+    "organs": 210,
+    "anatomical_relationships": 21,
+    "visual_layers": 7,
+    "anatomy_reference_assets": 13,
+    "anatomy_prototype_bindings": 5,
+    "organ_models": 12,
+    "organ_lessons": 5,
+    "visual_lessons": 2,
+    "quizzes": 15,
+    "flashcard_groups": 14,
+    "content_versions": 36,
+    "classes": 7,
+    "class_members": 12,
+    "assignments": 2,
+    "assignment_items": 6,
+    "assignment_progress": 15,
+    "topic_suggestions": 1,
+    "memorized_markers": 7,
+    "quiz_attempts": 12,
+    "flashcard_reviews": 10,
+    "notifications": 11,
+    "public_settings": 1
+  },
+  "totalRows": 537,
+  "emptySourceCollections": [
+    "lessonQuestions",
+    "moderationRequests"
+  ],
+  "validationErrors": [],
+  "warnings": [
+    {
+      "type": "security_sanitized",
+      "entity": "users",
+      "count": 19,
+      "message": "passwordHash/password fields intentionally stripped; manage credentials via Supabase Auth only."
+    }
+  ],
+  "securityChecks": {
+    "passwordsStripped": 19,
+    "destructiveDeletes": false,
+    "idempotentUpserts": true
+  }
+}

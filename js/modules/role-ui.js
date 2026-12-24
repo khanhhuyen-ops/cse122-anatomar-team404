@@ -1,5 +1,13 @@
 
 import { getSession, login, logout } from '../api.js';
+import {
+  DATA_MODES,
+  DATA_MODE_LABELS,
+  getDataModeInfo,
+  retryCloudConnection,
+  subscribeDataMode,
+  switchToLocalDemo,
+} from '../services/mode-state.js';
 import { interfaceIcon } from './icons.js';
 
 const demoEmails = {
@@ -196,6 +204,8 @@ function recovery(role, error, paint) {
   root.querySelector('[data-retry]').onclick = paint;
 }
 
+let unsubscribeModeBadge = null;
+
 function shell(user, page) {
   const root = document.querySelector('#role-shell');
   const teacher = user.role === 'teacher';
@@ -218,10 +228,49 @@ function shell(user, page) {
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
     '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">' + iconLabel('Menu', 'menu') + '</button>' +
     button('Thu gọn điều hướng', 'data-collapse-sidebar aria-pressed="false"') + '<strong>Không gian ' +
-    (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><button type="button" data-notifications aria-label="Thông báo">' +
+    (admin ? 'quản trị' : teacher ? 'giảng dạy' : 'học tập') + '</strong><div class="header-actions"><span class="data-mode-control" data-data-mode-control><span class="data-mode-badge" data-data-mode-badge role="status" aria-live="polite"></span><span class="data-mode-actions" data-data-mode-actions hidden><button type="button" class="data-mode-action" data-mode-retry>Thử lại</button><button type="button" class="data-mode-action data-mode-action--secondary" data-mode-demo>Dùng Local Demo</button></span></span><button type="button" data-notifications aria-label="Thông báo">' +
     icon('bell') + '</button><details class="account"><summary aria-label="Tài khoản" class="avatar">' + esc(initial(user.displayName)) +
     '</summary><div class="account-menu"><strong>' + esc(user.displayName) + '</strong><button type="button" data-profile>Hồ sơ</button>' +
     '<button type="button" data-settings>Cài đặt</button><button type="button" data-logout>Đăng xuất</button></div></details></div></header>';
+  const modeBadge = root.querySelector('[data-data-mode-badge]');
+  const modeActions = root.querySelector('[data-data-mode-actions]');
+  const retryBtn = root.querySelector('[data-mode-retry]');
+  const demoBtn = root.querySelector('[data-mode-demo]');
+  if (unsubscribeModeBadge) {
+    unsubscribeModeBadge();
+    unsubscribeModeBadge = null;
+  }
+  if (modeBadge) {
+    const syncModeBadge = (info) => {
+      if (!modeBadge.isConnected) return;
+      const mode = info?.mode || DATA_MODES.LOCAL_DEMO;
+      const label = info?.label || DATA_MODE_LABELS[mode] || 'Dữ liệu mẫu cục bộ';
+      modeBadge.dataset.mode = mode;
+      modeBadge.textContent = info?.unsyncedChanges > 0
+        ? `${label} (${info.unsyncedChanges})`
+        : label;
+      modeBadge.title = info?.lastError || label;
+      if (modeActions) modeActions.hidden = mode !== DATA_MODES.OFFLINE;
+    };
+    retryBtn?.addEventListener('click', async () => {
+      retryBtn.disabled = true;
+      try {
+        await retryCloudConnection();
+      } finally {
+        location.reload();
+      }
+    });
+    demoBtn?.addEventListener('click', async () => {
+      demoBtn.disabled = true;
+      try {
+        await switchToLocalDemo();
+      } finally {
+        location.reload();
+      }
+    });
+    syncModeBadge(getDataModeInfo());
+    unsubscribeModeBadge = subscribeDataMode(syncModeBadge);
+  }
   const menu = root.querySelector('.menu-toggle');
   const collapse = root.querySelector('[data-collapse-sidebar]');
   const sidebarKey = 'anatomar.' + user.role + '.sidebar';

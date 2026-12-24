@@ -120,6 +120,37 @@ async function initializeLogin() {
     setStatus(error.message, "error");
   }
 
+  const demoAccounts = {
+    student: { email: "demo.sv02@anatomar.test", label: "Sinh viên" },
+    teacher: { email: "teacher@anatomar.test", label: "Giảng viên" },
+  };
+  const passwordInput = form.elements.namedItem("password");
+  const demoPassword = document.querySelector("[data-demo-password]")?.textContent?.trim() || "AnatomAR-demo";
+
+  document.querySelectorAll("[data-demo-fill]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const account = demoAccounts[button.dataset.demoFill];
+      if (!account) return;
+      clearFieldErrors(form);
+      emailInput.value = account.email;
+      passwordInput.value = demoPassword;
+      setStatus(`Đã điền tài khoản demo ${account.label}. Bấm «Đăng nhập» để tiếp tục.`, "info");
+      submitButton.focus();
+    });
+  });
+
+  document.querySelector("[data-copy-demo-password]")?.addEventListener("click", async (buttonEvent) => {
+    const copyBtn = buttonEvent.currentTarget;
+    try {
+      await navigator.clipboard.writeText(demoPassword);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = "Đã chép";
+      setTimeout(() => { copyBtn.textContent = original; }, 1600);
+    } catch {
+      setStatus(`Mật khẩu dùng chung: ${demoPassword}`, "info");
+    }
+  });
+
   let submitting = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
