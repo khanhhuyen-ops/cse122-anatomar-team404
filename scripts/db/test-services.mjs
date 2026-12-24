@@ -144,8 +144,14 @@ const {
   assessmentService,
 } = services;
 
+const LOCAL_DEMO_CONFIG = {
+  supabaseUrl: "",
+  supabasePublishableKey: "",
+  mode: "local-demo",
+};
+
 // Reset helper between tests
-function resetState(config = {}) {
+function resetState(config = LOCAL_DEMO_CONFIG) {
   windowShim.__ANATOMAR_CONFIG__ = { ...config };
   clearLocalConfigOverride();
   localStorageShim.clear();
@@ -187,12 +193,15 @@ const CLOUD_CONFIG = {
 // 1. Config & Security
 // =====================================================================
 
-await test("Config: default auto mode resolves to local-demo", () => {
+await test("Config: default cloud-first mode uses live public project and valid publishable key", () => {
+  windowShim.__ANATOMAR_CONFIG__ = {};
   const cfg = getConfig();
-  assert.equal(cfg.mode, "auto");
-  assert.equal(isCloudConfigured(cfg), false);
-  assert.equal(getDataMode(), DATA_MODES.LOCAL_DEMO);
-  assert.equal(getDataModeInfo().configured, false);
+  assert.equal(cfg.mode, "cloud");
+  assert.equal(cfg.supabaseUrl, "https://zqxwkgvnrnyigdegsqsn.supabase.co");
+  assert.ok(cfg.supabasePublishableKey, "Expected publishable key");
+  assert.equal(validatePublishableKey(cfg.supabasePublishableKey).valid, true);
+  assert.equal(isCloudConfigured(cfg), true);
+  assert.equal(getDataModeInfo().configured, true);
 });
 
 await test("Security: rejects service_role JWT", () => {
