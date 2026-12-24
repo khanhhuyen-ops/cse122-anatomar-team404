@@ -22,6 +22,18 @@ export class ApiError extends Error {
   }
 }
 
+export function isCloudConnectionError(error) {
+  if (!error) return false;
+  if (error.isAuth) return false;
+  const status = Number(error.status);
+  if (status === 401 || status === 403) return false;
+  const code = String(error.code || "").toUpperCase();
+  if (code === "42501" || code === "PGRST301" || code === "FORBIDDEN" || code === "UNAUTHORIZED") {
+    return false;
+  }
+  return Boolean(error.isNetwork || error.isTimeout || RETRYABLE_STATUS.has(status) || status === 0);
+}
+
 let tokenProvider = () => null;
 
 export function setAccessTokenProvider(fn) {
@@ -58,6 +70,7 @@ export function clearCache() {
 export function buildPostgrestQuery(options = {}) {
   const params = new URLSearchParams();
   if (options.select) params.set("select", String(options.select));
+  if (options.onConflict) params.set("on_conflict", String(options.onConflict));
   if (options.eq && typeof options.eq === "object") {
     for (const [col, val] of Object.entries(options.eq)) {
       if (val !== undefined && val !== null && val !== "") {
@@ -251,7 +264,20 @@ export function restPost(table, body, options = {}) {
     ...options,
     method: "POST",
     body,
+    query: options.queryOptions ? buildPostgrestQuery(options.queryOptions) : options.query,
     prefer: options.prefer || "return=representation",
+  });
+}
+
+export function restUpsert(table, body, onConflict = "", options = {}) {
+  const queryOptions = { ...(options.queryOptions || {}) };
+  if (onConflict) queryOptions.onConflict = onConflict;
+  return request(`/rest/v1/${table}`, {
+    ...options,
+    method: "POST",
+    query: buildPostgrestQuery(queryOptions),
+    body,
+    prefer: options.prefer || "resolution=merge-duplicates,return=representation",
   });
 }
 

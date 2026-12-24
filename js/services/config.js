@@ -1,18 +1,21 @@
 /**
  * AnatomAR — Runtime Data Service Configuration.
- * Resolves safely from `window.__ANATOMAR_CONFIG__`, optional dev override
- * in localStorage (`anatomar.dataConfig.v1`), and safe Local Demo defaults.
+ * Resolves safely from `CLOUD_PUBLIC_CONFIG` (Cloud-first default),
+ * `window.__ANATOMAR_CONFIG__`, and optional dev override in localStorage
+ * (`anatomar.dataConfig.v1`).
  */
+
+import { CLOUD_PUBLIC_CONFIG } from "../config.js";
 
 export const DATA_CONFIG_STORAGE_KEY = "anatomar.dataConfig.v1";
 
 export const DEFAULT_DATA_CONFIG = Object.freeze({
-  supabaseUrl: "",
-  supabasePublishableKey: "",
-  mode: "auto", // "auto" | "cloud" | "local-demo"
-  timeoutMs: 10000,
-  cacheTtlMs: 300000,
-  maxGetRetries: 2,
+  supabaseUrl: CLOUD_PUBLIC_CONFIG.supabaseUrl,
+  supabasePublishableKey: CLOUD_PUBLIC_CONFIG.supabasePublishableKey,
+  mode: CLOUD_PUBLIC_CONFIG.mode, // "cloud" | "auto" | "local-demo"
+  timeoutMs: CLOUD_PUBLIC_CONFIG.timeoutMs,
+  cacheTtlMs: CLOUD_PUBLIC_CONFIG.cacheTtlMs,
+  maxGetRetries: CLOUD_PUBLIC_CONFIG.maxGetRetries,
 });
 
 const VALID_MODES = new Set(["auto", "cloud", "local-demo"]);

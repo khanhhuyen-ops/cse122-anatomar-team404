@@ -1,27 +1,37 @@
 /**
  * AnatomAR — Honest Data Mode State Tracker.
- * Never silently pretends a local write went to Cloud.
+ * Initial state when Cloud is configured is ALWAYS `connecting` until a real HTTP 200 succeeds.
+ * Never reports `Supabase Cloud` purely from config, never silently switches to Local Demo,
+ * and never marks Cloud offline on 401/403/RLS authorization errors.
  */
 
-import { getConfig, isCloudConfigured } from "./config.js";
+import {
+  clearLocalConfigOverride,
+  getConfig,
+  isCloudConfigured,
+  saveLocalConfigOverride,
+} from "./config.js";
 
 export const DATA_MODES = Object.freeze({
+  CONNECTING: "connecting",
   CLOUD: "cloud",
   LOCAL_DEMO: "local-demo",
-  OFFLINE_FALLBACK: "offline-fallback",
+  OFFLINE: "offline",
+  OFFLINE_FALLBACK: "offline", // legacy alias for existing service imports
 });
 
 export const DATA_MODE_LABELS = Object.freeze({
-  [DATA_MODES.CLOUD]: "Cloud · Supabase",
+  [DATA_MODES.CONNECTING]: "Đang kết nối…",
+  [DATA_MODES.CLOUD]: "Supabase Cloud",
   [DATA_MODES.LOCAL_DEMO]: "Dữ liệu mẫu cục bộ",
-  [DATA_MODES.OFFLINE_FALLBACK]: "Ngoại tuyến (Local Demo)",
+  [DATA_MODES.OFFLINE]: "Mất kết nối",
 });
 
 const listeners = new Set();
 
 function initialMode() {
   const cfg = getConfig();
-  return isCloudConfigured(cfg) ? DATA_MODES.CLOUD : DATA_MODES.LOCAL_DEMO;
+  return isCloudConfigured(cfg) ? DATA_MODES.CONNECTING : DATA_MODES.LOCAL_DEMO;
 }
 
 const state = {
@@ -78,6 +88,58 @@ export function setDataMode(nextMode, details = {}) {
   else state.lastCheckedAt = new Date().toISOString();
   emit();
   return snapshot();
+}
+
+function isAuthOrRlsError(error) {
+  if (!error) return false;
+  if (error.isAuth) return true;
+  const status = Number(error.status);
+  if (status === 401 || status === 403) return true;
+  const code = String(error.code || "").toUpperCase();
+  return code === "42501" || code === "PGRST301" || code === "FORBIDDEN" || code === "UNAUTHORIZED";
+}
+
+export function markCloudVerified() {
+  return setDataMode(DATA_MODES.CLOUD, { lastError: null });
+}
+
+export function markCloudOffline(error = null) {
+  // Never treat 401/403/RLS authorization errors as offline!
+  if (isAuthOrRlsError(error)) return snapshot();
+  const message =
+    typeof error === "string"
+      ? error
+      : error?.message || "Không thể kết nối đến Supabase Cloud.";
+  return setDataMode(DATA_MODES.OFFLINE, { lastError: message });
+}
+
+export function switchToLocalDemo() {
+  try {
+    if (typeof globalThis.localStorage !== "undefined") {
+      saveLocalConfigOverride({ mode: "local-demo" });
+    }
+  } catch {
+    // ignore storage errors in restricted environments
+  }
+  return setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
+}
+
+export function retryCloudConnection() {
+  try {
+    if (typeof globalThis.localStorage !== "undefined") {
+      const cfg = getConfig();
+      if (cfg.mode === "local-demo") {
+        clearLocalConfigOverride();
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const nextCfg = getConfig();
+  if (!isCloudConfigured(nextCfg)) {
+    return setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
+  }
+  return setDataMode(DATA_MODES.CONNECTING, { lastError: null });
 }
 
 export function recordUnsyncedChange(delta = 1) {
