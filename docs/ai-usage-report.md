@@ -658,3 +658,17 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. `node --check` đạt cho 38 tệp JavaScript. Kiểm tra dữ liệu xác nhận đề Tim cũ vẫn chọn mẫu gốc, bộ đang chờ hoặc sai phạm vi bị loại và A05 tìm được bộ đã xuất bản. Playwright trên Edge đạt 18/18 ca, gồm chọn trực tiếp, T03 và A05 xem trước, duyệt bộ GLB Tụy và bộ Tim theo lớp, làm bài và chấm điểm, radio dự phòng cho giảng viên và sinh viên khi tắt WebGL.
 - **Điều học được**. Một cơ quan có thể có nhiều bộ mô hình. Cần lưu lựa chọn của câu hỏi để lúc duyệt và lúc làm bài cùng dùng một bộ, đồng thời kiểm tra quyền của bộ GLB theo phạm vi của đề.
 - **Còn chờ nhóm**. Duyệt thay đổi trước khi đưa vào nhánh dùng chung và kiểm tra lại trên thiết bị di động thật.
+
+## 2026-12-24 · Hợp nhất toàn bộ nhánh tính năng ổn định vào `dev`
+
+- **Công cụ**. Antigravity, Git, PowerShell và Node.js.
+- **Prompt chính**. Xem xét merge hết các nhánh ngoài vào `dev` và commit bằng tiếng Việt.
+- **Phần AI sinh**. Lần lượt hợp nhất 3 nhánh chứa thay đổi chưa có trên `dev` với commit tiếng Việt:
+  1. `08b3a46` — `feature/database-api-integration` (Supabase Cloud-first, migrations `0001`–`0005`, seed 537 dòng, tầng `js/services/`, huy hiệu 4 trạng thái, tài khoản demo giàu dữ liệu nhất).
+  2. `2389d8e` — `origin/fix/anatomar-inline-css` (bao gồm toàn bộ 15 commit nguồn RAG từ `origin/feat/rag-chatbot-integration` + commit `0107124` dọn CSS nội tuyến). Giải quyết 3 xung đột nhẹ: giữ `data-home-systems` trong `index.html`, giữ cả chốt bảo mật `check(...)` lẫn `clearRagChatStorage()` trong `js/api.js`, và giữ nối tiếp hai phía trong `docs/ai-usage-report.md`.
+  3. `36290a8` — `feature/quiz-3d-model` (tính năng trắc nghiệm định vị 3D cho tim trên T03/A05/S04/S06). Chỉ xung đột append-only ở `docs/ai-usage-report.md`, toàn bộ mã nguồn tự hợp nhất sạch.
+  - **Bỏ qua có chủ đích**: `origin/fix/data-consistency` (đã cherry-pick vào `dev` tại `cd33266`), `origin/feature/svg-atlas-redesign` (tụt hậu 89 commit, đã khôi phục riêng `docs/anatomy-audit.md`), và `backup/dev-before-sync` (nhánh sao lưu).
+- **Phần nhóm tự sửa**. Người dùng yêu cầu rà soát và merge toàn bộ nhánh ngoài vào `dev`.
+- **Cách kiểm chứng**. Trên `dev` (`36290a8`): `node --check` đạt **53/53 PASS (0 FAIL)**; `db.json` hợp lệ; `node scripts/db/test-cloud-integration.mjs` đạt **7/7 PASS** trên live Supabase Cloud; `node scripts/db/test-services.mjs` đạt **25/25 PASS**; xác nhận đủ 17 tệp `rag/app/` + `css/rag-chatbot.css` + `js/modules/rag-chatbot.js` trên `dev`.
+- **Điều học được**. Hợp nhất tuần tự với `--no-ff --no-commit` giúp bảo toàn cả chốt bảo mật `js/api.js` lẫn logic `clearRagChatStorage()` của RAG mà không làm mất dữ liệu hay lịch sử.
+- **Còn chờ nhóm**. Kiểm tra trực quan trên trình duyệt (đặc biệt luồng RAG chatbot, trắc nghiệm định vị 3D và trạng thái Supabase Cloud), sau đó `git push origin dev` khi sẵn sàng.
