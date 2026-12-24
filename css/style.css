@@ -1250,6 +1250,13 @@ p {
   animation-iteration-count: 1 !important;
 }
 
+.data-mode-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .data-mode-badge {
   display: inline-flex;
   align-items: center;
@@ -1265,24 +1272,88 @@ p {
   white-space: nowrap;
 }
 
+.data-mode-badge[data-mode="connecting"] {
+  border-color: var(--info-ink);
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+
 .data-mode-badge[data-mode="cloud"] {
   border-color: var(--success-ink);
   background: var(--success-bg);
   color: var(--success-ink);
 }
 
-.data-mode-badge[data-mode="offline-fallback"] {
+.data-mode-badge[data-mode="local-demo"] {
   border-color: var(--warning-ink);
   background: var(--warning-bg);
   color: var(--warning-ink);
 }
 
+.data-mode-badge[data-mode="offline"] {
+  border-color: var(--error-ink);
+  background: var(--error-bg);
+  color: var(--error-ink);
+}
+
+.data-mode-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.data-mode-action {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--error-ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--error-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.data-mode-action:hover:not(:disabled) {
+  background: var(--error-ink);
+  color: var(--on-primary);
+}
+
+.data-mode-action--secondary {
+  border-color: var(--control-border);
+  color: var(--ink);
+}
+
+.data-mode-action--secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.data-mode-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 @media (max-width: 640px) {
+  .role-header .data-mode-control {
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+
   .role-header .data-mode-badge {
     max-width: 11.5rem;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 0.72rem;
     padding: 0.2rem 0.5rem;
+  }
+
+  .data-mode-action {
+    font-size: 0.7rem;
+    padding: 0.18rem 0.5rem;
   }
 }
