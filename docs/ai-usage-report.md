@@ -542,3 +542,100 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Truy vấn SQL live trên Supabase `zqxwkgvnrnyigdegsqsn` đối chiếu số lượng bản ghi của từng tài khoản; `node --check js/modules/auth.js` đạt exit 0; kiểm tra `0` CSS inline trên `pages/login.html`.
 - **Điều học được**. Thống kê trực tiếp từ database giúp chọn đúng tài khoản trình bày giàu dữ liệu (`demo.sv02` có 3 lượt quiz nhiều hơn `demo.sv01` có 2 lượt quiz).
 - **Còn chờ nhóm**. Khi trình bày trực tiếp luồng có đăng nhập, chuyển sang chế độ **Local Demo** nếu dùng tài khoản `*.anatomar.test` (hoặc tạo user thật trong Supabase Auth dashboard khi trình diễn trên Cloud).
+## 2026-12-18 · Tích hợp Chatbot Hỏi đáp Giải phẫu RAG (Backend FastAPI + FAISS + Frontend + Kiểm thử & Đánh giá)
+
+- **Công cụ**. Antigravity (swarm đa tác nhân), Python 3.14, PyMuPDF (`fitz`), Sentence-Transformers (`intfloat/multilingual-e5-base`), FAISS (`IndexFlatIP`), FastAPI, Google GenAI SDK (`google-genai`), Pytest, Node.js, Playwright trên Microsoft Edge và Git.
+- **Prompt chính**. Thiết kế, triển khai, kiểm thử và đánh giá hoàn chỉnh hệ thống RAG chatbot hỏi đáp giải phẫu học dựa trên giáo trình `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` trên nhánh `feat/rag-chatbot-integration`, gồm pipeline nạp dữ liệu/chunking/embedding/FAISS, FastAPI backend bảo mật `GEMINI_API_KEY`, giao diện chatbot nổi cho sinh viên kèm trích dẫn trang PDF (`#page=`), bộ kiểm thử tự động (pytest + Playwright), bộ đánh giá 50 câu hỏi và tài liệu `rag/README.md`.
+- **Phần AI sinh**.
+  - **Backend & Knowledge Base (`rag/app/**`, `rag/scripts/ingest.py`, `rag/requirements.txt`, `rag/.env.example`, `.gitignore`)**: khảo sát 516 trang PDF giáo trình (lớp văn bản OCR sẵn, bỏ 10 trang đầu bìa/mục lục, ánh xạ 45 bài khớp `js/modules/textbook.js` với `pdf_page = printed_page + 4`), làm sạch Unicode NFC, chunking phân cấp (400 token, overlap 80 -> 1.063 chunk), mã hóa bằng `intfloat/multilingual-e5-base`, lưu FAISS `IndexFlatIP` + JSON metadata/manifest kèm SHA-256 & config fingerprint (không dùng pickle), FastAPI với `GET /api/rag/health`, `GET /api/rag/documents`, `POST /api/rag/ask`, kiểm duyệt `cited_chunk_ids` chặt chẽ và rate limiting theo IP.
+  - **Frontend Chatbot (`css/rag-chatbot.css`, `js/modules/rag-api.js`, `js/modules/rag-chatbot.js`, móc tích hợp trong `js/modules/role-ui.js` & `css/role-pages.css`)**: nút nổi góc dưới phải trên trang Sinh viên, panel hỏi đáp tiếng Việt (4 câu hỏi gợi ý, Markdown an toàn chống XSS, thẻ trích dẫn `Nguồn tham khảo` mở thẳng giáo trình `#page=<pdf_page>`, sao chép, tạo cuộc trò chuyện mới, lưu `sessionStorage` theo `user.id` và xóa sạch khi đăng xuất, xử lý trạng thái offline/timeout/429/insufficient_evidence, responsive Desktop/Tablet/Mobile).
+  - **QA, Đánh giá & Tài liệu (`rag/tests/**`, `rag/eval/eval_dataset.json`, `rag/scripts/evaluate.py`, `rag/eval/evaluation_report.md`, `rag/README.md`)**: 30 unit/integration tests bằng pytest, bộ đánh giá 50 câu hỏi kiểm chứng trực tiếp từ trang thực của giáo trình (38 câu trả lời được + 12 câu ngoài phạm vi/prompt injection/thiếu bằng chứng), kịch bản đánh giá xuất báo cáo thực tế và tài liệu tiếng Việt `rag/README.md`.
+- **Phần nhóm tự sửa**. Nhóm cung cấp giáo trình PDF gốc và đặc tả thiết kế/yêu cầu tích hợp RAG. Trong quá trình kiểm thử Playwright, nhóm QA phát hiện lỗi `clearRagChatSession` ghi đè lại mảng rỗng vào `sessionStorage` sau khi đăng xuất và đã sửa triệt để trong `js/modules/rag-chatbot.js`.
+- **Cách kiểm chứng**.
+  - Chạy `python -m pytest rag/tests/ -v`: **30/30 test đạt** (đọc PDF fixture, làm sạch text, chunking, L2/E5 prefix, FAISS save/load/hash-check, truy xuất, lọc trích dẫn giả, lỗi LLM, validation/rate-limit FastAPI).
+  - Chạy `python -m rag.scripts.evaluate` trên 50 câu hỏi đối với chỉ mục FAISS thực (1.063 chunk): **Recall@5 = 94.7% (36/38)**, **MRR@5 = 0.8772**, độ trễ truy xuất trung bình **70.8 ms** (P95 = 97.8 ms), độ chính xác từ chối chỉ dựa vào ngưỡng cosine `0.80` là **33.3% (4/12)** (các câu chứa từ khóa giải phẫu nhưng ngoài giáo trình được tầng prompt LLM kiểm duyệt thêm ở chế độ E2E).
+  - Smoke test FastAPI thực trên chỉ mục FAISS: `GET /api/rag/health` (200, 1.063 chunk), `GET /api/rag/documents` (200, 45 bài), `POST /api/rag/ask` câu ngoài phạm vi (200, `insufficient_evidence`).
+  - Kiểm thử Playwright trên Microsoft Edge (Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844`): xác nhận 0 API key trong frontend, FAB không che Atlas/3D, mở/đóng/Escape, Enter/Shift+Enter, loading & chống gửi trùng, chống XSS, thẻ trích dẫn & link `#page=221`, sao chép, lưu lịch sử `sessionStorage` xuyên trang, xóa sạch khi đăng xuất, trạng thái lỗi offline/429/thiếu bằng chứng, 0 tràn ngang và 0 lỗi trang. Kiểm tra `node --check` và `git diff --check`.
+- **Điều học được**. Tách biệt rõ `pdf_page` và `printed_page` theo bảng ánh xạ của `textbook.js` giúp liên kết `#page=` luôn mở đúng trang giáo trình; kiểm duyệt `cited_chunk_ids` ở backend kết hợp escape HTML trước khi render Markdown ở frontend chặn đồng thời cả trích dẫn ảo giác lẫn XSS; hàm xóa phiên `sessionStorage` cần dùng `removeItem` khi danh sách tin nhắn rỗng để không tạo lại khóa trống sau đăng xuất.
+- **Còn chờ nhóm**. Thiết lập `GEMINI_API_KEY` thật trong `rag/.env` và chạy `python -m rag.scripts.evaluate --e2e` để ghi nhận chỉ số trả lời/trích dẫn end-to-end với Gemini thực; rà chuyên môn các câu trả lời giải phẫu và cấu hình `ALLOWED_ORIGINS` + `window.ANATOMAR_RAG_API_URL` khi triển khai production.
+
+
+## 2026-12-18 · Bổ sung hướng dẫn lệnh Windows CMD cho bước tạo `rag/.env`
+
+- **Công cụ**. Antigravity, PowerShell và Git.
+- **Prompt chính**. Xử lý lỗi `'Copy-Item' is not recognized` khi người dùng chạy lệnh tạo `rag/.env` trên Windows Command Prompt (`cmd.exe`).
+- **Phần AI sinh**. Tạo sẵn tệp cục bộ `rag/.env` (đã gitignore) từ `rag/.env.example` và bổ sung lệnh `copy rag\.env.example rag\.env` cho Windows CMD trong `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng phản hồi lỗi môi trường CMD. Nhóm sẽ tự điền `GEMINI_API_KEY` vào `rag/.env`.
+- **Cách kiểm chứng**. Xác nhận `rag/.env` đã được tạo cục bộ và bị bỏ qua bởi `.gitignore` (`git status` không theo dõi `rag/.env`).
+- **Điều học được**. Hướng dẫn Windows cần ghi rõ cả lệnh cho Command Prompt (`copy`) và PowerShell (`Copy-Item`) để tránh nhầm shell.
+- **Còn chờ nhóm**. Mở `rag/.env`, điền `GEMINI_API_KEY` thật rồi chạy `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`.
+
+
+## 2026-12-18 · Cập nhật model Gemini mặc định sang `gemini-3.5-flash-lite` khắc phục lỗi 404
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Chẩn đoán và sửa lỗi `404 Not Found` (`502 Bad Gateway`) khi gọi `POST /api/rag/ask` dù đã nhập `GEMINI_API_KEY`.
+- **Phần AI sinh**. Chẩn đoán nguyên nhân từ Gemini API: `models/gemini-2.5-flash` không còn khả dụng cho API key mới và Google khuyến nghị `gemini-3.5-flash-lite`. Cập nhật `LLM_MODEL=gemini-3.5-flash-lite` trong `rag/.env` cục bộ, `rag/.env.example`, `rag/app/config.py`, `rag/app/generator.py` (đồng thời ghi log thêm `model` và `code` an toàn không lộ key) và `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log lỗi và cấu hình `GEMINI_API_KEY` trong `rag/.env`.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,18s). Chạy kiểm thử end-to-end thật qua `TestClient` gọi `POST /api/rag/ask` với câu hỏi «Tim có cấu tạo như thế nào?» trên FAISS index 1.063 chunk + `gemini-3.5-flash-lite`: nhận `HTTP 200`, `status="answered"`, câu trả lời đúng giáo trình kèm trích dẫn `[1] Bài 20 · Tim và hệ bạch huyết (PDF 221, trang in 217)`.
+- **Điều học được**. Tên model mặc định của LLM cần bám theo danh sách model đang khả dụng cho API key hiện hành và log mã lỗi HTTP an toàn giúp phát hiện nhanh lỗi ngừng hỗ trợ model.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để nạp `rag/.env` mới và kiểm tra hỏi đáp trực tiếp trên trình duyệt.
+
+
+## 2026-12-18 · Tự động xóa lịch sử tin nhắn chatbot theo từng phiên đăng nhập (session)
+
+- **Công cụ**. Antigravity, PowerShell, Node.js và Git.
+- **Prompt chính**. Xóa tin nhắn chatbot cho mỗi session.
+- **Phần AI sinh**. Cập nhật `js/api.js` bổ sung `clearRagChatStorage()` và gọi tự động trong cả `saveSession()` (mọi phiên đăng nhập mới) lẫn `clearSession()` (đăng xuất từ bất kỳ trang nào hoặc khi phiên hết hạn). Cập nhật `js/modules/rag-chatbot.js` gắn khóa lưu trữ theo cả `userId` và `createdAt` của `anatomar.session.v1` (`anatomar.rag.chat.v1:${userId}:${sessionStamp}`), dọn sạch khóa phiên cũ trong `loadHistory()` và xóa trọn khóa theo tiền tố trong `clearRagChatSession()`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tách và xóa sạch tin nhắn theo từng phiên đăng nhập. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Chạy `node --check` trên `js/api.js` và `js/modules/rag-chatbot.js`, `git diff --check`, cùng kiểm thử ESM mô phỏng `sessionStorage` xác nhận `clearSession()` và `saveSession()` đều xóa sạch toàn bộ khóa `anatomar.rag.chat.v1:*` (`SESSION_CLEAR_OK`).
+- **Điều học được**. Gắn khóa lịch sử chat vào dấu thời gian `createdAt` của phiên và dọn tại tầng quản lý phiên tập trung (`js/api.js`) đảm bảo không bao giờ sót tin nhắn cũ dù người dùng đăng xuất từ trang công khai hay phiên hết hạn tự động.
+- **Còn chờ nhóm**. Kiểm tra trực tiếp trên trình duyệt luồng đăng nhập → hỏi đáp → đăng xuất (hoặc đổi tài khoản) → đăng nhập lại để xác nhận hộp thoại trở về trạng thái trống.
+
+
+## 2026-12-18 · Bổ sung tự động thử lại và model dự phòng cho lỗi Gemini 503 tạm thời
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Khắc phục hiện tượng hỏi được 1 câu rồi các câu sau bị lỗi `503 Service Unavailable` → `502 Bad Gateway` từ Gemini API.
+- **Phần AI sinh**. Bổ sung cấu hình `LLM_FALLBACK_MODEL=gemini-3.1-flash-lite` trong `rag/app/config.py`, `rag/.env.example` và truyền vào `GeminiGenerator` trong `rag/app/main.py`. Nâng cấp `GeminiGenerator._call_llm()` trong `rag/app/generator.py` tự động thử lại tối đa 3 lần với backoff ngắn (`0,8s`, `1,6s`) khi gặp lỗi tạm thời (`429`, `500`, `502`, `503`, `504`, timeout) và tự động chuyển sang model dự phòng nếu model chính vẫn quá tải.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log server thực tế ghi nhận lỗi `503 Service Unavailable` từ Google API.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,21s). Chạy kiểm thử end-to-end thật gửi 4 câu hỏi gợi ý liên tiếp tới `POST /api/rag/ask` trên FAISS index thật: cả 4/4 câu đều nhận `HTTP 200 OK` ổn định.
+- **Điều học được**. Các endpoint LLM công khai có thể trả `503 Service Unavailable` ngắt quãng khi cao tải; việc bổ sung retry backoff ngắn kết hợp model dự phòng giúp trải nghiệm chatbot mượt mà mà không để lỗi tạm thời tràn ra giao diện.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để áp dụng bản sửa và kiểm tra hỏi nhiều câu liên tiếp trên trình duyệt.
+
+
+## 2026-12-18 · Tối ưu toàn diện pipeline RAG (Query Understanding, Hybrid BM25+FAISS RRF, Neighbor Expansion, Fallback & Multi-turn)
+
+- **Công cụ**. Antigravity, PowerShell, Python (`PyMuPDF`, `FAISS`, `sentence-transformers`, `google-genai`, `FastAPI`, `pytest`), Node.js và Git.
+- **Prompt chính**. Kiểm tra nguyên nhân gốc khiến chatbot RAG thường xuyên từ chối trả lời câu hỏi cơ bản (như «Não có những thành phần nào?», «Tế bào là gì?», câu không dấu, đồng nghĩa, nối tiếp), tối ưu toàn bộ pipeline RAG (query understanding/rewriting, hybrid search Dense+BM25 RRF, hiệu chỉnh threshold, fallback retrieval, mở rộng chunk liền kề, cải thiện system prompt, debug logging, hỗ trợ hội thoại nhiều lượt) và đánh giá Trước/Sau trên bộ ≥60 câu hỏi thực tế, tự commit chi tiết từng phần.
+- **Phần AI sinh**.
+  - Thêm `rag/app/query_processor.py` chuẩn hóa Unicode, bỏ dấu tiếng Việt (`strip_diacritics`), mở rộng truy vấn theo từ đồng nghĩa/thuật ngữ giải phẫu và giải tham chiếu câu hỏi nối tiếp từ `history` (luôn giữ truy vấn gốc, không hardcode đáp án).
+  - Thêm `rag/app/sparse_index.py` xây dựng chỉ mục BM25 thuần Python (hỗ trợ unigram + bigram tiếng Việt không dấu/có dấu).
+  - Nâng cấp `rag/app/retriever.py` sang **Hybrid Search (FAISS Dense + BM25 Sparse qua Reciprocal Rank Fusion)**, giảm trọng số mục `Bộ câu hỏi trắc nghiệm trong sách` khi có văn xuôi giáo trình, hiệu chỉnh `SIMILARITY_THRESHOLD=0.74` / `TOP_K=6`, bổ sung **Fallback Retrieval** tối đa 1 vòng, **Neighbor Chunk Expansion** cùng chương và **Debug Trace** cho developer (`RAG_DEBUG=false` mặc định, không lộ trên UI sinh viên).
+  - Cập nhật `rag/app/prompts.py` cho phép tổng hợp đa đoạn, trả lời phần có căn cứ và nêu rõ phần giáo trình chưa đề cập (ví dụ «Tế bào là gì?» trong giáo trình Giải phẫu đại thể), chỉ từ chối hoàn toàn khi không có bằng chứng hữu ích.
+  - Cập nhật `rag/app/config.py`, `rag/app/schemas.py`, `rag/app/rag_service.py`, `rag/app/main.py`, `rag/.env.example`, `js/modules/rag-api.js` và `js/modules/rag-chatbot.js` để hỗ trợ truyền `history` hội thoại nhiều lượt.
+  - Bổ sung `rag/tests/test_query_and_hybrid.py` (6 test mới), mở rộng `rag/eval/eval_dataset.json` lên **65 câu hỏi** đối chiếu giáo trình thật và nâng cấp `rag/scripts/evaluate.py`.
+- **Phần nhóm tự sửa**. Người dùng cung cấp danh sách câu hỏi thực tế gặp lỗi và tiêu chí đánh giá. Chưa ghi nhận chỉnh sửa thủ công sau lượt tối ưu này.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **36/36 PASS**; `node --check` trên `rag-api.js` và `rag-chatbot.js` PASS. Chạy benchmark thực tế **Trước vs Sau trên 65 câu hỏi**: Recall@K tăng **80,77% (42/52) → 96,15% (50/52)** (+15,38%), MRR tăng **0,7468 → 0,8782**, False Refusal (tầng retrieval) giảm **3/52 → 0/52 (0%)**, độ trễ trung bình giảm **113,5 ms → 71,6 ms**. Chạy kiểm thử live end-to-end với Gemini trên 10 câu hỏi (6 câu báo lỗi, 2 câu không dấu, 1 câu nối tiếp đa lượt, 1 câu ngoài phạm vi): **10/10 đạt yêu cầu**, trả lời đúng giáo trình kèm trích dẫn trang thật và từ chối chính xác câu ngoài phạm vi.
+- **Điều học được**. Nguyên nhân gốc của việc từ chối sai không chỉ nằm ở prompt mà chủ yếu do pure dense search bỏ sót kiến thức rải rác nhiều chương (như các phần của não ở Bài 30/32/34/35), bị nhiễu bởi ngân hàng câu hỏi trắc nghiệm cuối sách và thiếu tín hiệu từ khóa không dấu. Kết hợp Query Expansion + Hybrid BM25/FAISS RRF + Neighbor Expansion + Prompt tổng hợp giải quyết đồng thời cả độ phủ lẫn độ chính xác trích dẫn.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`, tải lại trình duyệt (`Ctrl+F5`) để kiểm thử trực tiếp hội thoại nhiều lượt và câu hỏi không dấu; có thể chạy `python -m rag.scripts.evaluate --e2e` nếu muốn xuất thêm báo cáo E2E đầy đủ trên cả 65 câu.
+
+## 2026-12-18 · Loại bỏ CSS nội tuyến trong AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, Microsoft Edge và Playwright Core.
+- **Prompt chính**. Rà toàn bộ dự án và sửa việc dùng style trực tiếp trong HTML và lúc chạy ở Mốc 2.
+- **Phần AI sinh**. Chuyển bảy khai báo HTML và bộ 36 biểu tượng sang CSS dựa trên `data-icon`. Chuyển kiểu canvas, ô nhập và vùng sao chép chatbot sang stylesheet. Tooltip dùng vị trí động qua hiệu ứng được tái sử dụng để vẫn bám theo con trỏ.
+- **Phần nhóm tự sửa**. Người dùng xác định vấn đề từ báo cáo Mốc 2 và yêu cầu sửa toàn bộ. Chưa ghi nhận sửa thủ công cho các dòng trong bản sửa này.
+- **Cách kiểm chứng**. Quét 36 HTML, 40 JS và 38 SVG. Có 0 thuộc tính style trong HTML/SVG được kiểm tra và 0 ghi style trực tiếp trong JS. Edge vượt 205/205 ca mở giao diện ở năm chiều rộng và 5/5 ca tương tác về icon, canvas, tooltip, chạm và chatbot.
+- **Điều học được**. Ngoài template cần kiểm tra DOM sau khi mô hình và hộp thoại xuất hiện. OrbitControls thêm kiểu khi khởi tạo và công cụ chụp ảnh có thể tự thêm kiểu cho ô nhập trong lúc kiểm thử.
+- **Còn chờ nhóm**. Tích hợp bản sửa từ nhánh làm việc vào nhánh bàn giao khi phù hợp và kiểm tra trên thiết bị thật. Ca chatbot lần này dùng phản hồi API mô phỏng để kiểm chứng giao diện.
+
+## 2026-12-20 · Kiểm tra luồng trắc nghiệm định vị 3D
+
+- **Công cụ**. Codex, `anatomar-design`, `web-ui-qa`, Git, Node.js và Playwright trên Edge.
+- **Prompt chính**. Kiểm tra phần soạn câu hỏi bằng cách chọn cấu trúc 3D, dùng bộ GLB đã duyệt, xem trước khi duyệt, làm bài và chấm điểm kèm phương án dự phòng WebGL đã hoàn thiện chưa.
+- **Phần AI thực hiện**. Đối chiếu luồng T03–A05–S04–S06 trên `origin/main` (`fee7f5a`) và nhánh local `feature/quiz-3d-model` (`1d9ef6a`). Tạo câu hỏi Tim và bộ bốn GLB hình học cho bài Tụy trong dữ liệu kiểm thử cục bộ. Lưu bảng kết quả và ảnh trong `qa-artifacts/2026-12-20-quiz-3d-8a88186b/`.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công sau lần kiểm tra.
+- **Kiểm chứng**. `main` đạt 10/12 ca. T03 chưa gán đáp án khi bấm trực tiếp vào Tim và chưa nhận bộ GLB Tụy đã duyệt. Xem trước, duyệt, lưu lượt làm và chấm điểm hoạt động. Khi tắt WebGL ở 390 px, radio vẫn nộp được bài và chấm đúng 2/2. Nhánh tính năng đạt 13/13 ca, gồm gán trực tiếp và làm bài bằng bốn mesh GLB vừa được duyệt.
+- **Điều học được**. Duyệt được bộ GLB ở A05 và chọn được bộ đó ở T03 là hai bước cần được thử riêng. Cần tắt WebGL trong trình duyệt để kiểm tra khả năng nộp và truy cập kết quả qua radio.
+- **Còn chờ nhóm**. Tích hợp hai phần còn thiếu vào nhánh dùng chung, chạy lại các ca T03 và kiểm tra thay phiên bản GLB khi còn lượt làm đang mở. Chưa thử trên thiết bị di động thật.

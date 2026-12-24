@@ -9,6 +9,7 @@ import {
   switchToLocalDemo,
 } from '../services/mode-state.js';
 import { interfaceIcon } from './icons.js';
+import { mountRagChatbot, clearRagChatSession, unmountRagChatbot } from './rag-chatbot.js';
 
 const demoEmails = {
   student: 'demo.sv01@anatomar.test',
@@ -165,6 +166,7 @@ export async function shared(page, values, fallback) {
 }
 
 function recovery(role, error, paint) {
+  unmountRagChatbot();
   const root = document.querySelector('#role-main');
   document.querySelector('#role-shell').hidden = true;
   const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[role];
@@ -194,6 +196,8 @@ function recovery(role, error, paint) {
       location.assign(href(routes[user.role][0][0]));
     };
     root.querySelector('[data-logout]').onclick = () => {
+      clearRagChatSession();
+      unmountRagChatbot();
       logout();
       paint();
     };
@@ -318,9 +322,13 @@ function shell(user, page) {
       dialog(name, empty('Trang dùng chung sẽ khả dụng sau khi tích hợp.')));
   }
   root.querySelector('[data-logout]').onclick = () => dialog('Đăng xuất', '<p>Kết thúc phiên hiện tại?</p>', async () => {
+    clearRagChatSession(user.id);
+    unmountRagChatbot();
     logout();
     return () => shared('index', {}, () => location.reload());
   }, 'Đăng xuất');
+  if (user.role === 'student') mountRagChatbot(user);
+  else unmountRagChatbot();
 }
 
 export async function mount(role, page, render) {

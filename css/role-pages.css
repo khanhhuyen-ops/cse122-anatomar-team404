@@ -1,4 +1,5 @@
 @import url("./viewer.css");
+@import url("./rag-chatbot.css");
 
 body.role-pages {
   --sidebar: 14.25rem;
