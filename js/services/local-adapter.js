@@ -254,27 +254,42 @@ export const localAdapter = {
   },
 
   // Learning & Classes
-  listClasses: teacherClasses,
+  async listClasses(options = {}) {
+    const data = await teacherClasses();
+    let list = Array.isArray(data) ? data : normalizeArray(data?.classes);
+    if (options.teacherId) list = list.filter((entry) => entry?.teacherId === options.teacherId);
+    if (options.status) list = list.filter((entry) => entry?.status === options.status);
+    return list;
+  },
+  listTeacherDirectory: teacherClasses,
   updateClass,
   createClass(id, input) {
     return updateClass("create", id, input);
   },
   joinClass,
-  async listAssignments(role = "student") {
-    return role === "teacher" ? teacherAssignments() : studentAssignments();
+  async listAssignments(role = "student", classId = "") {
+    const data = role === "teacher" ? await teacherAssignments() : await studentAssignments();
+    const list = Array.isArray(data) ? data : normalizeArray(data?.entries);
+    return classId ? list.filter((entry) => entry?.classId === classId) : list;
   },
   saveAssignment,
   assignmentAction,
   confirmAssignmentItem,
-  listLessonQuestions(role = "student", organId = "", reference = null) {
-    return role === "teacher" ? teacherLessonQuestions() : studentLessonQuestions(organId, reference);
+  async listLessonQuestions(role = "student", organId = "", reference = null) {
+    const data = role === "teacher"
+      ? await teacherLessonQuestions()
+      : await studentLessonQuestions(organId, reference);
+    return Array.isArray(data) ? data : normalizeArray(data?.questions);
   },
   listClassFaqs: studentLessonFaqs,
   askQuestion: askLessonQuestion,
   answerQuestion: answerLessonQuestion,
   toggleFaq: toggleLessonQuestionFaq,
   async listTopicSuggestions(role = "teacher") {
-    if (role === "teacher") return teacherProposals();
+    if (role === "teacher") {
+      const data = await teacherProposals();
+      return Array.isArray(data) ? data : normalizeArray(data?.entries);
+    }
     return withRole("student", (db, user) =>
       normalizeArray(db.topicSuggestions).filter((entry) => entry?.requesterId === user.id),
     );

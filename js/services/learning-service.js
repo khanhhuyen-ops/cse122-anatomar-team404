@@ -60,7 +60,7 @@ export function listClasses(options = {}) {
       ...(options.status ? { eq: { status: options.status } } : {}),
       order: "created_at.desc",
     }, { useCache: false }),
-    () => localAdapter.listClasses(),
+    () => localAdapter.listClasses(options),
   );
 }
 
@@ -103,7 +103,7 @@ export function listAssignments(role = "student", classId = "") {
       ...(classId ? { eq: { class_id: classId } } : {}),
       order: "due_at.asc",
     }, { useCache: false }),
-    () => localAdapter.listAssignments(role),
+    () => localAdapter.listAssignments(role, classId),
   );
 }
 
