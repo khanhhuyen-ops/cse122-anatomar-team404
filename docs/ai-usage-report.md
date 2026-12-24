@@ -532,3 +532,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
   - `node --check`: **51/51 PASS**; secret scan: **0** secret thực; `git diff --check 8dfcc60..HEAD`: sạch; HTML inline CSS: **0** trên 36 tệp; `get_advisors(security)`: **0 ERROR, 0 WARN**.
 - **Điều học được**. Không bao giờ hiển thị `Supabase Cloud` chỉ dựa vào config mà phải chờ HTTP 200 thực tế; không tự động fallback sang Local Demo khi gặp lỗi `401`/`403`/RLS để tránh né phân quyền; và tuyệt đối không auto-link email đăng ký công khai vào tài khoản `teacher`/`admin` seed sẵn.
 - **Còn chờ nhóm**. Kiểm thử trực quan trên trình duyệt (Desktop/Mobile, Network tab) và đăng ký/cấp tài khoản `auth.users` thực tế trên Supabase Auth cho giảng viên/sinh viên khi triển khai thật (19 tài khoản seed `*.anatomar.test` giữ `auth_user_id = NULL` để dùng an toàn trong Local Demo, không chứa mật khẩu plaintext hay tự nâng quyền). Chưa deploy production bên ngoài.
+
+## 2026-12-24 · Chọn và hiển thị tài khoản demo nhiều dữ liệu nhất trên trang đăng nhập
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Đưa tài khoản demo có nhiều thông tin nhất lên giao diện đăng nhập để dễ trình bày với giảng viên.
+- **Phần AI sinh**. Truy vấn thống kê dữ liệu thực tế trên 18 tài khoản đang hoạt động của Supabase live (`zqxwkgvnrnyigdegsqsn`). Xác định: Sinh viên nhiều dữ liệu nhất là `demo.sv02@anatomar.test` (Hoàng Phúc: 1 lớp, 1 cơ quan đã thuộc, 3 lượt quiz, 2 lượt ôn thẻ, 3 mục nhiệm vụ, 1 thông báo) và Giảng viên nhiều dữ liệu nhất là `teacher@anatomar.test` (Minh Anh: 5 lớp, 15 bộ quiz, 5 bài cơ quan). Cập nhật `pages/login.html` và `js/modules/auth.js` để đưa `demo.sv02@anatomar.test` và `teacher@anatomar.test` lên nút **Điền nhanh**, kèm mô tả số liệu thực tế và giữ `admin@anatomar.test` nhập thủ công.
+- **Phần nhóm tự sửa**. Người dùng yêu cầu ưu tiên tài khoản nhiều dữ liệu nhất khi trình bày.
+- **Cách kiểm chứng**. Truy vấn SQL live trên Supabase `zqxwkgvnrnyigdegsqsn` đối chiếu số lượng bản ghi của từng tài khoản; `node --check js/modules/auth.js` đạt exit 0; kiểm tra `0` CSS inline trên `pages/login.html`.
+- **Điều học được**. Thống kê trực tiếp từ database giúp chọn đúng tài khoản trình bày giàu dữ liệu (`demo.sv02` có 3 lượt quiz nhiều hơn `demo.sv01` có 2 lượt quiz).
+- **Còn chờ nhóm**. Khi trình bày trực tiếp luồng có đăng nhập, chuyển sang chế độ **Local Demo** nếu dùng tài khoản `*.anatomar.test` (hoặc tạo user thật trong Supabase Auth dashboard khi trình diễn trên Cloud).

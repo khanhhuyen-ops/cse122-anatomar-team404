@@ -121,7 +121,7 @@ async function initializeLogin() {
   }
 
   const demoAccounts = {
-    student: { email: "demo.sv01@anatomar.test", label: "Sinh viên" },
+    student: { email: "demo.sv02@anatomar.test", label: "Sinh viên" },
     teacher: { email: "teacher@anatomar.test", label: "Giảng viên" },
   };
   const passwordInput = form.elements.namedItem("password");
