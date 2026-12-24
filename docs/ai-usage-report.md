@@ -504,3 +504,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Truy vấn `information_schema.columns` xác nhận `is_nullable = 'YES'` và `column_default = null` trên Supabase live.
 - **Điều học được**. Khi biểu diễn trạng thái tiến độ `chưa hoàn thành` bằng `completed_at = NULL`, ràng buộc `NOT NULL DEFAULT now()` trong schema sẽ chặn các bản ghi `in-progress`.
 - **Còn chờ nhóm**. Bấm **Run** lại `supabase/seed.sql` trong Supabase SQL Editor và kiểm tra `select count(*) from public.organs;` (`210`) cùng `select count(*) from public.assignment_progress;` (`15`).
+
+## 2026-12-24 · Xác minh toàn bộ 537 dòng dữ liệu trên live Supabase Cloud
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin và Node.js.
+- **Prompt chính**. Xác nhận kết quả `Success. No rows returned` sau khi chạy lại `supabase/seed.sql` trong Supabase SQL Editor.
+- **Phần AI sinh**. Chạy truy vấn đối chiếu số dòng thực tế của 26 bảng trên project `zqxwkgvnrnyigdegsqsn` và kiểm tra trực tiếp endpoint REST bằng `publishable` key.
+- **Phần nhóm tự sửa**. Người dùng chạy lại `supabase/seed.sql` thành công trong Supabase SQL Editor.
+- **Cách kiểm chứng**. Tổng cộng **537/537 dòng khớp 100%** với `supabase/seed-report.json` (`organs`: 210, `anatomy_sources`: 38, `system_subdivisions`: 45, `content_versions`: 36, `anatomical_relationships`: 21, `profiles`: 19, `quizzes`: 15, `assignment_progress`: 15, `flashcard_groups`: 14, `anatomy_reference_assets`: 13, `organ_models`: 12, `class_members`: 12, `quiz_attempts`: 12, `body_systems`: 11, `notifications`: 11, `flashcard_reviews`: 10, `classes`: 7, `memorized_markers`: 7, `visual_layers`: 7, `assignment_items`: 6, `anatomy_prototype_bindings`: 5, `organ_lessons`: 5, `assignments`: 2, `visual_lessons`: 2, `public_settings`: 1, `topic_suggestions`: 1). Gọi REST thực tế `GET /rest/v1/body_systems?select=id,name_vi&order=display_order.asc` bằng `publishable` key trả về **HTTP 200**, đủ **11 hệ cơ quan**.
+- **Điều học được**. Trong Supabase SQL Editor, `Success. No rows returned` là thông báo bình thường khi chạy câu lệnh `INSERT` không kèm mệnh đề `RETURNING`.
+- **Còn chờ nhóm**. Khi muốn bật Cloud mode trực tiếp trên trình duyệt, thêm thẻ `<script src="js/config.local.js"></script>` (hoặc deploy config public tương ứng) trước khi nạp `js/main.js`, kiểm thử giao diện và merge `feature/database-api-integration` vào `dev`.
