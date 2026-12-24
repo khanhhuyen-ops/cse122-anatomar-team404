@@ -268,6 +268,7 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Mở Hệ da trong trình duyệt với cơ quan `tissue.skin`; xác nhận thẻ chi tiết hiển thị mô tả Da, liên kết chi tiết, danh mục 10 cơ quan đều ghi “Có bài học chi tiết” thay vì “Chưa có bài”. Mở trang chi tiết Da; xác nhận vị trí, chức năng, cấu tạo và nút “Đánh dấu đã thuộc”. Bấm đánh dấu; xác nhận nút đổi thành “Bỏ dấu đã thuộc”, rồi quay Dashboard xác nhận Hệ da cập nhật từ 0/10 thành 1/10. Tiêm cơ quan mới `organ.test-new` vào localStorage; xác nhận S02 hiển thị mô tả mới, trang chi tiết mở được và nút đánh dấu xuất hiện. Dọn cơ quan và marker kiểm thử khỏi localStorage trình duyệt. Không ghi nhận lỗi Console trong các lần kiểm tra. `git diff --check` đã chạy thành công.
 - **Điều học được**. Cơ quan danh mục và bài học xuất bản là hai dữ liệu khác nhau. Nút đánh dấu và tổng tiến độ phải dựa trên danh mục cơ quan công khai; bài chuyên sâu xuất hiện nếu có, fallback xuất hiện nếu chưa có để không tạo màn hình trống.
 - **Còn chờ nhóm**. Kiểm tra sau luồng Admin sửa mô tả/ràng buộc hệ bằng HTTP server thật, reload và đăng nhập lại bằng tài khoản Sinh viên; rà tài nguyên 3D/SVG theo nguồn và giấy phép thực tế.
+
 ## 2026-12-06 · Tái cấu trúc phân hệ Giảng viên
 
 - **Công cụ**. Codex, PowerShell, Python HTTP Server, Node.js, Playwright và Microsoft Edge.
@@ -432,7 +433,6 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Việc đối chiếu lịch sử Git (`8da6a27`) trước khi chỉnh sửa giúp tránh trùng lặp mã nguồn đã hợp nhất, đồng thời phát hiện phần đặc tả luồng F16, F19, F22 trong `design/user-flow.md` chưa được cập nhật tương ứng với mã thực tế.
 - **Còn chờ nhóm**. Kiểm thử trực quan trên trình duyệt thực tế cho chế độ «Đố ngẫu nhiên 1 bộ phận», «Công bố đáp án» và «Lưu / Khôi phục góc nhìn trình chiếu» trên cả SVG, Atlas 3D và mô hình cơ quan 3D; duyệt và gộp nhánh `feature/teacher-live-teaching-tools` vào `dev` nếu cần cập nhật tài liệu đặc tả.
 
-
 ## 2026-12-18 · Điều chỉnh thanh điều hướng thu gọn chỉ hiện logo và thích ứng camera 3D
 
 - **Công cụ**. Antigravity, PowerShell, Node.js, Playwright Core, Microsoft Edge và Git.
@@ -462,7 +462,6 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Sau khắc phục (`cf23567`): `node --check` **37/37 PASS**; ES module import **107/107 hợp lệ**; `db.json` JSON hợp lệ và thiếu `id`/`createdAt`/`updatedAt` = `0/0/0` cho `notifications`, `bodySystems`, `organs`; `0` inline `style=`/`<style>` trên 36 HTML và JS ngoài `vendor`; 5 tệp CSS cân bằng dấu ngoặc; `0` đường dẫn cục bộ HTML hỏng; `git diff --check 1080cb5..HEAD` sạch; `0` tệp `__pycache__/*.pyc` còn bị track trong `rag/`. Kiểm tra liên kết Markdown tương đối (`README.md` + `docs/*.md`): 53 liên kết, **1 hỏng** (`docs/anatomy-audit.md:28 -> ../assets/data/anatomy-source-audit.csv`; liên kết cũ `docs/ai-usage-report.md:36` đã hết lỗi).
 - **Điều học được**. Việc tách kiểm tra chỉ đọc thành 3 góc (UI, JS/dữ liệu, docs/Git) trước khi sửa giúp phát hiện chính xác commit rác bytecode `7bc2e5d`, giữ an toàn các kiểm tra phân quyền hiện có khi cherry-pick và tránh force-merge nhánh RAG còn xung đột rộng.
 - **Còn chờ nhóm**. Tách PR riêng cho 14 commit mã nguồn RAG (`b070f24..1a873fa`) kèm cleanup `css/rag-chatbot.css`/`js/modules/rag-chatbot.js`; tùy chọn khôi phục `assets/data/anatomy-source-audit.csv` để đóng liên kết ở `docs/anatomy-audit.md:28`; xác nhận giấy phép 13 GLB bộ phận tim và PDF giáo trình; hoàn tất các minh chứng ngoài repo (§15 xác nhận nhóm 2 SV, §17 Trello, §18 video OBS, §19 Figma trực tuyến, §23 chuỗi duyệt đề).
-
 
 ## 2026-12-24 · Thiết kế kiến trúc cơ sở dữ liệu Supabase Free, migration seed và lớp dịch vụ hai chế độ
 
@@ -514,3 +513,22 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. `node --check js/modules/auth.js` đạt exit 0; kiểm tra cân bằng ngoặc `css/style.css` và `0` CSS inline trong `pages/login.html`. Đối chiếu danh sách toàn bộ 19 tài khoản trong `db.json` cùng số lớp tham gia/phụ trách.
 - **Điều học được**. Nút **Điền nhanh** chỉ điền form (`email`/`password`) cho tài khoản trình bày không đặc quyền giúp demo mượt mà hơn mà không phá vỡ luồng `signIn()` hay chốt bảo mật của vai trò Quản trị viên.
 - **Còn chờ nhóm**. Nếu muốn chuyển toàn bộ các trang web từ chế độ Local Demo (`db.json` + `localStorage`) sang đọc/ghi trực tiếp Supabase Cloud (`zqxwkgvnrnyigdegsqsn`), cần nạp `js/config.local.js` trước `js/main.js` và nối từng trang sang `js/services/*`.
+
+## 2026-12-24 · Hoàn thiện tích hợp Supabase Cloud-first cho web AnatomAR
+
+- **Công cụ**. Antigravity (swarm: `cloud-core`, `html-wirer`, `cloud-qa`), Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Chuyển AnatomAR từ Local Demo-first sang **Cloud-first** với Supabase Free (`zqxwkgvnrnyigdegsqsn`, 537/537 bản ghi), cấu hình tĩnh an toàn trên toàn bộ `index.html` và `pages/*.html`, refactor `js/api.js` thành API Gateway thống nhất, tích hợp huy hiệu trạng thái trung thực 4 chế độ, kiểm thử thực tế live Cloud và RLS.
+- **Phần AI sinh**.
+  - Migration `0005_auth_profile_sync` (`bd29ee4`): trigger `private.handle_new_auth_user()` tự tạo `public.profiles` với `role = 'student'` khi đăng ký qua Supabase Auth, không tin metadata vai trò từ client và **không** tự liên kết email vào tài khoản `teacher`/`admin` seed sẵn.
+  - `js/config.js` + nạp `<script src=".../js/config.js"></script>` trước module scripts trên đủ **36/36 tệp HTML** (`d9c3c81`), chỉ dùng `publishable` key công khai (không `service_role`).
+  - `js/services/cloud-provider.js`, cập nhật `js/services/config.js`, `js/services/mode-state.js`, `js/services/http-client.js`, `js/services/auth-service.js` và refactor `js/api.js` (`6894307`): mặc định Cloud-first, ánh xạ 15 bảng công khai từ snake_case → camelCase đúng hợp đồng frontend, TTL cache, xác thực GoTrue, **0 fallback âm thầm** khi gặp `401`/`403`/RLS.
+  - Cập nhật `js/modules/site-shell.js`, `js/modules/role-ui.js` và `css/style.css` (`33cf1b0`): huy hiệu 4 trạng thái trung thực (`Đang kết nối…` / `Supabase Cloud` / `Dữ liệu mẫu cục bộ` / `Mất kết nối` kèm nút `Thử lại` và `Dùng Local Demo`).
+  - Bộ kiểm thử live `scripts/db/test-cloud-integration.mjs` và cập nhật `scripts/db/test-services.mjs` theo mặc định Cloud-first.
+- **Phần nhóm tự sửa**. Người dùng xác nhận dự án Supabase `zqxwkgvnrnyigdegsqsn` và yêu cầu chuyển sang Cloud-first. Chưa ghi nhận chỉnh sửa thủ công thêm.
+- **Cách kiểm chứng**.
+  - `node scripts/db/test-cloud-integration.mjs`: **7/7 PASS** trên live `https://zqxwkgvnrnyigdegsqsn.supabase.co` (`anatomySources=38`, `bodySystems=11`, `systemSubdivisions=45`, `organs=210`, `anatomicalRelationships=21`, `visualLayers=7`, `anatomyReferenceAssets=13`, `anatomyPrototypeBindings=5`, `organModels=10`, `organLessons=2`, `visualLessons=2`, `quizzes=2`, `flashcardGroups=2`, `contentVersions=8`, `publicSettings` = 6 hệ nổi bật; RLS trả `[]` cho 6 bảng riêng tư).
+  - `node scripts/db/test-services.mjs`: **25/25 PASS**.
+  - Persistence round-trip trực tiếp trên live Supabase (`INSERT` → anon REST bị RLS chặn `[]` → `UPDATE` cập nhật `updated_at` → `DELETE` sạch, `study_notes=0`, `organs=210`).
+  - `node --check`: **51/51 PASS**; secret scan: **0** secret thực; `git diff --check 8dfcc60..HEAD`: sạch; HTML inline CSS: **0** trên 36 tệp; `get_advisors(security)`: **0 ERROR, 0 WARN**.
+- **Điều học được**. Không bao giờ hiển thị `Supabase Cloud` chỉ dựa vào config mà phải chờ HTTP 200 thực tế; không tự động fallback sang Local Demo khi gặp lỗi `401`/`403`/RLS để tránh né phân quyền; và tuyệt đối không auto-link email đăng ký công khai vào tài khoản `teacher`/`admin` seed sẵn.
+- **Còn chờ nhóm**. Kiểm thử trực quan trên trình duyệt (Desktop/Mobile, Network tab) và đăng ký/cấp tài khoản `auth.users` thực tế trên Supabase Auth cho giảng viên/sinh viên khi triển khai thật (19 tài khoản seed `*.anatomar.test` giữ `auth_user_id = NULL` để dùng an toàn trong Local Demo, không chứa mật khẩu plaintext hay tự nâng quyền). Chưa deploy production bên ngoài.
