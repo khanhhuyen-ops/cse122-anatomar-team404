@@ -1,4 +1,4 @@
-﻿# Báo cáo sử dụng AI
+# Báo cáo sử dụng AI
 
 Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự thời gian. Mục ghi rõ phần AI thực hiện, phần nhóm tự sửa và kết quả kiểm chứng thực tế.
 
@@ -494,3 +494,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. `list_tables` xác nhận đủ 31 bảng với `rls_enabled: true`. `get_advisors(security)` trả về `{"lints":[]}` (**0 ERROR, 0 WARN**). Kiểm tra HTTP thực tế tới `https://zqxwkgvnrnyigdegsqsn.supabase.co/rest/v1/body_systems?select=id,name_vi` bằng `publishable` key trả về **HTTP 200 `[]`**. `node --check js/config.local.js` đạt exit 0. `git status` xác nhận `js/config.local.js` không bị track.
 - **Điều học được**. Supabase Advisor phát hiện chính xác các bẫy bảo mật Postgres phổ biến (`security_definer_view`, mutable `search_path`, và hàm `SECURITY DEFINER` mặc định lộ qua `/rest/v1/rpc/` trong schema `public`). Chuyển helper vào schema `private` và dùng bảng ẩn danh đồng bộ qua trigger giúp vừa đảm bảo quyền riêng tư FAQ vừa đạt 0 cảnh báo bảo mật.
 - **Còn chờ nhóm**. Dán và chạy `supabase/seed.sql` (537 dòng, 505 KB) trong Supabase SQL Editor để nạp toàn bộ dữ liệu mẫu lên Cloud (do máy local chưa cài `supabase` CLI/`psql`), và tích hợp `<script src="js/config.local.js"></script>` vào các trang HTML khi muốn bật Cloud mode trực tiếp trên trình duyệt; sau đó kiểm thử luồng thật và merge `feature/database-api-integration` vào `dev`.
+
+## 2026-12-24 · Sửa lỗi NOT NULL trên `assignment_progress.completed_at` khi nạp `seed.sql`
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Xử lý lỗi `ERROR: 23502: null value in column "completed_at" of relation "assignment_progress" violates not-null constraint` khi chạy `supabase/seed.sql` trên Supabase SQL Editor.
+- **Phần AI sinh**. Chỉnh cột `public.assignment_progress.completed_at` thành nullable (bỏ `NOT NULL` và `DEFAULT now()`) trực tiếp trên project live `zqxwkgvnrnyigdegsqsn` và lưu migration `supabase/migrations/0004_fix_assignment_progress_nullable.sql` (vì sinh viên đã mở bài nhưng chưa hoàn thành có `completed_at = NULL`).
+- **Phần nhóm tự sửa**. Người dùng chạy `supabase/seed.sql` và gửi ảnh lỗi SQL Editor.
+- **Cách kiểm chứng**. Truy vấn `information_schema.columns` xác nhận `is_nullable = 'YES'` và `column_default = null` trên Supabase live.
+- **Điều học được**. Khi biểu diễn trạng thái tiến độ `chưa hoàn thành` bằng `completed_at = NULL`, ràng buộc `NOT NULL DEFAULT now()` trong schema sẽ chặn các bản ghi `in-progress`.
+- **Còn chờ nhóm**. Bấm **Run** lại `supabase/seed.sql` trong Supabase SQL Editor và kiểm tra `select count(*) from public.organs;` (`210`) cùng `select count(*) from public.assignment_progress;` (`15`).
