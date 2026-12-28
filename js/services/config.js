@@ -1,6 +1,6 @@
 /**
  * AnatomAR — Runtime Data Service Configuration.
- * Resolves safely from `CLOUD_PUBLIC_CONFIG` (Cloud-first default),
+ * Resolves safely from `CLOUD_PUBLIC_CONFIG`,
  * `window.__ANATOMAR_CONFIG__`, and optional dev override in localStorage
  * (`anatomar.dataConfig.v1`).
  */

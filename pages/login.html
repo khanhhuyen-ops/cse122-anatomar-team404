@@ -8,7 +8,6 @@
     <link rel="icon" href="../favicon.ico">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
-    <script src="../js/config.js"></script>
     <script type="module" src="../js/modules/site-shell.js"></script>
     <script type="module" src="../js/modules/auth.js"></script>
   </head>
@@ -16,7 +15,7 @@
     <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
     <header data-site-header></header>
 
-    <main id="main-content" class="auth-main">
+    <main id="main-content" tabindex="-1" class="auth-main">
       <section class="auth-card" aria-labelledby="page-title">
         <div class="auth-intro">
           <p class="eyebrow">KHÔNG GIAN HỌC GIẢI PHẪU</p>
@@ -65,6 +64,7 @@
 
         <details class="demo-accounts" data-demo-accounts open>
           <summary>Tài khoản demo trình bày đồ án</summary>
+          <p class="form-note">Các tài khoản mẫu dùng dữ liệu cục bộ trên trình duyệt này.</p>
           <div class="demo-list">
             <div class="demo-account-item">
               <p><strong>Sinh viên</strong> <small>· Nhiều dữ liệu nhất (1 lớp, 3 quiz, 2 thẻ, 3 nhiệm vụ)</small><br><span>demo.sv02@anatomar.test</span></p>
@@ -75,7 +75,7 @@
               <button class="button button-secondary button-sm" type="button" data-demo-fill="teacher">Điền nhanh</button>
             </div>
             <div class="demo-account-item demo-account-item--full">
-              <p><strong>Quản trị viên</strong> <small>· Nhập thủ công để đảm bảo bảo mật</small><br><span>admin@anatomar.test</span></p>
+              <p><strong>Quản trị viên</strong> <small>· Nhập thủ công</small><br><span>admin@anatomar.test</span></p>
             </div>
             <div class="demo-password-row">
               <p><strong>Mật khẩu dùng chung:</strong> <code data-demo-password>AnatomAR-demo</code></p>

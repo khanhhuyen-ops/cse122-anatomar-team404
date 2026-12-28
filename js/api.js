@@ -1,7 +1,6 @@
 /**
  * AnatomAR — Unified Cloud-first API Gateway.
- * Default mode reads live data from Supabase Cloud via `cloud-provider.js`.
- * Local `db.json` is ONLY read when `mode === "local-demo"` is explicitly chosen.
+ * The classroom demo reads `db.json`. Cloud catalog reads require an explicit configuration.
  * Preserves 100% of existing exported function names & contracts.
  */
 
