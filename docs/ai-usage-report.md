@@ -713,3 +713,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Kiểm tra data/service xác nhận logic, route guard và regression API; trạng thái loading/WebGL/layout vẫn cần kiểm tra trực quan trong browser.
 - **Còn chờ nhóm**. Chạy browser/responsive/WebGL khi có browser automation và xem xét riêng chênh lệch `content_versions`; không xử lý trong lượt này.
 \n
+
+## 2026-12-28 · Cải thiện trải nghiệm Guest
+
+- **Công cụ**. Codex, Git, PowerShell và Node.js v26.15.1; không có `package.json` hoặc browser automation trong môi trường.
+- **Prompt chính**. Cải thiện Home và danh mục Guest, bổ sung trang chi tiết hệ cơ quan lấy dữ liệu từ nguồn dùng chung với Admin, giữ nguyên kiến trúc và các luồng hiện có.
+- **Phần AI thực hiện**. Bổ sung trạng thái chi tiết hệ cơ quan dựa trên `getPublicSystemCatalog`, danh sách cơ quan, số mô hình và học liệu công khai; thêm điều hướng xem mẫu; cải thiện thẻ danh mục và liên kết Quan sát – Kết nối – Ghi nhớ trên Home. Không thêm backend, framework hoặc database.
+- **Phần nhóm tự sửa**. Không có sửa code thủ công trong lượt này. Nhóm đã kiểm tra và xác nhận giao diện Guest trước khi hoàn tất Git.
+- **Cách kiểm chứng**. `node --check` đạt 53/53 file JavaScript; `node scripts/db/test-services.mjs` đạt 25/25; `db.json` parse thành công; kiểm tra import tương đối, asset cục bộ và link Guest đạt; harness in-memory xác nhận thay đổi hệ/cơ quan trong kho Admin local-demo xuất hiện ở Guest; `git diff --check` đạt. Browser automation và kiểm tra trực quan qua HTTP chưa khả dụng trong môi trường do không có công cụ browser và loopback bị chặn.
+- **Điều học được**. Dùng catalog API hiện có giúp phần Guest tiếp nhận thay đổi Admin mà không tạo nguồn dữ liệu riêng; trạng thái rỗng giữ trang chi tiết rõ ràng khi hệ chưa có học liệu công khai.
+- **Còn chờ nhóm**. Không còn mục kiểm chứng giao diện chờ xử lý theo xác nhận của nhóm; nếu cần kiểm tra WebGL trên môi trường khác, có thể chạy lại tại đó.

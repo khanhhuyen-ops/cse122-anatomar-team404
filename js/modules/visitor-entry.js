@@ -1,5 +1,6 @@
 import {
   getPublicCatalog,
+  getPublicSystemCatalog,
   getPublicSuggestion,
   submitPublicSuggestion,
 } from "../api.js";
@@ -38,6 +39,10 @@ function featuredOrgans(catalog) {
 
 function previewHref(systemId, organId) {
   return `visitor-organ-preview.html?system=${encodeURIComponent(systemId)}&amp;organ=${encodeURIComponent(organId)}`;
+}
+
+function systemDetailHref(systemId) {
+  return `visitor-systems-overview.html?detail=${encodeURIComponent(systemId)}`;
 }
 
 function previewMedia(organ, catalog) {
@@ -98,16 +103,18 @@ function mountSystems(root, catalog) {
     results.innerHTML = !invalidInitialSystem && visible.length
       ? visible.map((system) => {
         const systemSamples = samples.filter(({ organ }) => belongsToSystem(organ, system.id));
-        const models = systemSamples.filter(({ model }) => model);
-        const sample = models[0] || systemSamples[0];
-        const action = sample
-          ? `<a class="button button-primary" href="${previewHref(system.id, sample.organ.id)}">${sample.model ? "Xem mô hình mẫu" : "Xem mẫu"}</a>`
-          : `<a class="button button-secondary" href="visitor-topic-suggestion.html?system=${encodeURIComponent(system.id)}">Đề xuất học liệu</a>`;
+        const sample = systemSamples.find(({ model }) => model) || systemSamples[0];
+        const allOrgans = catalog.organs.filter((organ) => belongsToSystem(organ, system.id));
+        const modelCount = catalog.assets.filter((asset) => asset.kind === "model" &&
+          allOrgans.some((organ) => organ.id === asset.organId)).length;
         return `<article class="visitor-system-card">
           <h2 class="with-icon">${bodySystemIcon(system.id)}${esc(system.nameVi)}</h2>
           ${system.summary ? `<p>${esc(system.summary)}</p>` : ""}
-          <p class="visitor-meta">${String(models.length).padStart(2, "0")} mô hình</p>
-          ${action}
+          <p class="visitor-meta">${allOrgans.length} cơ quan · ${modelCount} mô hình 3D công khai</p>
+          <div class="visitor-card-actions">
+            <a class="button button-primary" href="${systemDetailHref(system.id)}">Khám phá hệ</a>
+            ${sample ? `<a class="button button-secondary" href="${previewHref(system.id, sample.organ.id)}">${sample.model ? "Xem mô hình mẫu" : "Xem mẫu"}</a>` : ""}
+          </div>
         </article>`;
       }).join("")
       : `<div class="visitor-empty" role="status"><h2>${esc(emptyTitle)}</h2>
@@ -138,6 +145,56 @@ function mountSystems(root, catalog) {
     render();
   };
   render();
+}
+
+function mountSystemDetail(root, detail) {
+  const { system, organs, subdivisions, assets, publishedLessons } = detail;
+  if (!system) {
+    root.innerHTML = `<section class="visitor-empty" role="status"><h1>Hệ cơ quan không khả dụng</h1>
+      <p>Hệ này có thể đã bị lưu trữ hoặc không còn được công khai.</p>
+      <a class="button button-primary" href="visitor-systems-overview.html">Về danh mục hệ cơ quan</a></section>`;
+    return;
+  }
+  const featuredIds = new Set(featuredOrgans({ organs, featuredOrganIds: detail.featuredOrganIds || [] }).map((organ) => organ.id));
+  const modelCount = assets.filter((asset) => asset.kind === "model").length;
+  const organCards = organs.length ? organs.map((organ) => {
+    const organAssets = assets.filter((asset) => asset.organId === organ.id);
+    const lesson = publishedLessons.find((entry) => entry.organId === organ.id);
+    const preview = featuredIds.has(organ.id) ? `<a class="text-link" href="${previewHref(system.id, organ.id)}">Xem mẫu</a>` : "";
+    return `<article class="visitor-detail-card"><h3>${esc(organ.nameVi)}</h3>
+      ${organ.descriptionVi || organ.summary ? `<p>${esc(organ.descriptionVi || organ.summary)}</p>` : ""}
+      <p class="visitor-meta">${organAssets.filter((asset) => asset.kind === "model").length} mô hình công khai${lesson ? " · Có học liệu đã xuất bản" : ""}</p>
+      ${preview}</article>`;
+  }).join("") : `<p class="visitor-empty" role="status">Chưa có cơ quan công khai thuộc hệ này.</p>`;
+  const resourceRows = assets.map((asset) => {
+    const href = safeUrl(asset.path || asset.url || "", true);
+    if (!href) return "";
+    return `<li><a href="${esc(href)}" target="${/^https:\/\//i.test(href) ? "_blank" : "_self"}"${/^https:\/\//i.test(href) ? ' rel="noopener noreferrer"' : ""}>${esc(asset.title || asset.name || "Học liệu công khai")}</a><span>${esc(asset.kind || "Tài liệu")}</span></li>`;
+  }).filter(Boolean).join("");
+  const lessonRows = publishedLessons.map((lesson) => {
+    const version = lesson.version || {};
+    const source = safeUrl(version.sourceUrl);
+    return `<article class="visitor-detail-card"><h3>${esc(version.title || lesson.title || "Học liệu đã xuất bản")}</h3>
+      ${version.summary || version.description ? `<p>${esc(version.summary || version.description)}</p>` : ""}
+      ${source ? `<a class="text-link" href="${esc(source)}" target="_blank" rel="noopener noreferrer">Mở nguồn học liệu</a>` : ""}
+    </article>`;
+  }).join("");
+  const firstPreview = organs.find((organ) => featuredIds.has(organ.id));
+  root.innerHTML = `<nav class="visitor-preview-top" aria-label="Điều hướng hệ cơ quan">
+    <a href="visitor-systems-overview.html">← Tất cả hệ cơ quan</a>
+    <a href="visitor-topic-suggestion.html?system=${encodeURIComponent(system.id)}">Đề xuất học liệu</a>
+  </nav>
+  <section class="visitor-heading"><p class="eyebrow">KHÁM PHÁ HỆ CƠ QUAN</p><h1>${esc(system.nameVi)}</h1>
+    ${system.summary ? `<p>${esc(system.summary)}</p>` : `<p>Thông tin mô tả chi tiết đang được bổ sung.</p>`}
+    <p class="visitor-meta">${organs.length} cơ quan · ${modelCount} mô hình 3D công khai · ${publishedLessons.length} học liệu đã xuất bản</p>
+    ${firstPreview ? `<a class="button button-primary" href="${previewHref(system.id, firstPreview.id)}">Xem mẫu trực quan</a>` : ""}
+  </section>
+  ${subdivisions.length ? `<section class="visitor-panel visitor-detail-section"><h2>Phân nhóm</h2><ul>${subdivisions.map((entry) => `<li>${esc(entry.nameVi || entry.name || "")}</li>`).join("")}</ul></section>` : ""}
+  <section class="visitor-detail-section"><h2>Cơ quan thuộc hệ</h2><div class="visitor-detail-grid">${organCards}</div></section>
+  <section class="visitor-detail-section"><h2>Học liệu công khai</h2>
+    ${lessonRows ? `<div class="visitor-detail-grid">${lessonRows}</div>` : `<p class="visitor-empty" role="status">Chưa có học liệu đã xuất bản cho hệ này.</p>`}
+    ${resourceRows ? `<ul class="visitor-resource-list">${resourceRows}</ul>` : `<p class="visitor-note">Chưa có mô hình hoặc tài nguyên đính kèm được công khai.</p>`}
+  </section>`;
 }
 
 function mountPreview(root, catalog) {
@@ -422,6 +479,12 @@ async function mount() {
   const root = document.querySelector(page === "visitor-organ-preview" ? "#role-main" : "#visitor-main");
   if (!root) return;
   try {
+    const params = new URLSearchParams(location.search);
+    const detailId = page === "visitor-systems-overview" ? params.get("detail") : null;
+    if (detailId) {
+      mountSystemDetail(root, await getPublicSystemCatalog(detailId));
+      return;
+    }
     const catalog = await getPublicCatalog();
     if (page === "visitor-systems-overview") mountSystems(root, catalog);
     else if (page === "visitor-organ-preview") {

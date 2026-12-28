@@ -58,7 +58,7 @@ function renderHomeSystems(catalog) {
     summary.textContent = system.summary || 'Xem danh mục cơ quan và học liệu công khai thuộc hệ này.';
     const link = document.createElement('a');
     link.className = 'text-link';
-    link.href = `pages/visitor-systems-overview.html?system=${encodeURIComponent(system.id)}`;
+    link.href = `pages/visitor-systems-overview.html?detail=${encodeURIComponent(system.id)}`;
     link.textContent = 'Khám phá hệ';
     card.append(heading, summary, link);
     systems.append(card);

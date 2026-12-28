@@ -412,7 +412,7 @@ export async function getPublicSystemCatalog(systemId) {
   const catalog = await getPublicCatalog();
   const id = typeof systemId === "string" ? systemId.trim() : "";
   const system = catalog.systems.find((entry) => entry.id === id) || null;
-  if (!system) return { system: null, organs: [], subdivisions: [], assets: [], publishedLessons: [] };
+  if (!system) return { system: null, organs: [], subdivisions: [], assets: [], publishedLessons: [], featuredOrganIds: [] };
   const organs = catalog.organs.filter((entry) => entry.systemIds.includes(id));
   const organIds = new Set(organs.map((entry) => entry.id));
   const subdivisions = catalog.subdivisions.filter((entry) => entry.systemId === id);
@@ -420,7 +420,8 @@ export async function getPublicSystemCatalog(systemId) {
   const publishedLessons = catalog.publishedLessons.filter(
     (entry) => entry.version?.systemId === id || (entry.organId && organIds.has(entry.organId)),
   );
-  return { system, organs, subdivisions, assets, publishedLessons };
+  return { system, organs, subdivisions, assets, publishedLessons,
+    featuredOrganIds: catalog.featuredOrganIds.filter((organId) => organIds.has(organId)) };
 }
 
 export async function getPublicOrganModel(organId) {
