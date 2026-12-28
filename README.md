@@ -10,6 +10,7 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 - [Luồng người dùng](design/user-flow.md)
 - [Phân công hai thành viên](docs/team-assignment.md)
 - [Rà soát giải phẫu 11 hệ](docs/anatomy-audit.md)
+- [Nghiệm thu CSE122 và trạng thái phát hành](docs/nghiem-thu-cse122.md)
 - [Nguồn icon và animation](docs/icon-animation-sources.md)
 - [Báo cáo kiểm toán yêu cầu](docs/audit-report.md)
 - [Kiến trúc cơ sở dữ liệu & Supabase](docs/database-architecture.md)

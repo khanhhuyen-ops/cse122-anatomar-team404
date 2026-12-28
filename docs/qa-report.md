@@ -11,14 +11,14 @@ python scripts/qa/acceptance.py http://127.0.0.1:8765/ qa-artifacts/local/result
 node scripts/db/test-services.mjs
 node scripts/db/verify-seed.mjs
 node scripts/db/test-cloud-integration.mjs
-python scripts/qa/acceptance.py https://vtkh.cloud/cse122-anatomar-team404/ qa-artifacts/live/results.json --smoke
+python scripts/qa/acceptance.py https://vtkh.cloud/cse122-anatomar-team404/ qa-artifacts/live-release/results.json --include-3d
 ```
 
-Chế độ `--smoke` đọc dữ liệu và dùng tài khoản mẫu. Chế độ mặc định còn thực hiện thao tác ghi vào dữ liệu mẫu trong ngữ cảnh trình duyệt mới. `--include-3d` cần tải Three.js và tài nguyên 3D công khai.
+Chế độ `--smoke` đọc dữ liệu và dùng tài khoản mẫu. Chế độ mặc định còn thực hiện thao tác ghi vào dữ liệu mẫu trong ngữ cảnh trình duyệt mới. Ca browser dùng giới hạn chờ 12 giây cho thao tác thông thường, tùy chỉnh qua `--timeout-ms`. `--include-3d` cần tải Three.js và tài nguyên 3D công khai.
 
 ## Kết quả cục bộ
 
-19 ca Playwright PASS, 0 FAIL. Trong lần chạy này, các ca không ghi nhận lỗi JavaScript hoặc request thất bại.
+Lần phát hành đầu có 19 ca Playwright PASS ở bản cục bộ, không ghi nhận lỗi JavaScript hoặc request thất bại. Lần thứ hai có 20 ca PASS cục bộ, gồm một ca giữ yêu cầu dữ liệu treo, xác nhận thông báo và thử lại sau giới hạn chờ.
 
 | Nhóm | Ca thực thi | Kết quả |
 | --- | --- | --- |
@@ -31,10 +31,26 @@ Chế độ `--smoke` đọc dữ liệu và dùng tài khoản mẫu. Chế đ�
 ## Phạm vi và bằng chứng
 
 - **Dịch vụ**. `test-services.mjs` đạt 25/25 và test live Supabase đạt 7/7 đối với đọc danh mục, RLS từ tài khoản công khai và trạng thái chế độ. `verify-seed.mjs` đối chiếu 539 bản ghi trên 26 bảng. Đây là xác minh seed trong repo, chưa nạp seed mới lên Supabase.
-- **Kiểm tra tĩnh**. `node --check` đạt 57/57 tệp JS/MJS. `html5lib` phân tích 36 HTML không báo lỗi cú pháp. `tinycss2` phân tích 6 CSS không báo lỗi token. Không có đường dẫn tài nguyên tĩnh hoặc import tương đối bị thiếu trong phạm vi quét. `git diff --check` sạch. Chưa chạy bộ kiểm tra HTML/CSS về độ tương thích thuộc tính hay máy quét secret trên toàn lịch sử Git.
+- **Kiểm tra tĩnh**. `node --check` đạt 57/57 tệp JS/MJS. `html5lib` phân tích 36 HTML không báo lỗi cú pháp. `tinycss2` phân tích 6 CSS không báo lỗi token. Không có đường dẫn tài nguyên tĩnh hoặc import tương đối bị thiếu trong phạm vi quét. `git diff --check` sạch. Quét các mẫu credential phổ biến trên cây phát hành ngoài tài nguyên tĩnh không trả kết quả. Chưa quét toàn bộ lịch sử Git.
 - **Tiếp cận**. axe-core 4.10.3 ở 390px không báo vi phạm ở 8 trang mẫu (trang chủ, đăng nhập, danh mục công khai, gửi đề xuất, dashboard sinh viên, danh sách thẻ, lớp giảng viên và Biên soạn Atlas). Thiết lập dùng nhóm quy tắc WCAG 2/2.1 A và AA. Đã thử focus khi dùng skip link và khi đóng hộp thoại. Chưa chạy trình đọc màn hình.
-- **Responsive**. 360, 390, 768, 1280 và 1920 CSS px cho đăng nhập và danh mục công khai. Bản đề xuất cơ quan được thao tác ở 360px. Dùng viewport mô phỏng, chưa thử thiết bị vật lý.
-- **3D**. Đã thấy Canvas WebGL cho mẫu Tim, Atlas toàn thân và quiz định vị 3D. Thử nút phóng to, chuyển Nam/Nữ và trả lời câu 3D bằng radio. Chưa kiểm thử picking hình học và luồng tải GLB riêng của giảng viên.
-- **Môi trường thật**. `https://vtkh.cloud/cse122-anatomar-team404/` trả 200. Trang đăng nhập hiển thị «Supabase Cloud». Nút «Điền nhanh» cho Sinh viên điền đúng tài khoản mẫu nhưng submit trả «Email hoặc mật khẩu chưa chính xác.» trên deployment `26a87a9`. Phiên bản mới chưa lên website, nên smoke sau triển khai còn chờ.
+- **Responsive**. Đăng nhập và danh mục công khai có kiểm tra ở 360, 390, 768, 1280 và 1920 CSS px. Kiểm tra cục bộ bổ sung 9 trang theo vai trò × 5 kích thước không thấy tràn ngang, kết quả trong `role-responsive.json`. Biểu mẫu đề xuất cơ quan và chú thích SVG đã thao tác ở 360px. Chưa thử thiết bị vật lý, Firefox hoặc WebKit.
+- **3D**. Đã thấy Canvas WebGL cho mẫu Tim, Atlas toàn thân và quiz định vị 3D. Thử nút phóng to, chuyển Nam/Nữ và trả lời câu 3D bằng radio. Đã chọn bộ phận từ danh sách ở S03 với vị trí và chức năng hiển thị. Chưa kiểm thử picking trực tiếp trên lưới và luồng giảng viên tải GLB.
+- **Ca bổ sung cục bộ**. Mô phỏng `db.json` trả 503, quan sát thông báo và thử lại thành công. Dùng Enter trên hotspot Tim và mở đúng chi tiết, thử ID không có dẫn đến 404. Tạo, sửa và lưu trữ bản nháp SVG ở 360px. Mở tiến độ Hoàng Phúc, tải CSV đúng một sinh viên. Mở kết quả trắc nghiệm và lọc câu sai. Ẩn hệ khỏi cấu hình công khai và xác nhận danh mục đã cập nhật. Tạo tài nguyên mẫu, sửa metadata, xem chi tiết và lưu trữ.
 
-Bằng chứng cục bộ được lưu dưới `qa-artifacts/local/` của worktree. `results.json` lưu các ca, lỗi JS và request thất bại. `axe.json` lưu kết quả quét 8 trang, `3d.json` lưu kết quả kiểm tra viewer. Các PNG đi kèm được thu bằng Playwright. Thư mục QA được `.gitignore` để ảnh và log không đi vào cây mã nguồn phát hành.
+## Nghiệm thu trên website
+
+- Bản `26a87a9` trước phát hành trả «Email hoặc mật khẩu chưa chính xác.» với tài khoản sinh viên mẫu. Bộ smoke phát hiện đích skip link không nhận focus và lỗi nạp module `Unexpected token 'export'`.
+- [GitHub Pages run 52305081801](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52305081801) phát hành `66f8edfc` từ `dev` qua [PR #8](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/8). Đối chiếu blob phục vụ của `js/config.js`, `pages/login.html` và `js/modules/teacher-pages.js` với commit triển khai, cả ba trùng khớp. HTTPS trả 200. Nguồn Pages vẫn là `dev`.
+- Lượt đầu 18/19 ca đạt. `teacher_class` hết giới hạn chờ 5 giây khi trang còn hiển thị «Đang tải…». Ba lần chạy riêng trong context mới đạt. Lần chậm nhất quan sát request `teacher-pages.js` trả HTTP 200 sau khoảng 3,9 giây. Edge có đăng nhập giảng viên và mở Quản lý lớp từ menu trên website. Giữ ảnh và log lần lỗi tại `qa-artifacts/live-release/`. Một lượt chạy lại toàn bộ dừng tại bước chụp ảnh do Playwright hết thời gian chờ thu ảnh. Harness giờ ghi tích lũy từng ca và ghi lỗi ảnh riêng.
+- Lượt đầy đủ tiếp theo ở `66f8edfc` đạt 18/19. `assignment` có một lần hết thời gian chờ khi render. Ca giao bài đã qua ở lượt trước và ba lần chạy riêng. Chưa kết luận nguyên nhân của mọi lần tải chậm.
+- [PR #9](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/9) hợp nhất `dev` vào `main` tại `9fddcff`. Cây ứng dụng tại merge này trùng cây từ `66f8edfc`.
+
+## Phát hành lần hai
+
+[PR #10](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/10) thêm thời hạn tải `db.json`, cho phép tái xác thực cache và hiển thị trạng thái có thể thử lại. [GitHub Pages run 52307046796](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52307046796) đã triển khai `1bb74ea`. Mã `js/api.js` tải qua HTTPS khớp Git. HTTP GET có điều kiện với ETag phù hợp trả 304. [PR #11](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/11) đã hợp nhất vào `main` tại `cacd3f0`, cây ứng dụng trùng với bản triển khai.
+
+- **5/5 ca trọng tâm đạt trên website mới.** Quản lý lớp, giao nhiệm vụ, lỗi tải rồi thử lại, làm quiz và gửi duyệt cơ quan mới. Ca lỗi tải dùng dữ liệu thử trong context trình duyệt riêng. Đã chạy lại riêng tại cục bộ và HTTPS sau khi cập nhật cách dọn yêu cầu giả lập.
+- **8 ca smoke đều đã đạt trên website mới.** Bảy ca qua ở lượt đầu. Một ca Atlas toàn thân hết thời gian điều hướng 12 giây, sau đó qua khi chạy riêng và xác nhận Canvas cùng thao tác đổi mẫu. Ảnh lần chạy lại nằm trong `qa-artifacts/live-second/atlas-retry.png`.
+- **Giới hạn phát hành.** Kiểm thử chức năng đã đạt khi chạy riêng các ca chậm. Vẫn quan sát được độ trễ rải rác ở lượt chạy dài. Dữ liệu nghiệp vụ là Local Demo theo riêng từng trình duyệt. Kết luận nghiệm thu môn học còn phụ thuộc các minh chứng trong ma trận.
+
+Bằng chứng cục bộ ở `qa-artifacts/local/` và bằng chứng HTTPS ở `qa-artifacts/live-release/`, `qa-artifacts/live-final/` và `qa-artifacts/live-second/` của worktree. `results.json` lưu các ca, lỗi JS và request thất bại. `axe.json` lưu kết quả quét 8 trang, `3d.json` lưu kết quả kiểm tra viewer. Các PNG đi kèm được thu bằng Playwright. Thư mục QA được `.gitignore` để ảnh và log không đi vào cây mã nguồn phát hành.
