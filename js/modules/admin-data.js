@@ -7,9 +7,13 @@ import {
 } from "./role-content.js";
 
 const editableAssetKinds = ["model", "animation", "svg", "image", "pdf", "video"];
+const rows = (value) => Array.isArray(value)
+  ? value.filter((entry) => entry && typeof entry === "object" && !Array.isArray(entry))
+  : [];
 
 function required(value, label) {
-  const text = String(value ?? "").trim();
+  check(typeof value === "string", 422, `Bổ sung ${label}.`);
+  const text = value.trim();
   check(text, 422, `Bổ sung ${label}.`);
   return text;
 }
@@ -17,7 +21,8 @@ function required(value, label) {
 function httpsUrl(value, label) {
   let url;
   try {
-    url = new URL(String(value ?? "").trim());
+    check(typeof value === "string", 422, `${label} cần là URL HTTPS hợp lệ.`);
+    url = new URL(value.trim());
   } catch {
     check(false, 422, `${label} cần là URL HTTPS hợp lệ.`);
   }
@@ -33,23 +38,29 @@ function slug(value) {
 }
 
 export function adminSnapshot() {
-  return withRole("admin", (db) => ({
-    users: db.users,
-    classes: db.classes,
-    systems: db.bodySystems,
-    subdivisions: db.systemSubdivisions,
-    organs: db.organs,
-    assets: db.organModels,
-    suggestions: db.topicSuggestions,
-    moderationRequests: db.moderationRequests,
-    settings: getPublicSettings(db),
-    publishedContent: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
-      .filter((entry) => entry.publishedVersionId && !entry.archivedAt),
-    contentOwners: [...db.organLessons, ...db.visualLessons, ...db.quizzes, ...db.flashcardGroups]
-      .map((entry) => ({ contentId: entry.id, ownerId: entry.ownerId })),
-    contentVersions: db.contentVersions,
-    assignments: db.assignments,
-  }));
+  return withRole("admin", (db) => {
+    const organLessons = rows(db.organLessons);
+    const visualLessons = rows(db.visualLessons);
+    const quizzes = rows(db.quizzes);
+    const flashcardGroups = rows(db.flashcardGroups);
+    return {
+      users: rows(db.users),
+      classes: rows(db.classes),
+      systems: rows(db.bodySystems),
+      subdivisions: rows(db.systemSubdivisions),
+      organs: rows(db.organs),
+      assets: rows(db.organModels),
+      suggestions: rows(db.topicSuggestions),
+      moderationRequests: rows(db.moderationRequests),
+      settings: getPublicSettings(db),
+      publishedContent: [...organLessons, ...visualLessons, ...quizzes, ...flashcardGroups]
+        .filter((entry) => entry.publishedVersionId && !entry.archivedAt),
+      contentOwners: [...organLessons, ...visualLessons, ...quizzes, ...flashcardGroups]
+        .map((entry) => ({ contentId: entry.id, ownerId: entry.ownerId })),
+      contentVersions: rows(db.contentVersions),
+      assignments: rows(db.assignments),
+    };
+  });
 }
 
 function saveSystemOrgans(db, systemId, submittedOrgans) {
@@ -137,7 +148,21 @@ function saveSystemOrgans(db, systemId, submittedOrgans) {
 }
 
 export async function saveBodySystem(input, id = "") {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu hệ cơ quan không hợp lệ.");
+  check(typeof id === "string", 422, "Mã hệ cơ quan không hợp lệ.");
+  check(input.isPublic === undefined || typeof input.isPublic === "boolean", 422, "Trạng thái công khai không hợp lệ.");
+  check(input.summary === undefined || typeof input.summary === "string", 422, "Mô tả hệ cơ quan không hợp lệ.");
+  check(input.organs === undefined || (Array.isArray(input.organs) && input.organs.every((entry) =>
+    entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.included === "boolean" &&
+    (entry.id === undefined || typeof entry.id === "string") &&
+    (entry.nameVi === undefined || typeof entry.nameVi === "string") &&
+    (entry.nameEn === undefined || typeof entry.nameEn === "string") &&
+    (entry.descriptionVi === undefined || typeof entry.descriptionVi === "string") &&
+    (entry.subdivisionId === undefined || typeof entry.subdivisionId === "string"))),
+  422, "Danh sách cơ quan không hợp lệ.");
   return withRole("admin", (db) => {
+    const existing = id ? db.bodySystems.find((entry) => entry.id === id) : null;
+    check(!id || existing, 404, "Không tìm thấy hệ cơ quan cần cập nhật.");
     const nameVi = required(input.nameVi, "tên hệ cơ quan");
     const nameEn = required(input.nameEn, "tên tiếng Anh");
     const normalized = nameVi.toLocaleLowerCase("vi");
@@ -148,9 +173,8 @@ export async function saveBodySystem(input, id = "") {
     check(!db.bodySystems.some((entry) => entry.id === systemId && entry.id !== id), 409, "Mã hệ đã tồn tại.");
     const order = Number(input.order);
     check(Number.isInteger(order) && order > 0, 422, "Thứ tự phải là số nguyên dương.");
-    const existing = db.bodySystems.find((entry) => entry.id === id);
     const values = {
-      nameVi, nameEn, order, summary: String(input.summary || "").trim(),
+      nameVi, nameEn, order, summary: (input.summary || "").trim(),
       isPublic: Boolean(input.isPublic), archivedAt: null, updatedAt: now(),
     };
     if (existing) Object.assign(existing, values);
@@ -185,7 +209,11 @@ export async function archiveBodySystem(id) {
 }
 
 export async function saveSubdivision(input, id = "") {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu đề mục không hợp lệ.");
+  check(typeof id === "string", 422, "Mã đề mục không hợp lệ.");
   return withRole("admin", (db) => {
+    const entry = id ? db.systemSubdivisions.find((item) => item.id === id) : null;
+    check(!id || entry, 404, "Không tìm thấy đề mục cần cập nhật.");
     const system = db.bodySystems.find((entry) => entry.id === input.systemId && !entry.archivedAt);
     check(system, 422, "Chọn hệ cơ quan đang hoạt động.");
     const nameVi = required(input.nameVi, "tên đề mục");
@@ -194,7 +222,6 @@ export async function saveSubdivision(input, id = "") {
       entry.nameVi.toLocaleLowerCase("vi") === normalized && entry.id !== id), 409, "Đề mục đã tồn tại trong hệ.");
     const subdivisionId = id || `${system.id}.${slug(nameVi)}`;
     check(!db.systemSubdivisions.some((entry) => entry.id === subdivisionId && entry.id !== id), 409, "Mã đề mục đã tồn tại.");
-    const entry = db.systemSubdivisions.find((item) => item.id === id);
     check(!entry || entry.systemId === system.id || !db.organs.some((organ) =>
       (organ.memberships || []).some((membership) => membership.subdivisionId === id)),
     409, "Không thể chuyển đề mục đang được cơ quan tham chiếu sang hệ khác.");
@@ -223,10 +250,32 @@ function assetPath(value) {
 }
 
 export async function saveLibraryAsset(input, id = "") {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu tài nguyên không hợp lệ.");
+  check(typeof id === "string", 422, "Mã tài nguyên không hợp lệ.");
   return withRole("admin", (db) => {
     check(editableAssetKinds.includes(input.kind), 422, "Chọn loại tài nguyên hợp lệ.");
+    check(input.publicUseAllowed === undefined || typeof input.publicUseAllowed === "boolean",
+      422, "Trạng thái sử dụng công khai không hợp lệ.");
+    check(input.rightsStatus === undefined || ["pending", "confirmed"].includes(input.rightsStatus),
+      422, "Trạng thái quyền sử dụng không hợp lệ.");
+    check(input.status === undefined || ["ready", "archived"].includes(input.status),
+      422, "Trạng thái tài nguyên không hợp lệ.");
     const existing = db.organModels.find((entry) => entry.id === id);
     check(!id || existing, 404, "Không tìm thấy tài nguyên.");
+    check(input.organId === undefined || typeof input.organId === "string", 422, "Cơ quan liên kết không hợp lệ.");
+    const organId = typeof input.organId === "string" ? input.organId.trim() : "";
+    check(!organId || db.organs.some((organ) => organ.id === organId && !organ.archivedAt),
+      422, "Cơ quan liên kết không tồn tại hoặc đã lưu trữ.");
+    check(input.poster === undefined || typeof input.poster === "string", 422, "Ảnh áp phích không hợp lệ.");
+    check(input.licenseUrl === undefined || typeof input.licenseUrl === "string", 422, "URL giấy phép không hợp lệ.");
+    check(input.changes === undefined || typeof input.changes === "string", 422, "Ghi chú xử lý nguồn không hợp lệ.");
+    check(input.meshName === undefined || typeof input.meshName === "string", 422, "Tên mesh không hợp lệ.");
+    const poster = (input.poster || "").trim();
+    const licenseUrl = (input.licenseUrl || "").trim();
+    const changes = (input.changes || "").trim();
+    if (poster) assetPath(poster);
+    check(!licenseUrl || /^https:\/\//i.test(licenseUrl), 422, "URL giấy phép cần dùng HTTPS.");
+    check(changes.length <= 1000, 422, "Ghi chú xử lý nguồn không được vượt quá 1000 ký tự.");
     const values = {
       kind: input.kind,
       title: required(input.title, "tên tài nguyên"),
@@ -235,9 +284,13 @@ export async function saveLibraryAsset(input, id = "") {
       author: required(input.author, "tác giả/đơn vị tạo"),
       license: required(input.license, "điều kiện giấy phép"),
       altText: required(input.altText, "mô tả thay thế"),
-      publicUseAllowed: Boolean(input.publicUseAllowed),
+      publicUseAllowed: input.publicUseAllowed === true,
       rightsStatus: input.rightsStatus === 'confirmed' ? 'confirmed' : 'pending',
-      meshName: String(input.meshName || "").trim(),
+      meshName: (input.meshName || "").trim(),
+      organId: organId || null,
+      poster: poster ? assetPath(poster) : "",
+      licenseUrl: licenseUrl ? httpsUrl(licenseUrl, "URL giấy phép") : "",
+      changes,
       status: input.status === "archived" ? "archived" : "ready",
       updatedAt: now(),
     };
@@ -267,6 +320,11 @@ export async function archiveLibraryAsset(id) {
 }
 
 export async function savePublicSettings(input) {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu cấu hình công khai không hợp lệ.");
+  for (const key of ["featuredSystemIds", "featuredOrganIds", "featuredAssetIds"]) {
+    check(input[key] === undefined || (Array.isArray(input[key]) && input[key].every((id) => typeof id === "string")),
+      422, "Danh sách cấu hình công khai không hợp lệ.");
+  }
   return withRole("admin", (db) => {
     const systemIds = [...new Set(input.featuredSystemIds || [])];
     const organIds = [...new Set(input.featuredOrganIds || [])];
@@ -291,6 +349,8 @@ export async function savePublicSettings(input) {
 }
 
 export async function decidePublicSuggestion(id, action, responseVi = "") {
+  check(typeof id === "string" && id.trim(), 422, "Mã đề xuất không hợp lệ.");
+  check(typeof responseVi === "string", 422, "Phản hồi đề xuất không hợp lệ.");
   return withRole("admin", (db, user) => {
     const suggestion = db.topicSuggestions.find((entry) => entry.id === id);
     check(suggestion?.status === "pending" && !suggestion.assigneeId, 409, "Đề xuất đã được xử lý hoặc đang do giảng viên phụ trách.");
