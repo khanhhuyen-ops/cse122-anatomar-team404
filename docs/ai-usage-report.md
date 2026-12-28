@@ -713,3 +713,30 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Kiểm tra data/service xác nhận logic, route guard và regression API; trạng thái loading/WebGL/layout vẫn cần kiểm tra trực quan trong browser.
 - **Còn chờ nhóm**. Chạy browser/responsive/WebGL khi có browser automation và xem xét riêng chênh lệch `content_versions`; không xử lý trong lượt này.
 \n
+
+## 2026-12-28 · Hoàn thiện và nghiệm thu AnatomAR theo đề CSE122
+
+- **Công cụ**. Codex, Gemini qua Edge, Git, GitHub, Playwright, axe-core, Node.js và Python.
+- **Prompt chính của nhóm**. Dùng tệp “MASTER PROMPT — HOÀN THIỆN, KIỂM THỬ VÀ TRIỂN KHAI ANATOMYAR”. Codex làm Tech Lead điều phối và nghiệm thu, Gemini rà soát song song. Đọc đề trong `.agents/skills/AnatomAR-project-requirements.md`, đối chiếu repository và Gemini, sửa lỗi theo ưu tiên P0/P1, chạy kiểm thử theo vai trò và viewport, commit tiếng Việt, hợp nhất các nhánh đủ điều kiện, deploy và kiểm chứng trên `vtkh.cloud`. Duy trì ma trận yêu cầu, backlog, trạng thái nhánh và bằng chứng để tiếp tục sau gián đoạn.
+- **Phần AI thực hiện**. Codex tái hiện lỗi đăng nhập demo trên website, sửa thiết lập bản demo, bỏ nạp lặp cấu hình ES module, sửa điểm nhận focus của liên kết bỏ qua điều hướng, đồng bộ seed với câu hỏi định vị 3D, khôi phục lối đề xuất cơ quan mới và giữ query/fragment khi chuyển từ T02/T06. Tạo kiểm thử trình duyệt, ma trận và bảng công việc. Gemini rà luồng giảng viên, nêu các ca phân biệt lỗi điều hướng và lỗi dữ liệu, soạn phần bàn giao QA-02 bên dưới. Patch trong cuộc chia sẻ Gemini đề xuất trộn người dùng Cloud với dữ liệu demo. Codex chọn Local Demo riêng cho bản đồ án để quy trình ghi và đọc nhất quán theo chế độ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp đề bài, prompt điều phối, URL triển khai và cuộc trò chuyện Gemini. Chưa có thay đổi thủ công mới được xác minh trong lượt này. Các mục đã có ở cuối báo cáo cục bộ được giữ nguyên.
+- **Cách kiểm chứng**. Playwright/Edge chạy các luồng Khách, Sinh viên, Giảng viên và Quản trị viên trong context mới theo từng ca. Chạy test dịch vụ, kiểm tra seed, kiểm tra cú pháp và quét axe trên mẫu giao diện. Kết quả và giới hạn ghi trong [báo cáo QA](qa-report.md) và [bảng đối chiếu](nghiem-thu-cse122.md).
+- **Điều học được**. Badge Supabase có thể hiện kết nối thành công khi danh mục công khai tải được, trong khi tài khoản và dữ liệu nghiệp vụ mẫu vẫn chưa dùng được. Kiểm thử redirect cần kiểm tra cả tham số, dữ liệu giữ sau lần lưu và quyền của vai trò tại trang đích.
+- **Còn chờ nhóm**. Quyền ghi GitHub phù hợp cho nhánh đã kiểm thử, smoke test production sau khi deploy, liên kết Trello/OBS/Figma và xác nhận quy mô nhóm, nguồn và giấy phép của các tài nguyên đang chờ.
+
+### QA-02 · Bàn giao của Gemini, được Codex đối chiếu
+
+- **Công cụ**. Gemini trong [phiên QA-02](https://gemini.google.com/app/bdfc59c096b36d27).
+- **Prompt chính, vòng 1**.
+
+  > Nhiệm vụ QA-02 cho AnatomAR/CSE122, chỉ review đọc nguồn công khai, không ghi GitHub, không cần quyền hoặc dữ liệu riêng. Repo https://github.com/khanhhuyen-ops/cse122-anatomar-team404 (ưu tiên nhánh dev công khai). Đối chiếu .agents/skills/AnatomAR-project-requirements.md §08–09 và design/screen-list.md. Phạm vi: luồng giảng viên quản lý lớp, CRUD soạn quiz/flashcard, giao bài và theo dõi tiến độ; đọc pages/teacher-*.html và các module teacher-pages, assignment-pages, role-assignments. Trả về tối đa 5 thiếu sót cụ thể có đường dẫn file/dòng hoặc đoạn code quan sát được, độ ưu tiên, điều kiện kỳ vọng, 5–8 bước/case Playwright nghiệm thu, kèm những điểm không kiểm chứng được. Không áp dụng patch, không làm xác thực/API vì Codex làm phần đó. Nếu không đọc được nguồn, ghi rõ và chỉ tạo checklist kiểm thử dựa theo đề.
+
+- **Prompt chính, vòng 2**.
+
+  > QA-02 vòng 2. Hãy rà chính xác từ trích đoạn dưới, không cần GitHub. Đề §08: teacher-anatomy-manage.html C/R/U/D (lưu trữ) thêm/sửa cơ quan, gán vào hệ trên SVG; teacher-visual-builder.html C/R/U/D ghép sơ đồ/mô hình; teacher-quiz-builder.html C/R/U; teacher-student-progress.html R. §09 yêu cầu tệp đúng tên, điều hướng, tải/rỗng/lỗi, responsive, kiểm tra hợp lệ, mock JSON. Thiết kế: T02 và T06 là URL tương thích chuyển đến T05 (Biên soạn Atlas); T05 có biên soạn lý thuyết/SVG/GLB, lưu trữ. T07 tạo/sửa/lưu trữ lớp, T08 flashcards, T10 giao bài. Mã hiện tại ở role-entry.js: `if (["teacher-anatomy-manage", "teacher-organ-editor"].includes(page)) { location.replace("teacher-visual-builder.html" + location.search); } else { /* xác định vai trò và mount */ }`. Trả lời ngắn: cách xác minh redirect T02 thực sự đáp ứng CRUD đầu-cuối, 2–3 case biên phân biệt lỗi dữ liệu với lỗi điều hướng, và tiêu chí chấp nhận trên 360px. Chỉ nêu kết luận có thể suy ra từ trích đoạn.
+
+- **Phần AI thực hiện**. Gemini báo không đọc được repository ở vòng 1. Vòng 2 dùng trích đoạn đặc tả và mã để phân tích đường dẫn cũ, mất fragment, dữ liệu rỗng và biểu mẫu ở 360px. Gemini trả lại bản ghi Markdown. Codex đối chiếu bản ghi, sửa mô tả người cung cấp trích đoạn và nối các nhận xét với ca browser đã chạy.
+- **Phần nhóm tự sửa**. Nhóm cung cấp chỉ dẫn phối hợp và tiêu chí của đề. Phần phân tích tĩnh và ca Playwright thuộc lượt AI này.
+- **Cách kiểm chứng**. Gemini thực hiện phân tích tĩnh. Codex kiểm tra chuyển hướng giữ `system`, `organ` và fragment. Ca `teacher_new_organ` thực hiện từ mở T02 ở 360px đến lưu, gửi duyệt và thấy cơ quan trong danh mục sau khi quản trị viên duyệt.
+- **Điều học được**. Chuyển hướng đúng trang và giữ định danh là hai điều kiện khác nhau. Dữ liệu nháp chưa được duyệt cần mở lại được ngay cả khi chưa có `organId`.
+- **Còn chờ nhóm**. Xác nhận các thao tác T02/T05 trong video OBS, kiểm tra tải GLB, hotspot SVG và lưu trữ đầy đủ theo bảng nghiệm thu.
