@@ -10,6 +10,7 @@ import os
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
+from time import sleep
 
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect, sync_playwright
@@ -51,17 +52,17 @@ def public_catalog(page):
 
 def data_retry(page):
     page.add_init_script('window.__ANATOMAR_CONFIG__ = { timeoutMs: 1000 };')
-    held_requests = []
-    page.route('**/db.json', held_requests.append)
-    open_page(page, 'pages/visitor-systems-overview.html', 'Hệ cơ quan')
-    expect(page.get_by_role('heading', name='Chưa tải được dữ liệu')).to_be_visible(timeout=4500)
-    page.unroute('**/db.json')
-    for route in held_requests:
+    def slow_response(route):
+        sleep(1.5)  # Hold the test response beyond the configured one-second limit.
         try:
-            route.abort()
+            route.continue_()
         except PlaywrightError as error:
             if 'Route is already handled' not in str(error):
                 raise
+
+    page.route('**/db.json', slow_response, times=1)
+    open_page(page, 'pages/visitor-systems-overview.html', 'Hệ cơ quan')
+    expect(page.get_by_role('heading', name='Chưa tải được dữ liệu')).to_be_visible(timeout=4500)
     page.get_by_role('button', name='Thử lại', exact=True).click()
     expect(page.get_by_role('heading', name='Hệ tuần hoàn', exact=True)).to_be_visible()
 
