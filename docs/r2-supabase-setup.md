@@ -12,10 +12,11 @@ Dùng một dự án thử nghiệm trước. Tạo tài khoản Supabase Auth v
 
 ```sh
 supabase login
-supabase link --project-ref "$ANATOMAR_SUPABASE_REF"
-supabase db push --dry-run
-supabase db push
+supabase db push --remote="$ANATOMAR_SUPABASE_REF" --skip-vault --dry-run
+supabase db push --remote="$ANATOMAR_SUPABASE_REF" --skip-vault --yes
 ```
+
+Dự án AnatomAR đang dùng lịch sử migration theo timestamp trên Supabase. Khi triển khai một schema đã có dữ liệu, đối chiếu lịch sử hosted trước và chỉ áp dụng migration mới được liệt kê trong dry run. Migration tài nguyên đã được áp dụng lên dự án AnatomAR với phiên bản `20261228152327_0006_secure_resources.sql`. Không chạy lại migration này hoặc seed mẫu trên dự án đó.
 
 RLS cho tài khoản đang hoạt động đọc tài nguyên đã xuất bản. Giảng viên và quản trị viên có thể xem cả nháp và lưu trữ. Giảng viên chỉ sửa hoặc xóa tài nguyên của mình, quản trị viên có quyền trong toàn thư viện. PostgREST cung cấp lượt đọc theo session. Các thao tác ghi đi qua Edge Function, nơi kiểm tra danh tính, vai trò, quyền sở hữu và phiên bản. Các RPC và bảng vé tải chỉ cấp cho server. Quy trình này bảo vệ metadata và đường dẫn kể cả khi người dùng gọi API trực tiếp.
 
@@ -51,8 +52,8 @@ Trình duyệt nhận URL ký PUT/GET trong 5 phút. Xóa vật lý dùng Edge F
 Điền các biến R2 và Cloudflare trong một tệp `supabase/functions/.env` được Git bỏ qua, theo mẫu `.env.example`. Supabase cung cấp sẵn URL, khóa công khai và khóa server trong môi trường Edge. Frontend tiếp tục dùng URL và publishable key trong cấu hình trình duyệt.
 
 ```sh
-supabase secrets set --env-file supabase/functions/.env
-supabase functions deploy r2-resource-signer
+supabase secrets set --remote="$ANATOMAR_SUPABASE_REF" --env-file supabase/functions/.env --yes
+supabase functions deploy r2-resource-signer --remote="$ANATOMAR_SUPABASE_REF" --use-api --no-verify-jwt --yes
 ```
 
 Ví dụ mở giao diện trực tiếp sau khi triển khai frontend:

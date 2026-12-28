@@ -80,3 +80,11 @@ Truy vấn chỉ đọc trên Supabase cấu hình của dự án cho kết qu�
 | Giao diện và API trình duyệt | `js/modules/cloud-resources.js`, `js/services/resource-service.js` | `css/role-pages.css`, `js/modules/{role-entry,teacher-pages,teacher-library,admin-pages,student-pages}.js`, `js/services/{auth-service,http-client}.js` |
 | Kiểm thử | `supabase/tests/resources_rls.sql`, `supabase/functions/r2-resource-signer/signer_test.ts`, `scripts/qa/cloud-resources.py` | |
 | Tài liệu | `docs/r2-supabase-setup.md` | `README.md`, `design/{screen-list,user-flow}.md`, `docs/{qa-report,ai-usage-report}.md` |
+
+### Kiểm tra trên Supabase của dự án
+
+Ngày 28-12-2026, Supabase CLI 3.8.0 chạy dry run rồi áp dụng đúng migration `20261228152327_0006_secure_resources.sql`. Edge Function `r2-resource-signer` phiên bản 1 ở trạng thái hoạt động. Truy vấn xác nhận 10 tài nguyên mẫu công bố, RLS bật, vai trò công khai không đọc được bảng và vai trò trình duyệt không được ghi trực tiếp.
+
+- Hai tài khoản thử nghiệm giảng viên và sinh viên đăng nhập Supabase Auth thành công. Giảng viên mở phiên Edge được. Sinh viên đọc được tài nguyên đã xuất bản.
+- Edge trả HTTP 401 khi thiếu phiên, HTTP 403 khi sinh viên xin URL PUT hoặc yêu cầu xóa, và HTTP 422 khi giảng viên gửi tệp HTML hoặc tệp quá 150 MiB. PostgREST trả HTTP 403 khi sinh viên thử cập nhật trực tiếp.
+- Tài khoản Cloudflare quản lý `vtkh.cloud` đang chờ kích hoạt R2. Bước kích hoạt yêu cầu chủ tài khoản xác nhận phương thức thanh toán. Phép thử ký PUT hợp lệ trả HTTP 503 vì Edge chưa có cấu hình R2. Chờ tạo bucket, đặt secrets, bật lịch dọn và chạy lưu/đọc/xóa tệp thật trước khi nghiệm thu Cloud.

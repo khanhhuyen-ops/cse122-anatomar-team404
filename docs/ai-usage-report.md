@@ -750,3 +750,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy migration và test RLS trên PostgreSQL cục bộ, nhập 10 metadata mẫu, chạy hai ca Deno và 25 ca dịch vụ Node.js. Playwright kiểm tra Cloud bằng Supabase/R2 mô phỏng ở các phiên giảng viên, sinh viên và quản trị viên, có xem GLB bằng WebGL. Hồi quy Local Demo đạt 20/20. Đã gửi truy vấn đọc tới Supabase của dự án để xác nhận danh mục hiện có và trạng thái triển khai bảng/function. [Bằng chứng QA](qa-report.md#thư-viện-tài-nguyên-cloud)
 - **Điều học được**. URL S3 ký sẵn chứa mã Access Key dùng để ký. Thông tin xác thực tạm thời theo từng object giữ mã khóa cha ở server. Xóa object trong khi URL PUT còn hạn có thể cho phép dùng URL đó ghi lại object. Hàng đợi giữ yêu cầu dọn tới khi hết hạn.
 - **Còn chờ nhóm**. Cấp quyền trên Supabase và cấu hình bucket R2 thử nghiệm, tạo tài khoản theo vai trò, áp dụng migration, triển khai function và chạy đủ ca trên dịch vụ thật trước buổi demo.
+
+## 2026-12-28 · Thiết lập môi trường tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI và Python.
+- **Prompt chính của nhóm**. Thiết lập tài nguyên Cloud cho AnatomAR trên dịch vụ thực tế, thao tác trực tiếp và yêu cầu người dùng hỗ trợ khi gặp bước đăng nhập.
+- **Phần AI thực hiện**. Đẩy nhánh tính năng lên GitHub. Đối chiếu lịch sử migration Supabase, chạy dry run, áp dụng đúng migration tài nguyên, triển khai Edge Function và tạo hai tài khoản thử nghiệm theo vai trò. Mở trang R2 của tài khoản Cloudflare quản lý tên miền demo.
+- **Phần nhóm tự sửa**. Người dùng xác thực Supabase CLI và đăng nhập Cloudflare. Bước kích hoạt R2 yêu cầu chủ tài khoản xác nhận thanh toán theo mức sử dụng.
+- **Cách kiểm chứng**. Đọc lại trạng thái Edge và migration trên Supabase, xác nhận 10 tài nguyên công bố và RLS. Gọi API bằng phiên giảng viên và sinh viên thật để kiểm tra quyền đọc và ghi, quyền xin URL và lỗi định dạng hoặc dung lượng. [Bằng chứng QA](qa-report.md#kiểm-tra-trên-supabase-của-dự-án)
+- **Điều học được**. Dự án đã có lịch sử migration theo timestamp, nên cần đối chiếu bản ghi hosted và dry run trước khi áp dụng migration mới.
+- **Còn chờ nhóm**. Hoàn tất kích hoạt R2. Sau đó cấu hình bucket, secrets và lịch dọn, thử tải và xóa tệp thật, tích hợp bản Cloud vào website demo.
