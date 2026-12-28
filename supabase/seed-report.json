@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T03:22:40.674Z",
+  "generatedAt": "2026-12-28T13:13:14.372Z",
   "sourceFile": "db.json",
   "seedFile": "supabase/seed.sql",
   "tableCounts": {
@@ -15,9 +15,9 @@
     "organ_models": 12,
     "organ_lessons": 5,
     "visual_lessons": 2,
-    "quizzes": 15,
+    "quizzes": 16,
     "flashcard_groups": 14,
-    "content_versions": 36,
+    "content_versions": 37,
     "classes": 7,
     "class_members": 12,
     "assignments": 2,
@@ -30,7 +30,7 @@
     "notifications": 11,
     "public_settings": 1
   },
-  "totalRows": 537,
+  "totalRows": 539,
   "emptySourceCollections": [
     "lessonQuestions",
     "moderationRequests"
