@@ -13,7 +13,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     R2_ACCOUNT_ID: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     R2_ACCESS_KEY_ID: "fixture-parent",
     R2_SECRET_ACCESS_KEY: "fixture-parent-secret",
-    CLOUDFLARE_API_TOKEN: "fixture-api-token",
+    R2_CLEANUP_TOKEN: "fixture-scheduler-token",
   };
   const previous = Object.fromEntries(Object.keys(values).map((key) => [key, Deno.env.get(key)]));
   for (const [key, value] of Object.entries(values)) Deno.env.set(key, value);
@@ -43,6 +43,9 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     }
     calls.push({ pathname, body: request.method === "POST" ? await request.json() : undefined });
     if (pathname === "/auth/v1/user") {
+      if (request.headers.get("authorization") !== "Bearer fixture-jwt") {
+        return Response.json({ message: "Invalid user token" }, { status: 401 });
+      }
       return Response.json({
         id: "00000000-0000-4000-8000-000000000001",
         aud: "authenticated",
@@ -50,16 +53,6 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
       });
     }
     if (pathname.endsWith("/profiles")) return Response.json({ role: replyRole, is_active: true });
-    if (pathname.endsWith("/temp-access-credentials")) {
-      return Response.json({
-        success: true,
-        result: {
-          accessKeyId: "fixture-temporary",
-          secretAccessKey: "fixture-temporary-secret",
-          sessionToken: "fixture-session",
-        },
-      });
-    }
     if (pathname.endsWith("/resources")) {
       return Response.json({ storage_provider: "r2", object_key: objectKey });
     }
@@ -93,7 +86,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
   };
   const id = "00000000-0000-4000-8000-000000000101";
   const file = { name: "sample.glb", mime: "model/gltf-binary", size: 128 };
-  function invoke(body: unknown, options: { signedIn?: boolean; origin?: string } = {}) {
+  function invoke(body: unknown, options: { signedIn?: boolean; origin?: string; token?: string } = {}) {
     return handler(
       new Request("https://edge.example.test", {
         method: "POST",
@@ -101,7 +94,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
         headers: {
           Origin: options.origin || "https://vtkh.cloud",
           "Content-Type": "application/json",
-          ...(options.signedIn === false ? {} : { Authorization: "Bearer fixture-jwt" }),
+          ...(options.signedIn === false ? {} : { Authorization: `Bearer ${options.token ?? "fixture-jwt"}` }),
         },
       }),
     );
@@ -138,8 +131,8 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
       );
     }
     assert(
-      !calls.some(({ pathname }) => pathname.endsWith("/temp-access-credentials")),
-      "Invalid upload reached Cloudflare",
+      !calls.some(({ body }) => body?.p_action === "reserve"),
+      "Invalid upload created an upload reservation",
     );
 
     const result = await invoke({ action: "presign-upload", id, file });
@@ -147,15 +140,12 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     assert(result.status === 200, "Expected successful presign: " + ticket.message);
     const signed = new URL(ticket.uploadUrl);
     assert(
-      signed.searchParams.get("X-Amz-Credential")?.startsWith("fixture-temporary/"),
-      "Long-lived key exposed",
+      signed.searchParams.get("X-Amz-Credential")?.startsWith("fixture-parent/"),
+      "Cloudflare signing key identifier missing",
     );
     assert(signed.searchParams.get("X-Amz-Expires") === "300", "Upload URL expiry differs");
-    assert(!JSON.stringify(ticket).includes("fixture-temporary-secret"), "Signing secret leaked");
-    const request = calls.find(({ pathname }) => pathname.endsWith("/temp-access-credentials"));
-    assert(JSON.stringify(request?.body?.objects) === JSON.stringify([ticket.objectKey]), "Key scope differs");
-    assert(request?.body?.permission === "object-read-write", "Upload credentials cannot write");
-    assert(signed.searchParams.get("X-Amz-Security-Token") === "fixture-session", "Temporary session is missing");
+    assert(!JSON.stringify(ticket).includes("fixture-parent-secret"), "Signing secret leaked");
+    assert(signed.pathname.endsWith("/" + ticket.objectKey), "Upload URL targets a different object");
     for (const header of ["content-length", "content-type", "if-none-match"]) {
       assert(
         signed.searchParams.get("X-Amz-SignedHeaders")?.split(";").includes(header),
@@ -188,14 +178,11 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     assert(read.status === 200, "Published resource cannot be read");
     const download = new URL((await read.json()).url);
     assert(
-      download.searchParams.get("X-Amz-Credential")?.startsWith("fixture-temporary/"),
-      "R2 read exposes long-lived key",
+      download.searchParams.get("X-Amz-Credential")?.startsWith("fixture-parent/"),
+      "Download signing key identifier missing",
     );
-    assert(
-      calls.findLast(({ pathname }) => pathname.endsWith("/temp-access-credentials"))?.body?.permission ===
-        "object-read-only",
-      "Read was granted elevated signing credentials",
-    );
+    assert(download.pathname.endsWith("/" + objectKey), "Download URL targets a different object");
+    assert(!download.href.includes("fixture-parent-secret"), "Download signing secret leaked");
     assert(
       (await invoke({ action: "delete-resource", id, revision: 1 })).status === 403,
       "Student reached resource deletion",
@@ -209,7 +196,16 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     );
     assert(!calls.some(({ pathname }) => pathname === "r2:DELETE"), "Deleted file while PUT link active");
     putLinkExpired = true;
-    const cleanup = await invoke({ action: "cleanup" });
+    const scheduled = { token: "fixture-scheduler-token" };
+    const cleanup = await invoke({ action: "cleanup" }, scheduled);
+    assert(
+      calls.some(({ pathname, body }) => pathname.endsWith("/rpc/r2_resource_cleanup") && body?.p_actor === null),
+      "Scheduled cleanup did not use the all-owners queue",
+    );
+    assert(
+      (await invoke({ action: "session" }, scheduled)).status === 401,
+      "Scheduler token reached the user session endpoint",
+    );
     assert(cleanup.status === 200 && (await cleanup.json()).removed === 1, "Expired object was not removed");
     assert(
       calls.findIndex(({ body }) => body?.p_action === "delete") <

@@ -14,6 +14,7 @@ const env = Deno.env;
 const SUPABASE_URL = env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = env.get("SUPABASE_PUBLISHABLE_KEY") || env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE_KEY = env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const CLEANUP_TOKEN = env.get("R2_CLEANUP_TOKEN");
 const BUCKET = env.get("R2_BUCKET_NAME") ?? "";
 const PUBLIC_BASE = env.get("R2_PUBLIC_BASE_URL") || SUPABASE_URL + "/functions/v1/r2-resource-signer";
 const origins = new Set(
@@ -51,63 +52,20 @@ function storageConfig() {
   return { account, accessKeyId, secretAccessKey };
 }
 
-function storageClient(
-  account: string,
-  credentials: { accessKeyId: string; secretAccessKey: string; sessionToken?: string },
-) {
-  return new S3Client({
+function r2() {
+  if (storage) return storage;
+  const { account, accessKeyId, secretAccessKey } = storageConfig();
+  storage = new S3Client({
     region: "auto",
     endpoint: `https://${account}.r2.cloudflarestorage.com`,
-    credentials,
+    credentials: { accessKeyId, secretAccessKey },
     requestHandler: new FetchHttpHandler({ requestTimeout: 6000 }),
     maxAttempts: 1,
     defaultUserAgentProvider: () => Promise.resolve([["app", "AnatomAR"]]),
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });
-}
-
-function r2() {
-  if (!storage) {
-    const { account, accessKeyId, secretAccessKey } = storageConfig();
-    storage = storageClient(account, { accessKeyId, secretAccessKey });
-  }
   return storage;
-}
-
-async function scopedSigner(key: string, operation: "PutObject" | "GetObject") {
-  const { account, accessKeyId } = storageConfig();
-  const apiToken = env.get("CLOUDFLARE_API_TOKEN");
-  requireValue(apiToken, "Chưa cấu hình Cloudflare Temporary Credentials.", 503);
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/r2/temp-access-credentials`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        bucket: BUCKET,
-        parentAccessKeyId: accessKeyId,
-        objects: [key],
-        permission: operation === "PutObject" ? "object-read-write" : "object-read-only",
-        ttlSeconds: uploadLifetime + 30,
-      }),
-      signal: AbortSignal.timeout(8000),
-    },
-  );
-  requireValue(response.ok, "Cloudflare chưa cấp quyền tạm thời cho tệp.", 502);
-  const payload = await response.json();
-  const value = payload.result;
-  requireValue(
-    payload.success && typeof value?.accessKeyId === "string" && value.accessKeyId &&
-      value.accessKeyId !== accessKeyId && value.secretAccessKey && value.sessionToken,
-    "Cloudflare chưa cấp khóa tạm thời riêng cho tệp.",
-    502,
-  );
-  return storageClient(account, {
-    accessKeyId: value.accessKeyId,
-    secretAccessKey: value.secretAccessKey,
-    sessionToken: value.sessionToken,
-  });
 }
 
 type Admin = ReturnType<typeof client>;
@@ -269,9 +227,8 @@ async function signUpload(admin: Admin, actor: string, id: string, body: Body) {
   const date = new Date();
   const key = `resources/${file.type}/${date.toISOString().slice(0, 7)}/${crypto.randomUUID()}.${file.ext}`;
   const publicUrl = href(id, slot);
-  const signer = await scopedSigner(key, "PutObject");
   const uploadUrl = await getSignedUrl(
-    signer,
+    r2(),
     new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
@@ -342,7 +299,9 @@ export async function handle(request: Request) {
       body = payload;
     }
 
-    if (body.action === "cleanup" && token === SERVICE_KEY) return json(await cleanup(admin, null));
+    if (body.action === "cleanup" && (token === SERVICE_KEY || (CLEANUP_TOKEN && token === CLEANUP_TOKEN))) {
+      return json(await cleanup(admin, null));
+    }
 
     const caller = createClient(SUPABASE_URL, ANON_KEY, {
       ...noSession,
@@ -362,9 +321,8 @@ export async function handle(request: Request) {
       let url = thumbnail ? resource.thumbnail_url : resource.file_url;
       if (key) {
         requireValue(isObjectKey(key), "Địa chỉ kho tệp không hợp lệ.", 502);
-        const signer = await scopedSigner(key, "GetObject");
         url = await getSignedUrl(
-          signer,
+          r2(),
           new GetObjectCommand({
             Bucket: BUCKET,
             Key: key,

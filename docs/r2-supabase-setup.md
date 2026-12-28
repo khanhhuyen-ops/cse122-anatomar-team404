@@ -22,25 +22,24 @@ RLS cho tài khoản đang hoạt động đọc tài nguyên đã xuất bản.
 
 ## 2. R2 riêng tư
 
-Tạo bucket R2 với truy cập công khai bị tắt. Cấp khóa S3 cha theo phạm vi bucket và quyền cần cho kiểm tra/xóa object. Cấp thêm `CLOUDFLARE_API_TOKEN` để Edge Function có thể gọi [Temporary Credentials API](https://developers.cloudflare.com/api/r2/temporary-credentials/methods/create/) cho tài khoản Cloudflare chứa bucket. Thông tin xác thực tạm thời giới hạn theo từng tệp. Edge chỉ trao cho trình duyệt URL ký cho một thao tác PUT hoặc GET. Mã Access Key cha và các khóa bí mật nằm ở server.
+Tạo bucket R2 với truy cập công khai bị tắt. Cấp khóa S3 quyền **Object Read & Write** với phạm vi riêng bucket. Edge dùng khóa này để ký URL S3 cho một đối tượng và một thao tác PUT hoặc GET. URL chỉ có hiệu lực trong 5 phút. Mã định danh Access Key xuất hiện trong chữ ký S3. Khóa bí mật được lưu trong Edge Function Secrets. [URL ký Cloudflare R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 
-Trong **Settings → CORS**, dùng các origin đầy đủ theo scheme, host và port. Thêm từng port localhost dùng trong nhóm vào cả chính sách R2 và biến `R2_ALLOWED_ORIGINS`. Cloudflare nhận origin cụ thể như `http://localhost:8000`. [Cloudflare R2 CORS](https://developers.cloudflare.com/r2/buckets/cors/)
+Bucket đang dùng trên dự án là `anatomar-resources` tại Asia Pacific. Trong **Settings → CORS**, dùng các origin đầy đủ theo scheme, host và port. Thêm từng port localhost dùng trong nhóm vào cả chính sách R2 và biến `R2_ALLOWED_ORIGINS`. Cloudflare nhận origin cụ thể như `http://localhost:8000`. [Cloudflare R2 CORS](https://developers.cloudflare.com/r2/buckets/cors/)
 
 ```json
 [
   {
     "AllowedOrigins": ["https://vtkh.cloud", "http://localhost:8000", "http://127.0.0.1:8000"],
-    "AllowedMethods": ["PUT", "DELETE"],
+    "AllowedMethods": ["PUT"],
     "AllowedHeaders": ["Content-Type", "If-None-Match"],
-    "ExposeHeaders": ["ETag"],
-    "MaxAgeSeconds": 300
+    "MaxAgeSeconds": 3600
   },
   {
     "AllowedOrigins": ["https://vtkh.cloud", "http://localhost:8000", "http://127.0.0.1:8000"],
     "AllowedMethods": ["GET", "HEAD"],
     "AllowedHeaders": ["Range"],
     "ExposeHeaders": ["Content-Length", "Content-Range", "ETag"],
-    "MaxAgeSeconds": 300
+    "MaxAgeSeconds": 3600
   }
 ]
 ```
@@ -68,7 +67,7 @@ Server ký dung lượng và MIME cho chiều tải lên, kiểm tra lại metad
 
 Thay tệp chỉ đổi tham chiếu sau khi tải và xác minh tệp mới. Thao tác xóa gỡ bản ghi và đưa object vào hàng đợi dọn dẹp trong cùng giao dịch. Object được dọn sau khi URL PUT hết hạn. Bản upload gián đoạn còn ở trạng thái chờ sẽ đủ điều kiện dọn sau một giờ.
 
-Trong Supabase thử nghiệm, bật Cron và `pg_net`. Lưu URL endpoint đầy đủ trong Vault với tên `anatomar_resource_signer_url`. Lưu khóa service-role trong Vault với tên `anatomar_resource_scheduler_key`. Thiết lập lịch hai phút qua SQL editor. [Gọi Edge Function theo lịch](https://supabase.com/docs/guides/functions/schedule-functions)
+Trong Supabase thử nghiệm, bật Cron và `pg_net`. Lưu URL endpoint đầy đủ trong Vault với tên `anatomar_resource_signer_url`. Tạo token ngẫu nhiên với ít nhất 32 byte entropy và dùng cùng giá trị cho secret Edge `R2_CLEANUP_TOKEN` và secret Vault `anatomar_resource_scheduler_key`. Token này chỉ cho phép gọi thao tác dọn tệp. Thiết lập lịch hai phút qua SQL editor. [Gọi Edge Function theo lịch](https://supabase.com/docs/guides/functions/schedule-functions)
 
 ```sql
 select cron.schedule(

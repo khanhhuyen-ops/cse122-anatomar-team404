@@ -88,3 +88,13 @@ Ngày 28-12-2026, Supabase CLI 3.8.0 chạy dry run rồi áp dụng đúng migr
 - Hai tài khoản thử nghiệm giảng viên và sinh viên đăng nhập Supabase Auth thành công. Giảng viên mở phiên Edge được. Sinh viên đọc được tài nguyên đã xuất bản.
 - Edge trả HTTP 401 khi thiếu phiên, HTTP 403 khi sinh viên xin URL PUT hoặc yêu cầu xóa, và HTTP 422 khi giảng viên gửi tệp HTML hoặc tệp quá 150 MiB. PostgREST trả HTTP 403 khi sinh viên thử cập nhật trực tiếp.
 - Tài khoản Cloudflare quản lý `vtkh.cloud` đang chờ kích hoạt R2. Bước kích hoạt yêu cầu chủ tài khoản xác nhận phương thức thanh toán. Phép thử ký PUT hợp lệ trả HTTP 503 vì Edge chưa có cấu hình R2. Chờ tạo bucket, đặt secrets, bật lịch dọn và chạy lưu/đọc/xóa tệp thật trước khi nghiệm thu Cloud.
+
+### Kiểm tra trực tiếp Cloudflare R2
+
+Ngày 28-12-2026, bucket `anatomar-resources` đã bật và ở chế độ riêng tư. CORS cho website demo và cổng phát triển 8000 đã được lưu. Edge dùng khóa S3 giới hạn theo bucket để ký URL đơn đối tượng, có hiệu lực 5 phút. Các lần gọi Cloudflare REST bị từ chối trong lúc thiết lập; cấu hình cuối sử dụng URL ký S3.
+
+- Chạy luồng với hai phiên Auth thật. Giảng viên tải GLB, lưu bản ghi, thay tệp và xóa tài nguyên. Sinh viên đọc và tải đúng nội dung GLB ở cả hai phiên bản.
+- R2 trả HTTP 412 khi gửi lại PUT cho object đã tồn tại. R2 từ chối yêu cầu GET thiếu chữ ký. Preflight PUT chấp nhận origin `https://vtkh.cloud`.
+- Edge trả HTTP 403 khi sinh viên yêu cầu xóa. Bản ghi đã xóa biến mất ở phiên sinh viên. Hai object của bài kiểm tra được đưa vào hàng dọn sau khi URL PUT hết hạn.
+- Lịch `anatomar-r2-resource-cleanup` chạy mỗi hai phút. Cron báo `succeeded` và pg_net nhận HTTP 200. Tác vụ dùng token chỉ dành cho dọn tệp.
+- Kiểm thử dịch vụ dữ liệu đạt 25/25 ca. Bộ kiểm thử Deno cho Edge đạt 2/2 ca.

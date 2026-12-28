@@ -760,3 +760,11 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đọc lại trạng thái Edge và migration trên Supabase, xác nhận 10 tài nguyên công bố và RLS. Gọi API bằng phiên giảng viên và sinh viên thật để kiểm tra quyền đọc và ghi, quyền xin URL và lỗi định dạng hoặc dung lượng. [Bằng chứng QA](qa-report.md#kiểm-tra-trên-supabase-của-dự-án)
 - **Điều học được**. Dự án đã có lịch sử migration theo timestamp, nên cần đối chiếu bản ghi hosted và dry run trước khi áp dụng migration mới.
 - **Còn chờ nhóm**. Hoàn tất kích hoạt R2. Sau đó cấu hình bucket, secrets và lịch dọn, thử tải và xóa tệp thật, tích hợp bản Cloud vào website demo.
+
+## 2026-12-28 · Tiếp tục triển khai thư viện tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI, Deno, Node.js và Python.
+- **Phần AI thực hiện**. Tạo bucket R2 riêng tư, cấu hình CORS, dùng khóa S3 giới hạn theo bucket cho URL ký, và đặt lịch dọn tệp qua Supabase Cron. Chuẩn bị và kiểm tra bản phát hành website trên nhánh `dev`.
+- **Phần nhóm thực hiện**. Nhóm kích hoạt R2 cho tài khoản Cloudflare.
+- **Cách kiểm chứng**. Hai tài khoản Auth thật chạy luồng tải, công bố, tải từ phiên riêng, thay và xóa GLB. Kiểm tra CORS, từ chối GET thiếu chữ ký và chặn ghi đè HTTP 412. Cron nhận HTTP 200 từ Edge Function. [Bằng chứng kiểm thử](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2)
+- **Điều học được**. URL ký S3 dùng được với khóa riêng cho bucket. Có thể kiểm tra thực tế tính bất biến của object và tách quyền của bộ lập lịch khỏi quyền service-role.
