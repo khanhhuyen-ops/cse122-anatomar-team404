@@ -1,5 +1,5 @@
 /**
- * AnatomAR — Unified Cloud-first API Gateway.
+ * AnatomAR — Application data gateway.
  * The classroom demo reads `db.json`. Cloud catalog reads require an explicit configuration.
  * Preserves 100% of existing exported function names & contracts.
  */
@@ -108,17 +108,19 @@ function writeUser(user) {
   writeStoredUsers(nextUsers);
 }
 
-function getLocalSeedDatabase() {
-  return fetch(DATABASE_URL, { cache: "no-store" }).then(async (response) => {
-    check(response.ok, 503, "Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
-    const database = await response.json();
-    check(
-      database && Array.isArray(database.users) && Array.isArray(database.notifications),
-      503,
-      "Dữ liệu db.json không hợp lệ.",
-    );
-    return database;
-  });
+async function getLocalSeedDatabase() {
+  const loadError = "Không tải được dữ liệu mẫu AnatomAR. Hãy thử lại.";
+  const signal = AbortSignal.timeout(getConfig().timeoutMs);
+  const response = await fetch(DATABASE_URL, { cache: "no-cache", signal }).catch(() => null);
+  check(response?.ok, 503, loadError);
+  const database = await response.json().catch(() => null);
+  check(!signal.aborted, 503, loadError);
+  check(
+    database && Array.isArray(database.users) && Array.isArray(database.notifications),
+    503,
+    "Dữ liệu db.json không hợp lệ.",
+  );
+  return database;
 }
 
 function getDatabase() {
