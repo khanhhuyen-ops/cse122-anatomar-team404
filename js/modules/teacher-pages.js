@@ -862,8 +862,9 @@ async function editor(root, type, context = {}) {
     const saveInput = () => {
       Object.assign(draft, { title: textField(form, 'title'), systemId: textField(form, 'system'), ...readScope(form.querySelector('[data-main-scope]')) });
       if (type === 'organ') {
-        const organId = textField(form, 'organ');
-        Object.assign(draft, { organId, proposedName: textField(form, 'proposedName') || draft.proposedName,
+        const selected = data.organs.find((entry) => entry.id === textField(form, 'organ'));
+        const organId = belongs(selected, draft.systemId) ? selected.id : '';
+        Object.assign(draft, { organId, proposedName: form.elements.namedItem('proposedName')?.value.trim() ?? draft.proposedName,
           function: textField(form, 'function'), anatomy: textField(form, 'anatomy'), sourceUrl: textField(form, 'sourceUrl'),
           location: textField(form, 'location'), scientificName: textField(form, 'scientificName') });
       }
@@ -1321,6 +1322,7 @@ async function editor(root, type, context = {}) {
 }
 
 async function svgWorkspace(root) {
+  if (params.has('new') && !params.has('edit')) return editor(root, 'organ');
   const data = await teacherContent('organ');
   const editId = params.get('edit');
   if (params.has('diagrams')) return listing(root, 'visual');
@@ -1330,6 +1332,11 @@ async function svgWorkspace(root) {
     const visuals = await teacherContent('visual');
     if (visuals.entries.some((entry) => entry.id === editId)) return editor(root, 'visual');
     check(false, 404, 'Không tìm thấy học liệu bạn phụ trách.');
+  }
+  if (entity && !entity.organId) {
+    await editor(root, 'organ');
+    if (params.has('saved')) feedback(entity.working?.state === 'pending' ? 'Đã gửi duyệt tài liệu.' : 'Đã lưu tài liệu.');
+    return;
   }
   const selectedId = entity?.organId || params.get('organ');
   const selected = data.organs.find((entry) => entry.id === selectedId);
@@ -1341,7 +1348,8 @@ async function svgWorkspace(root) {
     404, 'Cơ quan không thuộc hệ đã chọn.');
   const organHref = (system, organ) => href(pages.organ, { system, organ });
   root.innerHTML = heading('Biên soạn Atlas', 'Chọn cơ quan trên sơ đồ toàn thân để soạn nội dung, thêm mô hình 3D và đính kèm tài liệu.',
-    selected ? '' : button('Chế độ giảng dạy', 'data-open-atlas-teaching', 'primary')) +
+    '<div class="actions">' + link(pages.organ, 'Đề xuất cơ quan mới', { new: '1', system }) +
+    (selected ? '' : button('Chế độ giảng dạy', 'data-open-atlas-teaching', 'primary')) + '</div>') +
     '<div class="svg-workspace"><section class="panel svg-workspace-atlas"><h2>Sơ đồ toàn thân</h2>' +
     '<p class="muted">Bật hệ cần xem rồi bấm vào cơ quan. Có thể chọn bằng danh mục bên dưới.</p>' +
     bodyAtlasMarkup() +

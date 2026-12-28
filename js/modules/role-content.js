@@ -425,7 +425,7 @@ function payload(db, user, type, input, sending, base, uploads) {
 
   if (type === 'organ') {
     const organId = input.organId || '';
-    const proposedName = input.proposedName.trim();
+    const proposedName = organId ? '' : input.proposedName.trim();
     check(organId ? belongs(db.organs.find((organ) => organ.id === organId), systemId) : proposedName,
       422, 'Chọn cơ quan thuộc hệ hoặc nhập tên cơ quan đề xuất.');
     const text = { location: (input.location || '').trim(), function: input.function.trim(), anatomy: input.anatomy.trim(),

@@ -109,8 +109,8 @@ Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, 
 
 AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
 
-- **Local Demo (mặc định hiện tại):** Hoạt động trực tiếp với `db.json`, `localStorage` (`anatomar.mock.v1`) và `sessionStorage` (`anatomar.session.v1`), không cần tài khoản Cloud hay kết nối Internet tới backend.
-- **Supabase Cloud (`[PENDING CLOUD CREDENTIALS]`):** Khi nhóm đã tạo dự án Supabase Free, chạy `supabase/migrations/0001_initial_schema.sql`, `0002_rls_policies.sql` và `supabase/seed.sql`, sau đó sao chép [`js/config.example.js`](js/config.example.js) thành `js/config.local.js` (không commit lên Git) với `supabaseUrl` và **chỉ dùng `publishable`/`anon` key** (tuyệt đối không dùng `service_role`). Nếu Cloud tạm dừng hoặc mất mạng, ứng dụng chuyển sang trạng thái `Ngoại tuyến (Local Demo)` một cách trung thực.
+- **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
+- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). Các màn hình nghiệp vụ của đồ án dùng Local Demo.
 
 ## Chạy bản demo
 
@@ -124,7 +124,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 | Vai trò | Email | Dữ liệu để trình bày |
 | --- | --- | --- |
-| Sinh viên | `demo.sv01@anatomar.test` | Lớp Demo D1 · Tuần hoàn, nhiệm vụ đã hoàn thành đủ bài đọc, quiz và thẻ. |
+| Sinh viên | `demo.sv02@anatomar.test` | Lớp Demo D1 · Tuần hoàn, có tiến độ và lượt ôn mẫu. `demo.sv01@anatomar.test` có bộ nhiệm vụ đã hoàn thành. |
 | Giảng viên | `teacher@anatomar.test` | Các lớp đang mở, kho học liệu và báo cáo tiến độ của Demo D1 và Demo D2. |
 | Quản trị viên | `admin@anatomar.test` | Tài khoản, hệ cơ quan, thư viện tài nguyên và cấu hình công khai. |
 
