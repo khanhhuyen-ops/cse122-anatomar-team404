@@ -1348,7 +1348,8 @@ async function svgWorkspace(root) {
     404, 'Cơ quan không thuộc hệ đã chọn.');
   const organHref = (system, organ) => href(pages.organ, { system, organ });
   root.innerHTML = heading('Biên soạn Atlas', 'Chọn cơ quan trên sơ đồ toàn thân để soạn nội dung, thêm mô hình 3D và đính kèm tài liệu.',
-    '<div class="actions">' + link(pages.organ, 'Đề xuất cơ quan mới', { new: '1', system }) +
+    '<div class="actions">' + link(pages.organ, 'Tài nguyên trên Cloud', { source: 'cloud', system, organ: selectedId }) +
+    link(pages.organ, 'Đề xuất cơ quan mới', { new: '1', system }) +
     (selected ? '' : button('Chế độ giảng dạy', 'data-open-atlas-teaching', 'primary')) + '</div>') +
     '<div class="svg-workspace"><section class="panel svg-workspace-atlas"><h2>Sơ đồ toàn thân</h2>' +
     '<p class="muted">Bật hệ cần xem rồi bấm vào cơ quan. Có thể chọn bằng danh mục bên dưới.</p>' +

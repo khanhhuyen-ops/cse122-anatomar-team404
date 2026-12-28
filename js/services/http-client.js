@@ -152,7 +152,7 @@ async function parseResponseBody(response) {
 }
 
 export async function request(path, options = {}) {
-  const cfg = getConfig();
+  const cfg = options.config ?? getConfig();
   if (!isCloudConfigured(cfg)) {
     throw new ApiError("Chưa cấu hình kết nối Supabase Cloud.", {
       status: 0,

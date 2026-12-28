@@ -449,7 +449,8 @@ async function organ(root, user, paint) {
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary', key === 'video' ? 'play' : undefined)).join('') + '</nav>') +
     (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
-    content + notePanel + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
+    content + notePanel + inlineFaqs + '<div class="actions">' +
+    link(organPage, 'Tài nguyên trên Cloud', { source: 'cloud', organ: id, system }) + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
     (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +
