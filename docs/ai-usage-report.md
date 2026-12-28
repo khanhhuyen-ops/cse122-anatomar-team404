@@ -702,4 +702,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. `node --check` đạt **53/53** file; `node scripts/db/test-services.mjs` đạt **25/25**; Node harness xác nhận snapshot và bản ghi malformed, CRUD/ID thiếu, URL HTTPS, liên kết cơ quan, metadata tài nguyên, bảo vệ Admin, cấu hình lỗi và proposal không thể review hai lần; `db.json` parse hợp lệ; 6 route Admin có guard metadata, tham chiếu HTML không thiếu và không có `href="#"`. `git diff --check` được chạy trước commit. `scripts/db/verify-seed.mjs` vẫn báo lệch ngoài phạm vi: `content_versions` có 36 dòng trong `seed.sql` và 37 trong `db.json`; không chỉnh seed. Chưa kiểm tra UI/browser/responsive do môi trường không có công cụ và chặn loopback.
 - **Điều học được**. Validation trong mock API là lớp bảo vệ chính cho dữ liệu form; snapshot cần lọc record trước khi render để lỗi một user không làm hỏng cả khu vực Admin. Tham chiếu asset nên được kiểm tra với danh mục cơ quan đang hoạt động.
 - **Còn chờ nhóm**. Chạy kiểm tra trực quan và bàn phím trên browser ở kích thước desktop/mobile; rà riêng chênh lệch `content_versions` trước khi quyết định cập nhật dữ liệu.
+
+## 2026-12-28 · Rà soát sau tích hợp Admin trên `dev`
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js v26.15.1. Không có `package.json` hoặc browser automation; kết nối local loopback bị chặn trong lần kiểm tra trước nên không xác nhận UI qua HTTP.
+- **Prompt chính**. Xác nhận commit Admin đã tích hợp trên `dev`, rà diff Admin và kiểm tra regression Visitor/Auth/Role Guard ở mức code/data; không mở rộng tính năng.
+- **Phần AI thực hiện**. Xác nhận `git pull --ff-only origin dev` không có cập nhật mới và commit `6585af1` đứng ngay trên `dev`; đối chiếu `js/api.js`, `js/modules/admin-data.js`, `js/modules/admin-pages.js` cùng thay đổi báo cáo. Chạy harness Admin, Visitor catalog/suggestion và role matrix sau khi tích hợp; không phát hiện regression trực tiếp, không sửa code.
+- **Phần nhóm tự sửa**. Không có thay đổi thủ công trong lượt rà soát.
+- **Cách kiểm chứng**. `node --check` đạt **53/53**; `node scripts/db/test-services.mjs` đạt **25/25**; harness Admin/Visitor/Auth đạt; `db.json` parse được với 26 key cấp cao nhất; route Admin, guard metadata, import tương đối và asset/poster cục bộ được kiểm tra; không có `href="#"`, TODO hoặc Coming soon trong phạm vi Admin; `git diff --check` đạt. `node scripts/db/verify-seed.mjs` có một lỗi parity đã tồn tại ngoài diff Admin: `content_versions` là 36 dòng ở `seed.sql`, 37 trong `db.json`; commit Admin không sửa hai file này.
+- **Điều học được**. Kiểm tra data/service xác nhận logic, route guard và regression API; trạng thái loading/WebGL/layout vẫn cần kiểm tra trực quan trong browser.
+- **Còn chờ nhóm**. Chạy browser/responsive/WebGL khi có browser automation và xem xét riêng chênh lệch `content_versions`; không xử lý trong lượt này.
 \n
