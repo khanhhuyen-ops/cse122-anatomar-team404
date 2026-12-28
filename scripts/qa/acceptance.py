@@ -11,6 +11,7 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -45,6 +46,23 @@ def public_catalog(page):
     search.fill('zz-khong-co-he')
     expect(page.get_by_text('Xóa bộ lọc', exact=True)).to_be_visible()
     search.fill('tuan hoan')
+    expect(page.get_by_role('heading', name='Hệ tuần hoàn', exact=True)).to_be_visible()
+
+
+def data_retry(page):
+    page.add_init_script('window.__ANATOMAR_CONFIG__ = { timeoutMs: 1000 };')
+    held_requests = []
+    page.route('**/db.json', held_requests.append)
+    open_page(page, 'pages/visitor-systems-overview.html', 'Hệ cơ quan')
+    expect(page.get_by_role('heading', name='Chưa tải được dữ liệu')).to_be_visible(timeout=4500)
+    page.unroute('**/db.json')
+    for route in held_requests:
+        try:
+            route.abort()
+        except PlaywrightError as error:
+            if 'Route is already handled' not in str(error):
+                raise
+    page.get_by_role('button', name='Thử lại', exact=True).click()
     expect(page.get_by_role('heading', name='Hệ tuần hoàn', exact=True)).to_be_visible()
 
 
@@ -402,12 +420,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('url', help='Base URL ending in /')
     parser.add_argument('output', type=Path, help='Path to the JSON report')
+    parser.add_argument('--timeout-ms', type=int, default=12000, help='Timeout for ordinary browser actions and assertions')
     parser.add_argument('--include-3d', action='store_true', help='Load public 3D assets over HTTPS')
     parser.add_argument('--smoke', action='store_true', help='Only read and log in with demo accounts')
     args = parser.parse_args()
+    expect.set_options(timeout=args.timeout_ms)
     cases = [public_catalog, access_control, student_quiz, student_flashcards, student_organ,
              teacher_class, teacher_authoring, teacher_new_organ, assignment, admin_catalog, admin_account_lifecycle,
-             registration_and_recovery, shared_settings, admin_system_lifecycle, responsive, suggestion]
+             registration_and_recovery, shared_settings, admin_system_lifecycle, responsive, suggestion, data_retry]
     if args.smoke:
         cases = [public_catalog, access_control, admin_catalog, responsive]
         cases.insert(2, lambda page: login(page, 'teacher'))
@@ -420,7 +440,7 @@ def main():
         results = []
         for case in cases:
             context = browser.new_context(base_url=args.url, viewport={'width': 1280, 'height': 900})
-            context.set_default_timeout(9000)
+            context.set_default_timeout(args.timeout_ms)
             errors = []
             failed_requests = []
             page = context.new_page()
@@ -436,15 +456,20 @@ def main():
             except Exception as error:
                 status, detail = 'FAIL', str(error)
             name = case.__name__ if case.__name__ != '<lambda>' else 'teacher_login'
-            if status == 'FAIL' or name in ('public_catalog', 'student_quiz', 'teacher_class', 'responsive',
-                                                 'heart_model', 'full_body_atlas', 'quiz_model'):
-                page.screenshot(path=args.output.parent / f'{name}.png', timeout=12000)
-            results.append({'case': name, 'status': status, 'detail': detail, 'errors': errors,
-                            'failed_requests': failed_requests})
+            report = {'case': name, 'status': status, 'detail': detail, 'errors': errors,
+                      'failed_requests': failed_requests}
             print(f'{status} {name} {detail[:240]}', flush=True)
+            if status == 'FAIL' or name in ('public_catalog', 'student_quiz', 'teacher_class', 'responsive',
+                                            'heart_model', 'full_body_atlas', 'quiz_model'):
+                try:
+                    page.screenshot(path=args.output.parent / f'{name}.png', timeout=8000)
+                except PlaywrightError as error:
+                    report['screenshot_error'] = str(error)
+                    print(f'EVIDENCE {name} screenshot unavailable', flush=True)
+            results.append(report)
+            args.output.write_text(json.dumps({'url': args.url, 'browser': browser.version, 'results': results},
+                                              ensure_ascii=False, indent=2) + '\n')
             context.close()
-        args.output.write_text(json.dumps({'url': args.url, 'browser': browser.version, 'results': results},
-                                          ensure_ascii=False, indent=2) + '\n')
     return int(any(row['status'] == 'FAIL' for row in results))
 
 
