@@ -80,6 +80,7 @@ T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo l
 | Loại | Trình tự | Kiểm tra trước khi gửi duyệt |
 | --- | --- | --- |
 | Tài liệu cơ quan | T05 chọn cơ quan trên SVG hoặc danh mục → nhập tên, tên khoa học, vị trí giải phẫu, cấu tạo, chức năng và nguồn → lưu nháp hoặc gửi duyệt | Giữ ID cơ quan, dữ liệu vị trí cũ và quyền sở hữu. Chức năng, cấu tạo và nguồn HTTPS bắt buộc khi gửi duyệt |
+| Cơ quan mới | T05 → Đề xuất cơ quan mới → chọn hệ, nhập tên cơ quan và nội dung → lưu nháp hoặc gửi duyệt | Sau khi A05 duyệt, cơ quan có định danh và xuất hiện trong danh mục của hệ. Chú thích SVG dùng định danh đó. Một vùng bấm trên hình cần đường hình học đã ánh xạ. |
 | Bộ mô hình cơ quan do giảng viên tải lên | T05 chọn cơ quan → «Thêm bộ mô hình 3D (.glb)» → chọn các GLB bộ phận → nhập tên, vị trí và chức năng của từng mesh → xem trước → lưu nháp hoặc gửi duyệt | Các tệp dùng chung hệ tọa độ, gốc và tỷ lệ. GLB 2.0 có dữ liệu nhúng, tối đa 100 MB mỗi tệp. Có thể thêm GLB nguyên vẹn ở 0%. Vị trí và chức năng theo mesh, tác giả và giấy phép cần có khi gửi duyệt |
 | Trắc nghiệm | T03 tạo bản nháp theo hệ → thêm câu/lựa chọn → chọn đáp án đúng, nhập giải thích → xem thử | Ít nhất một câu, mỗi câu có bốn lựa chọn khác nhau, đúng một đáp án và có giải thích |
 | Sơ đồ chú thích đã soạn | T05 → Sơ đồ chú thích đã soạn → mở hoặc tạo sơ đồ → chọn cơ quan trực tiếp trên SVG toàn thân hoặc trong danh sách → nhập nhãn chú thích → xem trước | Dùng SVG toàn thân cho mọi hệ. Giữ nhãn và ID cơ quan của nội dung đã soạn. Biểu mẫu và dữ liệu mới bỏ tọa độ X/Y |

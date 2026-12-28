@@ -3,7 +3,7 @@ import { mount } from './role-ui.js';
 
 const page = document.body.dataset.rolePage;
 if (['teacher-anatomy-manage', 'teacher-organ-editor'].includes(page)) {
-  location.replace('teacher-visual-builder.html' + location.search);
+  location.replace('teacher-visual-builder.html' + location.search + location.hash);
 } else {
   const role = page.startsWith('teacher-') ? 'teacher' : page.startsWith('admin-') ? 'admin' : 'student';
   const screens = role === 'teacher'
