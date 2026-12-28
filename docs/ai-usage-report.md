@@ -1,4 +1,4 @@
-﻿# Báo cáo sử dụng AI
+# Báo cáo sử dụng AI
 
 Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự thời gian. Mục ghi rõ phần AI thực hiện, phần nhóm tự sửa và kết quả kiểm chứng thực tế.
 
@@ -268,6 +268,7 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Mở Hệ da trong trình duyệt với cơ quan `tissue.skin`; xác nhận thẻ chi tiết hiển thị mô tả Da, liên kết chi tiết, danh mục 10 cơ quan đều ghi “Có bài học chi tiết” thay vì “Chưa có bài”. Mở trang chi tiết Da; xác nhận vị trí, chức năng, cấu tạo và nút “Đánh dấu đã thuộc”. Bấm đánh dấu; xác nhận nút đổi thành “Bỏ dấu đã thuộc”, rồi quay Dashboard xác nhận Hệ da cập nhật từ 0/10 thành 1/10. Tiêm cơ quan mới `organ.test-new` vào localStorage; xác nhận S02 hiển thị mô tả mới, trang chi tiết mở được và nút đánh dấu xuất hiện. Dọn cơ quan và marker kiểm thử khỏi localStorage trình duyệt. Không ghi nhận lỗi Console trong các lần kiểm tra. `git diff --check` đã chạy thành công.
 - **Điều học được**. Cơ quan danh mục và bài học xuất bản là hai dữ liệu khác nhau. Nút đánh dấu và tổng tiến độ phải dựa trên danh mục cơ quan công khai; bài chuyên sâu xuất hiện nếu có, fallback xuất hiện nếu chưa có để không tạo màn hình trống.
 - **Còn chờ nhóm**. Kiểm tra sau luồng Admin sửa mô tả/ràng buộc hệ bằng HTTP server thật, reload và đăng nhập lại bằng tài khoản Sinh viên; rà tài nguyên 3D/SVG theo nguồn và giấy phép thực tế.
+
 ## 2026-12-06 · Tái cấu trúc phân hệ Giảng viên
 
 - **Công cụ**. Codex, PowerShell, Python HTTP Server, Node.js, Playwright và Microsoft Edge.
@@ -328,6 +329,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Trang của từng tài nguyên là căn cứ để ghi tác giả và giấy phép. MP4 phù hợp với phần xem trước loại Video ở A04 và cho phép người học chủ động điều khiển chuyển động.
 - **Còn chờ nhóm**. Rà nội dung chuyên môn của hoạt ảnh khi chọn dùng trong lớp. Khi gắn tài nguyên vào màn hình hoặc học liệu, kiểm tra nhãn tiếng Việt, credit và cách phát trên thiết bị của người học.
 
+## 2026-12-15 · Bổ sung dạng câu hỏi «Định vị cấu trúc trên mô hình 3D» cho luồng trắc nghiệm (T03 → A05 → S04 → S06)
+
+- **Công cụ**. Antigravity, PowerShell, Node.js và Git.
+- **Prompt chính**. Đọc `design/DESIGN.md`, `design/user-flow.md` (F20) và `.agents/skills/anatomar-design/SKILL.md`; mở rộng schema `kind: "model3d"` trong `db.json` và `js/modules/role-content.js` hỗ trợ cả `organ-parts-data.js` và bộ GLB đã duyệt mà không làm hỏng câu hỏi chữ/SVG; nâng cấp T03 (chọn 1 bộ phận đúng + 3 gây nhiễu trực tiếp trên 3D hoặc radio dự phòng khi WebGL lỗi, xem thử, kiểm tra hợp lệ), A05, S04 và S06; thêm bộ quiz mẫu 3D cho Tim (`quiz.heart-3d`) vào `db.json`; kiểm tra cú pháp JS, responsive desktop/mobile, cập nhật tài liệu liên quan, tự tạo nhánh mới và commit chi tiết từng nhiệm vụ.
+- **Phần AI sinh**. Tạo nhánh `feature/quiz-3d-model`. Mở rộng `getOrgan3DParts()` và `teacherContent()` trong `js/modules/role-content.js` để hỗ trợ cả bộ phân tách trong `organ-parts-data.js` lẫn bộ GLB đã duyệt (`partFiles` có ≥ 4 mesh) và xuất bộ đếm `count3d`/`countSvg` cho danh sách quiz. Thêm bộ quiz mẫu 5 câu `quiz.heart-3d` / `quiz.heart-3d.v1` cho Hệ tuần hoàn (Tim) vào `db.json` với `organId: "organ.heart"` và `structureId` khớp `organ-parts-data.js`. Nâng cấp hộp thoại chọn bộ phận 3D ở T03 (`js/modules/teacher-pages.js`) cho phép bấm trực tiếp mesh 3D để gán vào phương án A–D, đánh dấu đáp án đúng, kèm danh sách radio dự phòng khi WebGL lỗi và bổ sung `onError` fallback cho xem thử ở T03 và A05 (`js/modules/admin-pages.js`) cùng CSS responsive trong `css/role-pages.css`. Hiển thị nhãn `Định vị 3D` / `Định vị SVG` trên thẻ bộ câu hỏi tại S04 (`js/modules/student-pages.js`). Cập nhật `design/screen-list.md`, `design/user-flow.md` và `.agents/skills/anatomar-design/references/mock-data.md`.
+- **Phần nhóm tự sửa**. Nhóm xác định yêu cầu nghiệp vụ F20, luồng T03 → A05 → S04 → S06 và dữ liệu giải phẫu nền. Chưa ghi nhận chỉnh sửa thủ công của nhóm sau lượt triển khai này.
+- **Cách kiểm chứng**. Chạy `node --check` trên 10 module JS liên quan (`role-content.js`, `role-learning.js`, `role-viewer.js`, `organ-parts-data.js`, `organ-parts-viewer.js`, `teacher-pages.js`, `teacher-import.js`, `admin-pages.js`, `student-pages.js`, `student-study-tools.js`) đều đạt mã thoát 0. Chạy kiểm tra JSON và đối chiếu toàn vẹn `db.json` bằng Node.js xác nhận 16 phiên bản quiz (51 câu chữ, 5 câu `model3d` của `quiz.heart-3d.v1` có đủ `organId`, `structureId` hợp lệ theo `organ-parts-data.js` và 4 phương án không trùng). Rà bố cục responsive desktop/mobile cho `.quiz-3d-layout`, `.inspect-slot-grid`, `.result-3d-details` trong `css/role-pages.css`.
+- **Điều học được**. Kết hợp chọn trực tiếp trên mesh 3D với nhóm radio dự phòng giúp luồng soạn bài (T03), duyệt (A05) và làm bài (S04) giữ được tính tiếp cận WCAG 2.2 AA và vẫn hoàn thành được khi WebGL không khả dụng. Việc hỗ trợ đồng thời `organ-parts-data.js` và `partFiles` của GLB đã duyệt giữ tương thích ngược hoàn toàn với dữ liệu quiz hiện có.
+- **Còn chờ nhóm**. Chạy ứng dụng qua HTTP server cục bộ và kiểm thử trực tiếp trên trình duyệt desktop/mobile có WebGL lẫn giả lập tắt WebGL cho toàn bộ luồng T03 (soạn mới + gửi duyệt) → A05 (xem trước + duyệt) → S04 (làm bộ `quiz.heart-3d` bằng click mesh 3D và radio) → S06 (kiểm tra highlight cấu trúc đúng/sai và link ôn S03); quay video OBS minh chứng và tạo PR vào `dev`.
+
 ## 2026-12-15 · Tích hợp icon và hoạt ảnh vào web
 
 - **Công cụ**. Codex, PowerShell, Git, Node.js, Python, FFmpeg và Chrome qua Chrome DevTools Protocol.
@@ -367,6 +378,7 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Qua trình duyệt với máy chủ tĩnh PowerShell, xác nhận khách/chưa đăng nhập bị chặn ở Admin và trang protected; Sinh viên/Giảng viên vào URL Admin nhận 403; Quản trị viên vào Dashboard, reload và chuyển đến Quản lý người dùng thành công; Quản trị viên vào trang Sinh viên nhận 403. Không ghi nhận uncaught exception hoặc console error trong các luồng đã chạy.
 - **Điều học được**. Guard ở route cần tính cả lối đăng nhập demo có sẵn trên màn hình lỗi 401, không chỉ kiểm tra role sau khi đã đăng nhập.
 - **Còn chờ nhóm**. Xác nhận trải nghiệm trên môi trường triển khai. Backend không nằm trong phạm vi; auth mock phía trình duyệt không thay thế kiểm soát quyền ở máy chủ.
+
 ## 2026-12-20 · Hoàn thiện Trang chủ dành cho Khách
 
 - **Branch**. `feature/visitor-home` (tạo từ `dev` sau khi fetch/pull `origin/dev`; `dev` đã cập nhật).
@@ -420,3 +432,311 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Validation đã thực hiện**. Đọc/rà login/logout/session, role route và HTML direct URL; xác nhận các route Student/Teacher/Admin gắn `role-entry.js`, protected shared pages có `data-protected`, `db.json` parse được và role mẫu hợp lệ; kiểm tra tĩnh các điều kiện role/session, login latch và `git diff --check`.
 - **Giới hạn kiểm thử**. Môi trường không có Node.js, Deno, Bun, Playwright hoặc trình duyệt; chưa chạy kiểm thử syntax/import bằng runtime, Console, direct URL, Back/refresh hay thao tác Guest/Student/Teacher/Admin trên trình duyệt. Các flow đó cần được nhóm kiểm tra trên môi trường có browser.
 - **Công cụ và điều học được**. Codex, PowerShell, Git và `rg`. Guard cần xác thực session và role tại data layer trước khi dựng route; ẩn navigation không thay thế route guard. Mock client-side không cung cấp ranh giới bảo mật server-side.
+
+## 2026-12-16 · Rà soát, kiểm chứng 3 tính năng hỗ trợ giảng dạy trực tiếp và đồng bộ đặc tả luồng
+
+- **Công cụ**. Antigravity, PowerShell, Node.js và Git.
+- **Prompt chính**. Đọc `design/DESIGN.md`, `design/user-flow.md` (F16, F19, F22) và `.agents/skills/anatomar-design/SKILL.md`; bổ sung 3 tính năng hỗ trợ giảng dạy trực tiếp cho Giảng viên (trộn đề quiz ở T10/S04, chế độ Đố nhanh & Lưu góc nhìn trong `teaching-preview.js`, và ghim FAQ bài học ở T11/S03 kèm phân quyền lớp), chạy `node --check`, tạo nhánh mới và commit từng thành phần bằng tiếng Việt.
+- **Phần AI sinh**. Tạo nhánh `feature/teacher-live-teaching-tools` từ `dev` và đối chiếu mã nguồn hiện hành: xác nhận cả 3 tính năng đã được triển khai và hợp nhất sẵn vào `dev` tại commit `8da6a27` (gồm các commit `1fa9608`, `b0aaaf7`, `1bf6f68`, `18a11cd`, `24f3cb5`) trên `assignment-pages.js`, `role-assignments.js`, `role-learning.js`, `teaching-preview.js`, `lesson-questions.js`, `teacher-proposals.js`, `student-pages.js`, `css/role-pages.css` và `css/viewer.css`. Bổ sung phần mô tả nghiệp vụ còn thiếu cho 3 tính năng này vào `design/user-flow.md` tại các mục F16, F19 và F22, đồng thời ghi nhận kết quả kiểm chứng vào báo cáo sử dụng AI.
+- **Phần nhóm tự sửa**. Nhóm xác định yêu cầu 3 tính năng giảng dạy trực tiếp và phạm vi kiểm chứng quyền truy cập theo lớp. Chưa ghi nhận chỉnh sửa thủ công sau lượt rà soát này.
+- **Cách kiểm chứng**. Chạy `node --check` trên toàn bộ 9 module JavaScript liên quan (`assignment-pages.js`, `role-assignments.js`, `role-learning.js`, `teaching-preview.js`, `lesson-questions.js`, `teacher-proposals.js`, `student-pages.js`, `role-viewer.js`, `organ-parts-viewer.js`) đều đạt mã thoát 0. Chạy kịch bản kiểm thử tự động ESM bằng Node.js xác nhận: (1) lưu cấu hình `shuffleQuestions`/`shuffleOptions` trên T10, cố định `questionOrder` và `optionOrders` khi tải lại S04, hiển thị ký hiệu A–D khớp vị trí đã trộn và nộp chấm điểm đúng; (2) luồng hỏi đáp, ghim và bật/tắt ghim FAQ trên T11; (3) sinh viên cùng lớp thấy mục FAQ trên S03 với danh tính người hỏi (`studentId`, `studentName`) được ẩn hoàn toàn; (4) sinh viên ngoài lớp không thấy FAQ của lớp khác và giảng viên khác không thể đổi trạng thái FAQ của lớp không phụ trách.
+- **Điều học được**. Việc đối chiếu lịch sử Git (`8da6a27`) trước khi chỉnh sửa giúp tránh trùng lặp mã nguồn đã hợp nhất, đồng thời phát hiện phần đặc tả luồng F16, F19, F22 trong `design/user-flow.md` chưa được cập nhật tương ứng với mã thực tế.
+- **Còn chờ nhóm**. Kiểm thử trực quan trên trình duyệt thực tế cho chế độ «Đố ngẫu nhiên 1 bộ phận», «Công bố đáp án» và «Lưu / Khôi phục góc nhìn trình chiếu» trên cả SVG, Atlas 3D và mô hình cơ quan 3D; duyệt và gộp nhánh `feature/teacher-live-teaching-tools` vào `dev` nếu cần cập nhật tài liệu đặc tả.
+
+## 2026-12-18 · Điều chỉnh thanh điều hướng thu gọn chỉ hiện logo và thích ứng camera 3D
+
+- **Công cụ**. Antigravity, PowerShell, Node.js, Playwright Core, Microsoft Edge và Git.
+- **Prompt chính**. Điều chỉnh lại thanh điều hướng, làm thích ứng camera khi thu nhỏ thanh điều hướng, khi thu gọn không hiện tên dự án mà chỉ hiện logo, tự tạo nhánh riêng và tự commit theo nhiệm vụ.
+- **Phần AI sinh**. Tạo nhánh `feat/sidebar-collapse-camera-adaptation`. Cập nhật markup `.brand` trong `js/modules/role-ui.js` tách rõ `.brand-mark` (logo) và `.brand-name` (tên dự án, giữ `aria-label`/`title`), bổ sung `title` cho các liên kết điều hướng, mở rộng nút «Thu gọn điều hướng» cho các trang vai trò và phát sự kiện `anatomar:layout-change` đồng bộ theo chu kỳ chuyển đổi bố cục. Sửa `css/role-pages.css` bỏ cách thụt chữ `text-indent`/`margin-left: -4rem`, ẩn trực quan `.brand-name` khi thu gọn để chỉ hiện logo căn giữa cùng chuyển động mượt tôn trọng `reduce-motion`/`prefers-reduced-motion`. Trong `js/modules/role-viewer.js` và `js/modules/organ-parts-viewer.js`, bổ sung `onResize` và `syncSize`, tự tính tỷ lệ `camera.zoom` thích ứng theo bề rộng khung nhìn khi thu gọn/mở rộng sidebar (giữ nguyên tỷ lệ zoom người dùng và preset góc nhìn), đồng thời bảo đảm `camera.aspect` cập nhật trước khi `frameParts()` khung lại các bộ phận 3D.
+- **Phần nhóm tự sửa**. Nhóm cung cấp ảnh chụp thanh điều hướng và yêu cầu hành vi thu gọn/thích ứng camera. Chưa ghi nhận chỉnh sửa thủ công sau lượt triển khai này.
+- **Cách kiểm chứng**. Chạy `node --check` cho `role-ui.js`, `role-viewer.js`, `organ-parts-viewer.js` và `git diff --check` đều hợp lệ. Chạy kiểm thử tự động trên Microsoft Edge (WebGL) tại 1440×900 trên trang mô hình 3D Tim (`student-organ-model.html`) và Dashboard Giảng viên (`teacher-dashboard.html`): xác nhận khi thu gọn sidebar rộng 228 px → 72 px, logo `.brand-mark` giữ kích thước 28×28 px căn giữa tuyệt đối (`centerDelta = 0`), tên `.brand-name` ẩn trực quan (`1×1 px`), canvas WebGL tự co giãn 1066×400 → 1222×400 → 1066×400 px không có lỗi Console/PageError, và trạng thái thu gọn giữ nguyên qua reload.
+- **Điều học được**. Quy tắc cũ dùng `text-indent` và `margin-left: -4rem` trên flex container dễ làm lệch logo hoặc lộ chữ khi thu gọn; tách phần tử `.brand-mark` và `.brand-name` kết hợp lớp ẩn trực quan giúp hiển thị gọn gàng mà vẫn giữ nhãn truy cập cho trình đọc màn hình. Ngoài ra, đồng bộ thứ tự `renderer.setSize`/`camera.aspect` trước `frameParts()` qua hook `onResize` tránh lệch khung hình khi sidebar có hiệu ứng chuyển động.
+- **Còn chờ nhóm**. Kiểm tra trực quan bằng mắt trên trình duyệt desktop với cả Atlas 3D, mô hình cơ quan phân tách và chế độ trình chiếu; duyệt và gộp nhánh `feat/sidebar-collapse-camera-adaptation` vào `dev`.
+
+## 2026-12-19 · Đồng bộ dữ liệu giữa Visitor và Admin
+
+- **Công cụ**. Copilot SDK trong VS Code, Git, PowerShell và Chromium qua Playwright.
+- **Prompt chính**. Tiếp tục từ code hiện tại trên `fix/data-consistency`, rà soát tính nhất quán dữ liệu Visitor/Admin, số liệu dashboard, đề xuất, hệ cơ quan, mô hình và user; kiểm thử, cập nhật báo cáo, commit và push.
+- **Phần AI sinh**. Tạo `fix/data-consistency` từ branch auth hiện tại, kế thừa các commit của `dev`. Gom fallback `publicSettings` dùng chung giữa public catalog và Admin snapshot. Đồng nhất bộ lọc đề xuất có thể xử lý giữa Dashboard và Review Queue, loại mục đã giao giảng viên khỏi tác vụ Admin. Hiển thị rõ người gửi Visitor là khách ẩn danh. Không đổi cấu trúc database/mock API.
+- **Phần nhóm tự sửa**. Nhóm xác định phạm vi dữ liệu, yêu cầu chỉ tiếp tục phát triển từ code hiện tại và quy trình commit/push. Chưa ghi nhận sửa thủ công trong lượt này.
+- **Cách kiểm chứng**. Qua trình duyệt, gửi đề xuất Visitor và xác nhận nó xuất hiện ở Admin Review; approve và reject đều cập nhật trạng thái/phản hồi khi tra cứu mã. Sửa tên/mô tả hệ tuần hoàn trong Admin và xác nhận Visitor nhận dữ liệu mới. Tắt/bật quyền công khai model tim trong Admin và xác nhận catalog Visitor bỏ/nhận lại asset. Cập nhật tên user qua API và xác nhận `getUsers` cùng Admin snapshot thấy cùng giá trị; khôi phục dữ liệu sau test. Xác nhận đề xuất đã giao giảng viên không xuất hiện trong Dashboard hoặc Review Queue, số lượng chờ khớp; không có console error hoặc request lỗi trong các luồng kiểm tra. Chạy `git diff --check`.
+- **Điều học được**. Dashboard và hàng đợi phải dùng cùng tiêu chí “đang chờ và chưa được giao”; trạng thái dữ liệu đã có ở API nhưng cách tổng hợp khác nhau vẫn tạo hành động sai.
+- **Còn chờ nhóm**. Chạy thêm kiểm thử trên môi trường triển khai/đa trình duyệt. Ứng dụng tiếp tục dùng mock data trong trình duyệt theo kiến trúc hiện tại.
+
+## 2026-12-23 · Rà soát yêu cầu CSE122, sửa lỗi nguyên tử và hợp nhất nhánh ổn định
+
+- **Công cụ**. Antigravity (swarm đa tác tử: `auditor-ui`, `auditor-js`, `auditor-docs`, `fixer-core`), Git, PowerShell, Node.js và Python.
+- **Prompt chính**. Rà soát toàn diện dự án AnatomAR theo `AnatomAR-project-requirements.md` (§§05–23), lập báo cáo truy vết, sửa các lỗi có thể khắc phục an toàn theo từng commit nguyên tử trên nhánh `fix/audit-requirements`, hợp nhất các nhánh ổn định, kiểm chứng lại và cập nhật báo cáo.
+- **Phần AI sinh**. Lập `docs/audit-report.md` (26 mục rà soát, bảng đối chiếu trước/sau, danh sách lỗi theo mức độ ưu tiên và bảng trạng thái 6 nhánh Git chưa hợp nhất). Thực hiện 8 commit khắc phục nguyên tử: bổ sung `.gitignore` và gỡ tracking 26 tệp `.pyc` dưới `rag/` (`1d7214d`); merge `origin/feat/sidebar-collapse-camera-adaptation` (`437414c`); cherry-pick `origin/fix/data-consistency` (`cd33266`) giữ nguyên bảo mật từ `fix/auth-role-guard`; cherry-pick phần xóa CSS nội tuyến `0107124` (`24fce88`); thêm kiểm tra `authenticate(users, "admin")` trong `createManagedUser` và `updateManagedUser` (`4609809`); bổ sung timestamps thiếu trong `db.json` (`de13193`); khôi phục `docs/anatomy-audit.md` (`e5cb70e`); đồng bộ cây thư mục, ánh xạ schema và nguồn tài nguyên trong `README.md` (`cf23567`). Cập nhật `docs/audit-report.md` (`9121eb6`).
+- **Phần nhóm tự sửa**. Nhóm cung cấp bộ yêu cầu CSE122, cấu trúc kho mã nguồn và các nhánh tính năng hiện có. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Sau khắc phục (`cf23567`): `node --check` **37/37 PASS**; ES module import **107/107 hợp lệ**; `db.json` JSON hợp lệ và thiếu `id`/`createdAt`/`updatedAt` = `0/0/0` cho `notifications`, `bodySystems`, `organs`; `0` inline `style=`/`<style>` trên 36 HTML và JS ngoài `vendor`; 5 tệp CSS cân bằng dấu ngoặc; `0` đường dẫn cục bộ HTML hỏng; `git diff --check 1080cb5..HEAD` sạch; `0` tệp `__pycache__/*.pyc` còn bị track trong `rag/`. Kiểm tra liên kết Markdown tương đối (`README.md` + `docs/*.md`): 53 liên kết, **1 hỏng** (`docs/anatomy-audit.md:28 -> ../assets/data/anatomy-source-audit.csv`; liên kết cũ `docs/ai-usage-report.md:36` đã hết lỗi).
+- **Điều học được**. Việc tách kiểm tra chỉ đọc thành 3 góc (UI, JS/dữ liệu, docs/Git) trước khi sửa giúp phát hiện chính xác commit rác bytecode `7bc2e5d`, giữ an toàn các kiểm tra phân quyền hiện có khi cherry-pick và tránh force-merge nhánh RAG còn xung đột rộng.
+- **Còn chờ nhóm**. Tách PR riêng cho 14 commit mã nguồn RAG (`b070f24..1a873fa`) kèm cleanup `css/rag-chatbot.css`/`js/modules/rag-chatbot.js`; tùy chọn khôi phục `assets/data/anatomy-source-audit.csv` để đóng liên kết ở `docs/anatomy-audit.md:28`; xác nhận giấy phép 13 GLB bộ phận tim và PDF giáo trình; hoàn tất các minh chứng ngoài repo (§15 xác nhận nhóm 2 SV, §17 Trello, §18 video OBS, §19 Figma trực tuyến, §23 chuỗi duyệt đề).
+
+## 2026-12-24 · Thiết kế kiến trúc cơ sở dữ liệu Supabase Free, migration seed và lớp dịch vụ hai chế độ
+
+- **Công cụ**. Antigravity (swarm đa tác tử: `api-engineer`, `qa-verifier`, `docs-architect`), Node.js, PowerShell và Git.
+- **Prompt chính**. Thiết kế và triển khai tầng cơ sở dữ liệu/API miễn phí ($0) cho AnatomAR trên nhánh `feature/database-api-integration`: khảo sát hiện trạng, chọn nền tảng miễn phí, thiết kế schema PostgreSQL chuẩn hóa + RLS, viết script di trú dữ liệu từ `db.json`, xây dựng lớp dịch vụ hai chế độ (Cloud Supabase / Local Demo), hiển thị trạng thái chế độ dữ liệu trung thực, kiểm thử tự động và viết tài liệu bàn giao.
+- **Phần AI sinh**.
+  - Chọn **Supabase Free** (PostgreSQL 500 MB, 50.000 MAU, 5 GB DB egress + 5 GB cached egress, 1 GB Storage, 2 active projects, tự tạm dừng sau 7 ngày không hoạt động và khôi phục được trong 1 năm, $0 / không cần thẻ tín dụng) so với Firebase Spark.
+  - Tạo schema chuẩn hóa [`supabase/migrations/0001_initial_schema.sql`](../supabase/migrations/0001_initial_schema.sql) gồm **31 bảng** (bảo toàn ID ổn định từ `db.json`, không lưu mật khẩu hay BLOB GLB/PDF) và [`supabase/migrations/0002_rls_policies.sql`](../supabase/migrations/0002_rls_policies.sql) bật RLS cho toàn bộ 31 bảng kèm view ẩn danh `public.class_lesson_faqs` (ẩn `student_id`).
+  - Tạo `scripts/db/migrate-db-json.mjs` và `scripts/db/verify-seed.mjs`, sinh `supabase/seed.sql` và `supabase/seed-report.json` với **537 dòng** idempotent (đã loại bỏ 19 trường mật khẩu, không có `DELETE` phá hủy).
+  - Xây dựng lớp dịch vụ hai chế độ trong `js/services/` (`config.js`, `mode-state.js`, `http-client.js`, `local-adapter.js`, `index.js`, `auth-service.js`, `atlas-service.js`, `learning-service.js`, `assessment-service.js`, `user-service.js`), mẫu cấu hình `js/config.example.js`, `.env.example` và huy hiệu trạng thái `.data-mode-badge`. Chặn khóa `service_role` và tiền tố bí mật ngay ở phía trình duyệt.
+  - Từ lỗi kiểm thử phát hiện ở `scripts/db/test-services.mjs`, chuẩn hóa kiểu trả về giữa chế độ Cloud và Local Demo cho `listClasses`, `listAssignments`, `listLessonQuestions`, `listTopicSuggestions` trong `js/services/local-adapter.js` và `js/services/learning-service.js` (giữ wrapper gốc qua `localAdapter.listTeacherDirectory`).
+  - Tạo tài liệu bàn giao [`docs/database-architecture.md`](database-architecture.md) (tiếng Việt, kèm ERD Mermaid, từ điển 31 bảng, ma trận RLS, hướng dẫn thiết lập Cloud và tối ưu hạn mức miễn phí) và cập nhật [`README.md`](../README.md).
+- **Phần nhóm tự sửa**. Nhóm xác định yêu cầu giữ nguyên dữ liệu demo cục bộ, không tạo thông tin kết nối giả và chỉ dùng gói miễn phí $0. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**.
+  - `node --check`: **13/13 OK** trên `js/services/*.js`, `js/config.example.js`, `js/modules/site-shell.js`, `js/modules/role-ui.js`.
+  - `node scripts/db/verify-seed.mjs`: **ALL PASS** (2 migrations cân bằng, 31 bảng bật RLS, 0 `passwordHash`, 0 `service_role`, 0 `DELETE`, 537 dòng khớp `seed-report.json`).
+  - Quét bí mật (`supabase/`, `js/services/`, `js/config.example.js`, `.env.example`): **0 phát hiện**.
+  - `node scripts/db/test-services.mjs`: **25 passed, 0 failed, 25 total** (sau khi sửa bất đồng kiểu trả về của 4 hàm đọc giữa Cloud và Local Demo).
+  - Kiểm tra tự động liên kết Markdown nội bộ trong `docs/database-architecture.md` và `README.md`: **ALL INTERNAL LINKS OK**.
+- **Điều học được**. Khi thiết kế lớp dịch vụ hai chế độ (`cloud` / `local-demo`), các hàm đọc phía local dễ trả về object wrapper từ UI cũ (`{ classes, students }`, `{ entries }`, `{ questions }`) thay vì mảng phẳng như REST API. Việc viết bộ kiểm thử đối chiếu song song hai chế độ giúp phát hiện và thống nhất hợp đồng dữ liệu trước khi nối backend thật.
+- **Còn chờ nhóm**. **`[PENDING CLOUD CREDENTIALS]`** — tạo dự án Supabase Free, chạy `0001_initial_schema.sql`, `0002_rls_policies.sql` và `supabase/seed.sql`, tạo tài khoản trong Supabase Auth rồi liên kết `profiles.auth_user_id`, sao chép `js/config.example.js` thành `js/config.local.js` (chỉ dùng `publishable`/`anon` key, tuyệt đối không dùng `service_role`), kiểm thử end-to-end trên Cloud thật và xác nhận giấy phép các tài nguyên GLB/PDF trước khi phát hành công khai.
+
+## 2026-12-24 · Triển khai live Supabase Free (`zqxwkgvnrnyigdegsqsn`) và vá cảnh báo bảo mật
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin, PowerShell, Node.js và Git.
+- **Prompt chính**. Kết nối plugin Supabase vừa cài, tạo project miễn phí trong tổ chức `khanhhuyen Org`, đẩy migrations schema + RLS và kiểm tra bảo mật.
+- **Phần AI sinh**. Tạo project Supabase Free `anatomar` (`zqxwkgvnrnyigdegsqsn`, region `ap-southeast-1`, `$0/tháng`, trạng thái `ACTIVE_HEALTHY`). Đẩy thành công `0001_initial_schema` (31 bảng chuẩn hóa) và `0002_rls_policies`. Chạy `get_advisors(security)` phát hiện 1 ERROR (`security_definer_view` trên `public.class_lesson_faqs`) và 17 WARN (`function_search_path_mutable` trên `set_updated_at()`, 8 hàm `SECURITY DEFINER` lộ qua `/rest/v1/rpc/*`). Tạo và đẩy migration `0003_security_hardening` ([supabase/migrations/0003_security_hardening.sql](../supabase/migrations/0003_security_hardening.sql)): cố định `search_path = ''`, chuyển toàn bộ 8 hàm helper sang schema `private` không lộ API, thay view `SECURITY DEFINER` bằng bảng ẩn danh `public.class_faqs` đồng bộ qua trigger + view `public.class_lesson_faqs` với `security_invoker = true`. Tạo `js/config.local.js` (đã nằm trong `.gitignore`, chỉ chứa `publishable` key công khai).
+- **Phần nhóm tự sửa**. Người dùng cài plugin Supabase và xác nhận tạo project Free tại `ap-southeast-1`.
+- **Cách kiểm chứng**. `list_tables` xác nhận đủ 31 bảng với `rls_enabled: true`. `get_advisors(security)` trả về `{"lints":[]}` (**0 ERROR, 0 WARN**). Kiểm tra HTTP thực tế tới `https://zqxwkgvnrnyigdegsqsn.supabase.co/rest/v1/body_systems?select=id,name_vi` bằng `publishable` key trả về **HTTP 200 `[]`**. `node --check js/config.local.js` đạt exit 0. `git status` xác nhận `js/config.local.js` không bị track.
+- **Điều học được**. Supabase Advisor phát hiện chính xác các bẫy bảo mật Postgres phổ biến (`security_definer_view`, mutable `search_path`, và hàm `SECURITY DEFINER` mặc định lộ qua `/rest/v1/rpc/` trong schema `public`). Chuyển helper vào schema `private` và dùng bảng ẩn danh đồng bộ qua trigger giúp vừa đảm bảo quyền riêng tư FAQ vừa đạt 0 cảnh báo bảo mật.
+- **Còn chờ nhóm**. Dán và chạy `supabase/seed.sql` (537 dòng, 505 KB) trong Supabase SQL Editor để nạp toàn bộ dữ liệu mẫu lên Cloud (do máy local chưa cài `supabase` CLI/`psql`), và tích hợp `<script src="js/config.local.js"></script>` vào các trang HTML khi muốn bật Cloud mode trực tiếp trên trình duyệt; sau đó kiểm thử luồng thật và merge `feature/database-api-integration` vào `dev`.
+
+## 2026-12-24 · Sửa lỗi NOT NULL trên `assignment_progress.completed_at` khi nạp `seed.sql`
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Xử lý lỗi `ERROR: 23502: null value in column "completed_at" of relation "assignment_progress" violates not-null constraint` khi chạy `supabase/seed.sql` trên Supabase SQL Editor.
+- **Phần AI sinh**. Chỉnh cột `public.assignment_progress.completed_at` thành nullable (bỏ `NOT NULL` và `DEFAULT now()`) trực tiếp trên project live `zqxwkgvnrnyigdegsqsn` và lưu migration `supabase/migrations/0004_fix_assignment_progress_nullable.sql` (vì sinh viên đã mở bài nhưng chưa hoàn thành có `completed_at = NULL`).
+- **Phần nhóm tự sửa**. Người dùng chạy `supabase/seed.sql` và gửi ảnh lỗi SQL Editor.
+- **Cách kiểm chứng**. Truy vấn `information_schema.columns` xác nhận `is_nullable = 'YES'` và `column_default = null` trên Supabase live.
+- **Điều học được**. Khi biểu diễn trạng thái tiến độ `chưa hoàn thành` bằng `completed_at = NULL`, ràng buộc `NOT NULL DEFAULT now()` trong schema sẽ chặn các bản ghi `in-progress`.
+- **Còn chờ nhóm**. Bấm **Run** lại `supabase/seed.sql` trong Supabase SQL Editor và kiểm tra `select count(*) from public.organs;` (`210`) cùng `select count(*) from public.assignment_progress;` (`15`).
+
+## 2026-12-24 · Cải thiện khu vực tài khoản demo trên trang đăng nhập để dễ trình bày
+
+- **Công cụ**. Antigravity, Node.js và Git.
+- **Prompt chính**. Kiểm tra trạng thái tích hợp Supabase trên web, liệt kê tài khoản demo và chỉnh sửa phần tài khoản demo trên web để dễ trình bày dự án.
+- **Phần AI sinh**. Mở sẵn mục «Tài khoản demo trình bày đồ án» trên `pages/login.html`, thêm mô tả ngắn cho từng vai trò (`Sinh viên · Có lớp, bài đọc & tiến độ`, `Giảng viên · Quản lý 5 lớp & nhiệm vụ`, `Quản trị viên · Nhập thủ công để đảm bảo bảo mật`), thêm nút **Điền nhanh** cho `Sinh viên` (`demo.sv01@anatomar.test`) và `Giảng viên` (`teacher@anatomar.test`), và nút **Sao chép** mật khẩu dùng chung (`AnatomAR-demo`) trong `js/modules/auth.js` cùng kiểu `.demo-account-item`, `.demo-password-row`, `.button-sm` trong `css/style.css` (không CSS inline, giữ nguyên quy tắc bảo mật không cho đăng nhập nhanh `admin`).
+- **Phần nhóm tự sửa**. Người dùng yêu cầu tối ưu trải nghiệm demo khi trình bày.
+- **Cách kiểm chứng**. `node --check js/modules/auth.js` đạt exit 0; kiểm tra cân bằng ngoặc `css/style.css` và `0` CSS inline trong `pages/login.html`. Đối chiếu danh sách toàn bộ 19 tài khoản trong `db.json` cùng số lớp tham gia/phụ trách.
+- **Điều học được**. Nút **Điền nhanh** chỉ điền form (`email`/`password`) cho tài khoản trình bày không đặc quyền giúp demo mượt mà hơn mà không phá vỡ luồng `signIn()` hay chốt bảo mật của vai trò Quản trị viên.
+- **Còn chờ nhóm**. Nếu muốn chuyển toàn bộ các trang web từ chế độ Local Demo (`db.json` + `localStorage`) sang đọc/ghi trực tiếp Supabase Cloud (`zqxwkgvnrnyigdegsqsn`), cần nạp `js/config.local.js` trước `js/main.js` và nối từng trang sang `js/services/*`.
+
+## 2026-12-24 · Hoàn thiện tích hợp Supabase Cloud-first cho web AnatomAR
+
+- **Công cụ**. Antigravity (swarm: `cloud-core`, `html-wirer`, `cloud-qa`), Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Chuyển AnatomAR từ Local Demo-first sang **Cloud-first** với Supabase Free (`zqxwkgvnrnyigdegsqsn`, 537/537 bản ghi), cấu hình tĩnh an toàn trên toàn bộ `index.html` và `pages/*.html`, refactor `js/api.js` thành API Gateway thống nhất, tích hợp huy hiệu trạng thái trung thực 4 chế độ, kiểm thử thực tế live Cloud và RLS.
+- **Phần AI sinh**.
+  - Migration `0005_auth_profile_sync` (`bd29ee4`): trigger `private.handle_new_auth_user()` tự tạo `public.profiles` với `role = 'student'` khi đăng ký qua Supabase Auth, không tin metadata vai trò từ client và **không** tự liên kết email vào tài khoản `teacher`/`admin` seed sẵn.
+  - `js/config.js` + nạp `<script src=".../js/config.js"></script>` trước module scripts trên đủ **36/36 tệp HTML** (`d9c3c81`), chỉ dùng `publishable` key công khai (không `service_role`).
+  - `js/services/cloud-provider.js`, cập nhật `js/services/config.js`, `js/services/mode-state.js`, `js/services/http-client.js`, `js/services/auth-service.js` và refactor `js/api.js` (`6894307`): mặc định Cloud-first, ánh xạ 15 bảng công khai từ snake_case → camelCase đúng hợp đồng frontend, TTL cache, xác thực GoTrue, **0 fallback âm thầm** khi gặp `401`/`403`/RLS.
+  - Cập nhật `js/modules/site-shell.js`, `js/modules/role-ui.js` và `css/style.css` (`33cf1b0`): huy hiệu 4 trạng thái trung thực (`Đang kết nối…` / `Supabase Cloud` / `Dữ liệu mẫu cục bộ` / `Mất kết nối` kèm nút `Thử lại` và `Dùng Local Demo`).
+  - Bộ kiểm thử live `scripts/db/test-cloud-integration.mjs` và cập nhật `scripts/db/test-services.mjs` theo mặc định Cloud-first.
+- **Phần nhóm tự sửa**. Người dùng xác nhận dự án Supabase `zqxwkgvnrnyigdegsqsn` và yêu cầu chuyển sang Cloud-first. Chưa ghi nhận chỉnh sửa thủ công thêm.
+- **Cách kiểm chứng**.
+  - `node scripts/db/test-cloud-integration.mjs`: **7/7 PASS** trên live `https://zqxwkgvnrnyigdegsqsn.supabase.co` (`anatomySources=38`, `bodySystems=11`, `systemSubdivisions=45`, `organs=210`, `anatomicalRelationships=21`, `visualLayers=7`, `anatomyReferenceAssets=13`, `anatomyPrototypeBindings=5`, `organModels=10`, `organLessons=2`, `visualLessons=2`, `quizzes=2`, `flashcardGroups=2`, `contentVersions=8`, `publicSettings` = 6 hệ nổi bật; RLS trả `[]` cho 6 bảng riêng tư).
+  - `node scripts/db/test-services.mjs`: **25/25 PASS**.
+  - Persistence round-trip trực tiếp trên live Supabase (`INSERT` → anon REST bị RLS chặn `[]` → `UPDATE` cập nhật `updated_at` → `DELETE` sạch, `study_notes=0`, `organs=210`).
+  - `node --check`: **51/51 PASS**; secret scan: **0** secret thực; `git diff --check 8dfcc60..HEAD`: sạch; HTML inline CSS: **0** trên 36 tệp; `get_advisors(security)`: **0 ERROR, 0 WARN**.
+- **Điều học được**. Không bao giờ hiển thị `Supabase Cloud` chỉ dựa vào config mà phải chờ HTTP 200 thực tế; không tự động fallback sang Local Demo khi gặp lỗi `401`/`403`/RLS để tránh né phân quyền; và tuyệt đối không auto-link email đăng ký công khai vào tài khoản `teacher`/`admin` seed sẵn.
+- **Còn chờ nhóm**. Kiểm thử trực quan trên trình duyệt (Desktop/Mobile, Network tab) và đăng ký/cấp tài khoản `auth.users` thực tế trên Supabase Auth cho giảng viên/sinh viên khi triển khai thật (19 tài khoản seed `*.anatomar.test` giữ `auth_user_id = NULL` để dùng an toàn trong Local Demo, không chứa mật khẩu plaintext hay tự nâng quyền). Chưa deploy production bên ngoài.
+
+## 2026-12-24 · Chọn và hiển thị tài khoản demo nhiều dữ liệu nhất trên trang đăng nhập
+
+- **Công cụ**. Antigravity, Supabase MCP Plugin, Node.js và Git.
+- **Prompt chính**. Đưa tài khoản demo có nhiều thông tin nhất lên giao diện đăng nhập để dễ trình bày với giảng viên.
+- **Phần AI sinh**. Truy vấn thống kê dữ liệu thực tế trên 18 tài khoản đang hoạt động của Supabase live (`zqxwkgvnrnyigdegsqsn`). Xác định: Sinh viên nhiều dữ liệu nhất là `demo.sv02@anatomar.test` (Hoàng Phúc: 1 lớp, 1 cơ quan đã thuộc, 3 lượt quiz, 2 lượt ôn thẻ, 3 mục nhiệm vụ, 1 thông báo) và Giảng viên nhiều dữ liệu nhất là `teacher@anatomar.test` (Minh Anh: 5 lớp, 15 bộ quiz, 5 bài cơ quan). Cập nhật `pages/login.html` và `js/modules/auth.js` để đưa `demo.sv02@anatomar.test` và `teacher@anatomar.test` lên nút **Điền nhanh**, kèm mô tả số liệu thực tế và giữ `admin@anatomar.test` nhập thủ công.
+- **Phần nhóm tự sửa**. Người dùng yêu cầu ưu tiên tài khoản nhiều dữ liệu nhất khi trình bày.
+- **Cách kiểm chứng**. Truy vấn SQL live trên Supabase `zqxwkgvnrnyigdegsqsn` đối chiếu số lượng bản ghi của từng tài khoản; `node --check js/modules/auth.js` đạt exit 0; kiểm tra `0` CSS inline trên `pages/login.html`.
+- **Điều học được**. Thống kê trực tiếp từ database giúp chọn đúng tài khoản trình bày giàu dữ liệu (`demo.sv02` có 3 lượt quiz nhiều hơn `demo.sv01` có 2 lượt quiz).
+- **Còn chờ nhóm**. Khi trình bày trực tiếp luồng có đăng nhập, chuyển sang chế độ **Local Demo** nếu dùng tài khoản `*.anatomar.test` (hoặc tạo user thật trong Supabase Auth dashboard khi trình diễn trên Cloud).
+## 2026-12-18 · Tích hợp Chatbot Hỏi đáp Giải phẫu RAG (Backend FastAPI + FAISS + Frontend + Kiểm thử & Đánh giá)
+
+- **Công cụ**. Antigravity (swarm đa tác nhân), Python 3.14, PyMuPDF (`fitz`), Sentence-Transformers (`intfloat/multilingual-e5-base`), FAISS (`IndexFlatIP`), FastAPI, Google GenAI SDK (`google-genai`), Pytest, Node.js, Playwright trên Microsoft Edge và Git.
+- **Prompt chính**. Thiết kế, triển khai, kiểm thử và đánh giá hoàn chỉnh hệ thống RAG chatbot hỏi đáp giải phẫu học dựa trên giáo trình `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` trên nhánh `feat/rag-chatbot-integration`, gồm pipeline nạp dữ liệu/chunking/embedding/FAISS, FastAPI backend bảo mật `GEMINI_API_KEY`, giao diện chatbot nổi cho sinh viên kèm trích dẫn trang PDF (`#page=`), bộ kiểm thử tự động (pytest + Playwright), bộ đánh giá 50 câu hỏi và tài liệu `rag/README.md`.
+- **Phần AI sinh**.
+  - **Backend & Knowledge Base (`rag/app/**`, `rag/scripts/ingest.py`, `rag/requirements.txt`, `rag/.env.example`, `.gitignore`)**: khảo sát 516 trang PDF giáo trình (lớp văn bản OCR sẵn, bỏ 10 trang đầu bìa/mục lục, ánh xạ 45 bài khớp `js/modules/textbook.js` với `pdf_page = printed_page + 4`), làm sạch Unicode NFC, chunking phân cấp (400 token, overlap 80 -> 1.063 chunk), mã hóa bằng `intfloat/multilingual-e5-base`, lưu FAISS `IndexFlatIP` + JSON metadata/manifest kèm SHA-256 & config fingerprint (không dùng pickle), FastAPI với `GET /api/rag/health`, `GET /api/rag/documents`, `POST /api/rag/ask`, kiểm duyệt `cited_chunk_ids` chặt chẽ và rate limiting theo IP.
+  - **Frontend Chatbot (`css/rag-chatbot.css`, `js/modules/rag-api.js`, `js/modules/rag-chatbot.js`, móc tích hợp trong `js/modules/role-ui.js` & `css/role-pages.css`)**: nút nổi góc dưới phải trên trang Sinh viên, panel hỏi đáp tiếng Việt (4 câu hỏi gợi ý, Markdown an toàn chống XSS, thẻ trích dẫn `Nguồn tham khảo` mở thẳng giáo trình `#page=<pdf_page>`, sao chép, tạo cuộc trò chuyện mới, lưu `sessionStorage` theo `user.id` và xóa sạch khi đăng xuất, xử lý trạng thái offline/timeout/429/insufficient_evidence, responsive Desktop/Tablet/Mobile).
+  - **QA, Đánh giá & Tài liệu (`rag/tests/**`, `rag/eval/eval_dataset.json`, `rag/scripts/evaluate.py`, `rag/eval/evaluation_report.md`, `rag/README.md`)**: 30 unit/integration tests bằng pytest, bộ đánh giá 50 câu hỏi kiểm chứng trực tiếp từ trang thực của giáo trình (38 câu trả lời được + 12 câu ngoài phạm vi/prompt injection/thiếu bằng chứng), kịch bản đánh giá xuất báo cáo thực tế và tài liệu tiếng Việt `rag/README.md`.
+- **Phần nhóm tự sửa**. Nhóm cung cấp giáo trình PDF gốc và đặc tả thiết kế/yêu cầu tích hợp RAG. Trong quá trình kiểm thử Playwright, nhóm QA phát hiện lỗi `clearRagChatSession` ghi đè lại mảng rỗng vào `sessionStorage` sau khi đăng xuất và đã sửa triệt để trong `js/modules/rag-chatbot.js`.
+- **Cách kiểm chứng**.
+  - Chạy `python -m pytest rag/tests/ -v`: **30/30 test đạt** (đọc PDF fixture, làm sạch text, chunking, L2/E5 prefix, FAISS save/load/hash-check, truy xuất, lọc trích dẫn giả, lỗi LLM, validation/rate-limit FastAPI).
+  - Chạy `python -m rag.scripts.evaluate` trên 50 câu hỏi đối với chỉ mục FAISS thực (1.063 chunk): **Recall@5 = 94.7% (36/38)**, **MRR@5 = 0.8772**, độ trễ truy xuất trung bình **70.8 ms** (P95 = 97.8 ms), độ chính xác từ chối chỉ dựa vào ngưỡng cosine `0.80` là **33.3% (4/12)** (các câu chứa từ khóa giải phẫu nhưng ngoài giáo trình được tầng prompt LLM kiểm duyệt thêm ở chế độ E2E).
+  - Smoke test FastAPI thực trên chỉ mục FAISS: `GET /api/rag/health` (200, 1.063 chunk), `GET /api/rag/documents` (200, 45 bài), `POST /api/rag/ask` câu ngoài phạm vi (200, `insufficient_evidence`).
+  - Kiểm thử Playwright trên Microsoft Edge (Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844`): xác nhận 0 API key trong frontend, FAB không che Atlas/3D, mở/đóng/Escape, Enter/Shift+Enter, loading & chống gửi trùng, chống XSS, thẻ trích dẫn & link `#page=221`, sao chép, lưu lịch sử `sessionStorage` xuyên trang, xóa sạch khi đăng xuất, trạng thái lỗi offline/429/thiếu bằng chứng, 0 tràn ngang và 0 lỗi trang. Kiểm tra `node --check` và `git diff --check`.
+- **Điều học được**. Tách biệt rõ `pdf_page` và `printed_page` theo bảng ánh xạ của `textbook.js` giúp liên kết `#page=` luôn mở đúng trang giáo trình; kiểm duyệt `cited_chunk_ids` ở backend kết hợp escape HTML trước khi render Markdown ở frontend chặn đồng thời cả trích dẫn ảo giác lẫn XSS; hàm xóa phiên `sessionStorage` cần dùng `removeItem` khi danh sách tin nhắn rỗng để không tạo lại khóa trống sau đăng xuất.
+- **Còn chờ nhóm**. Thiết lập `GEMINI_API_KEY` thật trong `rag/.env` và chạy `python -m rag.scripts.evaluate --e2e` để ghi nhận chỉ số trả lời/trích dẫn end-to-end với Gemini thực; rà chuyên môn các câu trả lời giải phẫu và cấu hình `ALLOWED_ORIGINS` + `window.ANATOMAR_RAG_API_URL` khi triển khai production.
+
+
+## 2026-12-18 · Bổ sung hướng dẫn lệnh Windows CMD cho bước tạo `rag/.env`
+
+- **Công cụ**. Antigravity, PowerShell và Git.
+- **Prompt chính**. Xử lý lỗi `'Copy-Item' is not recognized` khi người dùng chạy lệnh tạo `rag/.env` trên Windows Command Prompt (`cmd.exe`).
+- **Phần AI sinh**. Tạo sẵn tệp cục bộ `rag/.env` (đã gitignore) từ `rag/.env.example` và bổ sung lệnh `copy rag\.env.example rag\.env` cho Windows CMD trong `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng phản hồi lỗi môi trường CMD. Nhóm sẽ tự điền `GEMINI_API_KEY` vào `rag/.env`.
+- **Cách kiểm chứng**. Xác nhận `rag/.env` đã được tạo cục bộ và bị bỏ qua bởi `.gitignore` (`git status` không theo dõi `rag/.env`).
+- **Điều học được**. Hướng dẫn Windows cần ghi rõ cả lệnh cho Command Prompt (`copy`) và PowerShell (`Copy-Item`) để tránh nhầm shell.
+- **Còn chờ nhóm**. Mở `rag/.env`, điền `GEMINI_API_KEY` thật rồi chạy `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`.
+
+
+## 2026-12-18 · Cập nhật model Gemini mặc định sang `gemini-3.5-flash-lite` khắc phục lỗi 404
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Chẩn đoán và sửa lỗi `404 Not Found` (`502 Bad Gateway`) khi gọi `POST /api/rag/ask` dù đã nhập `GEMINI_API_KEY`.
+- **Phần AI sinh**. Chẩn đoán nguyên nhân từ Gemini API: `models/gemini-2.5-flash` không còn khả dụng cho API key mới và Google khuyến nghị `gemini-3.5-flash-lite`. Cập nhật `LLM_MODEL=gemini-3.5-flash-lite` trong `rag/.env` cục bộ, `rag/.env.example`, `rag/app/config.py`, `rag/app/generator.py` (đồng thời ghi log thêm `model` và `code` an toàn không lộ key) và `rag/README.md`.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log lỗi và cấu hình `GEMINI_API_KEY` trong `rag/.env`.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,18s). Chạy kiểm thử end-to-end thật qua `TestClient` gọi `POST /api/rag/ask` với câu hỏi «Tim có cấu tạo như thế nào?» trên FAISS index 1.063 chunk + `gemini-3.5-flash-lite`: nhận `HTTP 200`, `status="answered"`, câu trả lời đúng giáo trình kèm trích dẫn `[1] Bài 20 · Tim và hệ bạch huyết (PDF 221, trang in 217)`.
+- **Điều học được**. Tên model mặc định của LLM cần bám theo danh sách model đang khả dụng cho API key hiện hành và log mã lỗi HTTP an toàn giúp phát hiện nhanh lỗi ngừng hỗ trợ model.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để nạp `rag/.env` mới và kiểm tra hỏi đáp trực tiếp trên trình duyệt.
+
+
+## 2026-12-18 · Tự động xóa lịch sử tin nhắn chatbot theo từng phiên đăng nhập (session)
+
+- **Công cụ**. Antigravity, PowerShell, Node.js và Git.
+- **Prompt chính**. Xóa tin nhắn chatbot cho mỗi session.
+- **Phần AI sinh**. Cập nhật `js/api.js` bổ sung `clearRagChatStorage()` và gọi tự động trong cả `saveSession()` (mọi phiên đăng nhập mới) lẫn `clearSession()` (đăng xuất từ bất kỳ trang nào hoặc khi phiên hết hạn). Cập nhật `js/modules/rag-chatbot.js` gắn khóa lưu trữ theo cả `userId` và `createdAt` của `anatomar.session.v1` (`anatomar.rag.chat.v1:${userId}:${sessionStamp}`), dọn sạch khóa phiên cũ trong `loadHistory()` và xóa trọn khóa theo tiền tố trong `clearRagChatSession()`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tách và xóa sạch tin nhắn theo từng phiên đăng nhập. Chưa ghi nhận chỉnh sửa thủ công sau lượt này.
+- **Cách kiểm chứng**. Chạy `node --check` trên `js/api.js` và `js/modules/rag-chatbot.js`, `git diff --check`, cùng kiểm thử ESM mô phỏng `sessionStorage` xác nhận `clearSession()` và `saveSession()` đều xóa sạch toàn bộ khóa `anatomar.rag.chat.v1:*` (`SESSION_CLEAR_OK`).
+- **Điều học được**. Gắn khóa lịch sử chat vào dấu thời gian `createdAt` của phiên và dọn tại tầng quản lý phiên tập trung (`js/api.js`) đảm bảo không bao giờ sót tin nhắn cũ dù người dùng đăng xuất từ trang công khai hay phiên hết hạn tự động.
+- **Còn chờ nhóm**. Kiểm tra trực tiếp trên trình duyệt luồng đăng nhập → hỏi đáp → đăng xuất (hoặc đổi tài khoản) → đăng nhập lại để xác nhận hộp thoại trở về trạng thái trống.
+
+
+## 2026-12-18 · Bổ sung tự động thử lại và model dự phòng cho lỗi Gemini 503 tạm thời
+
+- **Công cụ**. Antigravity, PowerShell, Python (`google-genai`, `pytest`, `FastAPI TestClient`) và Git.
+- **Prompt chính**. Khắc phục hiện tượng hỏi được 1 câu rồi các câu sau bị lỗi `503 Service Unavailable` → `502 Bad Gateway` từ Gemini API.
+- **Phần AI sinh**. Bổ sung cấu hình `LLM_FALLBACK_MODEL=gemini-3.1-flash-lite` trong `rag/app/config.py`, `rag/.env.example` và truyền vào `GeminiGenerator` trong `rag/app/main.py`. Nâng cấp `GeminiGenerator._call_llm()` trong `rag/app/generator.py` tự động thử lại tối đa 3 lần với backoff ngắn (`0,8s`, `1,6s`) khi gặp lỗi tạm thời (`429`, `500`, `502`, `503`, `504`, timeout) và tự động chuyển sang model dự phòng nếu model chính vẫn quá tải.
+- **Phần nhóm tự sửa**. Người dùng cung cấp log server thực tế ghi nhận lỗi `503 Service Unavailable` từ Google API.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **30/30 PASS** (1,21s). Chạy kiểm thử end-to-end thật gửi 4 câu hỏi gợi ý liên tiếp tới `POST /api/rag/ask` trên FAISS index thật: cả 4/4 câu đều nhận `HTTP 200 OK` ổn định.
+- **Điều học được**. Các endpoint LLM công khai có thể trả `503 Service Unavailable` ngắt quãng khi cao tải; việc bổ sung retry backoff ngắn kết hợp model dự phòng giúp trải nghiệm chatbot mượt mà mà không để lỗi tạm thời tràn ra giao diện.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000` để áp dụng bản sửa và kiểm tra hỏi nhiều câu liên tiếp trên trình duyệt.
+
+
+## 2026-12-18 · Tối ưu toàn diện pipeline RAG (Query Understanding, Hybrid BM25+FAISS RRF, Neighbor Expansion, Fallback & Multi-turn)
+
+- **Công cụ**. Antigravity, PowerShell, Python (`PyMuPDF`, `FAISS`, `sentence-transformers`, `google-genai`, `FastAPI`, `pytest`), Node.js và Git.
+- **Prompt chính**. Kiểm tra nguyên nhân gốc khiến chatbot RAG thường xuyên từ chối trả lời câu hỏi cơ bản (như «Não có những thành phần nào?», «Tế bào là gì?», câu không dấu, đồng nghĩa, nối tiếp), tối ưu toàn bộ pipeline RAG (query understanding/rewriting, hybrid search Dense+BM25 RRF, hiệu chỉnh threshold, fallback retrieval, mở rộng chunk liền kề, cải thiện system prompt, debug logging, hỗ trợ hội thoại nhiều lượt) và đánh giá Trước/Sau trên bộ ≥60 câu hỏi thực tế, tự commit chi tiết từng phần.
+- **Phần AI sinh**.
+  - Thêm `rag/app/query_processor.py` chuẩn hóa Unicode, bỏ dấu tiếng Việt (`strip_diacritics`), mở rộng truy vấn theo từ đồng nghĩa/thuật ngữ giải phẫu và giải tham chiếu câu hỏi nối tiếp từ `history` (luôn giữ truy vấn gốc, không hardcode đáp án).
+  - Thêm `rag/app/sparse_index.py` xây dựng chỉ mục BM25 thuần Python (hỗ trợ unigram + bigram tiếng Việt không dấu/có dấu).
+  - Nâng cấp `rag/app/retriever.py` sang **Hybrid Search (FAISS Dense + BM25 Sparse qua Reciprocal Rank Fusion)**, giảm trọng số mục `Bộ câu hỏi trắc nghiệm trong sách` khi có văn xuôi giáo trình, hiệu chỉnh `SIMILARITY_THRESHOLD=0.74` / `TOP_K=6`, bổ sung **Fallback Retrieval** tối đa 1 vòng, **Neighbor Chunk Expansion** cùng chương và **Debug Trace** cho developer (`RAG_DEBUG=false` mặc định, không lộ trên UI sinh viên).
+  - Cập nhật `rag/app/prompts.py` cho phép tổng hợp đa đoạn, trả lời phần có căn cứ và nêu rõ phần giáo trình chưa đề cập (ví dụ «Tế bào là gì?» trong giáo trình Giải phẫu đại thể), chỉ từ chối hoàn toàn khi không có bằng chứng hữu ích.
+  - Cập nhật `rag/app/config.py`, `rag/app/schemas.py`, `rag/app/rag_service.py`, `rag/app/main.py`, `rag/.env.example`, `js/modules/rag-api.js` và `js/modules/rag-chatbot.js` để hỗ trợ truyền `history` hội thoại nhiều lượt.
+  - Bổ sung `rag/tests/test_query_and_hybrid.py` (6 test mới), mở rộng `rag/eval/eval_dataset.json` lên **65 câu hỏi** đối chiếu giáo trình thật và nâng cấp `rag/scripts/evaluate.py`.
+- **Phần nhóm tự sửa**. Người dùng cung cấp danh sách câu hỏi thực tế gặp lỗi và tiêu chí đánh giá. Chưa ghi nhận chỉnh sửa thủ công sau lượt tối ưu này.
+- **Cách kiểm chứng**. Chạy `python -m pytest rag/tests -q` đạt **36/36 PASS**; `node --check` trên `rag-api.js` và `rag-chatbot.js` PASS. Chạy benchmark thực tế **Trước vs Sau trên 65 câu hỏi**: Recall@K tăng **80,77% (42/52) → 96,15% (50/52)** (+15,38%), MRR tăng **0,7468 → 0,8782**, False Refusal (tầng retrieval) giảm **3/52 → 0/52 (0%)**, độ trễ trung bình giảm **113,5 ms → 71,6 ms**. Chạy kiểm thử live end-to-end với Gemini trên 10 câu hỏi (6 câu báo lỗi, 2 câu không dấu, 1 câu nối tiếp đa lượt, 1 câu ngoài phạm vi): **10/10 đạt yêu cầu**, trả lời đúng giáo trình kèm trích dẫn trang thật và từ chối chính xác câu ngoài phạm vi.
+- **Điều học được**. Nguyên nhân gốc của việc từ chối sai không chỉ nằm ở prompt mà chủ yếu do pure dense search bỏ sót kiến thức rải rác nhiều chương (như các phần của não ở Bài 30/32/34/35), bị nhiễu bởi ngân hàng câu hỏi trắc nghiệm cuối sách và thiếu tín hiệu từ khóa không dấu. Kết hợp Query Expansion + Hybrid BM25/FAISS RRF + Neighbor Expansion + Prompt tổng hợp giải quyết đồng thời cả độ phủ lẫn độ chính xác trích dẫn.
+- **Còn chờ nhóm**. Khởi động lại `uvicorn rag.app.main:app --host 127.0.0.1 --port 8000`, tải lại trình duyệt (`Ctrl+F5`) để kiểm thử trực tiếp hội thoại nhiều lượt và câu hỏi không dấu; có thể chạy `python -m rag.scripts.evaluate --e2e` nếu muốn xuất thêm báo cáo E2E đầy đủ trên cả 65 câu.
+
+## 2026-12-18 · Loại bỏ CSS nội tuyến trong AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, Microsoft Edge và Playwright Core.
+- **Prompt chính**. Rà toàn bộ dự án và sửa việc dùng style trực tiếp trong HTML và lúc chạy ở Mốc 2.
+- **Phần AI sinh**. Chuyển bảy khai báo HTML và bộ 36 biểu tượng sang CSS dựa trên `data-icon`. Chuyển kiểu canvas, ô nhập và vùng sao chép chatbot sang stylesheet. Tooltip dùng vị trí động qua hiệu ứng được tái sử dụng để vẫn bám theo con trỏ.
+- **Phần nhóm tự sửa**. Người dùng xác định vấn đề từ báo cáo Mốc 2 và yêu cầu sửa toàn bộ. Chưa ghi nhận sửa thủ công cho các dòng trong bản sửa này.
+- **Cách kiểm chứng**. Quét 36 HTML, 40 JS và 38 SVG. Có 0 thuộc tính style trong HTML/SVG được kiểm tra và 0 ghi style trực tiếp trong JS. Edge vượt 205/205 ca mở giao diện ở năm chiều rộng và 5/5 ca tương tác về icon, canvas, tooltip, chạm và chatbot.
+- **Điều học được**. Ngoài template cần kiểm tra DOM sau khi mô hình và hộp thoại xuất hiện. OrbitControls thêm kiểu khi khởi tạo và công cụ chụp ảnh có thể tự thêm kiểu cho ô nhập trong lúc kiểm thử.
+- **Còn chờ nhóm**. Tích hợp bản sửa từ nhánh làm việc vào nhánh bàn giao khi phù hợp và kiểm tra trên thiết bị thật. Ca chatbot lần này dùng phản hồi API mô phỏng để kiểm chứng giao diện.
+
+## 2026-12-20 · Kiểm tra luồng trắc nghiệm định vị 3D
+
+- **Công cụ**. Codex, `anatomar-design`, `web-ui-qa`, Git, Node.js và Playwright trên Edge.
+- **Prompt chính**. Kiểm tra phần soạn câu hỏi bằng cách chọn cấu trúc 3D, dùng bộ GLB đã duyệt, xem trước khi duyệt, làm bài và chấm điểm kèm phương án dự phòng WebGL đã hoàn thiện chưa.
+- **Phần AI thực hiện**. Đối chiếu luồng T03–A05–S04–S06 trên `origin/main` (`fee7f5a`) và nhánh local `feature/quiz-3d-model` (`1d9ef6a`). Tạo câu hỏi Tim và bộ bốn GLB hình học cho bài Tụy trong dữ liệu kiểm thử cục bộ. Lưu bảng kết quả và ảnh trong `qa-artifacts/2026-12-20-quiz-3d-8a88186b/`.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa thủ công sau lần kiểm tra.
+- **Kiểm chứng**. `main` đạt 10/12 ca. T03 chưa gán đáp án khi bấm trực tiếp vào Tim và chưa nhận bộ GLB Tụy đã duyệt. Xem trước, duyệt, lưu lượt làm và chấm điểm hoạt động. Khi tắt WebGL ở 390 px, radio vẫn nộp được bài và chấm đúng 2/2. Nhánh tính năng đạt 13/13 ca, gồm gán trực tiếp và làm bài bằng bốn mesh GLB vừa được duyệt.
+- **Điều học được**. Duyệt được bộ GLB ở A05 và chọn được bộ đó ở T03 là hai bước cần được thử riêng. Cần tắt WebGL trong trình duyệt để kiểm tra khả năng nộp và truy cập kết quả qua radio.
+- **Còn chờ nhóm**. Tích hợp hai phần còn thiếu vào nhánh dùng chung, chạy lại các ca T03 và kiểm tra thay phiên bản GLB khi còn lượt làm đang mở. Chưa thử trên thiết bị di động thật.
+## 2026-12-20 · Hoàn thiện luồng trắc nghiệm định vị 3D
+
+- **Công cụ**. Codex, Git, Node.js, Edge và Playwright, dùng đặc tả `anatomar-design` và quy trình `web-ui-qa`.
+- **Prompt chính**. Sửa các điểm thiếu trong luồng soạn câu hỏi định vị 3D và tự commit vào đúng nhánh.
+- **Phần AI thực hiện**. Hợp nhất `origin/dev` vào `feature/quiz-3d-model` tại `7e98ed7`, giữ các mục báo cáo từ cả hai nhánh. Hoàn thiện chọn cấu trúc trực tiếp ở T03 cùng radio dự phòng, chọn và lưu đúng bộ GLB đã duyệt cho từng câu. A05 xem đúng mô hình và đáp án trước khi duyệt. S04 và S06 dùng lại bộ đã chọn. Đề cũ đối chiếu theo ID cấu trúc, còn phạm vi của đề phải phù hợp với quyền của bài học và bộ GLB.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu sửa luồng và tự commit trên nhánh tính năng. Chưa ghi nhận chỉnh sửa mã thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. `node --check` đạt cho 38 tệp JavaScript. Kiểm tra dữ liệu xác nhận đề Tim cũ vẫn chọn mẫu gốc, bộ đang chờ hoặc sai phạm vi bị loại và A05 tìm được bộ đã xuất bản. Playwright trên Edge đạt 18/18 ca, gồm chọn trực tiếp, T03 và A05 xem trước, duyệt bộ GLB Tụy và bộ Tim theo lớp, làm bài và chấm điểm, radio dự phòng cho giảng viên và sinh viên khi tắt WebGL.
+- **Điều học được**. Một cơ quan có thể có nhiều bộ mô hình. Cần lưu lựa chọn của câu hỏi để lúc duyệt và lúc làm bài cùng dùng một bộ, đồng thời kiểm tra quyền của bộ GLB theo phạm vi của đề.
+- **Còn chờ nhóm**. Duyệt thay đổi trước khi đưa vào nhánh dùng chung và kiểm tra lại trên thiết bị di động thật.
+
+## 2026-12-24 · Hợp nhất toàn bộ nhánh tính năng ổn định vào `dev`
+
+- **Công cụ**. Antigravity, Git, PowerShell và Node.js.
+- **Prompt chính**. Xem xét merge hết các nhánh ngoài vào `dev` và commit bằng tiếng Việt.
+- **Phần AI sinh**. Lần lượt hợp nhất 3 nhánh chứa thay đổi chưa có trên `dev` với commit tiếng Việt:
+  1. `08b3a46` — `feature/database-api-integration` (Supabase Cloud-first, migrations `0001`–`0005`, seed 537 dòng, tầng `js/services/`, huy hiệu 4 trạng thái, tài khoản demo giàu dữ liệu nhất).
+  2. `2389d8e` — `origin/fix/anatomar-inline-css` (bao gồm toàn bộ 15 commit nguồn RAG từ `origin/feat/rag-chatbot-integration` + commit `0107124` dọn CSS nội tuyến). Giải quyết 3 xung đột nhẹ: giữ `data-home-systems` trong `index.html`, giữ cả chốt bảo mật `check(...)` lẫn `clearRagChatStorage()` trong `js/api.js`, và giữ nối tiếp hai phía trong `docs/ai-usage-report.md`.
+  3. `36290a8` — `feature/quiz-3d-model` (tính năng trắc nghiệm định vị 3D cho tim trên T03/A05/S04/S06). Chỉ xung đột append-only ở `docs/ai-usage-report.md`, toàn bộ mã nguồn tự hợp nhất sạch.
+  - **Bỏ qua có chủ đích**: `origin/fix/data-consistency` (đã cherry-pick vào `dev` tại `cd33266`), `origin/feature/svg-atlas-redesign` (tụt hậu 89 commit, đã khôi phục riêng `docs/anatomy-audit.md`), và `backup/dev-before-sync` (nhánh sao lưu).
+- **Phần nhóm tự sửa**. Người dùng yêu cầu rà soát và merge toàn bộ nhánh ngoài vào `dev`.
+- **Cách kiểm chứng**. Trên `dev` (`36290a8`): `node --check` đạt **53/53 PASS (0 FAIL)**; `db.json` hợp lệ; `node scripts/db/test-cloud-integration.mjs` đạt **7/7 PASS** trên live Supabase Cloud; `node scripts/db/test-services.mjs` đạt **25/25 PASS**; xác nhận đủ 17 tệp `rag/app/` + `css/rag-chatbot.css` + `js/modules/rag-chatbot.js` trên `dev`.
+- **Điều học được**. Hợp nhất tuần tự với `--no-ff --no-commit` giúp bảo toàn cả chốt bảo mật `js/api.js` lẫn logic `clearRagChatStorage()` của RAG mà không làm mất dữ liệu hay lịch sử.
+- **Còn chờ nhóm**. Kiểm tra trực quan trên trình duyệt (đặc biệt luồng RAG chatbot, trắc nghiệm định vị 3D và trạng thái Supabase Cloud), sau đó `git push origin dev` khi sẵn sàng.
+
+## 2026-12-28 · Visitor Final Validation và Authentication/Role Guard
+
+- **Công cụ**. Codex, Git và PowerShell. Máy hiện tại không chạy được Node.js hoặc Python; không có trình duyệt/runtime khả dụng trong phiên này.
+- **Prompt chính**. Audit cuối các luồng Visitor Home, Body Systems, 3D Model, Topic Suggestion, Authentication, Role Guard, điều hướng chéo, dữ liệu/tài nguyên và accessibility cơ bản; chỉ sửa trong phạm vi Visitor/Auth.
+- **Phần AI thực hiện**. Fetch và pull `origin/dev`, tạo branch `fix/visitor-final-validation`. Audit Home → hệ cơ quan → mẫu 3D, Home → đề xuất → tra cứu trạng thái, và Guest → Login → protected route → Logout. Rà soát `site-shell.js`, `role-entry.js`, `role-ui.js`, `auth.js`, `visitor-entry.js`, `role-viewer.js`, `api.js` cùng route Student/Teacher/Admin. Không phát hiện lỗi Visitor/Auth có thể sửa độc lập mà vẫn giữ hợp đồng dữ liệu hiện tại; không thay đổi mã sản phẩm. Ghi nhận P03 khi chạy Cloud hiện trả lỗi 501 có chủ đích trong `submitPublicSuggestion`; schema/RLS/service hiện có không cung cấp tra cứu công khai theo tracking code. Không thêm backend/schema hoặc lưu cục bộ lệch khỏi nguồn Admin.
+- **Phần nhóm tự sửa**. Chưa có chỉnh sửa thủ công do nhóm trong lượt audit này.
+- **Cách kiểm chứng**. PowerShell `ConvertFrom-Json` đọc được `db.json` (24 mảng cấp cao nhất), quét ID không thấy trùng; quét link/asset tĩnh trong HTML không có đích thiếu; đường dẫn `path`/`poster` trong `db.json` không có asset thiếu; import tương đối tĩnh trong JavaScript không thiếu; không thấy `href="#"`; rà được 26 khai báo protected route; `git diff --check` đạt. Chưa chạy JavaScript syntax check, login/role test, browser, responsive ở 360/390/768/1024/1280/1440px, bàn phím hoặc WebGL vì không có Node.js/trình duyệt/runtime khả dụng.
+- **Điều học được**. Guard được kiểm tra ở bước lấy session theo role trước khi render role page; shell xử lý session chung và kiểm tra lại khi trang khôi phục từ BFCache. Muốn hoàn tất submit/tra cứu Visitor trên Cloud cần hợp đồng tra cứu công khai an toàn mà hệ thống hiện chưa có.
+- **Còn chờ nhóm**. Cần chốt endpoint/luồng lưu và tra cứu P03 phù hợp chính sách bảo mật hiện có, sau đó kiểm thử P03 trên Cloud và chạy lại các luồng, viewport cùng WebGL trên trình duyệt thật.
+
+## 2026-12-28 · Kiểm tra runtime bổ sung Visitor/Auth
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js v26.15.1. `python --version` và `py --version` đều không chạy được trong môi trường hiện tại. Không có `package.json`; không có công cụ browser automation khả dụng. Local TCP bị môi trường chặn (`EACCES`), nên không thể khởi chạy server/HTTP smoke test.
+- **Prompt chính**. Tiếp tục kiểm tra runtime Home, Body Systems, model viewer, Topic Suggestion, Authentication và Role Guard trên branch `fix/visitor-final-validation`.
+- **Phần AI thực hiện**. Chạy `node --check` trên 53 file JS; đọc `db.json` bằng JSON parser; chạy `scripts/db/test-services.mjs`; kiểm tra auth/role guard bằng Node harness (đủ Student/Teacher/Admin, role mismatch/role không hợp lệ, user không tồn tại, session hết hạn); rà luồng khóa submit đề xuất, Retry và loại bỏ request model cũ; kiểm tra route và tài nguyên tĩnh trong HTML. Thử smoke HTTP qua server Node cục bộ nhưng bị loopback chặn. Không sửa mã sản phẩm vì chưa tái hiện lỗi thuộc phạm vi Visitor/Auth.
+- **Phần nhóm tự sửa**. Không có sửa code thủ công trong lượt này.
+- **Cách kiểm chứng**. Syntax JavaScript **53/53 đạt**; service tests **25/25 đạt**; harness auth/guard đạt role matrix Student/Teacher/Admin, 401, 403 và session hết hạn; 9 trang/entry route Visitor/Auth và vai trò tồn tại, tham chiếu tĩnh không thiếu, không có `href="#"`; `db.json` parse hợp lệ với 26 collection cấp cao nhất. `git diff --check` được chạy lại sau mục báo cáo này. `scripts/db/verify-seed.mjs` có **1 lỗi dữ liệu ngoài phạm vi**: `content_versions` có 36 dòng trong seed SQL và 37 trong `db.json`; kiểm tra này vẫn đạt core-table parity. HTTP smoke test không chạy được do TCP loopback bị chặn; không kiểm tra UI trực quan.
+- **Điều học được**. Có thể kiểm chứng service/auth logic bằng Node dù Python không khả dụng; xác nhận visitor submit có cờ chống submit đồng thời và viewer kiểm tra request còn hiện hành. Static test và service harness không thay thế kiểm tra browser/WebGL hoặc luồng Cloud thực.
+- **Còn chờ nhóm**. Chạy browser automation và viewport/WebGL trên máy có browser; kiểm tra submit/tra cứu Topic Suggestion với endpoint Cloud phù hợp; rà và quyết định xử lý chênh lệch `content_versions` bằng kiểm tra dữ liệu riêng.
+
+## 2026-12-28 · Hoàn thiện khu vực Quản trị viên
+
+- **Công cụ**. Codex, skill `anatomar-design`, Git, PowerShell và Node.js v26.15.1. Repository không có `package.json`; không có browser automation khả dụng và loopback bị chặn nên không chạy được trình duyệt/server HTTP.
+- **Prompt chính**. Hoàn thiện A01–A06 trên branch `feature/admin-complete`, giữ kiến trúc HTML/CSS/ES modules và mock API hiện tại; kiểm tra an toàn dữ liệu, authorization, responsive và thao tác quản trị.
+- **Phần AI thực hiện**. Cập nhật Dashboard để lấy thêm số tài nguyên thư viện; lọc và báo số bản ghi user sai cấu trúc; siết validation create/update user, body system, subdivision, asset, public settings và proposal; từ chối ID cập nhật không tồn tại; thêm liên kết asset–cơ quan cùng metadata poster, URL giấy phép và ghi chú xử lý nguồn; giữ guard Admin và quy tắc khóa tài khoản Admin mẫu. Các trang User, Body Systems, Model Library, Review Queue và Settings sẵn có đã được rà soát và giữ luồng hiện tại.
+- **Phần nhóm tự sửa**. Không có sửa code thủ công do nhóm trong lượt này.
+- **Cách kiểm chứng**. `node --check` đạt **53/53** file; `node scripts/db/test-services.mjs` đạt **25/25**; Node harness xác nhận snapshot và bản ghi malformed, CRUD/ID thiếu, URL HTTPS, liên kết cơ quan, metadata tài nguyên, bảo vệ Admin, cấu hình lỗi và proposal không thể review hai lần; `db.json` parse hợp lệ; 6 route Admin có guard metadata, tham chiếu HTML không thiếu và không có `href="#"`. `git diff --check` được chạy trước commit. `scripts/db/verify-seed.mjs` vẫn báo lệch ngoài phạm vi: `content_versions` có 36 dòng trong `seed.sql` và 37 trong `db.json`; không chỉnh seed. Chưa kiểm tra UI/browser/responsive do môi trường không có công cụ và chặn loopback.
+- **Điều học được**. Validation trong mock API là lớp bảo vệ chính cho dữ liệu form; snapshot cần lọc record trước khi render để lỗi một user không làm hỏng cả khu vực Admin. Tham chiếu asset nên được kiểm tra với danh mục cơ quan đang hoạt động.
+- **Còn chờ nhóm**. Chạy kiểm tra trực quan và bàn phím trên browser ở kích thước desktop/mobile; rà riêng chênh lệch `content_versions` trước khi quyết định cập nhật dữ liệu.
+
+## 2026-12-28 · Rà soát sau tích hợp Admin trên `dev`
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js v26.15.1. Không có `package.json` hoặc browser automation; kết nối local loopback bị chặn trong lần kiểm tra trước nên không xác nhận UI qua HTTP.
+- **Prompt chính**. Xác nhận commit Admin đã tích hợp trên `dev`, rà diff Admin và kiểm tra regression Visitor/Auth/Role Guard ở mức code/data; không mở rộng tính năng.
+- **Phần AI thực hiện**. Xác nhận `git pull --ff-only origin dev` không có cập nhật mới và commit `6585af1` đứng ngay trên `dev`; đối chiếu `js/api.js`, `js/modules/admin-data.js`, `js/modules/admin-pages.js` cùng thay đổi báo cáo. Chạy harness Admin, Visitor catalog/suggestion và role matrix sau khi tích hợp; không phát hiện regression trực tiếp, không sửa code.
+- **Phần nhóm tự sửa**. Không có thay đổi thủ công trong lượt rà soát.
+- **Cách kiểm chứng**. `node --check` đạt **53/53**; `node scripts/db/test-services.mjs` đạt **25/25**; harness Admin/Visitor/Auth đạt; `db.json` parse được với 26 key cấp cao nhất; route Admin, guard metadata, import tương đối và asset/poster cục bộ được kiểm tra; không có `href="#"`, TODO hoặc Coming soon trong phạm vi Admin; `git diff --check` đạt. `node scripts/db/verify-seed.mjs` có một lỗi parity đã tồn tại ngoài diff Admin: `content_versions` là 36 dòng ở `seed.sql`, 37 trong `db.json`; commit Admin không sửa hai file này.
+- **Điều học được**. Kiểm tra data/service xác nhận logic, route guard và regression API; trạng thái loading/WebGL/layout vẫn cần kiểm tra trực quan trong browser.
+- **Còn chờ nhóm**. Chạy browser/responsive/WebGL khi có browser automation và xem xét riêng chênh lệch `content_versions`; không xử lý trong lượt này.
+\n
+
+## 2026-12-28 · Hoàn thiện và nghiệm thu AnatomAR theo đề CSE122
+
+- **Công cụ**. Codex, Gemini qua Edge, Git, GitHub, Playwright, axe-core, Node.js và Python.
+- **Prompt chính của nhóm**. Dùng tệp “MASTER PROMPT — HOÀN THIỆN, KIỂM THỬ VÀ TRIỂN KHAI ANATOMYAR”. Codex làm Tech Lead điều phối và nghiệm thu, Gemini rà soát song song. Đọc đề trong `.agents/skills/AnatomAR-project-requirements.md`, đối chiếu repository và Gemini, sửa lỗi theo ưu tiên P0/P1, chạy kiểm thử theo vai trò và viewport, commit tiếng Việt, hợp nhất các nhánh đủ điều kiện, deploy và kiểm chứng trên `vtkh.cloud`. Duy trì ma trận yêu cầu, backlog, trạng thái nhánh và bằng chứng để tiếp tục sau gián đoạn.
+- **Phần AI thực hiện**. Codex tái hiện lỗi đăng nhập demo trên website, sửa thiết lập bản demo, bỏ nạp lặp cấu hình ES module, sửa điểm nhận focus của liên kết bỏ qua điều hướng, đồng bộ seed với câu hỏi định vị 3D, khôi phục lối đề xuất cơ quan mới và giữ query/fragment khi chuyển từ T02/T06. Tạo kiểm thử trình duyệt, ma trận và bảng công việc. Gemini rà luồng giảng viên, nêu các ca phân biệt lỗi điều hướng và lỗi dữ liệu, soạn phần bàn giao QA-02 bên dưới. Patch trong cuộc chia sẻ Gemini đề xuất trộn người dùng Cloud với dữ liệu demo. Codex chọn Local Demo riêng cho bản đồ án để quy trình ghi và đọc nhất quán theo chế độ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp đề bài, prompt điều phối, URL triển khai và cuộc trò chuyện Gemini. Chưa có thay đổi thủ công mới được xác minh trong lượt này. Các mục đã có ở cuối báo cáo cục bộ được giữ nguyên.
+- **Cách kiểm chứng**. Playwright/Edge chạy các luồng Khách, Sinh viên, Giảng viên và Quản trị viên trong context mới theo từng ca. Chạy test dịch vụ, kiểm tra seed, kiểm tra cú pháp và quét axe trên mẫu giao diện. Kết quả và giới hạn ghi trong [báo cáo QA](qa-report.md) và [bảng đối chiếu](nghiem-thu-cse122.md).
+- **Điều học được**. Badge Supabase có thể hiện kết nối thành công khi danh mục công khai tải được, trong khi tài khoản và dữ liệu nghiệp vụ mẫu vẫn chưa dùng được. Kiểm thử redirect cần kiểm tra cả tham số, dữ liệu giữ sau lần lưu và quyền của vai trò tại trang đích.
+- **Còn chờ nhóm**. Quyền ghi GitHub phù hợp cho nhánh đã kiểm thử, smoke test production sau khi deploy, liên kết Trello/OBS/Figma và xác nhận quy mô nhóm, nguồn và giấy phép của các tài nguyên đang chờ.
+
+### QA-02 · Bàn giao của Gemini, được Codex đối chiếu
+
+- **Công cụ**. Gemini trong [phiên QA-02](https://gemini.google.com/app/bdfc59c096b36d27).
+- **Prompt chính, vòng 1**.
+
+  > Nhiệm vụ QA-02 cho AnatomAR/CSE122, chỉ review đọc nguồn công khai, không ghi GitHub, không cần quyền hoặc dữ liệu riêng. Repo https://github.com/khanhhuyen-ops/cse122-anatomar-team404 (ưu tiên nhánh dev công khai). Đối chiếu .agents/skills/AnatomAR-project-requirements.md §08–09 và design/screen-list.md. Phạm vi: luồng giảng viên quản lý lớp, CRUD soạn quiz/flashcard, giao bài và theo dõi tiến độ; đọc pages/teacher-*.html và các module teacher-pages, assignment-pages, role-assignments. Trả về tối đa 5 thiếu sót cụ thể có đường dẫn file/dòng hoặc đoạn code quan sát được, độ ưu tiên, điều kiện kỳ vọng, 5–8 bước/case Playwright nghiệm thu, kèm những điểm không kiểm chứng được. Không áp dụng patch, không làm xác thực/API vì Codex làm phần đó. Nếu không đọc được nguồn, ghi rõ và chỉ tạo checklist kiểm thử dựa theo đề.
+
+- **Prompt chính, vòng 2**.
+
+  > QA-02 vòng 2. Hãy rà chính xác từ trích đoạn dưới, không cần GitHub. Đề §08: teacher-anatomy-manage.html C/R/U/D (lưu trữ) thêm/sửa cơ quan, gán vào hệ trên SVG; teacher-visual-builder.html C/R/U/D ghép sơ đồ/mô hình; teacher-quiz-builder.html C/R/U; teacher-student-progress.html R. §09 yêu cầu tệp đúng tên, điều hướng, tải/rỗng/lỗi, responsive, kiểm tra hợp lệ, mock JSON. Thiết kế: T02 và T06 là URL tương thích chuyển đến T05 (Biên soạn Atlas); T05 có biên soạn lý thuyết/SVG/GLB, lưu trữ. T07 tạo/sửa/lưu trữ lớp, T08 flashcards, T10 giao bài. Mã hiện tại ở role-entry.js: `if (["teacher-anatomy-manage", "teacher-organ-editor"].includes(page)) { location.replace("teacher-visual-builder.html" + location.search); } else { /* xác định vai trò và mount */ }`. Trả lời ngắn: cách xác minh redirect T02 thực sự đáp ứng CRUD đầu-cuối, 2–3 case biên phân biệt lỗi dữ liệu với lỗi điều hướng, và tiêu chí chấp nhận trên 360px. Chỉ nêu kết luận có thể suy ra từ trích đoạn.
+
+- **Phần AI thực hiện**. Gemini báo không đọc được repository ở vòng 1. Vòng 2 dùng trích đoạn đặc tả và mã để phân tích đường dẫn cũ, mất fragment, dữ liệu rỗng và biểu mẫu ở 360px. Gemini trả lại bản ghi Markdown. Codex đối chiếu bản ghi, sửa mô tả người cung cấp trích đoạn và nối các nhận xét với ca browser đã chạy.
+- **Phần nhóm tự sửa**. Nhóm cung cấp chỉ dẫn phối hợp và tiêu chí của đề. Phần phân tích tĩnh và ca Playwright thuộc lượt AI này.
+- **Cách kiểm chứng**. Gemini thực hiện phân tích tĩnh. Codex kiểm tra chuyển hướng giữ `system`, `organ` và fragment. Ca `teacher_new_organ` thực hiện từ mở T02 ở 360px đến lưu, gửi duyệt và thấy cơ quan trong danh mục sau khi quản trị viên duyệt.
+- **Điều học được**. Chuyển hướng đúng trang và giữ định danh là hai điều kiện khác nhau. Dữ liệu nháp chưa được duyệt cần mở lại được ngay cả khi chưa có `organId`.
+- **Còn chờ nhóm**. Xác nhận các thao tác T02/T05 trong video OBS, kiểm tra tải GLB, hotspot SVG và lưu trữ đầy đủ theo bảng nghiệm thu.

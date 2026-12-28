@@ -80,6 +80,7 @@ T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo l
 | Loại | Trình tự | Kiểm tra trước khi gửi duyệt |
 | --- | --- | --- |
 | Tài liệu cơ quan | T05 chọn cơ quan trên SVG hoặc danh mục → nhập tên, tên khoa học, vị trí giải phẫu, cấu tạo, chức năng và nguồn → lưu nháp hoặc gửi duyệt | Giữ ID cơ quan, dữ liệu vị trí cũ và quyền sở hữu. Chức năng, cấu tạo và nguồn HTTPS bắt buộc khi gửi duyệt |
+| Cơ quan mới | T05 → Đề xuất cơ quan mới → chọn hệ, nhập tên cơ quan và nội dung → lưu nháp hoặc gửi duyệt | Sau khi A05 duyệt, cơ quan có định danh và xuất hiện trong danh mục của hệ. Chú thích SVG dùng định danh đó. Một vùng bấm trên hình cần đường hình học đã ánh xạ. |
 | Bộ mô hình cơ quan do giảng viên tải lên | T05 chọn cơ quan → «Thêm bộ mô hình 3D (.glb)» → chọn các GLB bộ phận → nhập tên, vị trí và chức năng của từng mesh → xem trước → lưu nháp hoặc gửi duyệt | Các tệp dùng chung hệ tọa độ, gốc và tỷ lệ. GLB 2.0 có dữ liệu nhúng, tối đa 100 MB mỗi tệp. Có thể thêm GLB nguyên vẹn ở 0%. Vị trí và chức năng theo mesh, tác giả và giấy phép cần có khi gửi duyệt |
 | Trắc nghiệm | T03 tạo bản nháp theo hệ → thêm câu/lựa chọn → chọn đáp án đúng, nhập giải thích → xem thử | Ít nhất một câu, mỗi câu có bốn lựa chọn khác nhau, đúng một đáp án và có giải thích |
 | Sơ đồ chú thích đã soạn | T05 → Sơ đồ chú thích đã soạn → mở hoặc tạo sơ đồ → chọn cơ quan trực tiếp trên SVG toàn thân hoặc trong danh sách → nhập nhãn chú thích → xem trước | Dùng SVG toàn thân cho mọi hệ. Giữ nhãn và ID cơ quan của nội dung đã soạn. Biểu mẫu và dữ liệu mới bỏ tọa độ X/Y |
@@ -139,7 +140,7 @@ Nếu thực hiện, mỗi nhánh có kiểm tra đầu vào, «Đang phân tíc
 
 ## F16 · Tạo và giao nhiệm vụ
 
-**Giảng viên · T07/T09 → T10 → X07 → S01.** Chọn lớp mở do mình quản lý, nhập mục tiêu và hạn, chọn học liệu đã duyệt dành cho lớp, lưu nháp hoặc xác nhận giao. Sinh viên mở nhiệm vụ từ thông báo hoặc S01 và dùng S02–S06. Xác nhận đọc và khám phá được ghi riêng. Lượt quiz/ôn thẻ có ID nhiệm vụ và mục được giao. Quiz có thể yêu cầu ngưỡng phần trăm. Mỗi mục giữ ID phiên bản đã giao. Quá hạn tính theo hạn và mốc hoàn thành, trong khi nhiệm vụ đã giao vẫn có thể được làm đến khi giảng viên đóng.
+**Giảng viên · T07/T09 → T10 → X07 → S01.** Chọn lớp mở do mình quản lý, nhập mục tiêu và hạn, chọn học liệu đã duyệt dành cho lớp, lưu nháp hoặc xác nhận giao. Sinh viên mở nhiệm vụ từ thông báo hoặc S01 và dùng S02–S06. Xác nhận đọc và khám phá được ghi riêng. Lượt quiz/ôn thẻ có ID nhiệm vụ và mục được giao. Quiz có thể yêu cầu ngưỡng phần trăm, kèm hai tùy chọn «Đảo thứ tự câu hỏi» và «Đảo thứ tự đáp án» lưu trong cấu hình mục nhiệm vụ; khi sinh viên bắt đầu làm bài tại S04, thứ tự ngẫu nhiên được cố định trong bản nháp của lượt làm để tải lại trang không làm đổi thứ tự và ký hiệu A–D khớp vị trí hiển thị. Mỗi mục giữ ID phiên bản đã giao. Quá hạn tính theo hạn và mốc hoàn thành, trong khi nhiệm vụ đã giao vẫn có thể được làm đến khi giảng viên đóng.
 
 «Sao chép nhiệm vụ» mở biểu mẫu mới có tên, mục tiêu, học liệu đủ quyền cho lớp nhận và ngưỡng điểm đã chọn. Nếu đã có phiên bản xuất bản mới, biểu mẫu chọn bản mới và thông báo. Học liệu ngoài phạm vi của lớp được liệt kê để giảng viên chọn mục khác. Giảng viên đặt lịch mới và xác nhận giao để sinh viên nhận thông báo.
 
@@ -155,13 +156,15 @@ T01 và T04 cho lọc sinh viên trong lớp đang mở theo nhiệm vụ chưa 
 
 ## F19 · Trình chiếu giảng dạy
 
-**Giảng viên · T05/T09 → Chế độ giảng dạy.** Mở SVG toàn thân, Atlas 3D hoặc mô hình của bài. Bật/tắt lớp phù hợp, xoay, dịch, thu phóng, phân tách và phát/dừng clip khi có. Có thể ẩn tên hoặc mô tả để đặt câu hỏi trong lớp. Bấm thoát hoặc Escape để về biểu mẫu.
+**Giảng viên · T05/T09 → Chế độ giảng dạy.** Mở SVG toàn thân, Atlas 3D hoặc mô hình của bài. Bật/tắt lớp phù hợp, xoay, dịch, thu phóng, phân tách và phát/dừng clip khi có. Có thể ẩn tên hoặc mô tả để đặt câu hỏi trong lớp. Chế độ «Đố ngẫu nhiên 1 bộ phận» tự chọn và làm nổi một cấu trúc đang hiển thị trên SVG hoặc mô hình 3D, tự bật ẩn tên và ẩn mô tả, sau đó mở nút «Công bố đáp án» để hiện tên và chức năng cho cả lớp. «Lưu góc nhìn trình chiếu» lưu loại trình xem, mức phân tách, lớp đang bật và góc camera theo bài học vào `localStorage` để khôi phục nhanh khi lên lớp. Bấm thoát hoặc Escape để về biểu mẫu.
 
 ## F20 · Thực hành định vị SVG và 3D
 
 **T03 → A05 → S04 → S06.** Giảng viên chọn kiểu định vị, bốn vùng SVG khác nhau, mô tả từng vị trí, đáp án thuộc hệ của bộ và lời giải. Sau duyệt, sinh viên chọn bằng sơ đồ hoặc radio và tiếp tục lượt nháp như quiz chữ. Sau khi nộp, S06 hiện đáp án và vùng đúng. Khi SVG lỗi, nhóm phương án văn bản vẫn dùng được.
 
-Với định vị 3D, giảng viên chọn một mô hình phân tách có sẵn, gán bốn cấu trúc và xem trước. Quản trị viên xem đáp án khi duyệt. Sinh viên chọn cấu trúc bằng mô hình hoặc radio rồi tiếp tục lượt đã lưu. S06 cho xem cấu trúc đúng, lựa chọn của sinh viên và giải thích. Chọn bằng radio vẫn dùng được khi WebGL hoặc tệp mô hình gặp lỗi.
+Với định vị 3D, giảng viên chọn cơ quan và bộ mô hình có sẵn hoặc bộ GLB đã duyệt. Bấm trực tiếp lên mô hình hoặc dùng danh sách radio để gán bốn cấu trúc khác nhau, chọn đáp án đúng rồi xem trước và gửi duyệt. Bộ GLB phải được cấp quyền cho toàn bộ phạm vi của đề. A05 xem bộ mô hình đã chọn, đáp án và giải thích trước khi duyệt.
+
+Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và tiếp tục được lượt đang làm. S06 hiện cấu trúc đúng, lựa chọn của sinh viên và giải thích. Câu hỏi đã lưu giữ bộ mô hình và các ID cấu trúc đã gán. Nếu bộ đó không còn khả dụng hoặc WebGL lỗi, sinh viên vẫn dùng văn bản để làm bài và xem kết quả.
 
 ## F21 · Ôn câu sai, thẻ đến hạn và bài củng cố
 
@@ -171,7 +174,7 @@ Với định vị 3D, giảng viên chọn một mô hình phân tách có sẵ
 
 ## F22 · Hỏi đáp theo bài cơ quan
 
-**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời và có thể chọn bài mà sinh viên có quyền đọc. Sinh viên nhận thông báo và đọc lại lịch sử. Nếu quyền học liệu đính kèm thay đổi, liên kết được lọc theo quyền hiện tại.
+**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời, có thể chọn bài mà sinh viên có quyền đọc và đánh dấu «Ghim thành Hỏi đáp chung (FAQ) cho lớp này» (cũng như bật/tắt ghim đối với câu đã trả lời trong lớp đang mở). Sinh viên nhận thông báo và đọc lại lịch sử. Trên S03, mục «Câu hỏi thường gặp của lớp» hiển thị các câu đã ghim của lớp đang học, ẩn tên người hỏi để bảo vệ riêng tư và lọc học liệu đính kèm theo quyền hiện tại; sinh viên ngoài lớp không thấy FAQ của lớp khác.
 
 ## F23 · Đối chiếu phiên bản và theo dõi độ phủ
 

@@ -1,4 +1,12 @@
+/**
+ * AnatomAR — Unified Cloud-first API Gateway.
+ * The classroom demo reads `db.json`. Cloud catalog reads require an explicit configuration.
+ * Preserves 100% of existing exported function names & contracts.
+ */
+
 import { textbookPracticeQuiz } from "./modules/textbook.js";
+import { getConfig, isCloudConfigured } from "./services/config.js";
+import { loadPublicCloudDatabase } from "./services/cloud-provider.js";
 
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
@@ -10,7 +18,9 @@ const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 const ROLE_DATABASE_KEY = "anatomar.mock.v1";
 const AUTH_ROLES = new Set(["student", "teacher", "admin"]);
 const PUBLIC_SUGGESTION_KINDS = new Set(["theory", "model", "animation", "svg", "image", "pdf", "video"]);
+
 let databaseRequest;
+let databaseSourceKey = "";
 
 export class MockError extends Error {
   constructor(status, message) {
@@ -25,6 +35,11 @@ export function check(condition, status, message) {
 
 export const now = () => new Date().toISOString();
 export const record = (values) => ({ id: newId(), createdAt: now(), updatedAt: now(), ...values });
+
+function isCloudActive() {
+  const cfg = getConfig();
+  return cfg.mode !== "local-demo" && isCloudConfigured(cfg);
+}
 
 function hex(bytes) {
   return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
@@ -45,7 +60,6 @@ export function newId() {
 async function hashPassword(password) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) {
-    // Use the same digest for local mock accounts when the demo runs over HTTP.
     const { default: Sha256 } = await import("./vendor/sha256.js");
     return Sha256.hash(password);
   }
@@ -94,18 +108,30 @@ function writeUser(user) {
   writeStoredUsers(nextUsers);
 }
 
+function getLocalSeedDatabase() {
+  return fetch(DATABASE_URL, { cache: "no-store" }).then(async (response) => {
+    check(response.ok, 503, "Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
+    const database = await response.json();
+    check(
+      database && Array.isArray(database.users) && Array.isArray(database.notifications),
+      503,
+      "Dữ liệu db.json không hợp lệ.",
+    );
+    return database;
+  });
+}
+
 function getDatabase() {
-  if (!databaseRequest) {
-    databaseRequest = fetch(DATABASE_URL, { cache: "no-store" }).then(async (response) => {
-      check(response.ok, 503, "Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
-      const database = await response.json();
-      check(database && Array.isArray(database.users) && Array.isArray(database.notifications),
-        503, "Dữ liệu db.json không hợp lệ.");
-      return database;
-    }).catch((error) => {
-      databaseRequest = undefined;
-      throw error;
-    });
+  const sourceKey = isCloudActive() ? "cloud" : "local-demo";
+  if (!databaseRequest || databaseSourceKey !== sourceKey) {
+    databaseSourceKey = sourceKey;
+    databaseRequest = (sourceKey === "cloud" ? loadPublicCloudDatabase() : getLocalSeedDatabase()).catch(
+      (error) => {
+        databaseRequest = undefined;
+        databaseSourceKey = "";
+        throw error;
+      },
+    );
   }
   return databaseRequest;
 }
@@ -169,30 +195,27 @@ function reconcileSharedKnowledge(seed, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
-  // Include the textbook sample in profiles that already have a mock snapshot.
-  const readingQuiz = seed.quizzes.find((entry) => entry.id === textbookPracticeQuiz);
-  const readingVersion = seed.contentVersions.find((entry) => entry.id === readingQuiz?.publishedVersionId);
+  const readingQuiz = (seed.quizzes || []).find((entry) => entry.id === textbookPracticeQuiz);
+  const readingVersion = (seed.contentVersions || []).find((entry) => entry.id === readingQuiz?.publishedVersionId);
   for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
     if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
   }
-  // Add the new demo records once by ID without replacing changes already made in this profile.
   for (const key of ["classes", "quizzes", "flashcardGroups", "contentVersions", "assignments",
     "assignmentProgress", "quizAttempts", "flashcardReviews", "memorizedMarkers"]) {
     const records = saved[key];
     if (!Array.isArray(records)) continue;
     const knownIds = new Set(records.map(({ id }) => id));
-    for (const fixture of seed[key]) {
+    for (const fixture of (seed[key] || [])) {
       if (fixture.id.startsWith("demo.") && !knownIds.has(fixture.id)) records.push(structuredClone(fixture));
     }
   }
-  const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
+  const oldDiagram = (seed.organModels || []).find((entry) => entry.id === "asset.thorax");
   const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
   if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
       cachedDiagram.updatedAt === oldDiagram.updatedAt && !saved.contentVersions?.some((entry) =>
         entry.resources?.some((resource) => resource.assetId === oldDiagram.id))) {
     cachedDiagram.status = "archived";
   }
-  // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
   const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
   const cachedModel = (Array.isArray(saved.organModels) ? saved.organModels : [])
@@ -215,7 +238,6 @@ function readRoleDatabase(seed) {
     Object.assign(cachedLink, metadata, { url: `../${model.path}` });
   }
 
-  // Add the model links to unedited copies of the original seeded versions.
   for (const id of ["lesson.brain.v1", "lesson.lung.v1", "lesson.stomach.v1"]) {
     const cached = (Array.isArray(saved.contentVersions) ? saved.contentVersions : [])
       .find((entry) => entry?.id === id);
@@ -244,19 +266,24 @@ export async function getUsers() {
   return mergeRecords((await getDatabase()).users, readStoredUsers());
 }
 
-export async function createManagedUser({ name, email, role, password }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+export async function createManagedUser(input = {}) {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu tài khoản không hợp lệ.");
+  const { name, email, role, password } = input;
+  const users = await getUsers();
+  authenticate(users, "admin");
+  const normalizedName = typeof name === "string" ? name.trim() : "";
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  check(normalizedName.length >= 2 && normalizedName.length <= 100, 422, "Họ và tên cần có từ 2 đến 100 ký tự.");
   check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail), 422, "Email không hợp lệ.");
   check(["student", "teacher"].includes(role), 422, "Chỉ có thể tạo tài khoản Sinh viên hoặc Giảng viên.");
-  check(password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
-  const users = await getUsers();
-  check(!users.some((user) => user.email.toLowerCase() === normalizedEmail), 409, "Email này đã được sử dụng.");
+  check(typeof password === "string" && password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
+  check(!users.some((user) => typeof user?.email === "string" && user.email.toLowerCase() === normalizedEmail),
+    409, "Email này đã được sử dụng.");
 
   const timestamp = now();
   const user = {
     id: `user-${newId()}`,
-    name: name.trim(),
+    name: normalizedName,
     email: normalizedEmail,
     role,
     isActive: true,
@@ -268,12 +295,18 @@ export async function createManagedUser({ name, email, role, password }) {
   return user;
 }
 
-export async function updateManagedUser(userId, { name, role, isActive }) {
+export async function updateManagedUser(userId, input = {}) {
+  check(typeof userId === "string" && userId.trim(), 422, "Mã tài khoản không hợp lệ.");
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu tài khoản không hợp lệ.");
+  const { name, role, isActive } = input;
   const users = await getUsers();
+  authenticate(users, "admin");
   const user = users.find((entry) => entry.id === userId);
   check(user && user.role !== "admin", 404, "Không thể chỉnh sửa tài khoản quản trị mẫu.");
-  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+  const normalizedName = typeof name === "string" ? name.trim() : "";
+  check(normalizedName.length >= 2 && normalizedName.length <= 100, 422, "Họ và tên cần có từ 2 đến 100 ký tự.");
   check(["student", "teacher"].includes(role), 422, "Vai trò không hợp lệ.");
+  check(typeof isActive === "boolean", 422, "Trạng thái tài khoản không hợp lệ.");
 
   const stored = readStoredObject(ROLE_DATABASE_KEY);
   const database = await getDatabase();
@@ -285,9 +318,9 @@ export async function updateManagedUser(userId, { name, role, isActive }) {
 
   const updatedUser = {
     ...user,
-    name: name.trim(),
+    name: normalizedName,
     role,
-    isActive: Boolean(isActive),
+    isActive,
     updatedAt: now(),
   };
   writeUser(updatedUser);
@@ -295,10 +328,25 @@ export async function updateManagedUser(userId, { name, role, isActive }) {
 }
 
 function publicDatabase() {
+  if (isCloudActive()) {
+    return getDatabase();
+  }
   return getDatabase().then((seed) => {
     const saved = readRoleDatabase(seed);
     return reconcileSharedKnowledge(seed, saved);
   });
+}
+
+export function getPublicSettings(db) {
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const bodySystems = Array.isArray(db?.bodySystems)
+    ? db.bodySystems.filter((entry) => isRecord(entry) && typeof entry.id === "string" && entry.id.trim())
+    : [];
+  return isRecord(db?.publicSettings) ? db.publicSettings : {
+    featuredSystemIds: bodySystems.map((entry) => entry.id),
+    featuredOrganIds: ["organ.heart", "bone.cranium"],
+    featuredAssetIds: ["asset.heart-model"],
+  };
 }
 
 export async function getPublicCatalog() {
@@ -307,11 +355,7 @@ export async function getPublicCatalog() {
   const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
   const bodySystems = records(db.bodySystems).filter((entry) =>
     typeof entry.id === "string" && entry.id.trim() && typeof entry.nameVi === "string" && entry.nameVi.trim());
-  const settings = isRecord(db.publicSettings) ? db.publicSettings : {
-    featuredSystemIds: bodySystems.map((entry) => entry.id),
-    featuredOrganIds: ["organ.heart", "bone.cranium"],
-    featuredAssetIds: ["asset.heart-model"],
-  };
+  const settings = getPublicSettings(db);
   const featuredSystemIds = Array.isArray(settings.featuredSystemIds)
     ? [...new Set(settings.featuredSystemIds.filter((id) => typeof id === "string"))]
     : bodySystems.map((entry) => entry.id);
@@ -363,6 +407,29 @@ export async function getPublicCatalog() {
   };
 }
 
+export async function getPublicSystemCatalog(systemId) {
+  const catalog = await getPublicCatalog();
+  const id = typeof systemId === "string" ? systemId.trim() : "";
+  const system = catalog.systems.find((entry) => entry.id === id) || null;
+  if (!system) return { system: null, organs: [], subdivisions: [], assets: [], publishedLessons: [] };
+  const organs = catalog.organs.filter((entry) => entry.systemIds.includes(id));
+  const organIds = new Set(organs.map((entry) => entry.id));
+  const subdivisions = catalog.subdivisions.filter((entry) => entry.systemId === id);
+  const assets = catalog.assets.filter((entry) => entry.organId && organIds.has(entry.organId));
+  const publishedLessons = catalog.publishedLessons.filter(
+    (entry) => entry.version?.systemId === id || (entry.organId && organIds.has(entry.organId)),
+  );
+  return { system, organs, subdivisions, assets, publishedLessons };
+}
+
+export async function getPublicOrganModel(organId) {
+  const catalog = await getPublicCatalog();
+  const id = typeof organId === "string" ? organId.trim() : "";
+  if (!id) return null;
+  const models = catalog.assets.filter((entry) => entry.organId === id && entry.kind === "model");
+  return models[0] || catalog.assets.find((entry) => entry.organId === id) || null;
+}
+
 export async function submitPublicSuggestion(input = {}) {
   check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu đề xuất không hợp lệ.");
   const topicType = typeof input.topicType === "string" ? input.topicType.trim() : "";
@@ -390,6 +457,13 @@ export async function submitPublicSuggestion(input = {}) {
     422, "Tên chủ đề cần có từ 2 đến 120 ký tự.");
   check(detail.length >= 10 && detail.length <= 1200,
     422, "Lý do cần bổ sung phải có từ 10 đến 1200 ký tự.");
+
+  if (isCloudActive()) {
+    throw new MockError(
+      501,
+      "Gửi đề xuất công khai trên Supabase Cloud cần đăng nhập hoặc endpoint RPC chuyên dụng. Chưa lưu cục bộ để tránh dữ liệu giả.",
+    );
+  }
 
   const saved = readStoredObject(ROLE_DATABASE_KEY);
   check(saved.topicSuggestions === undefined || Array.isArray(saved.topicSuggestions),
@@ -436,6 +510,11 @@ export async function getPublicSuggestion(trackingCode) {
     createdAt: suggestion.createdAt,
   };
 }
+
+export {
+  submitPublicSuggestion as submitTopicSuggestion,
+  getPublicSuggestion as lookupTopicSuggestion,
+};
 
 export async function signIn(email, password) {
   check(typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),
@@ -609,9 +688,25 @@ export async function markAllNotificationsRead(userId) {
   localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notificationState));
 }
 
+const RAG_CHAT_STORAGE_PREFIX = "anatomar.rag.chat.v1:";
+
+function clearRagChatStorage() {
+  try {
+    const keys = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key && key.startsWith(RAG_CHAT_STORAGE_PREFIX)) keys.push(key);
+    }
+    keys.forEach((key) => sessionStorage.removeItem(key));
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
 export function saveSession(user) {
   check(user && typeof user.id === "string" && user.id && AUTH_ROLES.has(user.role) && user.isActive === true,
     403, "Không thể tạo phiên cho tài khoản không hợp lệ.");
+  clearRagChatStorage();
   sessionStorage.setItem(
     SESSION_STORAGE_KEY,
     JSON.stringify({ userId: user.id, createdAt: now(), expiresAt: Date.now() + 8 * 3600_000 }),
@@ -650,6 +745,7 @@ export async function getCurrentSession() {
 
 export function clearSession() {
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  clearRagChatStorage();
 }
 
 export { clearSession as logout };

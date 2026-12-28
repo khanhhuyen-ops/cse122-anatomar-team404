@@ -9,6 +9,10 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 - [Bảng kiểm kê màn hình](design/screen-list.md)
 - [Luồng người dùng](design/user-flow.md)
 - [Phân công hai thành viên](docs/team-assignment.md)
+- [Rà soát giải phẫu 11 hệ](docs/anatomy-audit.md)
+- [Nguồn icon và animation](docs/icon-animation-sources.md)
+- [Báo cáo kiểm toán yêu cầu](docs/audit-report.md)
+- [Kiến trúc cơ sở dữ liệu & Supabase](docs/database-architecture.md)
 - [Báo cáo sử dụng AI](docs/ai-usage-report.md)
 
 ## Cấu trúc thư mục
@@ -19,57 +23,72 @@ AnatomAR/
 ├── AGENTS.md
 ├── index.html
 ├── docs/
+│   ├── ai-usage-report.md
+│   ├── anatomy-audit.md
+│   ├── audit-report.md
+│   ├── database-architecture.md
+│   ├── icon-animation-sources.md
 │   ├── project-proposal.md
 │   ├── screen-list.md
-│   ├── team-assignment.md
-│   └── ai-usage-report.md
+│   ├── teacher-refactor-report.md
+│   └── team-assignment.md
 ├── design/
 │   ├── DESIGN.md
 │   ├── figma-link.txt
 │   ├── screen-list.md
 │   ├── user-flow.md
 │   └── mockups/
-├── pages/
-│   ├── login.html
-│   ├── register.html
-│   ├── forgot-password.html
-│   ├── about.html
-│   ├── profile.html
-│   ├── settings.html
-│   ├── notifications.html
-│   ├── 403.html
-│   ├── 404.html
-│   ├── visitor-systems-overview.html
-│   ├── visitor-organ-preview.html
-│   ├── visitor-topic-suggestion.html
-│   ├── admin-dashboard.html
-│   ├── admin-user-management.html
-│   ├── admin-body-system-config.html
-│   ├── admin-model-library.html
-│   ├── admin-review-queue.html
-│   └── admin-system-settings.html
+├── pages/                       # 35 trang HTML
+│   ├── 403.html, 404.html, about.html, forgot-password.html, login.html,
+│   │   notifications.html, profile.html, register.html, settings.html
+│   ├── visitor-systems-overview.html, visitor-organ-preview.html, visitor-topic-suggestion.html
+│   ├── student-dashboard.html, student-system-view.html, student-organ-model.html,
+│   │   student-memory-quiz.html, student-flashcards.html, student-quiz-result.html
+│   ├── teacher-dashboard.html, teacher-class-management.html, teacher-quiz-builder.html,
+│   │   teacher-flashcard-builder.html, teacher-student-progress.html, teacher-anatomy-manage.html,
+│   │   teacher-organ-editor.html, teacher-visual-builder.html, teacher-library.html,
+│   │   teacher-assignments.html, teacher-proposals.html
+│   └── admin-dashboard.html, admin-user-management.html, admin-body-system-config.html,
+│       admin-model-library.html, admin-review-queue.html, admin-system-settings.html
 ├── assets/
-│   ├── images/
-│   ├── icons/
-│   ├── data/
-│   ├── organ-svg/
-│   ├── models/
-│   └── animations/
+│   ├── images/                  # Ảnh minh họa giải phẫu (ví dụ: heart-openstax.jpg)
+│   ├── icons/                   # 36 icon SVG (Health Icons CC0, Lucide ISC/MIT)
+│   ├── data/                    # Catalog Open Anatomy & giáo trình PDF cục bộ
+│   ├── organ-svg/               # Sơ đồ SVG toàn thân (body_atlas.svg) và thorax.svg
+│   ├── models/                  # 56 mô hình GLB (tim, não, phổi, thận, dạ dày, tụy)
+│   └── animations/              # 3 hoạt ảnh giải phẫu (MP4/WebP)
 ├── css/
 │   ├── style.css
-│   └── responsive.css
+│   ├── responsive.css
 │   ├── role-pages.css
+│   ├── viewer.css
 │   └── visitor-pages.css
 ├── js/
 │   ├── main.js
 │   ├── api.js
-│   └── modules/
-│       ├── site-shell.js
-│       ├── role-entry.js
-│       ├── visitor-entry.js
-│       ├── admin-pages.js
-│       └── admin-data.js
+│   ├── config.example.js        # Mẫu cấu hình runtime (sao chép sang js/config.local.js)
+│   ├── services/                # Lớp dịch vụ dữ liệu hai chế độ (Cloud Supabase / Local Demo)
+│   │   ├── index.js, config.js, mode-state.js, http-client.js, local-adapter.js
+│   │   └── auth-service.js, atlas-service.js, learning-service.js, assessment-service.js, user-service.js
+│   └── modules/                 # 35 module ES theo nghiệp vụ
+│       ├── site-shell.js, auth.js, icons.js, profile.js, settings.js, notifications.js
+│       ├── visitor-entry.js, role-entry.js, role-ui.js, role-content.js, role-learning.js, role-assignments.js
+│       ├── role-viewer.js, body-atlas.js, atlas-regions.js, organ-parts-data.js, organ-parts-viewer.js, organ-model-media.js, lesson-video.js, model-uploads.js
+│       ├── student-pages.js, student-study-tools.js, textbook.js, textbook-pages.js
+│       ├── teacher-pages.js, teacher-library.js, teacher-proposals.js, teacher-analytics.js, teacher-import.js, assignment-pages.js, lesson-questions.js, teaching-preview.js
+│       └── admin-pages.js, admin-data.js, admin-curriculum.js
 ├── db.json
+├── .env.example                 # Mẫu biến môi trường (chỉ dùng publishable/anon key)
+├── scripts/
+│   └── db/                      # migrate-db-json.mjs, verify-seed.mjs
+├── supabase/
+│   ├── config.toml
+│   ├── seed.sql                 # 537 dòng dữ liệu idempotent (đã bỏ mật khẩu)
+│   ├── seed-report.json
+│   └── migrations/
+│       ├── 0001_initial_schema.sql
+│       └── 0002_rls_policies.sql
+├── rag/                         # Dữ liệu RAG cục bộ (đang chờ hợp nhất mã nguồn Python riêng)
 ├── third-part/
 └── .agents/
 ```
@@ -86,6 +105,13 @@ AnatomAR/
 
 Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Màn hình Sinh viên và Giảng viên dùng `css/role-pages.css` và `js/modules/role-entry.js`. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
 
+## Chế độ dữ liệu: Local Demo vs. Supabase Cloud
+
+AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
+
+- **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
+- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). Các màn hình nghiệp vụ của đồ án dùng Local Demo.
+
 ## Chạy bản demo
 
 Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
@@ -98,7 +124,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 | Vai trò | Email | Dữ liệu để trình bày |
 | --- | --- | --- |
-| Sinh viên | `demo.sv01@anatomar.test` | Lớp Demo D1 · Tuần hoàn, nhiệm vụ đã hoàn thành đủ bài đọc, quiz và thẻ. |
+| Sinh viên | `demo.sv02@anatomar.test` | Lớp Demo D1 · Tuần hoàn, có tiến độ và lượt ôn mẫu. `demo.sv01@anatomar.test` có bộ nhiệm vụ đã hoàn thành. |
 | Giảng viên | `teacher@anatomar.test` | Các lớp đang mở, kho học liệu và báo cáo tiến độ của Demo D1 và Demo D2. |
 | Quản trị viên | `admin@anatomar.test` | Tài khoản, hệ cơ quan, thư viện tài nguyên và cấu hình công khai. |
 
@@ -114,12 +140,26 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - Quản trị viên có thể mở [dashboard](http://localhost:8000/pages/admin-dashboard.html), quản lý tài khoản và danh mục, thư viện tài nguyên, hàng đợi duyệt, cùng cấu hình nội dung công khai. Các thao tác ghi dùng mock `anatomar.mock.v1` trong `localStorage`; tài khoản mẫu quản trị chỉ đọc.
 - Đề xuất của Khách nhận mã tra cứu. Trạng thái và phản hồi được đọc từ cùng dữ liệu mock sau khi Quản trị viên tiếp nhận hoặc từ chối.
 
-### Mô hình cơ quan
+### Ánh xạ schema `db.json` so với §10/§13
+
+Để hỗ trợ quản lý phiên bản nội dung (duyệt A05, đối chiếu thay đổi và gắn nhiệm vụ theo bản phát hành), `db.json` tổ chức một số thực thể theo mô hình có phiên bản thay vì bảng phẳng:
+
+| Thực thể §10/§13 | Tên thực tế trong `db.json` | Ghi chú |
+| --- | --- | --- |
+| `users`, `bodySystems`, `organs`, `organModels`, `quizAttempts`, `memorizedMarkers` | Giữ nguyên tên | Đều có `id`, `createdAt`, `updatedAt`. |
+| `quizQuestions` | `quizzes` + `contentVersions` | Mỗi bộ quiz lưu siêu dữ liệu ở `quizzes`; câu hỏi từng phiên bản nằm trong `contentVersions`. Không đổi tên để giữ tương thích toàn bộ UI. |
+| `flashcards` | `flashcardGroups` + `contentVersions` | Mỗi bộ thẻ lưu siêu dữ liệu ở `flashcardGroups`; nội dung thẻ nằm trong `contentVersions`. |
+
+### Mô hình cơ quan và nguồn tài nguyên
 
 - `assets/models/heart/heart_full_animated.glb` là bản GLB do AiZity phân phối từ mô hình của marxtrax. Metadata của tệp ghi bản phân phối đã căn giữa, đặt trên mặt phẳng, đổi tên và chuyển định dạng. AnatomAR phát clip gốc ở mức phân tách 0%. [Mô hình gốc trên Sketchfab](https://sketchfab.com/3d-models/human-heart-3d-model-5e442ad98b574fdf844432b246fcf323) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Thư mục `assets/models/heart/` còn có 13 GLB bộ phận tĩnh do người dùng cung cấp, dùng để quan sát mạch máu, buồng và van tim khi phân tách. Các tệp bộ phận chưa ghi tác giả hay giấy phép trong metadata. Nhóm cần xác nhận thông tin của bản tách trước khi phát hành.
+- Thư mục `assets/models/heart/` còn có 13 GLB bộ phận tĩnh do người dùng cung cấp, dùng để quan sát mạch máu, buồng và van tim khi phân tách. Các tệp bộ phận chưa ghi tác giả hay giấy phép trong metadata. **Còn chờ nhóm xác nhận nguồn/giấy phép trước khi phát hành.**
 - Não, Phổi, Thận, Dạ dày và Tụy có trong [mô hình mẫu](http://localhost:8000/pages/visitor-systems-overview.html). Tệp gốc của các mẫu này do Grab3D phát hành theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Não](https://grab3d.com/models/anatomy/human-brain/) · [Phổi](https://grab3d.com/models/anatomy/human-lungs/) · [Thận](https://grab3d.com/models/anatomy/human-kidney/) · [Dạ dày](https://grab3d.com/models/anatomy/human-stomach/) · [Tụy](https://grab3d.com/models/anatomy/pancreas/).
 - Các bản Não, Phổi, Thận và Dạ dày dùng hoạt ảnh minh họa có sẵn cùng 35 GLB bộ phận. Metadata mô tả các phần rời là vùng cắt gần đúng. Tụy dùng GLB nguyên vẹn. Mẫu công khai có đường vào riêng với phạm vi của bài học.
+- `assets/icons/` (36 SVG từ Health Icons CC0 1.0 & Lucide ISC/MIT) và `assets/animations/` (3 tệp MP4/WebP) đã được ghi nhận đầy đủ giấy phép trong [docs/icon-animation-sources.md](docs/icon-animation-sources.md).
+- `assets/images/heart-openstax.jpg` và `assets/organ-svg/thorax.svg`: tài liệu tham chiếu giải phẫu nguồn [OpenStax Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body) (CC BY 4.0; giữ yêu cầu ghi công nguồn).
+- `assets/data/open-anatomy-catalog.json`: danh mục tham chiếu thuật ngữ/cấu trúc giải phẫu nguồn Open Anatomy Project / Terminologia Anatomica 2 (xem thêm [docs/anatomy-audit.md](docs/anatomy-audit.md)).
+- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB): **còn chờ nhóm xác nhận quyền chia sẻ/phát hành** trước khi đưa lên môi trường công khai.
 
 ## Điểm ghép với các màn hình khác
 

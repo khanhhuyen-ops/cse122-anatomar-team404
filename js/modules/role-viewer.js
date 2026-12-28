@@ -109,6 +109,10 @@ async function viewport(stage, url, configure, prepare = () => {}) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, .001, 1000);
   const controls = new OrbitControls(camera, renderer.domElement);
+  // viewer.css supplies display and touch-action. Read the attribute node first
+  // so Chromium materializes the CSSOM writes made by the renderer and controls.
+  const inlineStyle = renderer.domElement.getAttributeNode('style');
+  if (inlineStyle) renderer.domElement.removeAttributeNode(inlineStyle);
   controls.enableDamping = false;
   controls.enablePan = true;
   const light = new T.DirectionalLight('#ffffff', 2.3);
@@ -149,16 +153,42 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     controls.addEventListener('change', render);
     host.append(renderer.domElement);
     stage.append(host);
+    const boundsSize = bounds.getSize(new T.Vector3());
+    const horizontalRadius = Math.max(boundsSize.x, boundsSize.z) * 0.5;
+    const resizeListeners = new Set();
+    let customZoomControl = false;
+    let adaptiveFitZoom = 1;
+    const computeFitZoom = (aspect) => {
+      if (!horizontalRadius || !distance || !aspect) return 1;
+      const halfVertical = distance * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+      const halfHorizontal = halfVertical * aspect;
+      return Math.min(1, (halfHorizontal * 0.88) / horizontalRadius);
+    };
     const size = () => {
       if (!host.clientWidth || !host.clientHeight) return;
+      const aspect = host.clientWidth / host.clientHeight;
       renderer.setSize(host.clientWidth, host.clientHeight, false);
-      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.aspect = aspect;
+      if (!customZoomControl) {
+        const nextFitZoom = computeFitZoom(aspect);
+        if (adaptiveFitZoom > 0 && Math.abs(nextFitZoom - adaptiveFitZoom) > 1e-4) {
+          camera.zoom = Math.max(0.2, camera.zoom * (nextFitZoom / adaptiveFitZoom));
+          adaptiveFitZoom = nextFitZoom;
+        }
+      }
       camera.updateProjectionMatrix();
-      render();
+      controls.update();
+      if (resizeListeners.size) {
+        resizeListeners.forEach((listener) => listener({ width: host.clientWidth, height: host.clientHeight, aspect }));
+      } else {
+        render();
+      }
     };
     size();
     observer = new ResizeObserver(size);
     observer.observe(host);
+    window.addEventListener('anatomar:layout-change', size, { signal: lifetime.signal });
+    window.addEventListener('resize', size, { signal: lifetime.signal });
     mutations = new MutationObserver(() => { if (!host.isConnected) dispose(); });
     const layout = stage.closest('main') || document.body;
     mutations.observe(layout, { childList: true, subtree: true });
@@ -189,8 +219,18 @@ async function viewport(stage, url, configure, prepare = () => {}) {
     return {
       T, gltf, scene, host, canvas: renderer.domElement, camera, controls, render, dispose, animate,
       bounds, distance, signal: lifetime.signal, loadModel: (url) => loader.loadAsync(url), disposeModels,
+      syncSize: size,
+      onResize(listener, { ownsZoom = false } = {}) {
+        if (ownsZoom) customZoomControl = true;
+        resizeListeners.add(listener);
+        return () => resizeListeners.delete(listener);
+      },
       getCameraState: () => captureCameraState(camera, controls),
-      setCameraState: (state) => applyCameraState(camera, controls, render, state)
+      setCameraState: (state) => {
+        const applied = applyCameraState(camera, controls, render, state);
+        if (applied) adaptiveFitZoom = computeFitZoom(camera.aspect);
+        return applied;
+      }
     };
   } catch (error) {
     dispose();
@@ -227,7 +267,10 @@ function cameraActions(container, viewer, extra = '') {
       controls.update();
     };
   }
-  container.querySelector('[data-reset]').onclick = () => viewer.controls.reset();
+  container.querySelector('[data-reset]').onclick = () => {
+    viewer.controls.reset();
+    viewer.syncSize?.();
+  };
 }
 
 const atlasLayers = {
@@ -272,14 +315,24 @@ function atlasSettings() {
   };
 }
 
+const tooltipPositions = new WeakMap();
+
 function placeTooltip(tooltip, part, x, y, rect) {
   tooltip.hidden = !part;
   if (!part) return;
   tooltip.textContent = part.labelVi;
   const width = tooltip.offsetWidth;
   const height = tooltip.offsetHeight;
-  tooltip.style.left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12) + 'px';
-  tooltip.style.top = Math.max(4, y - height - 10) + 'px';
+  const left = Math.max(4, x + width + 12 < rect.width ? x + 12 : x - width - 12);
+  const top = Math.max(4, y - height - 10);
+  const transform = `translate(${left}px, ${top}px)`;
+  const position = tooltipPositions.get(tooltip);
+  if (position) {
+    position.setKeyframes({ transform });
+  } else {
+    const animation = tooltip.animate({ transform }, { duration: 0, fill: 'forwards' });
+    tooltipPositions.set(tooltip, animation.effect);
+  }
 }
 
 export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D. Bạn có thể mở Sơ đồ SVG.', options = {}) {
