@@ -80,7 +80,7 @@ globalThis.fetch = async (input, init) => {
 };
 
 // Import modules after browser shims (config.js reads CLOUD_PUBLIC_CONFIG automatically)
-const { CLOUD_PUBLIC_CONFIG } = await import("../../js/config.js");
+const { CLOUD_PUBLIC_CONFIG } = await import("../../js/services/config.js");
 const {
   DATA_MODES,
   DATA_MODE_LABELS,
