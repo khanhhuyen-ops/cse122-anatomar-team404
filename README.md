@@ -10,9 +10,11 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 - [Luồng người dùng](design/user-flow.md)
 - [Phân công hai thành viên](docs/team-assignment.md)
 - [Rà soát giải phẫu 11 hệ](docs/anatomy-audit.md)
+- [Nghiệm thu CSE122 và trạng thái phát hành](docs/nghiem-thu-cse122.md)
 - [Nguồn icon và animation](docs/icon-animation-sources.md)
 - [Báo cáo kiểm toán yêu cầu](docs/audit-report.md)
 - [Kiến trúc cơ sở dữ liệu & Supabase](docs/database-architecture.md)
+- [Thiết lập thư viện tài nguyên Supabase và R2](docs/r2-supabase-setup.md)
 - [Báo cáo sử dụng AI](docs/ai-usage-report.md)
 
 ## Cấu trúc thư mục
@@ -110,7 +112,7 @@ Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, 
 AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
 
 - **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
-- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). Các màn hình nghiệp vụ của đồ án dùng Local Demo.
+- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). T05, T09, A04 và S03 có thư viện tài nguyên Cloud qua `?source=cloud`. Các luồng nghiệp vụ còn lại của bản demo tiếp tục dùng dữ liệu mẫu.
 
 ## Chạy bản demo
 

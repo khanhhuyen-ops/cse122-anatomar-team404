@@ -720,9 +720,9 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Prompt chính của nhóm**. Dùng tệp “MASTER PROMPT — HOÀN THIỆN, KIỂM THỬ VÀ TRIỂN KHAI ANATOMYAR”. Codex làm Tech Lead điều phối và nghiệm thu, Gemini rà soát song song. Đọc đề trong `.agents/skills/AnatomAR-project-requirements.md`, đối chiếu repository và Gemini, sửa lỗi theo ưu tiên P0/P1, chạy kiểm thử theo vai trò và viewport, commit tiếng Việt, hợp nhất các nhánh đủ điều kiện, deploy và kiểm chứng trên `vtkh.cloud`. Duy trì ma trận yêu cầu, backlog, trạng thái nhánh và bằng chứng để tiếp tục sau gián đoạn.
 - **Phần AI thực hiện**. Codex tái hiện lỗi đăng nhập demo trên website, sửa thiết lập bản demo, bỏ nạp lặp cấu hình ES module, sửa điểm nhận focus của liên kết bỏ qua điều hướng, đồng bộ seed với câu hỏi định vị 3D, khôi phục lối đề xuất cơ quan mới và giữ query/fragment khi chuyển từ T02/T06. Tạo kiểm thử trình duyệt, ma trận và bảng công việc. Gemini rà luồng giảng viên, nêu các ca phân biệt lỗi điều hướng và lỗi dữ liệu, soạn phần bàn giao QA-02 bên dưới. Patch trong cuộc chia sẻ Gemini đề xuất trộn người dùng Cloud với dữ liệu demo. Codex chọn Local Demo riêng cho bản đồ án để quy trình ghi và đọc nhất quán theo chế độ.
 - **Phần nhóm tự sửa**. Nhóm cung cấp đề bài, prompt điều phối, URL triển khai và cuộc trò chuyện Gemini. Chưa có thay đổi thủ công mới được xác minh trong lượt này. Các mục đã có ở cuối báo cáo cục bộ được giữ nguyên.
-- **Cách kiểm chứng**. Playwright/Edge chạy các luồng Khách, Sinh viên, Giảng viên và Quản trị viên trong context mới theo từng ca. Chạy test dịch vụ, kiểm tra seed, kiểm tra cú pháp và quét axe trên mẫu giao diện. Kết quả và giới hạn ghi trong [báo cáo QA](qa-report.md) và [bảng đối chiếu](nghiem-thu-cse122.md).
+- **Cách kiểm chứng**. Playwright/Edge chạy các luồng Khách, Sinh viên, Giảng viên và Quản trị viên trong context mới theo từng ca. Chạy test dịch vụ, kiểm tra seed, kiểm tra cú pháp và quét axe trên mẫu giao diện. Đã hợp nhất PR #8–#11, triển khai GitHub Pages hai lần và đối chiếu bản mới `1bb74ea` với `main` `cacd3f0`. Bổ sung giới hạn chờ, cho phép thử lại khi tải dữ liệu mẫu và kiểm tra lỗi mạng mô phỏng trên HTTPS. Kết quả và giới hạn ghi trong [báo cáo QA](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/blob/main/docs/qa-report.md) và [bảng đối chiếu](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/blob/main/docs/nghiem-thu-cse122.md).
 - **Điều học được**. Badge Supabase có thể hiện kết nối thành công khi danh mục công khai tải được, trong khi tài khoản và dữ liệu nghiệp vụ mẫu vẫn chưa dùng được. Kiểm thử redirect cần kiểm tra cả tham số, dữ liệu giữ sau lần lưu và quyền của vai trò tại trang đích.
-- **Còn chờ nhóm**. Quyền ghi GitHub phù hợp cho nhánh đã kiểm thử, smoke test production sau khi deploy, liên kết Trello/OBS/Figma và xác nhận quy mô nhóm, nguồn và giấy phép của các tài nguyên đang chờ.
+- **Còn chờ nhóm**. Liên kết Trello, OBS của từng màn hình, đối chiếu với các frame Figma đã duyệt và xác nhận quy mô nhóm, nguồn và giấy phép của các tài nguyên đang chờ.
 
 ### QA-02 · Bàn giao của Gemini, được Codex đối chiếu
 
@@ -740,3 +740,31 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Gemini thực hiện phân tích tĩnh. Codex kiểm tra chuyển hướng giữ `system`, `organ` và fragment. Ca `teacher_new_organ` thực hiện từ mở T02 ở 360px đến lưu, gửi duyệt và thấy cơ quan trong danh mục sau khi quản trị viên duyệt.
 - **Điều học được**. Chuyển hướng đúng trang và giữ định danh là hai điều kiện khác nhau. Dữ liệu nháp chưa được duyệt cần mở lại được ngay cả khi chưa có `organId`.
 - **Còn chờ nhóm**. Xác nhận các thao tác T02/T05 trong video OBS, kiểm tra tải GLB, hotspot SVG và lưu trữ đầy đủ theo bảng nghiệm thu.
+
+## 2026-12-28 · Kết nối thư viện tài nguyên với Supabase và Cloudflare R2
+
+- **Công cụ**. Codex, Git, PostgreSQL, Deno, Node.js và Playwright/Edge. Đối chiếu tài liệu chính thức của Supabase và Cloudflare.
+- **Prompt chính của nhóm**. Tệp “MASTER PROMPT: Nối Database (Supabase) & Lưu trữ Bảo mật (Cloudflare R2) cho Các Trang Quản lý Tài nguyên — AnatomAR”. Tạo nhánh riêng, audit các trang quản lý và schema trước khi viết code, thêm `resources` và RLS, dùng Supabase Auth để phân quyền thao tác qua Edge Function. Ký URL PUT trong 300 giây từ server, tải trực tiếp lên R2, chỉ báo thành công khi R2 và Postgres xác nhận. Dọn object khi ghi thất bại, khi thay hoặc xóa tệp. Giữ tài nguyên mẫu `assets/`, ghi hướng dẫn triển khai và kiểm tra bốn ca tải GLB, quyền sinh viên, sai định dạng hoặc quá dung lượng và xóa tệp.
+- **Phần AI thực hiện**. Codex triển khai migration, Edge Function, luồng quản lý T05/T09/A04 và đọc tài nguyên tại S03. Dùng thông tin xác thực R2 tạm thời theo từng object để giữ mã Access Key dài hạn ở server. Thêm kiểm tra quyền sở hữu, phiên bản bản ghi và hàng đợi dọn theo giao dịch. Soạn hướng dẫn CORS, secrets, lịch dọn và nghiệm thu.
+- **Phần nhóm tự sửa**. Nhóm cung cấp prompt và tiêu chí demo. Chưa có thay đổi code thủ công của nhóm được kiểm chứng trong lượt này.
+- **Cách kiểm chứng**. Chạy migration và test RLS trên PostgreSQL cục bộ, nhập 10 metadata mẫu, chạy hai ca Deno và 25 ca dịch vụ Node.js. Playwright kiểm tra Cloud bằng Supabase/R2 mô phỏng ở các phiên giảng viên, sinh viên và quản trị viên, có xem GLB bằng WebGL. Hồi quy Local Demo đạt 20/20. Đã gửi truy vấn đọc tới Supabase của dự án để xác nhận danh mục hiện có và trạng thái triển khai bảng/function. [Bằng chứng QA](qa-report.md#thư-viện-tài-nguyên-cloud)
+- **Điều học được**. URL S3 ký sẵn chứa mã Access Key dùng để ký. Thông tin xác thực tạm thời theo từng object giữ mã khóa cha ở server. Xóa object trong khi URL PUT còn hạn có thể cho phép dùng URL đó ghi lại object. Hàng đợi giữ yêu cầu dọn tới khi hết hạn.
+- **Còn chờ nhóm**. Cấp quyền trên Supabase và cấu hình bucket R2 thử nghiệm, tạo tài khoản theo vai trò, áp dụng migration, triển khai function và chạy đủ ca trên dịch vụ thật trước buổi demo.
+
+## 2026-12-28 · Thiết lập môi trường tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI và Python.
+- **Prompt chính của nhóm**. Thiết lập tài nguyên Cloud cho AnatomAR trên dịch vụ thực tế, thao tác trực tiếp và yêu cầu người dùng hỗ trợ khi gặp bước đăng nhập.
+- **Phần AI thực hiện**. Đẩy nhánh tính năng lên GitHub. Đối chiếu lịch sử migration Supabase, chạy dry run, áp dụng đúng migration tài nguyên, triển khai Edge Function và tạo hai tài khoản thử nghiệm theo vai trò. Mở trang R2 của tài khoản Cloudflare quản lý tên miền demo.
+- **Phần nhóm tự sửa**. Người dùng xác thực Supabase CLI và đăng nhập Cloudflare. Bước kích hoạt R2 yêu cầu chủ tài khoản xác nhận thanh toán theo mức sử dụng.
+- **Cách kiểm chứng**. Đọc lại trạng thái Edge và migration trên Supabase, xác nhận 10 tài nguyên công bố và RLS. Gọi API bằng phiên giảng viên và sinh viên thật để kiểm tra quyền đọc và ghi, quyền xin URL và lỗi định dạng hoặc dung lượng. [Bằng chứng QA](qa-report.md#kiểm-tra-trên-supabase-của-dự-án)
+- **Điều học được**. Dự án đã có lịch sử migration theo timestamp, nên cần đối chiếu bản ghi hosted và dry run trước khi áp dụng migration mới.
+- **Còn chờ nhóm**. Hoàn tất kích hoạt R2. Sau đó cấu hình bucket, secrets và lịch dọn, thử tải và xóa tệp thật, tích hợp bản Cloud vào website demo.
+
+## 2026-12-28 · Tiếp tục triển khai thư viện tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI, Deno, Node.js và Python.
+- **Phần AI thực hiện**. Tạo bucket R2 riêng tư, cấu hình CORS, dùng khóa S3 giới hạn theo bucket cho URL ký, và đặt lịch dọn tệp qua Supabase Cron. Chuẩn bị và kiểm tra bản phát hành website trên nhánh `dev`.
+- **Phần nhóm thực hiện**. Nhóm kích hoạt R2 cho tài khoản Cloudflare.
+- **Cách kiểm chứng**. Hai tài khoản Auth thật chạy luồng tải, công bố, tải từ phiên riêng, thay và xóa GLB. Kiểm tra CORS, từ chối GET thiếu chữ ký và chặn ghi đè HTTP 412. Cron nhận HTTP 200 từ Edge Function. [Bằng chứng kiểm thử](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2)
+- **Điều học được**. URL ký S3 dùng được với khóa riêng cho bucket. Có thể kiểm tra thực tế tính bất biến của object và tách quyền của bộ lập lịch khỏi quyền service-role.

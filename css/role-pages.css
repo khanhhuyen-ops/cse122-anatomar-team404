@@ -1347,3 +1347,8 @@ body.role-pages {
     font-weight: 700;
   }
 }
+
+.role-pages #role-shell[hidden] + #role-main.cloud-resource-page { align-content: start; }
+.cloud-resource-auth { width: min(100%, 32rem); justify-self: center; }
+.cloud-resource-card h2 { overflow-wrap: anywhere; }
+[data-resource-progress] { width: 100%; }
