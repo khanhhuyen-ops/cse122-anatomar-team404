@@ -54,3 +54,29 @@ Lần phát hành đầu có 19 ca Playwright PASS ở bản cục bộ, không 
 - **Giới hạn phát hành.** Kiểm thử chức năng đã đạt khi chạy riêng các ca chậm. Vẫn quan sát được độ trễ rải rác ở lượt chạy dài. Dữ liệu nghiệp vụ là Local Demo theo riêng từng trình duyệt. Kết luận nghiệm thu môn học còn phụ thuộc các minh chứng trong ma trận.
 
 Bằng chứng cục bộ ở `qa-artifacts/local/` và bằng chứng HTTPS ở `qa-artifacts/live-release/`, `qa-artifacts/live-final/` và `qa-artifacts/live-second/` của worktree. `results.json` lưu các ca, lỗi JS và request thất bại. `axe.json` lưu kết quả quét 8 trang, `3d.json` lưu kết quả kiểm tra viewer. Các PNG đi kèm được thu bằng Playwright. Thư mục QA được `.gitignore` để ảnh và log không đi vào cây mã nguồn phát hành.
+
+## Thư viện tài nguyên Cloud
+
+Ngày 28-12-2026, nhánh `feat/secure-resource-management-r2-supabase`. Chạy migration trên PostgreSQL cục bộ với schema Auth thử và seed của dự án. Edge được chạy bằng Deno. Trình duyệt Edge dùng các endpoint Supabase và R2 mô phỏng. [Thiết lập và nghiệm thu live](r2-supabase-setup.md#5-nghiệm-thu-trên-dự-án-thử-nghiệm)
+
+| Ca | Bằng chứng | Kết quả |
+| --- | --- | --- |
+| Giảng viên tải GLB, mở lại ở phiên riêng | Trình duyệt xác nhận thứ tự ký URL, PUT, ghi metadata. Tải lại vẫn thấy bản ghi. Sinh viên mở GLB thành Canvas WebGL và Admin thấy cùng tài nguyên ở phiên riêng | PASS với dịch vụ mô phỏng |
+| Sinh viên gọi API ghi/xóa hoặc xin URL PUT | SQL kiểm tra quyền và thao tác trực tiếp bị từ chối. Handler thử role sinh viên nhận 403. Trình duyệt chặn ở trang quản lý | PASS cục bộ |
+| Sai định dạng hoặc vượt giới hạn | Handler trả 422 trước khi gọi Cloudflare với HTML, SVG hoặc tệp vượt 150 MiB. Kiểm tra tệp có thông tin GLB nhưng byte đầu sai. Biểu mẫu chặn HTML | PASS cục bộ |
+| Xóa bản ghi R2 | SQL xác nhận gỡ bản ghi và tạo mục dọn. Handler kiểm tra thứ tự commit, hết hạn PUT, DELETE R2 và xóa mục dọn. Trình duyệt thấy tài nguyên biến mất cả khi giảng viên tải lại | PASS với R2 mô phỏng |
+| Thay file và lỗi ghi database | SQL xác nhận thay thế, phiên bản cũ nhận 409 và tệp cũ chờ dọn. Trình duyệt mô phỏng lỗi ghi DB, xác nhận gọi dọn object và hiển thị thông báo thất bại trước khi lưu lại | PASS cục bộ |
+| Tương thích dữ liệu cũ | Migration nhập 10 metadata `assets/` từ seed. Bộ Playwright hồi quy Local Demo đạt 20/20, gồm ba ca WebGL. Kiểm thử dịch vụ 25/25 | PASS cục bộ |
+
+Playwright lưu ảnh trang giảng viên ở 390px tại `qa-artifacts/cloud-resources/teacher-mobile.png` và báo cáo hồi quy tại `qa-artifacts/r2-local-regression/results.json`. Kiểm tra tĩnh các module Cloud không phát hiện tham chiếu đến khóa dài hạn hoặc lệnh ghi metadata/tệp tài nguyên vào Local Storage hay IndexedDB. Mô-đun Auth dùng Session Storage cho phiên đăng nhập.
+
+Truy vấn chỉ đọc trên Supabase cấu hình của dự án cho kết quả `body_systems` HTTP 200, `resources` HTTP 404 (`PGRST205`) và `r2-resource-signer` HTTP 404 (`NOT_FOUND`). Chưa có quyền áp dụng migration hoặc triển khai Edge Function trong phiên này, chưa có thông tin bucket R2 và tài khoản Auth thử theo vai trò. Bốn ca nghiệp vụ cần chạy lại với Supabase và R2 thật.
+
+### Tệp thay đổi trong nhánh Cloud
+
+| Nhóm | Tạo mới | Chỉnh sửa |
+| --- | --- | --- |
+| Supabase và R2 | `supabase/migrations/0006_secure_resources.sql`, `supabase/functions/r2-resource-signer/{index,handler,validation}.ts` | `.env.example`, `supabase/config.toml` |
+| Giao diện và API trình duyệt | `js/modules/cloud-resources.js`, `js/services/resource-service.js` | `css/role-pages.css`, `js/modules/{role-entry,teacher-pages,teacher-library,admin-pages,student-pages}.js`, `js/services/{auth-service,http-client}.js` |
+| Kiểm thử | `supabase/tests/resources_rls.sql`, `supabase/functions/r2-resource-signer/signer_test.ts`, `scripts/qa/cloud-resources.py` | |
+| Tài liệu | `docs/r2-supabase-setup.md` | `README.md`, `design/{screen-list,user-flow}.md`, `docs/{qa-report,ai-usage-report}.md` |

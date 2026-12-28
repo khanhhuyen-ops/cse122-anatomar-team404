@@ -114,6 +114,8 @@ Khi tài khoản giảng viên còn phụ trách lớp đang mở, hướng dẫ
 
 Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi còn cơ quan, mô hình mẫu hoặc học liệu xuất bản tham chiếu, hiển thị danh sách phụ thuộc và hướng dẫn đổi liên kết trước. Chỉ cấu hình mẫu từ các cơ quan đã xuất bản và mô hình còn dùng được. «Hủy» bỏ thay đổi đang nhập theo quy tắc dữ liệu chưa lưu. Công khai đọc cấu hình đã lưu gần nhất.
 
+**Tài nguyên Cloud · T05/T09/A04 → S03.** Giảng viên hoặc quản trị viên đăng nhập Supabase, chọn cơ quan/hệ, tải tệp và ảnh thu nhỏ, sau đó lưu nháp hoặc xuất bản. Form báo tiến độ, lỗi và kết quả lưu đã xác nhận. Người học có session mở tài nguyên đã xuất bản ở S03. Xóa tài nguyên gỡ metadata khỏi danh sách và chuyển tệp R2 sang hàng đợi dọn. [Thiết lập tài nguyên Cloud](../docs/r2-supabase-setup.md).
+
 ## F13 · Xử lý đề xuất chủ đề
 
 **Quản trị viên · A01 → A05. Khách · P03.** Mở nhóm «Đề xuất chủ đề», lọc đang chờ và đọc tên, loại, lý do. «Chấp nhận đề xuất» ghi nhận phạm vi cần bổ sung. «Từ chối đề xuất» yêu cầu lý do hiển thị cho người gửi. Quản trị viên đọc kết quả trong hàng đợi. Khách xem kết quả ở P03 bằng mã tra cứu. Nếu một quản trị viên khác đã xử lý, tải lại trạng thái trước khi thao tác tiếp.
