@@ -8,15 +8,17 @@
  * - Or set `localStorage["anatomar.dataConfig.v1"]` in DevTools.
  */
 
-export const CLOUD_PUBLIC_CONFIG = Object.freeze({
-  supabaseUrl: "https://zqxwkgvnrnyigdegsqsn.supabase.co",
-  supabasePublishableKey: "sb_publishable_7dw4EwNLXYQPkd7XIHwwtQ_Q3H4ou_v",
-  mode: "cloud",
-  timeoutMs: 10000,
-  cacheTtlMs: 300000,
-  maxGetRetries: 2,
-});
+(function () {
+  var CLOUD_PUBLIC_CONFIG = {
+    supabaseUrl: "https://zqxwkgvnrnyigdegsqsn.supabase.co",
+    supabasePublishableKey: "sb_publishable_7dw4EwNLXYQPkd7XIHwwtQ_Q3H4ou_v",
+    mode: "cloud",
+    timeoutMs: 10000,
+    cacheTtlMs: 300000,
+    maxGetRetries: 2,
+  };
 
-if (typeof globalThis.window !== "undefined" && !globalThis.window.__ANATOMAR_CONFIG__) {
-  globalThis.window.__ANATOMAR_CONFIG__ = { ...CLOUD_PUBLIC_CONFIG };
-}
+  if (typeof globalThis.window !== "undefined" && !globalThis.window.__ANATOMAR_CONFIG__) {
+    globalThis.window.__ANATOMAR_CONFIG__ = Object.assign({}, CLOUD_PUBLIC_CONFIG);
+  }
+})();
