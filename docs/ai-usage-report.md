@@ -807,3 +807,33 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đối chiếu ba bản trong index đều dùng LF và bản làm việc ban đầu dùng CRLF trên Windows. `node --check` đạt cho hai tệp xử lý và cấu hình dịch vụ. Kiểm tra nạp classic script và ghi đè chế độ Cloud đạt. Bộ dịch vụ đạt 25/25 ca. Bài tích hợp chạy trên Windows với Supabase thật, chỉ đọc, đạt 7/7 ca.
 - **Điều học được**. Git đã chuẩn hóa xuống dòng trong index. Xung đột nằm ở cách nạp cấu hình và chế độ mặc định. Git tự gộp được tệp cấu hình dịch vụ nhưng cần đối chiếu hành vi với hai tệp bị xung đột.
 - **Còn chờ nhóm**. Chưa chạy lại bộ kiểm thử trên Linux.
+
+## 2026-12-29 · Mục 21 · Bàn giao dữ liệu Cloud cho AnatomAR
+
+- **Công cụ**. Codex, PowerShell, Git, Node.js, Deno, PGlite, Playwright/Chromium, skill `anatomar-design` và skill `web-ui-qa`.
+- **Prompt chính**. Tiếp quản dữ liệu Cloud AnatomAR, kiểm kê repo, bổ sung Supabase Auth, ngân hàng quiz, thẻ, bài tập, sơ đồ và media R2 cùng dữ liệu mẫu. Bảo toàn Local Demo và bàn giao cấu hình, migration, seed, kiểm thử.
+- **Phần AI thực hiện**. Thêm migration 0013–0014, RPC soạn/giao/làm/chấm quiz và RLS giấu đáp án trước khi nộp. Viết script Auth/seed lặp lại được cho 16 bộ quiz/56 câu, 14 bộ thẻ/48 thẻ và 2 bài giao gốc, thêm 11 bộ quiz/12 câu, 11 thẻ, 2 bài giao Cloud và 9 kết quả mẫu. Tích hợp nút đổi nguồn, phiên đăng nhập Supabase, T03/S04/S06 và đường giao từ T10. Edge chỉ phát hành tệp có trong manifest và đối chiếu lại SHA-256. Sơ đồ lồng ngực dùng mục có ghi công riêng để giữ nguyên mục lưu trữ cũ.
+- **Phần nhóm tự sửa**. Nhóm chọn kiểm thử cục bộ và nhận lệnh triển khai hosted để thực hiện sau. Chưa ghi nhận chỉnh sửa mã thủ công trong lượt này.
+- **Cách kiểm chứng**. PostgreSQL cục bộ áp dụng 14 migration, chạy seed bổ sung hai lần và qua 5 bộ kiểm thử SQL. Node đạt 25/25 ca dịch vụ, kiểm tra seed nền và cú pháp JS. Deno kiểm tra kiểu Edge và đạt 2/2 ca, gồm từ chối SVG sai SHA-256. Dry run đối chiếu 10/10 tệp. Chromium đạt 17/17 ca Local Demo và 3/3 ca 3D bổ sung. Bộ 360 px đạt 7/7 với WebGL phần mềm và 7/7 khi tắt WebGL. Các ca Cloud dùng HTTP fixture. [Kết quả](qa-report.md#bàn-giao-quiz-cloud--kiểm-thử-cục-bộ)
+- **Điều học được**. Giữ nguyên ID câu hỏi/vùng và ghim phiên bản cho phép thay nguồn dữ liệu mà vẫn chấm nhất quán. Các RPC đọc chỉ trả lựa chọn trong lượt làm. Kết quả là đường đọc riêng của chủ lượt, với giải thích và vị trí đáp án sau khi nộp.
+- **Còn chờ nhóm**. Áp dụng migration/seed và deploy Edge lên dự án hosted, cấp mật khẩu demo và kiểm tra Auth/R2 với hai phiên thật. Lô R2 mới ưu tiên sơ đồ lồng ngực. Bài giao đọc/thẻ có metadata, còn luồng làm bài giao Cloud hiện dùng quiz. [Trình tự bàn giao](r2-supabase-setup.md#7-bàn-giao-ngân-hàng-quiz-và-seed-cloud)
+
+## 2026-12-29 · Xác nhận trạng thái hai chế độ dữ liệu
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js.
+- **Prompt chính**. Xác nhận hiện tại có thể dùng cả lựa chọn Bản Demo và Bản Cloud hay chưa.
+- **Phần AI thực hiện**. Đối chiếu mặc định `local-demo` với kết quả kiểm thử cục bộ của luồng Cloud và trạng thái bàn giao hosted.
+- **Phần nhóm tự sửa**. Nhóm hỏi lại phạm vi có thể sử dụng. Lượt này chỉ cập nhật nhật ký.
+- **Cách kiểm chứng**. Cấu hình runtime trả `local-demo`. Đọc lại báo cáo QA về hồi quy Local Demo và giao diện Cloud dùng HTTP fixture. Kết quả triển khai hosted của lô mới vẫn chờ kiểm chứng.
+- **Điều học được**. Nút chọn nguồn và ca giao diện Cloud chạy đạt tại máy là hai mốc riêng với việc dữ liệu mới đã có trên Supabase/R2 thật.
+- **Còn chờ nhóm**. Áp dụng migration/seed, deploy Edge và kiểm tra Auth/R2 thật theo hướng dẫn bàn giao.
+
+## 2026-12-29 · Mở rộng dữ liệu lớp Cloud mẫu
+
+- **Công cụ**. Codex, Git, PowerShell, Node.js, PostgreSQL qua PGlite, Playwright và Chromium.
+- **Prompt chính**. Mở rộng bản Cloud giả với khoảng 2–3 giảng viên, 3–5 lớp, nhiều sinh viên hơn và tiến độ đa dạng hơn.
+- **Phần AI thực hiện**. Mở rộng seed thành 3 giảng viên, 5 lớp, 24 sinh viên, 35 lượt tham gia lớp và 15 bài giao. Sinh 45 lượt nộp có điểm từ 0 đến 100, 77 lượt tự luyện, 234 dấu ghi nhớ và 21 hồ sơ ôn thẻ. Chuẩn bị bản xem trước loopback dùng các RPC từ PostgreSQL cục bộ đã nạp seed.
+- **Phần nhóm tự sửa**. Nhóm xác định quy mô dữ liệu và cho phép kiểm tra trên máy. Chưa ghi nhận chỉnh sửa mã thủ công trong lượt này.
+- **Cách kiểm chứng**. Kiểm tra nâng cấp seed hai tài khoản và chạy lặp, giữ hạn nộp cũ và giữ dấu ghi nhớ đã sửa. Năm bộ SQL liên quan đạt. Auth fixture xác nhận tạo thêm 25 tài khoản, tái dùng khi chạy lặp và từ chối email trùng ngoài lô. Sáu phiên Chromium ở 360 px xác nhận lớp của từng giảng viên và các mức 4/6, 2/6, 0/3 bài đã nộp theo từng sinh viên mẫu. [QA dữ liệu lớp mẫu](qa-report.md#mở-rộng-dữ-liệu-lớp-cloud-mẫu)
+- **Điều học được**. Điểm giả cần khớp với phương án đúng của bản câu hỏi ghim. Dùng cùng RPC khi xem thử giúp kiểm chứng cả dữ liệu và phạm vi quyền của từng vai trò.
+- **Còn chờ nhóm**. Lô mở rộng đã sẵn sàng ở bản Cloud giả cục bộ. Nếu cần trình diễn hosted, nạp lô đã duyệt bằng quy trình seed Supabase.
