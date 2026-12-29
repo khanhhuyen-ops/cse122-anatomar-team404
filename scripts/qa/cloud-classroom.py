@@ -47,7 +47,10 @@ def main():
         assert req.method == "POST" and role in ("teacher", "student") and path.startswith("/rest/v1/rpc/")
         teacher = role == "teacher"
         name = path.split("/")[-1]
-        if name == "cloud_classroom_state":
+        if name == "cloud_memory_progress":
+            assert not teacher
+            respond(route, [{"systemId": "circulatory", "systemName": "Hệ tuần hoàn", "memorized": 1, "total": 4}])
+        elif name == "cloud_classroom_state":
             visible_classes = classes if teacher or membership else []
             visible_assignments = assignments if teacher or membership else []
             respond(route, {
@@ -116,6 +119,7 @@ def main():
         expect(teacher.get_by_text(CODE)).to_be_visible()
 
         student = open_role("student-dashboard.html", "student")
+        expect(student.get_by_text("Hệ tuần hoàn · 1/4 cơ quan đã thuộc")).to_be_visible()
         student.get_by_role("button", name="Tham gia lớp", exact=True).click()
         modal = student.get_by_role("dialog")
         modal.get_by_label("Mã tham gia").fill(CODE.lower())

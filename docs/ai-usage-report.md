@@ -778,3 +778,9 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Dùng hai phiên trình duyệt gọi Supabase production, kiểm tra ghi và đọc lại lớp, bài giao và điểm. Chạy đối chứng RLS/RPC, hồi quy Local Demo, xác minh seed và các ca offline cho RAG. [Kết quả kiểm thử](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ)
 - **Điều học được**. Chấm điểm trong transaction phía máy chủ bảo vệ đáp án và giúp lượt nộp lại trả kết quả gốc. Phiên riêng của hai vai trò phát hiện lỗi đồng bộ mà kiểm thử chung một hồ sơ trình duyệt dễ bỏ sót.
 - **Còn chờ nhóm**. Xác nhận quyền với giáo trình, mesh chưa rõ nguồn và xử lý các bản phát hành lịch sử nếu cần. Theo dõi chức năng chưa di trú và chuẩn bị bước kiểm thử với tài khoản giảng viên trình diễn. [Bảng công việc Cloud](cloud-migration-board.md)
+
+### Kiểm tra sau phát hành và mở rộng tiến độ học
+
+- **Phần AI thực hiện**. Codex triển khai Tim/Tụy qua Edge lên R2, giữ ID và kiểm tra từ hai vai trò. Bổ sung thao tác đánh dấu cơ quan đã thuộc trên S03 và thống kê tiến độ S01 lưu trong Supabase.
+- **Cách kiểm chứng**. Đối chiếu SHA-256 sau khi tải và kiểm tra quyền đọc, CORS, WebGL trên website. Kiểm tra trạng thái học trên hai phiên trình duyệt riêng và kiểm thử SQL với hai sinh viên, khách chưa đăng nhập và giảng viên. [Bằng chứng](qa-report.md#nghiệm-thu-website-và-học-liệu-r2)
+- **Điều học được**. Giữ nguyên ID tài nguyên cho phép đổi kho tệp mà vẫn dùng các tham chiếu hiện có. Phải kiểm tra tiến độ trên một phiên độc lập để xác nhận dữ liệu đã lưu phía máy chủ.

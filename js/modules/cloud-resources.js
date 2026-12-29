@@ -4,6 +4,8 @@ import {
   listResources, resourceRelations, resourceUrl, saveResource, deleteResource, retryResourceCleanup,
 } from "../services/resource-service.js";
 
+import { cloudOrganMemory } from "../services/classroom-service.js";
+
 const types = { glb: "Mô hình GLB", usdz: "Mô hình USDZ", pdf: "Tài liệu PDF", image: "Ảnh", video: "Video MP4" };
 const states = { draft: "Bản nháp", published: "Đã xuất bản", archived: "Đã lưu trữ" };
 const formats = { glb: ".glb", usdz: ".usdz", pdf: ".pdf", image: ".png,.jpg,.jpeg,.webp", video: ".mp4" };
@@ -143,6 +145,29 @@ function renderSignIn(root, goBack, ready) {
   };
 }
 
+async function mountMemory(control, organ) {
+  try {
+    let active = await cloudOrganMemory(organ);
+    if (!control.isConnected) return;
+    function reflect() {
+      control.setAttribute("aria-pressed", String(active));
+      control.textContent = active ? "Đã thuộc" : "Đánh dấu đã thuộc";
+    }
+    reflect();
+    control.hidden = false;
+    control.onclick = () => run(control, async () => {
+      active = await cloudOrganMemory(organ, !active);
+      reflect();
+      feedback(active ? "Đã lưu tiến độ ghi nhớ." : "Đã bỏ đánh dấu cơ quan.");
+    });
+  } catch (error) {
+    if (!control.isConnected || [403, 404].includes(error.status)) return;
+    control.hidden = false;
+    control.textContent = "Thử tải lại tiến độ";
+    control.onclick = () => run(control, () => mountMemory(control, organ));
+  }
+}
+
 export async function mountCloudResources(page) {
   const root = document.querySelector("#role-main");
   root.classList.add("cloud-resource-page");
@@ -180,11 +205,15 @@ export async function mountCloudResources(page) {
       const renderTitle = reader ? "Tài nguyên giải phẫu trên Cloud" : "Quản lý tài nguyên trên Cloud";
       const clearScope = query.get("organ") || query.get("system")
         ? link(page, "Xem tất cả tài nguyên", { source: "cloud" }) : '';
-      root.innerHTML = heading(renderTitle, "Supabase · Cloudflare R2", actions) + clearScope +
+      const memory = reader && query.get("organ")
+        ? '<div class="actions"><button type="button" class="secondary" data-cloud-memory hidden></button></div>' : '';
+      root.innerHTML = heading(renderTitle, "Supabase · Cloudflare R2", actions) + clearScope + memory +
         '<div class="filters">' + field("Tìm tài nguyên", "search", "", "search") +
         select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types)) +
         (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states))) +
         '</div><div class="stack" data-cloud-list></div>';
+      const memoryControl = root.querySelector("[data-cloud-memory]");
+      if (memoryControl) void mountMemory(memoryControl, query.get("organ"));
       const list = root.querySelector("[data-cloud-list]");
       function renderList() {
         const needle = root.querySelector("[name=search]").value.trim().toLocaleLowerCase("vi");
