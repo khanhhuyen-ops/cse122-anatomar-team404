@@ -55,7 +55,7 @@ async function withCloudWrite(cloudFn, localFn) {
 export function getProfile(userId) {
   return withCloudRead(
     async () => {
-      const rows = await restGet("profiles", { select: "id,display_name,email,role,is_active,created_at,updated_at", eq: { id: userId }, limit: 1 }, { useCache: false });
+      const rows = await restGet("profiles", { select: "id,name,email,role,is_active,created_at,updated_at", eq: { id: userId }, limit: 1 }, { useCache: false });
       return Array.isArray(rows) ? rows[0] || null : null;
     },
     () => localAdapter.getProfile(userId),
@@ -66,8 +66,7 @@ export function updateProfile(userId, input = {}) {
   const name = String(input?.name ?? "").trim();
   return withCloudWrite(
     () => restPatch("profiles", { eq: { id: userId } }, {
-      display_name: name,
-      updated_at: new Date().toISOString(),
+      name,
     }),
     () => localAdapter.updateProfile(userId, { name }),
   );
@@ -96,7 +95,7 @@ export function updatePreferences(userId, prefs = {}) {
 
 export function listManagedUsers() {
   return withCloudRead(
-    () => restGet("profiles", { select: "id,display_name,email,role,is_active,created_at,updated_at", order: "created_at.desc" }, { useCache: false }),
+    () => restGet("profiles", { select: "id,name,email,role,is_active,created_at,updated_at", order: "created_at.desc" }, { useCache: false }),
     () => localAdapter.listManagedUsers(),
   );
 }
