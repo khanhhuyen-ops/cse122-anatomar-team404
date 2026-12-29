@@ -786,3 +786,4 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Điều học được**. Giữ nguyên ID tài nguyên cho phép đổi kho tệp mà vẫn dùng các tham chiếu hiện có. Phải kiểm tra tiến độ trên một phiên độc lập để xác nhận dữ liệu đã lưu phía máy chủ.
 
 - **Đối chiếu cuối**. Gemini đề xuất kiểm tra lại SHA-256, URL hết hạn, nguồn học liệu và bằng chứng hai vai trò. Codex chạy các ca trên tên miền demo, xác nhận URL R2 cũ hết hạn và URL mới hoạt động, cập nhật ma trận và hợp nhất phiên bản mới.
+- **Review RPC ghi nhớ**. Gemini rà luồng ghi trạng thái với hai phiên cùng đánh dấu một cơ quan và nêu các điều kiện về quyền, ràng buộc duy nhất và tính lũy đẳng. Codex đối chiếu migration và thử hai yêu cầu thật đồng thời trên Supabase, kiểm tra đúng một bản ghi và giữ nguyên thời điểm đánh dấu khi gọi lặp.
