@@ -293,7 +293,48 @@ Sinh viên mở [Bản Demo](https://vtkh.cloud/cse122-anatomar-team404/pages/st
 
 Function truy xuất từ danh mục hệ và cơ quan công khai trên Supabase rồi gửi ngữ cảnh phù hợp tới Gemini. Nguồn trong câu trả lời dẫn về mục giải phẫu AnatomAR. Khi danh mục đã chỉnh sửa được công bố, function nạp lại sau khi cache hết hạn 5 phút. Gói FastAPI/E5 và các chỉ mục FAISS được dùng theo hướng dẫn Docker bên dưới.
 
-Khi redeploy function, áp dụng riêng [SQL hạn mức RAG](../supabase/functions/rag-api/quota.sql) rồi deploy `rag-api`. Đặt `ANATOMAR_RAG_GEMINI_API_KEY` và `ANATOMAR_RAG_QUOTA_SALT` trong Secrets. Backend có hạn mức theo ngày, đếm riêng cho Bản Demo và Bản Cloud trong PostgreSQL. Bảng đếm chỉ lưu mã người gọi đã băm có salt. Bản Demo cho phép 100 lượt tạo câu trả lời mỗi ngày, tối đa 15 lượt theo IP. Bản Cloud cho phép 300 lượt mỗi ngày, tối đa 40 lượt mỗi tài khoản. [Triển khai Edge Function](https://supabase.com/docs/guides/functions/deploy)
+Backend có hạn mức theo ngày, đếm riêng cho Bản Demo và Bản Cloud trong PostgreSQL. Bảng đếm chỉ lưu mã người gọi đã băm có salt. Bản Demo cho phép 100 lượt tạo câu trả lời mỗi ngày, tối đa 15 lượt theo IP. Bản Cloud cho phép 300 lượt mỗi ngày, tối đa 40 lượt mỗi tài khoản.
+
+#### Các bước đã dùng để phát hành
+
+1. Từ thư mục gốc repo, đăng nhập Supabase CLI bằng tài khoản quản lý dự án AnatomAR. Áp dụng riêng [SQL hạn mức RAG](../supabase/functions/rag-api/quota.sql) để tạo bảng đếm và RPC dành cho service role.
+
+   ```powershell
+   $ragProjectRef = 'zqxwkgvnrnyigdegsqsn'
+   npx.cmd --yes supabase login
+   npx.cmd --yes supabase db query "--remote=$ragProjectRef" --yes --file supabase/functions/rag-api/quota.sql
+   ```
+
+2. Nạp biến môi trường cho function từ tệp tạm ngoài repo. Lấy khóa Gemini từ `rag/.env`, dùng publishable key của dự án AnatomAR và tạo một salt ngẫu nhiên cho hạn mức. Supabase cấp `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` cho function lúc chạy. Lần cập nhật mã có thể dùng lại các secrets đã đặt. [Biến môi trường Edge Functions](https://supabase.com/docs/guides/functions/secrets)
+
+   ```dotenv
+   ANATOMAR_RAG_GEMINI_API_KEY=<khóa Gemini của nhóm>
+   ANATOMAR_RAG_GEMINI_MODEL=gemini-3.5-flash-lite
+   ANATOMAR_RAG_PUBLISHABLE_KEY=<publishable key của dự án Supabase>
+   ANATOMAR_RAG_QUOTA_SALT=<giá trị ngẫu nhiên dành cho hạn mức>
+   ```
+
+   ```powershell
+   $ragSecretsFile = 'D:\duong-dan\anatomar-rag.env'
+   npx.cmd --yes supabase secrets set "--remote=$ragProjectRef" --yes --env-file $ragSecretsFile
+   ```
+
+   Xóa tệp tạm sau khi nạp thành công.
+
+3. Deploy function từ [entrypoint](../supabase/functions/rag-api/index.ts). `--use-api` để Supabase đóng gói phía máy chủ. `--no-verify-jwt` cho phép yêu cầu Demo đi qua gateway. Handler giới hạn origin về `https://vtkh.cloud` và xác minh Supabase access token đối với yêu cầu Cloud. [Triển khai Edge Function](https://supabase.com/docs/guides/functions/deploy)
+
+   ```powershell
+   npx.cmd --yes supabase functions deploy rag-api "--remote=$ragProjectRef" --use-api --no-verify-jwt --yes
+   ```
+
+4. Đặt `PUBLISHED_RAG_API_URL` trong [module RAG](../js/modules/rag-api.js) thành `https://zqxwkgvnrnyigdegsqsn.supabase.co/functions/v1/rag-api`. Trên `vtkh.cloud`, giao diện gọi `POST /api/rag/ask` dưới URL đó. Bản Demo gửi `mode: "demo"`. Bản Cloud gửi `mode: "cloud"` và access token. Đợt này đẩy commit `2ecc3ab` lên `dev` để GitHub Pages phát hành giao diện. [Lượt phát hành GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52560341475)
+
+5. Kiểm tra backend, sau đó thử hỏi trên hai màn hình sinh viên đã phát hành. Đợt này `ready` trả HTTP 200 với 221 mục danh mục. Hai lượt hỏi thật đều trả lời kèm liên kết nguồn. [Bản Demo](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=demo) · [Bản Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=cloud)
+
+   ```powershell
+   $ragApiUrl = "https://$ragProjectRef.supabase.co/functions/v1/rag-api"
+   curl.exe --fail --silent --show-error "$ragApiUrl/api/rag/ready"
+   ```
 
 ### 9.1 Đóng gói FastAPI
 
