@@ -363,10 +363,11 @@ async function systems(root, user, paint) {
 }
 
 function studyReference(reference) {
-  const url = safeUrl(reference?.url);
-  if (isRestrictedTextbookUrl(url)) return '<p class="media-credit">' + esc(reference.label) + '</p>';
-  return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-    esc(reference.label) + ' ↗</a></p>' : '';
+  if (!reference?.label) return '';
+  const url = safeUrl(reference.url);
+  if (!url || isRestrictedTextbookUrl(url)) return '<p class="media-credit">' + esc(reference.label) + '</p>';
+  return '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(reference.label) + ' ↗</a></p>';
 }
 
 function mediaCard(entry) {
