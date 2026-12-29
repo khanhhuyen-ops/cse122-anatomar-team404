@@ -29,3 +29,10 @@ enable_signup = true
 [storage]
 enabled = true
 file_size_limit = "50MiB"
+
+[functions.r2-resource-signer]
+# The function validates every user JWT via Auth and gates mutations by profiles.
+verify_jwt = false
+
+[functions.anatomar-admin]
+verify_jwt = false

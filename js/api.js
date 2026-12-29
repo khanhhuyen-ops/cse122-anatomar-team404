@@ -1,7 +1,6 @@
 /**
- * AnatomAR — Unified Cloud-first API Gateway.
- * Default mode reads live data from Supabase Cloud via `cloud-provider.js`.
- * Local `db.json` is ONLY read when `mode === "local-demo"` is explicitly chosen.
+ * AnatomAR — Application data gateway.
+ * The classroom demo reads `db.json`. Cloud catalog reads require an explicit configuration.
  * Preserves 100% of existing exported function names & contracts.
  */
 
@@ -109,17 +108,19 @@ function writeUser(user) {
   writeStoredUsers(nextUsers);
 }
 
-function getLocalSeedDatabase() {
-  return fetch(DATABASE_URL, { cache: "no-store" }).then(async (response) => {
-    check(response.ok, 503, "Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
-    const database = await response.json();
-    check(
-      database && Array.isArray(database.users) && Array.isArray(database.notifications),
-      503,
-      "Dữ liệu db.json không hợp lệ.",
-    );
-    return database;
-  });
+async function getLocalSeedDatabase() {
+  const loadError = "Không tải được dữ liệu mẫu AnatomAR. Hãy thử lại.";
+  const signal = AbortSignal.timeout(getConfig().timeoutMs);
+  const response = await fetch(DATABASE_URL, { cache: "no-cache", signal }).catch(() => null);
+  check(response?.ok, 503, loadError);
+  const database = await response.json().catch(() => null);
+  check(!signal.aborted, 503, loadError);
+  check(
+    database && Array.isArray(database.users) && Array.isArray(database.notifications),
+    503,
+    "Dữ liệu db.json không hợp lệ.",
+  );
+  return database;
 }
 
 function getDatabase() {
@@ -267,20 +268,24 @@ export async function getUsers() {
   return mergeRecords((await getDatabase()).users, readStoredUsers());
 }
 
-export async function createManagedUser({ name, email, role, password }) {
+export async function createManagedUser(input = {}) {
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu tài khoản không hợp lệ.");
+  const { name, email, role, password } = input;
   const users = await getUsers();
   authenticate(users, "admin");
-  const normalizedEmail = email.trim().toLowerCase();
-  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+  const normalizedName = typeof name === "string" ? name.trim() : "";
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  check(normalizedName.length >= 2 && normalizedName.length <= 100, 422, "Họ và tên cần có từ 2 đến 100 ký tự.");
   check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail), 422, "Email không hợp lệ.");
   check(["student", "teacher"].includes(role), 422, "Chỉ có thể tạo tài khoản Sinh viên hoặc Giảng viên.");
-  check(password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
-  check(!users.some((user) => user.email.toLowerCase() === normalizedEmail), 409, "Email này đã được sử dụng.");
+  check(typeof password === "string" && password.length >= 8, 422, "Mật khẩu cần có ít nhất 8 ký tự.");
+  check(!users.some((user) => typeof user?.email === "string" && user.email.toLowerCase() === normalizedEmail),
+    409, "Email này đã được sử dụng.");
 
   const timestamp = now();
   const user = {
     id: `user-${newId()}`,
-    name: name.trim(),
+    name: normalizedName,
     email: normalizedEmail,
     role,
     isActive: true,
@@ -292,13 +297,18 @@ export async function createManagedUser({ name, email, role, password }) {
   return user;
 }
 
-export async function updateManagedUser(userId, { name, role, isActive }) {
+export async function updateManagedUser(userId, input = {}) {
+  check(typeof userId === "string" && userId.trim(), 422, "Mã tài khoản không hợp lệ.");
+  check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu tài khoản không hợp lệ.");
+  const { name, role, isActive } = input;
   const users = await getUsers();
   authenticate(users, "admin");
   const user = users.find((entry) => entry.id === userId);
   check(user && user.role !== "admin", 404, "Không thể chỉnh sửa tài khoản quản trị mẫu.");
-  check(name.trim().length >= 2, 422, "Họ và tên cần có ít nhất 2 ký tự.");
+  const normalizedName = typeof name === "string" ? name.trim() : "";
+  check(normalizedName.length >= 2 && normalizedName.length <= 100, 422, "Họ và tên cần có từ 2 đến 100 ký tự.");
   check(["student", "teacher"].includes(role), 422, "Vai trò không hợp lệ.");
+  check(typeof isActive === "boolean", 422, "Trạng thái tài khoản không hợp lệ.");
 
   const stored = readStoredObject(ROLE_DATABASE_KEY);
   const database = await getDatabase();
@@ -310,9 +320,9 @@ export async function updateManagedUser(userId, { name, role, isActive }) {
 
   const updatedUser = {
     ...user,
-    name: name.trim(),
+    name: normalizedName,
     role,
-    isActive: Boolean(isActive),
+    isActive,
     updatedAt: now(),
   };
   writeUser(updatedUser);

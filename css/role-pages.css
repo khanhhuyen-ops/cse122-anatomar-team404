@@ -1370,3 +1370,26 @@ body.role-pages {
     font-weight: 700;
   }
 }
+
+.role-pages #role-shell[hidden] + #role-main.cloud-resource-page { align-content: start; }
+.cloud-resource-auth { width: min(100%, 32rem); justify-self: center; }
+.cloud-resource-card h2 { overflow-wrap: anywhere; }
+[data-resource-progress] { width: 100%; }
+
+.role-pages fieldset.cloud-quiz-question { padding: 1rem; }
+.cloud-quiz-question legend { padding-inline: .35rem; font-weight: 650; overflow-wrap: anywhere; }
+.cloud-resource-card h3 { overflow-wrap: anywhere; }
+
+.atlas-ar-viewer {
+  display: block;
+  width: 100%;
+  height: clamp(18rem, 50vh, 30rem);
+  background: #102632;
+  border-radius: .75rem;
+}
+
+.atlas-ar-viewer button[slot="ar-button"] {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+}

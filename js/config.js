@@ -12,7 +12,7 @@
   var CLOUD_PUBLIC_CONFIG = {
     supabaseUrl: "https://zqxwkgvnrnyigdegsqsn.supabase.co",
     supabasePublishableKey: "sb_publishable_7dw4EwNLXYQPkd7XIHwwtQ_Q3H4ou_v",
-    mode: "cloud",
+    mode: "local-demo",
     timeoutMs: 10000,
     cacheTtlMs: 300000,
     maxGetRetries: 2,

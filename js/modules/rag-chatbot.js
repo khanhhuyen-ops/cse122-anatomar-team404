@@ -1,5 +1,5 @@
 import { interfaceIcon } from './icons.js';
-import { textbook } from './textbook.js';
+import { hasLocalTextbookPdf, textbookPdfPageUrl as buildTextbookPdfUrl } from './textbook.js';
 import { askAnatomyRag, MAX_QUESTION_LENGTH } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
@@ -70,13 +70,7 @@ function externalLinkGlyph() {
   );
 }
 
-export function buildTextbookPdfUrl(pdfPage) {
-  const page = Number(pdfPage);
-  if (!Number.isInteger(page) || page < 1 || page > textbook.pages) {
-    return null;
-  }
-  return `${textbook.pdfUrl}#page=${page}`;
-}
+export { buildTextbookPdfUrl };
 
 function formatInlineMarkdown(escapedText, messageId, validCitationIds) {
   let html = escapedText.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -328,6 +322,8 @@ function createChatbotInstance(user) {
   let isLoading = false;
   let messages = loadHistory(userId);
   let activeController = null;
+  let canOpenLocalPdf = false;
+  let localPdfCheck = null;
   let messageSeq = Date.now();
 
   const root = document.createElement('div');
@@ -427,7 +423,7 @@ function createChatbotInstance(user) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = buildTextbookPdfUrl(source.pdf_page);
+      const pdfUrl = canOpenLocalPdf ? buildTextbookPdfUrl(source.pdf_page) : null;
 
       const pageMetaParts = [];
       if (printedRange) {
@@ -567,6 +563,10 @@ function createChatbotInstance(user) {
     fab.setAttribute('aria-expanded', String(isOpen));
 
     if (isOpen) {
+      localPdfCheck ??= hasLocalTextbookPdf().then((available) => {
+        canOpenLocalPdf = available;
+        if (available && isOpen && root.isConnected) renderMessages();
+      });
       requestAnimationFrame(() => {
         scrollToBottom(true);
         input.focus();

@@ -193,14 +193,17 @@ const CLOUD_CONFIG = {
 // 1. Config & Security
 // =====================================================================
 
-await test("Config: default cloud-first mode uses live public project and valid publishable key", () => {
+await test("Config: the classroom release defaults to Local Demo; explicit Cloud config remains supported", () => {
   windowShim.__ANATOMAR_CONFIG__ = {};
   const cfg = getConfig();
-  assert.equal(cfg.mode, "cloud");
+  assert.equal(cfg.mode, "local-demo");
+  assert.equal(isCloudConfigured(cfg), false);
+  assert.equal(getDataModeInfo().configured, false);
   assert.equal(cfg.supabaseUrl, "https://zqxwkgvnrnyigdegsqsn.supabase.co");
   assert.ok(cfg.supabasePublishableKey, "Expected publishable key");
   assert.equal(validatePublishableKey(cfg.supabasePublishableKey).valid, true);
-  assert.equal(isCloudConfigured(cfg), true);
+  windowShim.__ANATOMAR_CONFIG__ = { mode: "cloud" };
+  assert.equal(isCloudConfigured(), true);
   assert.equal(getDataModeInfo().configured, true);
 });
 

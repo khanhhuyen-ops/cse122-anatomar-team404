@@ -48,7 +48,11 @@ const kindNames = { model: "Mô hình 3D", animation: "Hoạt ảnh", svg: "Sơ 
 
 async function snapshot() {
   const [data, users] = await Promise.all([adminSnapshot(), getUsers()]);
-  data.users = users.map((user) => ({
+  const validUsers = users.filter((user) => user && typeof user.id === "string" && user.id.trim() &&
+    typeof user.name === "string" && user.name.trim() && typeof user.email === "string" &&
+    ["student", "teacher", "admin"].includes(user.role) && typeof user.isActive === "boolean");
+  data.invalidUserRecords = users.length - validUsers.length;
+  data.users = validUsers.map((user) => ({
     id: user.id,
     displayName: user.name,
     email: user.email,
@@ -221,6 +225,7 @@ async function dashboard(root, _user, paint) {
     const cards = [
       ["Tài khoản", data.users.length, "admin-user-management"],
       ["Hệ cơ quan", data.systems.filter((entry) => !entry.archivedAt).length, "admin-body-system-config"],
+      ["Tài nguyên thư viện", data.assets.length, "admin-model-library"],
       ["Cần duyệt", pendingModeration + pendingSuggestions, "admin-review-queue"],
       ["Metadata tài nguyên còn thiếu", incompleteAssets, "admin-model-library"],
     ].map(([label, count, route]) =>
@@ -319,6 +324,7 @@ async function userManagement(root, _user, paint) {
     let data = await snapshot();
     root.innerHTML = heading("Quản lý người dùng", "Tạo tài khoản sinh viên/giảng viên, phân quyền và quản lý trạng thái.",
       button("Thêm tài khoản", "data-add-user", "primary")) +
+      (data.invalidUserRecords ? `<p class="notice" role="status">Đã bỏ qua ${data.invalidUserRecords} bản ghi tài khoản sai cấu trúc. Hãy kiểm tra dữ liệu nguồn trước khi chỉnh sửa.</p>` : "") +
       `<section class="panel"><div class="filters">
         <label>Tìm tên hoặc email<input type="search" data-user-search placeholder="Nhập từ khóa"></label>
         <label>Vai trò<select data-user-role><option value="">Tất cả vai trò</option>
@@ -702,14 +708,18 @@ async function bodySystemConfig(root, _user, paint) {
   }
 }
 
-function assetDialog(asset, onSave) {
+function assetDialog(data, asset, onSave) {
   const body = `<div class="stack">${select("Loại tài nguyên", "kind", Object.entries(kindNames)
     .map(([value, name]) => `<option value="${value}"${asset?.kind === value ? " selected" : ""}>${esc(name)}</option>`).join(""), "required")}
     ${field("Tên tài nguyên", "title", asset?.title || "", "text", "required maxlength=\"140\"")}
     ${field("Đường dẫn tệp hoặc URL HTTPS", "path", asset?.path || "", "text", "required")}
+    ${select("Cơ quan liên kết (không bắt buộc)", "organId", `<option value="">Chưa gắn cơ quan</option>${options(data.organs.filter((entry) => !entry.archivedAt), asset?.organId || "")}`)}
     ${field("URL nguồn HTTPS", "sourceUrl", asset?.sourceUrl || "", "url", "required")}
     ${field("Tác giả/đơn vị tạo", "author", asset?.author || "", "text", "required")}
     ${field("Điều kiện giấy phép", "license", asset?.license || "", "text", "required")}
+    ${field("URL giấy phép HTTPS (nếu có)", "licenseUrl", asset?.licenseUrl || "", "url")}
+    ${field("Ảnh áp phích (tệp hoặc URL HTTPS)", "poster", asset?.poster || "")}
+    ${textarea("Ghi chú xử lý nguồn", "changes", asset?.changes || "", "rows=\"2\" maxlength=\"1000\"")}
     ${field("Tên mesh (nếu là mô hình)", "meshName", asset?.meshName || "")}
     ${textarea("Mô tả thay thế", "altText", asset?.altText || "", "required rows=\"2\"")}
     <label>Tình trạng xác nhận nguồn và giấy phép<select name="rightsStatus"><option value="pending">Chờ xác nhận</option>
@@ -739,7 +749,7 @@ function assetPreview(asset) {
       <p class="media-credit">Kéo để xoay, cuộn để phóng to. <a href="${esc(url)}" target="_blank" rel="noreferrer">Mở tệp GLB</a></p></div>`;
   }
   if (asset.kind === "video") {
-    return `<figure class="admin-asset-preview"><video controls preload="metadata" src="${esc(url)}">Trình duyệt không hỗ trợ phát video.</video>
+    return `<figure class="admin-asset-preview"><video controls preload="metadata"${asset.poster ? ` poster="${esc(assetUrl(asset.poster))}"` : ""} src="${esc(url)}">Trình duyệt không hỗ trợ phát video.</video>
       <figcaption>Xem trước video</figcaption></figure>`;
   }
   return `<div class="admin-document-preview"><span aria-hidden="true">${asset.kind === "pdf" ? "PDF" : "TÀI LIỆU"}</span>
@@ -752,7 +762,8 @@ function showAssetDetails(data, asset, onChange = () => {}) {
   const detail = dialog(`Chi tiết ${asset.title || "tài nguyên"}`,
     `<div class="admin-detail-layout">${assetPreview(asset)}${detailsList([
       ["Loại tài nguyên", kindNames[asset.kind] || asset.kind], ["Tác giả / đơn vị", asset.author],
-      ["Nguồn", asset.sourceUrl], ["Giấy phép", asset.license], ["Đường dẫn / tệp", asset.path],
+      ["Nguồn", asset.sourceUrl], ["Giấy phép", asset.license], ["URL giấy phép", asset.licenseUrl],
+      ["Đường dẫn / tệp", asset.path], ["Ảnh áp phích", asset.poster], ["Ghi chú xử lý", asset.changes],
       ["Mô tả thay thế", asset.altText], ["Trạng thái", asset.status === "ready" ? "Sẵn sàng" : "Đã lưu trữ"],
       ["Quyền sử dụng công khai", asset.publicUseAllowed ? "Được phép" : "Không được phép"],
       ["Cơ quan liên kết", organ], ["Tên mesh", asset.meshName],
@@ -772,7 +783,7 @@ function showAssetDetails(data, asset, onChange = () => {}) {
   }
   detail.querySelector("[data-edit-detail-asset]")?.addEventListener("click", () => {
     detail.close();
-    assetDialog(asset, onChange);
+    assetDialog(data, asset, onChange);
   });
   detail.querySelector("[data-toggle-detail-asset]")?.addEventListener("click", () => {
     detail.close();
@@ -791,7 +802,8 @@ async function modelLibrary(root, _user, paint) {
   try {
     const data = await snapshot();
     root.innerHTML = heading("Thư viện mô hình", "Đăng ký và kiểm tra nguồn, giấy phép, mô tả thay thế trước khi dùng học liệu.",
-      button("Thêm tài nguyên", "data-add-asset", "primary")) +
+      '<div class="actions">' + button("Thêm tài nguyên", "data-add-asset", "primary") +
+      link("admin-model-library", "Tài nguyên trên Cloud", { source: "cloud" }) + '</div>') +
       `<section class="panel"><div class="filters">
         <label>Tìm tài nguyên<input type="search" data-asset-search placeholder="Tên, đường dẫn, tác giả"></label>
         <label>Loại<select data-asset-kind><option value="">Tất cả loại</option>${Object.entries(kindNames)
@@ -827,7 +839,7 @@ async function modelLibrary(root, _user, paint) {
         showAssetDetails(data, asset, async () => paint());
       });
       results.querySelectorAll("[data-edit-asset]").forEach((control) => control.onclick = () =>
-        assetDialog(assets.find((entry) => entry.id === control.dataset.editAsset), async () => paint()));
+        assetDialog(data, assets.find((entry) => entry.id === control.dataset.editAsset), async () => paint()));
       results.querySelectorAll("[data-archive-asset]").forEach((control) => control.onclick = () => {
         const asset = assets.find((entry) => entry.id === control.dataset.archiveAsset);
         dialog("Lưu trữ tài nguyên", `<p>Lưu trữ <strong>${esc(asset.title)}</strong>. Thao tác bị chặn nếu học liệu hoặc cấu hình công khai còn tham chiếu.</p>`,
@@ -844,7 +856,7 @@ async function modelLibrary(root, _user, paint) {
       root.querySelector("[data-asset-kind]").addEventListener(event, render);
       root.querySelector("[data-asset-status]").addEventListener(event, render);
     });
-    root.querySelector("[data-add-asset]").onclick = () => assetDialog(null, async () => paint());
+    root.querySelector("[data-add-asset]").onclick = () => assetDialog(data, null, async () => paint());
     render();
   } catch (error) {
     errorPanel(root, error, paint);

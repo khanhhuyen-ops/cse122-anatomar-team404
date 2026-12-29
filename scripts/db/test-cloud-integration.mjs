@@ -79,7 +79,8 @@ globalThis.fetch = async (input, init) => {
   return realFetch(input, init);
 };
 
-// Import modules after browser shims (config.js reads CLOUD_PUBLIC_CONFIG automatically)
+// Opt into the Cloud integration before importing the runtime state.
+windowShim.__ANATOMAR_CONFIG__ = { mode: "cloud" };
 const { CLOUD_PUBLIC_CONFIG } = await import("../../js/services/config.js");
 const {
   DATA_MODES,
@@ -117,7 +118,6 @@ async function test(name, fn) {
 // =====================================================================
 await test("Initial state is connecting ('Đang kết nối…'), NOT cloud", () => {
   assert.equal(CLOUD_PUBLIC_CONFIG.supabaseUrl, SUPABASE_URL);
-  assert.equal(CLOUD_PUBLIC_CONFIG.mode, "cloud");
   assert.equal(getDataMode(), DATA_MODES.CONNECTING);
   assert.notEqual(getDataMode(), DATA_MODES.CLOUD);
   const info = getDataModeInfo();

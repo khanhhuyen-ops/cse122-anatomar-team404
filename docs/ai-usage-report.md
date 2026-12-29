@@ -672,3 +672,138 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Trên `dev` (`36290a8`): `node --check` đạt **53/53 PASS (0 FAIL)**; `db.json` hợp lệ; `node scripts/db/test-cloud-integration.mjs` đạt **7/7 PASS** trên live Supabase Cloud; `node scripts/db/test-services.mjs` đạt **25/25 PASS**; xác nhận đủ 17 tệp `rag/app/` + `css/rag-chatbot.css` + `js/modules/rag-chatbot.js` trên `dev`.
 - **Điều học được**. Hợp nhất tuần tự với `--no-ff --no-commit` giúp bảo toàn cả chốt bảo mật `js/api.js` lẫn logic `clearRagChatStorage()` của RAG mà không làm mất dữ liệu hay lịch sử.
 - **Còn chờ nhóm**. Kiểm tra trực quan trên trình duyệt (đặc biệt luồng RAG chatbot, trắc nghiệm định vị 3D và trạng thái Supabase Cloud), sau đó `git push origin dev` khi sẵn sàng.
+
+## 2026-12-28 · Visitor Final Validation và Authentication/Role Guard
+
+- **Công cụ**. Codex, Git và PowerShell. Máy hiện tại không chạy được Node.js hoặc Python; không có trình duyệt/runtime khả dụng trong phiên này.
+- **Prompt chính**. Audit cuối các luồng Visitor Home, Body Systems, 3D Model, Topic Suggestion, Authentication, Role Guard, điều hướng chéo, dữ liệu/tài nguyên và accessibility cơ bản; chỉ sửa trong phạm vi Visitor/Auth.
+- **Phần AI thực hiện**. Fetch và pull `origin/dev`, tạo branch `fix/visitor-final-validation`. Audit Home → hệ cơ quan → mẫu 3D, Home → đề xuất → tra cứu trạng thái, và Guest → Login → protected route → Logout. Rà soát `site-shell.js`, `role-entry.js`, `role-ui.js`, `auth.js`, `visitor-entry.js`, `role-viewer.js`, `api.js` cùng route Student/Teacher/Admin. Không phát hiện lỗi Visitor/Auth có thể sửa độc lập mà vẫn giữ hợp đồng dữ liệu hiện tại; không thay đổi mã sản phẩm. Ghi nhận P03 khi chạy Cloud hiện trả lỗi 501 có chủ đích trong `submitPublicSuggestion`; schema/RLS/service hiện có không cung cấp tra cứu công khai theo tracking code. Không thêm backend/schema hoặc lưu cục bộ lệch khỏi nguồn Admin.
+- **Phần nhóm tự sửa**. Chưa có chỉnh sửa thủ công do nhóm trong lượt audit này.
+- **Cách kiểm chứng**. PowerShell `ConvertFrom-Json` đọc được `db.json` (24 mảng cấp cao nhất), quét ID không thấy trùng; quét link/asset tĩnh trong HTML không có đích thiếu; đường dẫn `path`/`poster` trong `db.json` không có asset thiếu; import tương đối tĩnh trong JavaScript không thiếu; không thấy `href="#"`; rà được 26 khai báo protected route; `git diff --check` đạt. Chưa chạy JavaScript syntax check, login/role test, browser, responsive ở 360/390/768/1024/1280/1440px, bàn phím hoặc WebGL vì không có Node.js/trình duyệt/runtime khả dụng.
+- **Điều học được**. Guard được kiểm tra ở bước lấy session theo role trước khi render role page; shell xử lý session chung và kiểm tra lại khi trang khôi phục từ BFCache. Muốn hoàn tất submit/tra cứu Visitor trên Cloud cần hợp đồng tra cứu công khai an toàn mà hệ thống hiện chưa có.
+- **Còn chờ nhóm**. Cần chốt endpoint/luồng lưu và tra cứu P03 phù hợp chính sách bảo mật hiện có, sau đó kiểm thử P03 trên Cloud và chạy lại các luồng, viewport cùng WebGL trên trình duyệt thật.
+
+## 2026-12-28 · Kiểm tra runtime bổ sung Visitor/Auth
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js v26.15.1. `python --version` và `py --version` đều không chạy được trong môi trường hiện tại. Không có `package.json`; không có công cụ browser automation khả dụng. Local TCP bị môi trường chặn (`EACCES`), nên không thể khởi chạy server/HTTP smoke test.
+- **Prompt chính**. Tiếp tục kiểm tra runtime Home, Body Systems, model viewer, Topic Suggestion, Authentication và Role Guard trên branch `fix/visitor-final-validation`.
+- **Phần AI thực hiện**. Chạy `node --check` trên 53 file JS; đọc `db.json` bằng JSON parser; chạy `scripts/db/test-services.mjs`; kiểm tra auth/role guard bằng Node harness (đủ Student/Teacher/Admin, role mismatch/role không hợp lệ, user không tồn tại, session hết hạn); rà luồng khóa submit đề xuất, Retry và loại bỏ request model cũ; kiểm tra route và tài nguyên tĩnh trong HTML. Thử smoke HTTP qua server Node cục bộ nhưng bị loopback chặn. Không sửa mã sản phẩm vì chưa tái hiện lỗi thuộc phạm vi Visitor/Auth.
+- **Phần nhóm tự sửa**. Không có sửa code thủ công trong lượt này.
+- **Cách kiểm chứng**. Syntax JavaScript **53/53 đạt**; service tests **25/25 đạt**; harness auth/guard đạt role matrix Student/Teacher/Admin, 401, 403 và session hết hạn; 9 trang/entry route Visitor/Auth và vai trò tồn tại, tham chiếu tĩnh không thiếu, không có `href="#"`; `db.json` parse hợp lệ với 26 collection cấp cao nhất. `git diff --check` được chạy lại sau mục báo cáo này. `scripts/db/verify-seed.mjs` có **1 lỗi dữ liệu ngoài phạm vi**: `content_versions` có 36 dòng trong seed SQL và 37 trong `db.json`; kiểm tra này vẫn đạt core-table parity. HTTP smoke test không chạy được do TCP loopback bị chặn; không kiểm tra UI trực quan.
+- **Điều học được**. Có thể kiểm chứng service/auth logic bằng Node dù Python không khả dụng; xác nhận visitor submit có cờ chống submit đồng thời và viewer kiểm tra request còn hiện hành. Static test và service harness không thay thế kiểm tra browser/WebGL hoặc luồng Cloud thực.
+- **Còn chờ nhóm**. Chạy browser automation và viewport/WebGL trên máy có browser; kiểm tra submit/tra cứu Topic Suggestion với endpoint Cloud phù hợp; rà và quyết định xử lý chênh lệch `content_versions` bằng kiểm tra dữ liệu riêng.
+
+## 2026-12-28 · Hoàn thiện khu vực Quản trị viên
+
+- **Công cụ**. Codex, skill `anatomar-design`, Git, PowerShell và Node.js v26.15.1. Repository không có `package.json`; không có browser automation khả dụng và loopback bị chặn nên không chạy được trình duyệt/server HTTP.
+- **Prompt chính**. Hoàn thiện A01–A06 trên branch `feature/admin-complete`, giữ kiến trúc HTML/CSS/ES modules và mock API hiện tại; kiểm tra an toàn dữ liệu, authorization, responsive và thao tác quản trị.
+- **Phần AI thực hiện**. Cập nhật Dashboard để lấy thêm số tài nguyên thư viện; lọc và báo số bản ghi user sai cấu trúc; siết validation create/update user, body system, subdivision, asset, public settings và proposal; từ chối ID cập nhật không tồn tại; thêm liên kết asset–cơ quan cùng metadata poster, URL giấy phép và ghi chú xử lý nguồn; giữ guard Admin và quy tắc khóa tài khoản Admin mẫu. Các trang User, Body Systems, Model Library, Review Queue và Settings sẵn có đã được rà soát và giữ luồng hiện tại.
+- **Phần nhóm tự sửa**. Không có sửa code thủ công do nhóm trong lượt này.
+- **Cách kiểm chứng**. `node --check` đạt **53/53** file; `node scripts/db/test-services.mjs` đạt **25/25**; Node harness xác nhận snapshot và bản ghi malformed, CRUD/ID thiếu, URL HTTPS, liên kết cơ quan, metadata tài nguyên, bảo vệ Admin, cấu hình lỗi và proposal không thể review hai lần; `db.json` parse hợp lệ; 6 route Admin có guard metadata, tham chiếu HTML không thiếu và không có `href="#"`. `git diff --check` được chạy trước commit. `scripts/db/verify-seed.mjs` vẫn báo lệch ngoài phạm vi: `content_versions` có 36 dòng trong `seed.sql` và 37 trong `db.json`; không chỉnh seed. Chưa kiểm tra UI/browser/responsive do môi trường không có công cụ và chặn loopback.
+- **Điều học được**. Validation trong mock API là lớp bảo vệ chính cho dữ liệu form; snapshot cần lọc record trước khi render để lỗi một user không làm hỏng cả khu vực Admin. Tham chiếu asset nên được kiểm tra với danh mục cơ quan đang hoạt động.
+- **Còn chờ nhóm**. Chạy kiểm tra trực quan và bàn phím trên browser ở kích thước desktop/mobile; rà riêng chênh lệch `content_versions` trước khi quyết định cập nhật dữ liệu.
+
+## 2026-12-28 · Rà soát sau tích hợp Admin trên `dev`
+
+- **Công cụ**. Codex, PowerShell, Git và Node.js v26.15.1. Không có `package.json` hoặc browser automation; kết nối local loopback bị chặn trong lần kiểm tra trước nên không xác nhận UI qua HTTP.
+- **Prompt chính**. Xác nhận commit Admin đã tích hợp trên `dev`, rà diff Admin và kiểm tra regression Visitor/Auth/Role Guard ở mức code/data; không mở rộng tính năng.
+- **Phần AI thực hiện**. Xác nhận `git pull --ff-only origin dev` không có cập nhật mới và commit `6585af1` đứng ngay trên `dev`; đối chiếu `js/api.js`, `js/modules/admin-data.js`, `js/modules/admin-pages.js` cùng thay đổi báo cáo. Chạy harness Admin, Visitor catalog/suggestion và role matrix sau khi tích hợp; không phát hiện regression trực tiếp, không sửa code.
+- **Phần nhóm tự sửa**. Không có thay đổi thủ công trong lượt rà soát.
+- **Cách kiểm chứng**. `node --check` đạt **53/53**; `node scripts/db/test-services.mjs` đạt **25/25**; harness Admin/Visitor/Auth đạt; `db.json` parse được với 26 key cấp cao nhất; route Admin, guard metadata, import tương đối và asset/poster cục bộ được kiểm tra; không có `href="#"`, TODO hoặc Coming soon trong phạm vi Admin; `git diff --check` đạt. `node scripts/db/verify-seed.mjs` có một lỗi parity đã tồn tại ngoài diff Admin: `content_versions` là 36 dòng ở `seed.sql`, 37 trong `db.json`; commit Admin không sửa hai file này.
+- **Điều học được**. Kiểm tra data/service xác nhận logic, route guard và regression API; trạng thái loading/WebGL/layout vẫn cần kiểm tra trực quan trong browser.
+- **Còn chờ nhóm**. Chạy browser/responsive/WebGL khi có browser automation và xem xét riêng chênh lệch `content_versions`; không xử lý trong lượt này.
+\n
+
+## 2026-12-28 · Hoàn thiện và nghiệm thu AnatomAR theo đề CSE122
+
+- **Công cụ**. Codex, Gemini qua Edge, Git, GitHub, Playwright, axe-core, Node.js và Python.
+- **Prompt chính của nhóm**. Dùng tệp “MASTER PROMPT — HOÀN THIỆN, KIỂM THỬ VÀ TRIỂN KHAI ANATOMYAR”. Codex làm Tech Lead điều phối và nghiệm thu, Gemini rà soát song song. Đọc đề trong `.agents/skills/AnatomAR-project-requirements.md`, đối chiếu repository và Gemini, sửa lỗi theo ưu tiên P0/P1, chạy kiểm thử theo vai trò và viewport, commit tiếng Việt, hợp nhất các nhánh đủ điều kiện, deploy và kiểm chứng trên `vtkh.cloud`. Duy trì ma trận yêu cầu, backlog, trạng thái nhánh và bằng chứng để tiếp tục sau gián đoạn.
+- **Phần AI thực hiện**. Codex tái hiện lỗi đăng nhập demo trên website, sửa thiết lập bản demo, bỏ nạp lặp cấu hình ES module, sửa điểm nhận focus của liên kết bỏ qua điều hướng, đồng bộ seed với câu hỏi định vị 3D, khôi phục lối đề xuất cơ quan mới và giữ query/fragment khi chuyển từ T02/T06. Tạo kiểm thử trình duyệt, ma trận và bảng công việc. Gemini rà luồng giảng viên, nêu các ca phân biệt lỗi điều hướng và lỗi dữ liệu, soạn phần bàn giao QA-02 bên dưới. Patch trong cuộc chia sẻ Gemini đề xuất trộn người dùng Cloud với dữ liệu demo. Codex chọn Local Demo riêng cho bản đồ án để quy trình ghi và đọc nhất quán theo chế độ.
+- **Phần nhóm tự sửa**. Nhóm cung cấp đề bài, prompt điều phối, URL triển khai và cuộc trò chuyện Gemini. Chưa có thay đổi thủ công mới được xác minh trong lượt này. Các mục đã có ở cuối báo cáo cục bộ được giữ nguyên.
+- **Cách kiểm chứng**. Playwright/Edge chạy các luồng Khách, Sinh viên, Giảng viên và Quản trị viên trong context mới theo từng ca. Chạy test dịch vụ, kiểm tra seed, kiểm tra cú pháp và quét axe trên mẫu giao diện. Đã hợp nhất PR #8–#11, triển khai GitHub Pages hai lần và đối chiếu bản mới `1bb74ea` với `main` `cacd3f0`. Bổ sung giới hạn chờ, cho phép thử lại khi tải dữ liệu mẫu và kiểm tra lỗi mạng mô phỏng trên HTTPS. Kết quả và giới hạn ghi trong [báo cáo QA](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/blob/main/docs/qa-report.md) và [bảng đối chiếu](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/blob/main/docs/nghiem-thu-cse122.md).
+- **Điều học được**. Badge Supabase có thể hiện kết nối thành công khi danh mục công khai tải được, trong khi tài khoản và dữ liệu nghiệp vụ mẫu vẫn chưa dùng được. Kiểm thử redirect cần kiểm tra cả tham số, dữ liệu giữ sau lần lưu và quyền của vai trò tại trang đích.
+- **Còn chờ nhóm**. Liên kết Trello, OBS của từng màn hình, đối chiếu với các frame Figma đã duyệt và xác nhận quy mô nhóm, nguồn và giấy phép của các tài nguyên đang chờ.
+
+### QA-02 · Bàn giao của Gemini, được Codex đối chiếu
+
+- **Công cụ**. Gemini trong [phiên QA-02](https://gemini.google.com/app/bdfc59c096b36d27).
+- **Prompt chính, vòng 1**.
+
+  > Nhiệm vụ QA-02 cho AnatomAR/CSE122, chỉ review đọc nguồn công khai, không ghi GitHub, không cần quyền hoặc dữ liệu riêng. Repo https://github.com/khanhhuyen-ops/cse122-anatomar-team404 (ưu tiên nhánh dev công khai). Đối chiếu .agents/skills/AnatomAR-project-requirements.md §08–09 và design/screen-list.md. Phạm vi: luồng giảng viên quản lý lớp, CRUD soạn quiz/flashcard, giao bài và theo dõi tiến độ; đọc pages/teacher-*.html và các module teacher-pages, assignment-pages, role-assignments. Trả về tối đa 5 thiếu sót cụ thể có đường dẫn file/dòng hoặc đoạn code quan sát được, độ ưu tiên, điều kiện kỳ vọng, 5–8 bước/case Playwright nghiệm thu, kèm những điểm không kiểm chứng được. Không áp dụng patch, không làm xác thực/API vì Codex làm phần đó. Nếu không đọc được nguồn, ghi rõ và chỉ tạo checklist kiểm thử dựa theo đề.
+
+- **Prompt chính, vòng 2**.
+
+  > QA-02 vòng 2. Hãy rà chính xác từ trích đoạn dưới, không cần GitHub. Đề §08: teacher-anatomy-manage.html C/R/U/D (lưu trữ) thêm/sửa cơ quan, gán vào hệ trên SVG; teacher-visual-builder.html C/R/U/D ghép sơ đồ/mô hình; teacher-quiz-builder.html C/R/U; teacher-student-progress.html R. §09 yêu cầu tệp đúng tên, điều hướng, tải/rỗng/lỗi, responsive, kiểm tra hợp lệ, mock JSON. Thiết kế: T02 và T06 là URL tương thích chuyển đến T05 (Biên soạn Atlas); T05 có biên soạn lý thuyết/SVG/GLB, lưu trữ. T07 tạo/sửa/lưu trữ lớp, T08 flashcards, T10 giao bài. Mã hiện tại ở role-entry.js: `if (["teacher-anatomy-manage", "teacher-organ-editor"].includes(page)) { location.replace("teacher-visual-builder.html" + location.search); } else { /* xác định vai trò và mount */ }`. Trả lời ngắn: cách xác minh redirect T02 thực sự đáp ứng CRUD đầu-cuối, 2–3 case biên phân biệt lỗi dữ liệu với lỗi điều hướng, và tiêu chí chấp nhận trên 360px. Chỉ nêu kết luận có thể suy ra từ trích đoạn.
+
+- **Phần AI thực hiện**. Gemini báo không đọc được repository ở vòng 1. Vòng 2 dùng trích đoạn đặc tả và mã để phân tích đường dẫn cũ, mất fragment, dữ liệu rỗng và biểu mẫu ở 360px. Gemini trả lại bản ghi Markdown. Codex đối chiếu bản ghi, sửa mô tả người cung cấp trích đoạn và nối các nhận xét với ca browser đã chạy.
+- **Phần nhóm tự sửa**. Nhóm cung cấp chỉ dẫn phối hợp và tiêu chí của đề. Phần phân tích tĩnh và ca Playwright thuộc lượt AI này.
+- **Cách kiểm chứng**. Gemini thực hiện phân tích tĩnh. Codex kiểm tra chuyển hướng giữ `system`, `organ` và fragment. Ca `teacher_new_organ` thực hiện từ mở T02 ở 360px đến lưu, gửi duyệt và thấy cơ quan trong danh mục sau khi quản trị viên duyệt.
+- **Điều học được**. Chuyển hướng đúng trang và giữ định danh là hai điều kiện khác nhau. Dữ liệu nháp chưa được duyệt cần mở lại được ngay cả khi chưa có `organId`.
+- **Còn chờ nhóm**. Xác nhận các thao tác T02/T05 trong video OBS, kiểm tra tải GLB, hotspot SVG và lưu trữ đầy đủ theo bảng nghiệm thu.
+
+## 2026-12-28 · Kết nối thư viện tài nguyên với Supabase và Cloudflare R2
+
+- **Công cụ**. Codex, Git, PostgreSQL, Deno, Node.js và Playwright/Edge. Đối chiếu tài liệu chính thức của Supabase và Cloudflare.
+- **Prompt chính của nhóm**. Tệp “MASTER PROMPT: Nối Database (Supabase) & Lưu trữ Bảo mật (Cloudflare R2) cho Các Trang Quản lý Tài nguyên — AnatomAR”. Tạo nhánh riêng, audit các trang quản lý và schema trước khi viết code, thêm `resources` và RLS, dùng Supabase Auth để phân quyền thao tác qua Edge Function. Ký URL PUT trong 300 giây từ server, tải trực tiếp lên R2, chỉ báo thành công khi R2 và Postgres xác nhận. Dọn object khi ghi thất bại, khi thay hoặc xóa tệp. Giữ tài nguyên mẫu `assets/`, ghi hướng dẫn triển khai và kiểm tra bốn ca tải GLB, quyền sinh viên, sai định dạng hoặc quá dung lượng và xóa tệp.
+- **Phần AI thực hiện**. Codex triển khai migration, Edge Function, luồng quản lý T05/T09/A04 và đọc tài nguyên tại S03. Dùng thông tin xác thực R2 tạm thời theo từng object để giữ mã Access Key dài hạn ở server. Thêm kiểm tra quyền sở hữu, phiên bản bản ghi và hàng đợi dọn theo giao dịch. Soạn hướng dẫn CORS, secrets, lịch dọn và nghiệm thu.
+- **Phần nhóm tự sửa**. Nhóm cung cấp prompt và tiêu chí demo. Chưa có thay đổi code thủ công của nhóm được kiểm chứng trong lượt này.
+- **Cách kiểm chứng**. Chạy migration và test RLS trên PostgreSQL cục bộ, nhập 10 metadata mẫu, chạy hai ca Deno và 25 ca dịch vụ Node.js. Playwright kiểm tra Cloud bằng Supabase/R2 mô phỏng ở các phiên giảng viên, sinh viên và quản trị viên, có xem GLB bằng WebGL. Hồi quy Local Demo đạt 20/20. Đã gửi truy vấn đọc tới Supabase của dự án để xác nhận danh mục hiện có và trạng thái triển khai bảng/function. [Bằng chứng QA](qa-report.md#thư-viện-tài-nguyên-cloud)
+- **Điều học được**. URL S3 ký sẵn chứa mã Access Key dùng để ký. Thông tin xác thực tạm thời theo từng object giữ mã khóa cha ở server. Xóa object trong khi URL PUT còn hạn có thể cho phép dùng URL đó ghi lại object. Hàng đợi giữ yêu cầu dọn tới khi hết hạn.
+- **Còn chờ nhóm**. Cấp quyền trên Supabase và cấu hình bucket R2 thử nghiệm, tạo tài khoản theo vai trò, áp dụng migration, triển khai function và chạy đủ ca trên dịch vụ thật trước buổi demo.
+
+## 2026-12-28 · Thiết lập môi trường tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI và Python.
+- **Prompt chính của nhóm**. Thiết lập tài nguyên Cloud cho AnatomAR trên dịch vụ thực tế, thao tác trực tiếp và yêu cầu người dùng hỗ trợ khi gặp bước đăng nhập.
+- **Phần AI thực hiện**. Đẩy nhánh tính năng lên GitHub. Đối chiếu lịch sử migration Supabase, chạy dry run, áp dụng đúng migration tài nguyên, triển khai Edge Function và tạo hai tài khoản thử nghiệm theo vai trò. Mở trang R2 của tài khoản Cloudflare quản lý tên miền demo.
+- **Phần nhóm tự sửa**. Người dùng xác thực Supabase CLI và đăng nhập Cloudflare. Bước kích hoạt R2 yêu cầu chủ tài khoản xác nhận thanh toán theo mức sử dụng.
+- **Cách kiểm chứng**. Đọc lại trạng thái Edge và migration trên Supabase, xác nhận 10 tài nguyên công bố và RLS. Gọi API bằng phiên giảng viên và sinh viên thật để kiểm tra quyền đọc và ghi, quyền xin URL và lỗi định dạng hoặc dung lượng. [Bằng chứng QA](qa-report.md#kiểm-tra-trên-supabase-của-dự-án)
+- **Điều học được**. Dự án đã có lịch sử migration theo timestamp, nên cần đối chiếu bản ghi hosted và dry run trước khi áp dụng migration mới.
+- **Còn chờ nhóm**. Hoàn tất kích hoạt R2. Sau đó cấu hình bucket, secrets và lịch dọn, thử tải và xóa tệp thật, tích hợp bản Cloud vào website demo.
+
+## 2026-12-28 · Tiếp tục triển khai thư viện tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI, Deno, Node.js và Python.
+- **Phần AI thực hiện**. Tạo bucket R2 riêng tư, cấu hình CORS, dùng khóa S3 giới hạn theo bucket cho URL ký, và đặt lịch dọn tệp qua Supabase Cron. Chuẩn bị và kiểm tra bản phát hành website trên nhánh `dev`.
+- **Phần nhóm thực hiện**. Nhóm kích hoạt R2 cho tài khoản Cloudflare.
+- **Cách kiểm chứng**. Hai tài khoản Auth thật chạy luồng tải, công bố, tải từ phiên riêng, thay và xóa GLB. Kiểm tra CORS, từ chối GET thiếu chữ ký và chặn ghi đè HTTP 412. Cron nhận HTTP 200 từ Edge Function. [Bằng chứng kiểm thử](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2)
+- **Điều học được**. URL ký S3 dùng được với khóa riêng cho bucket. Có thể kiểm tra thực tế tính bất biến của object và tách quyền của bộ lập lịch khỏi quyền service-role.
+
+## 2026-12-29 · Di trú dữ liệu nghiệp vụ AnatomAR lên Cloud
+
+- **Công cụ**. Codex, Gemini, Supabase CLI, GitHub CLI, Playwright/Edge, PostgreSQL, Node.js và pytest.
+- **Prompt chính của nhóm**. Tiếp tục triển khai dữ liệu AnatomAR trên dịch vụ quản lý. Dùng Supabase cho dữ liệu và quyền nghiệp vụ, R2 cho học liệu dung lượng lớn, khảo sát backend lưu trữ RAG. Kiểm thử trên dữ liệu và tài khoản thật trước khi xác nhận phát hành.
+- **Phần AI thực hiện**. Sao lưu dữ liệu nghiệp vụ, thiết kế RPC và giao diện lớp Cloud, kiểm tra quyền theo vai trò, bổ sung điều kiện backend RAG và gỡ liên kết phát hành của bản giáo trình cục bộ. Gemini đối chiếu tiêu chí kiểm định định dạng, nguồn, ID, phân quyền và phục hồi khi chuyển mô hình sang R2.
+- **Phần nhóm thực hiện**. Nhóm quyết định giữ giáo trình và dữ liệu dẫn xuất trên máy trong khi xác nhận quyền sử dụng. Nhóm đã cấu hình quyền truy cập các dịch vụ từ đợt triển khai trước.
+- **Cách kiểm chứng**. Dùng hai phiên trình duyệt gọi Supabase production, kiểm tra ghi và đọc lại lớp, bài giao và điểm. Chạy đối chứng RLS/RPC, hồi quy Local Demo, xác minh seed và các ca offline cho RAG. [Kết quả kiểm thử](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ)
+- **Điều học được**. Chấm điểm trong transaction phía máy chủ bảo vệ đáp án và giúp lượt nộp lại trả kết quả gốc. Phiên riêng của hai vai trò phát hiện lỗi đồng bộ mà kiểm thử chung một hồ sơ trình duyệt dễ bỏ sót.
+- **Còn chờ nhóm**. Xác nhận quyền với giáo trình, mesh chưa rõ nguồn và xử lý các bản phát hành lịch sử nếu cần. Theo dõi chức năng chưa di trú và chuẩn bị bước kiểm thử với tài khoản giảng viên trình diễn. [Bảng công việc Cloud](cloud-migration-board.md)
+
+### Kiểm tra sau phát hành và mở rộng tiến độ học
+
+- **Phần AI thực hiện**. Codex triển khai Tim/Tụy qua Edge lên R2, giữ ID và kiểm tra từ hai vai trò. Bổ sung thao tác đánh dấu cơ quan đã thuộc trên S03 và thống kê tiến độ S01 lưu trong Supabase.
+- **Cách kiểm chứng**. Đối chiếu SHA-256 sau khi tải và kiểm tra quyền đọc, CORS, WebGL trên website. Kiểm tra trạng thái học trên hai phiên trình duyệt riêng và kiểm thử SQL với hai sinh viên, khách chưa đăng nhập và giảng viên. [Bằng chứng](qa-report.md#nghiệm-thu-website-và-học-liệu-r2)
+- **Điều học được**. Giữ nguyên ID tài nguyên cho phép đổi kho tệp mà vẫn dùng các tham chiếu hiện có. Phải kiểm tra tiến độ trên một phiên độc lập để xác nhận dữ liệu đã lưu phía máy chủ.
+
+- **Đối chiếu cuối**. Gemini đề xuất kiểm tra lại SHA-256, URL hết hạn, nguồn học liệu và bằng chứng hai vai trò. Codex chạy các ca trên tên miền demo, xác nhận URL R2 cũ hết hạn và URL mới hoạt động, cập nhật ma trận và hợp nhất phiên bản mới.
+- **Review RPC ghi nhớ**. Gemini rà luồng ghi trạng thái với hai phiên cùng đánh dấu một cơ quan và nêu các điều kiện về quyền, ràng buộc duy nhất và tính lũy đẳng. Codex đối chiếu migration và thử hai yêu cầu thật đồng thời trên Supabase, kiểm tra đúng một bản ghi và giữ nguyên thời điểm đánh dấu khi gọi lặp.
+
+## 2026-12-29 · Di trú Atlas, AR, thẻ và quản trị
+
+- **Công cụ**. Codex, Gemini, PostgreSQL, Supabase CLI, Cloudflare R2, GitHub CLI và Playwright/Edge.
+- **Prompt chính của nhóm**. Tiếp tục chuyển dữ liệu Atlas, AR, thẻ và các màn quản trị còn dùng bản mô phỏng sang Supabase/R2. Hợp nhất, triển khai và kiểm thử trên website thật. Giáo trình vẫn giữ trên máy.
+- **Phần AI thực hiện**. Codex phát triển Atlas dùng catalog Supabase và GLB R2, nối trình xem AR, chuyển các màn quản trị và luồng soạn/duyệt/ôn thẻ. Gemini phản biện về ghi đồng thời qua JSONB, kiểm tra phiên bản đang công bố và quyền đọc theo lớp. Codex đối chiếu nhận xét với tên cột, ràng buộc và dữ liệu của dự án trước khi áp dụng.
+- **Phần nhóm thực hiện**. Nhóm quyết định tiếp tục giữ bản giáo trình và các tệp dẫn xuất trên máy. Các mô hình đưa lên R2 được chọn từ tài nguyên có điều kiện sử dụng đã đối chiếu.
+- **Điều học được**. Có thể công bố riêng hai GLB được duyệt bằng danh sách phiên bản cho phép, đồng thời giữ tệp khác sau đăng nhập. Việc lưu một đánh giá theo từng thẻ trong transaction tránh ghi đè đánh giá của tab khác.
+- **Cách kiểm chứng**. Chạy đối chứng SQL theo vai trò, hồi quy giao diện, kiểm thử ghi đồng thời với hai phiên Supabase production, đối chiếu checksum sau khi tải R2 và mở các luồng trên website thật. Tài khoản quản trị tạm và dữ liệu QA đã được dọn. [Bằng chứng](qa-report.md#atlas-ar-thẻ-và-quản-trị-cloud)
+- **Còn chờ nhóm**. Kiểm thử camera AR trên thiết bị tương thích và xác nhận quyền dùng bộ GLB tách rời hoặc sơ đồ do nhóm cung cấp. Quy trình nhập thẻ hàng loạt, bài giao thẻ ghim phiên bản và quiz định vị nhiều mesh tiếp tục theo bảng việc Cloud.
+
+## 2026-12-29 · Xử lý xung đột khi pull origin/dev
+
+- **Công cụ**. Codex, Git, PowerShell và Node.js trên Windows.
+- **Prompt chính**. Phân biệt khác biệt LF/CRLF với thay đổi logic trong `js/config.js` và `scripts/db/test-cloud-integration.mjs`, giữ các bản sửa hai phía, kiểm tra cú pháp và hoàn tất merge commit.
+- **Phần AI thực hiện**. Giữ cách nạp classic script, endpoint và khóa publishable từ HEAD `c833814`. Áp dụng mặc định `local-demo` của `origin/dev` `d4198ad`, đồng bộ một dòng trong `js/services/config.js` để cấu hình thực tế khớp với bản công khai. Bài kiểm thử giữ import từ tầng dịch vụ của HEAD và bật Cloud tường minh theo origin/dev. Hai tệp có conflict được lưu bằng LF.
+- **Phần nhóm tự sửa**. Nhóm đã chạy `git pull origin dev` và xác định hai tệp có conflict. Không có chỉnh sửa thủ công khác được ghi nhận trong lượt xử lý.
+- **Cách kiểm chứng**. Đối chiếu ba bản trong index đều dùng LF và bản làm việc ban đầu dùng CRLF trên Windows. `node --check` đạt cho hai tệp xử lý và cấu hình dịch vụ. Kiểm tra nạp classic script và ghi đè chế độ Cloud đạt. Bộ dịch vụ đạt 25/25 ca. Bài tích hợp chạy trên Windows với Supabase thật, chỉ đọc, đạt 7/7 ca.
+- **Điều học được**. Git đã chuẩn hóa xuống dòng trong index. Xung đột nằm ở cách nạp cấu hình và chế độ mặc định. Git tự gộp được tệp cấu hình dịch vụ nhưng cần đối chiếu hành vi với hai tệp bị xung đột.
+- **Còn chờ nhóm**. Chưa chạy lại bộ kiểm thử trên Linux.
