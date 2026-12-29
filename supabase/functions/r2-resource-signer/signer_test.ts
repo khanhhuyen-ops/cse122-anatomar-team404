@@ -1,4 +1,5 @@
 import { validateMagic } from "./validation.ts";
+import curatedMedia from "./curated-media.json" with { type: "json" };
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -25,6 +26,13 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
   let objectKey = "";
   let validBytes = false;
   let putLinkExpired = false;
+  const diagram = curatedMedia.find(({ id }) => id === "asset.cloud.thorax");
+  assert(diagram, "Missing curated thorax");
+  const diagramBytes = new TextEncoder().encode((await Deno.readTextFile(
+    new URL("../../../assets/organ-svg/thorax.svg", import.meta.url),
+  )).replaceAll("\r\n", "\n"));
+  let validDiagram = false;
+  let diagramRow: { r2_key: string | null; r2_sha256: string | null } = { r2_key: null, r2_sha256: null };
   globalThis.fetch = async (req, init) => {
     const request = new Request(req, init);
     const { hostname, pathname, searchParams } = new URL(request.url);
@@ -34,6 +42,13 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
         return new Response(null, { headers: { "Content-Length": "128", "Content-Type": "model/gltf-binary" } });
       }
       if (request.method === "GET") {
+        if (pathname.includes("/resources/curated/")) {
+          const bytes = diagramBytes.slice();
+          if (!validDiagram) bytes[0] ^= 1;
+          return new Response(bytes, { headers: {
+            "Content-Length": String(bytes.length), "Content-Type": "image/svg+xml",
+          } });
+        }
         assert(request.headers.get("range") === "bytes=0-15", "Download check is not bounded to the header");
         const bytes = new Uint8Array(16);
         if (validBytes) bytes.set([103, 108, 84, 70, 2]);
@@ -53,6 +68,16 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
       });
     }
     if (pathname.endsWith("/profiles")) return Response.json({ role: replyRole, is_active: true });
+    if (pathname.endsWith("/organ_models")) {
+      assert(searchParams.get("id") === "eq.asset.cloud.thorax" &&
+        searchParams.get("status") === "eq.ready" && searchParams.get("public_use_allowed") === "eq.true",
+      "Curated object lookup must be scoped to ready approved asset");
+      if (request.method === "PATCH") {
+        diagramRow = await request.json();
+        return Response.json({ id: diagram.id });
+      }
+      return Response.json(diagramRow);
+    }
     if (pathname.endsWith("/resources")) {
       return Response.json({ storage_provider: "r2", object_key: objectKey });
     }
@@ -212,6 +237,24 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
         calls.findIndex(({ pathname }) => pathname === "r2:DELETE"),
       "R2 delete started before DB deletion was committed",
     );
+
+    const publish = { token: "fixture-service" };
+    const curated = (action: string) => ({ action, id: diagram.id });
+    const readDiagram = () => handler(new Request("https://edge.example.test?media=" + diagram.id));
+    assert((await readDiagram()).status === 404, "Unpublished SVG is readable");
+    assert((await invoke(curated("curated-ticket"))).status === 403, "Browser token obtained a curated upload");
+    const seed = await invoke(curated("curated-ticket"), publish);
+    assert(seed.status === 200, "Curated script cannot reserve approved SVG");
+    const svgTicket = await seed.json();
+    assert(svgTicket.key.endsWith(diagram.sha256 + ".svg") && svgTicket.mime === "image/svg+xml", "Invalid SVG ticket");
+    assert((await invoke(curated("curated-verify"), publish)).status === 422, "Wrong SVG checksum was accepted");
+    assert(diagramRow.r2_key === null, "Invalid SVG changed the database");
+    validDiagram = true;
+    assert((await invoke(curated("curated-verify"), publish)).status === 200, "Correct SVG failed verification");
+    const signedRead = await readDiagram();
+    assert(signedRead.status === 200 && (await signedRead.json()).sha256 === diagram.sha256, "Approved SVG is not readable");
+    const repeated = await invoke(curated("curated-ticket"), publish);
+    assert((await repeated.json()).published === true, "Curated seed is not repeatable");
   } finally {
     globalThis.fetch = originalFetch;
     for (const [key, value] of Object.entries(previous)) {

@@ -1,9 +1,10 @@
 import { getPublicCatalog } from './api.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from './services/cloud-atlas-service.js';
+import { cloudSource } from './modules/data-source.js';
 
 const atlas = document.querySelector('[data-home-atlas]');
 const systems = document.querySelector('[data-home-systems]');
-const demo = new URLSearchParams(location.search).get('source') === 'demo';
+const demo = !cloudSource();
 
 function showAtlasStartupError() {
   const message = document.createElement('p');

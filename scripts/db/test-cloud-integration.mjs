@@ -130,7 +130,26 @@ await test("Initial state is connecting ('Đang kết nối…'), NOT cloud", ()
 // 2. loadPublicCloudDatabase() fetches live & returns all 15 tables
 // =====================================================================
 let liveDb = null;
-await test("loadPublicCloudDatabase() returns all 15 public tables with exact expected counts", async () => {
+await test("loadPublicCloudDatabase() returns the public catalog with the correct quiz access", async () => {
+  const key = CLOUD_PUBLIC_CONFIG.supabasePublishableKey;
+  const bankResponse = await realFetch(SUPABASE_URL + "/rest/v1/rpc/cloud_quiz_bank", {
+    method: "POST", body: "{}",
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  const bank = await bankResponse.json();
+  const hasBank = bankResponse.ok;
+  if (!hasBank) {
+    assert.equal(bankResponse.status, 404);
+    assert.equal(bank.code, "PGRST202", "A missing migration is the only supported legacy response");
+  } else {
+    assert.equal(bank.role, null);
+    assert.ok(Array.isArray(bank.available));
+    assert.ok(bank.available.some((entry) => entry.id === "quiz.heart-3d" && entry.count >= 1));
+    assert.ok(bank.available.every((entry) => !Object.hasOwn(entry, "questions")));
+    assert.deepEqual(bank.mine, []);
+    assert.deepEqual(bank.history, []);
+  }
   fetchedUrls.length = 0;
   invalidatePublicCloudCache();
   liveDb = await loadPublicCloudDatabase({ forceRefresh: true });
@@ -148,12 +167,12 @@ await test("loadPublicCloudDatabase() returns all 15 public tables with exact ex
     visualLayers: 7,
     anatomyReferenceAssets: 13,
     anatomyPrototypeBindings: 5,
-    organModels: 10,
+    organModels: hasBank ? 11 : 10,
     organLessons: 2,
     visualLessons: 2,
-    quizzes: 2,
+    quizzes: hasBank ? 0 : 2,
     flashcardGroups: 2,
-    contentVersions: 8,
+    ...(hasBank ? {} : { contentVersions: 8 }),
   };
 
   for (const [key, expected] of Object.entries(expectedCounts)) {
@@ -164,6 +183,11 @@ await test("loadPublicCloudDatabase() returns all 15 public tables with exact ex
         ? Object.keys(value).length
         : -1;
     assert.equal(actual, expected, `Table "${key}": expected ${expected}, got ${actual}`);
+  }
+  if (hasBank) {
+    assert.ok(Array.isArray(liveDb.contentVersions) && liveDb.contentVersions.length > 0);
+    assert.ok(liveDb.contentVersions.every((entry) => entry.contentType !== "quiz"),
+      "Anonymous table reads must exclude raw quiz versions and their answer keys");
   }
 
   assert.ok(liveDb.publicSettings && typeof liveDb.publicSettings === "object", "publicSettings must be present");

@@ -8,7 +8,9 @@ import {
 import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3.1020.0";
 import { FetchHttpHandler } from "npm:@smithy/fetch-http-handler@5.8.1";
 import { createClient } from "npm:@supabase/supabase-js@2.95.3";
+import { createHash } from "node:crypto";
 import { allowedUpload, isObjectKey, isUuid, type Upload, validateMagic } from "./validation.ts";
+import curatedMedia from "./curated-media.json" with { type: "json" };
 
 const env = Deno.env;
 const SUPABASE_URL = env.get("SUPABASE_URL") ?? "";
@@ -278,6 +280,61 @@ async function signAtlasVariant(variant: string) {
   };
 }
 
+async function curatedAsset(admin: Admin, id: unknown) {
+  const asset = curatedMedia.find((entry) => entry.id === id);
+  requireValue(asset, "Tài nguyên chưa có trong danh sách phát hành.", 404);
+  const { data: row, error } = await admin.from("organ_models")
+    .select("r2_key,r2_sha256")
+    .eq("id", asset.id).eq("path", asset.path).eq("license", asset.license)
+    .eq("status", "ready").eq("public_use_allowed", true).maybeSingle();
+  dbError(error);
+  requireValue(row, "Tài nguyên chưa được phép phát hành.", 404);
+  const extension = asset.path.split(".").at(-1);
+  return { asset, row, key: `resources/curated/${asset.sha256}.${extension}` };
+}
+
+async function curatedTicket(admin: Admin, id: unknown) {
+  const { asset, row, key } = await curatedAsset(admin, id);
+  requireValue(!row.r2_key || row.r2_key === key, "Tài nguyên đã có phiên bản R2 khác.", 409);
+  if (row.r2_key === key && row.r2_sha256 === asset.sha256) return { published: true, key };
+  const uploadUrl = await getSignedUrl(r2(), new PutObjectCommand({
+    Bucket: BUCKET, Key: key, ContentType: asset.mime, ContentLength: asset.size, IfNoneMatch: "*",
+  }), { expiresIn: uploadLifetime, signableHeaders: new Set(["content-type", "content-length", "if-none-match"]) });
+  const signed = new URL(uploadUrl).searchParams.get("X-Amz-SignedHeaders")?.split(";") ?? [];
+  requireValue(["content-type", "content-length", "if-none-match"].every((header) => signed.includes(header)),
+    "R2 chưa ký đủ điều kiện tải tệp.", 503);
+  return { uploadUrl, key, mime: asset.mime };
+}
+
+async function finishCuratedAsset(admin: Admin, id: unknown) {
+  const { asset, row, key } = await curatedAsset(admin, id);
+  requireValue(!row.r2_key || row.r2_key === key, "Tài nguyên đã có phiên bản R2 khác.", 409);
+  const object = await r2().send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+  requireValue(object.Body && object.ContentLength === asset.size &&
+    object.ContentType?.split(";")[0] === asset.mime, "Tệp R2 không khớp định dạng hoặc dung lượng.", 422);
+  const reader = object.Body.transformToWebStream().getReader();
+  const hash = createHash("sha256");
+  let size = 0;
+  try {
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      size += chunk.value.byteLength;
+      requireValue(size <= asset.size, "Tệp R2 lớn hơn dung lượng đã duyệt.", 422);
+      hash.update(chunk.value);
+    }
+  } finally {
+    await reader.cancel();
+    reader.releaseLock();
+  }
+  requireValue(size === asset.size && hash.digest("hex") === asset.sha256, "SHA-256 tệp R2 không khớp.", 422);
+  const { data, error } = await admin.from("organ_models").update({ r2_key: key, r2_sha256: asset.sha256 })
+    .eq("id", asset.id).eq("path", asset.path).eq("license", asset.license)
+    .eq("status", "ready").eq("public_use_allowed", true).or(`r2_key.is.null,r2_key.eq.${key}`)
+    .select("id").maybeSingle();
+  dbError(error);
+  requireValue(data, "Quyền xuất bản tài nguyên đã thay đổi.", 409);
+  return { published: true, key, sha256: asset.sha256 };
+}
+
 export async function handle(request: Request) {
   const origin = request.headers.get("Origin");
   const headers = new Headers({
@@ -300,6 +357,12 @@ export async function handle(request: Request) {
     if (request.method === "GET" && params.has("atlas")) {
       return json(await signAtlasVariant(params.get("atlas") ?? ""));
     }
+    if (request.method === "GET" && params.has("media")) {
+      const { asset, row, key } = await curatedAsset(client(), params.get("media"));
+      requireValue(row.r2_key === key && row.r2_sha256 === asset.sha256, "Tệp R2 chưa được công bố.", 404);
+      return json({ url: await getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+        { expiresIn: uploadLifetime }), sha256: asset.sha256 });
+    }
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^\s,]+)$/i)?.[1];
     requireValue(token, "Vui lòng đăng nhập Supabase.", 401);
     const admin = client();
@@ -317,6 +380,10 @@ export async function handle(request: Request) {
         400,
       );
       body = payload;
+    }
+    if (body.action === "curated-ticket" || body.action === "curated-verify") {
+      requireValue(SERVICE_KEY && token === SERVICE_KEY, "Chỉ tiến trình phát hành được đồng bộ tệp đã duyệt.", 403);
+      return json(await (body.action === "curated-ticket" ? curatedTicket(admin, body.id) : finishCuratedAsset(admin, body.id)));
     }
 
     if (body.action === "cleanup" && (token === SERVICE_KEY || (CLEANUP_TOKEN && token === CLEANUP_TOKEN))) {

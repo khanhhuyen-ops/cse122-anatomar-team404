@@ -12,6 +12,9 @@ import {
   updatePassword,
 } from "../api.js";
 import { routes } from "./role-ui.js";
+import { cloudSource, supportsCloudPage } from "./data-source.js";
+import { classroomConfigured, classroomSignIn, classroomSignOut, classroomState, hasClassroomSession }
+  from "../services/classroom-service.js";
 
 const roleLabels = {
   student: "Sinh viên",
@@ -72,7 +75,7 @@ function initializePasswordToggles() {
   });
 }
 
-function showSignedIn(user) {
+function showSignedIn(user, cloud = false) {
   const form = document.querySelector("[data-login-form]");
   const demo = document.querySelector("[data-demo-accounts]");
   const success = document.querySelector("[data-login-success]");
@@ -83,19 +86,28 @@ function showSignedIn(user) {
   if (demo) demo.hidden = true;
   name.textContent = user.name;
   role.textContent = roleLabels[user.role] || "Người dùng";
+  if (cloud) success.querySelector(".form-note").textContent = "Phiên Supabase được lưu trong thẻ trình duyệt này.";
   if (user.role === "student" || user.role === "teacher" || user.role === "admin") {
     const next = new URLSearchParams(location.search).get("next") || "";
     const pages = routes[user.role].map(([page]) => `${page}.html`);
     if (user.role === "student") pages.push("student-organ-model.html", "student-quiz-result.html");
     if (user.role === "teacher") pages.push("teacher-organ-editor.html", "teacher-anatomy-manage.html",
       "teacher-quiz-builder.html", "teacher-flashcard-builder.html");
-    continueLink.href = pages.includes(next.split("?")[0]) ? next : pages[0];
+    const nextFile = next.split("?")[0];
+    if (cloud) {
+      const fallback = user.role === "teacher" ? "teacher-class-management.html" : pages[0];
+      const target = pages.includes(nextFile) && supportsCloudPage(nextFile.slice(0, -5)) ? next : fallback;
+      const url = new URL(target, location.href);
+      url.searchParams.set("source", "cloud");
+      continueLink.href = url.href;
+    } else continueLink.href = pages.includes(nextFile) ? next : pages[0];
     continueLink.hidden = false;
   }
   success.hidden = false;
 
-  success.querySelector("[data-logout]").addEventListener("click", () => {
-    clearSession();
+  success.querySelector("[data-logout]").addEventListener("click", async () => {
+    if (cloud) await classroomSignOut();
+    else clearSession();
     window.location.reload();
   }, { once: true });
 }
@@ -104,18 +116,34 @@ async function initializeLogin() {
   const form = document.querySelector("[data-login-form]");
   const submitButton = form.querySelector("[type='submit']");
   const emailInput = form.elements.namedItem("email");
-  const registeredEmail = takeRegisteredEmail();
-  if (registeredEmail) {
-    emailInput.value = registeredEmail;
-    setStatus("Tài khoản đã được tạo. Đăng nhập bằng email và mật khẩu vừa chọn.", "success");
+  const cloud = cloudSource();
+  if (cloud) {
+    for (const node of document.querySelectorAll('[data-demo-accounts], .auth-switch, [href="forgot-password.html"]')) {
+      node.hidden = true;
+    }
+    form.querySelector("#email-hint").textContent = "Dùng email tài khoản Supabase do nhóm cấp.";
+    if (!classroomConfigured()) {
+      setStatus("Chưa cấu hình URL và khóa publishable Supabase.", "error");
+      submitButton.disabled = true;
+      return;
+    }
+    setStatus("Đăng nhập Cloud bằng tài khoản Supabase do nhóm cấp.", "info");
   } else {
-    const notice = takeAuthNotice();
-    if (notice) setStatus(notice, "success");
+    const registeredEmail = takeRegisteredEmail();
+    if (registeredEmail) {
+      emailInput.value = registeredEmail;
+      setStatus("Tài khoản đã được tạo. Đăng nhập bằng email và mật khẩu vừa chọn.", "success");
+    } else {
+      const notice = takeAuthNotice();
+      if (notice) setStatus(notice, "success");
+    }
   }
 
   try {
-    const currentUser = await getCurrentSession();
-    if (currentUser) showSignedIn(currentUser);
+    const currentUser = cloud
+      ? (hasClassroomSession() ? (await classroomState()).profile : null)
+      : await getCurrentSession();
+    if (currentUser) showSignedIn(currentUser, cloud);
   } catch (error) {
     setStatus(error.message, "error");
   }
@@ -163,9 +191,15 @@ async function initializeLogin() {
     form.setAttribute("aria-busy", "true");
     setBusy(submitButton, true, "Đang đăng nhập…");
     try {
-      const user = await signIn(emailInput.value, form.elements.namedItem("password").value);
-      saveSession(user);
-      showSignedIn(user);
+      const password = form.elements.namedItem("password").value;
+      if (cloud) {
+        await classroomSignIn(emailInput.value, password);
+        showSignedIn((await classroomState()).profile, true);
+      } else {
+        const user = await signIn(emailInput.value, password);
+        saveSession(user);
+        showSignedIn(user);
+      }
     } catch (error) {
       setStatus(error.message, "error");
       if (error.message.startsWith("Email hoặc mật khẩu")) {

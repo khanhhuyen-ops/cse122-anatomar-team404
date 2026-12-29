@@ -171,6 +171,9 @@ export function getConfig() {
     ...(typeof globalCfg === "object" && globalCfg ? globalCfg : {}),
     ...localCfg,
   };
+  if (new URLSearchParams(globalThis.location?.search || "").get("source") === "demo") {
+    merged.mode = "local-demo";
+  }
   return normalizeConfig(merged);
 }
 

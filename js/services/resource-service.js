@@ -1,6 +1,7 @@
 import { getConfig, isCloudConfigured } from "./config.js";
 import { getCloudSessionUser, signInCloud, signOutCloud } from "./auth-service.js";
 import { ApiError, request } from "./http-client.js";
+import { loadCuratedMediaUrl } from "./cloud-atlas-service.js";
 
 export const resourceFormats = Object.freeze({
   glb: ["glb", "model/gltf-binary"],
@@ -28,7 +29,7 @@ export const retryResourceCleanup = () => call("cleanup");
 
 export function listResources({ organ, system, published = false } = {}) {
   const query = new URLSearchParams({
-    select: "id,legacy_model_id,organ_id,system_id,title,description,source_url,author,license,resource_type,storage_provider,file_url,thumbnail_url,file_size,mime_type,status,created_by,revision,updated_at",
+    select: "id,legacy_model_id,organ_id,system_id,title,description,source_url,author,license,resource_type,storage_provider,file_url,thumbnail_url,file_size,mime_type,status,created_by,revision,updated_at,organ_models(r2_key)",
     order: "updated_at.desc,id.asc",
   });
   if (organ) query.set("organ_id", "eq." + organ);
@@ -48,6 +49,9 @@ export async function resourceRelations() {
 const assetRoot = new URL("../../", import.meta.url);
 
 export async function resourceUrl(entry, slot = "file") {
+  if (slot === "file" && entry.storage_provider === "local_asset" && entry.organ_models?.r2_key) {
+    return loadCuratedMediaUrl(entry.legacy_model_id);
+  }
   const path = slot === "thumbnail" ? entry.thumbnail_url : entry.file_url;
   const staticAsset = entry.storage_provider === "local_asset" || (slot === "thumbnail" && path?.startsWith("assets/"));
   const raw = staticAsset ? path : (await call("read-resource", { id: entry.id, slot })).url;

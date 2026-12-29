@@ -81,4 +81,5 @@ Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn h�
 - X01 lấy danh mục hệ từ Supabase và hai mẫu Atlas từ R2. S02 có đường vào `?source=cloud` cho Atlas, sơ đồ và so sánh thông tin cơ quan.
 - S03 và T09 mở học liệu R2 được cấp quyền, có lựa chọn AR với GLB đã xuất bản. Xem 3D tiếp tục hoạt động trên trình duyệt thiếu AR.
 - S05 và T08 dùng `?source=cloud` để ôn hoặc soạn thẻ. T08 gửi phiên bản chờ duyệt vào A05. Kết quả S05 lưu theo tài khoản và phiên bản.
+- T03, S04 và S06 bổ sung đường Cloud cho soạn quiz, gửi duyệt, tự luyện và xem kết quả. T10 ghim phiên bản đã duyệt khi giao quiz, S01 mở các bài đã giao. S02 có mục sơ đồ lồng ngực từ R2 sau khi phát hành tệp đã xác nhận giấy phép. Mặc định vẫn là Local Demo.
 - A01–A06 có các đường vào `?source=cloud`. Supabase Auth quyết định quyền truy cập quản trị. A04 dùng chung dịch vụ tệp R2.

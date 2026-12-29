@@ -8,6 +8,7 @@ import {
   switchToLocalDemo,
 } from "../services/mode-state.js";
 import { icon } from "./role-ui.js";
+import { cloudSource, dataSourceSwitch } from "./data-source.js";
 
 const page = document.body.dataset.page;
 const pagePath = window.location.pathname.toLowerCase();
@@ -141,10 +142,12 @@ function renderFooter() {
   const actions = footer.querySelector("[data-data-mode-actions]");
   const retryBtn = footer.querySelector("[data-mode-retry]");
   const demoBtn = footer.querySelector("[data-mode-demo]");
+  footer.querySelector("[data-data-mode-control]").append(dataSourceSwitch());
   const syncBadge = (info) => {
     if (!badge || !badge.isConnected) return;
-    const mode = info?.mode || DATA_MODES.LOCAL_DEMO;
-    const label = info?.label || DATA_MODE_LABELS[mode] || "Dữ liệu mẫu cục bộ";
+    const mode = cloudSource() && info?.mode === DATA_MODES.LOCAL_DEMO
+      ? DATA_MODES.CONNECTING : info?.mode || DATA_MODES.LOCAL_DEMO;
+    const label = DATA_MODE_LABELS[mode] || info?.label || "Dữ liệu mẫu cục bộ";
     badge.dataset.mode = mode;
     badge.textContent = info?.unsyncedChanges > 0
       ? `${label} (${info.unsyncedChanges} chưa đồng bộ)`
@@ -165,7 +168,9 @@ function renderFooter() {
     try {
       await switchToLocalDemo();
     } finally {
-      window.location.reload();
+      const url = new URL(location.href);
+      url.searchParams.set("source", "demo");
+      location.assign(url.href);
     }
   });
   syncBadge(getDataModeInfo());

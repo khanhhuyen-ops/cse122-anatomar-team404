@@ -178,9 +178,11 @@ export async function mountCloudClassroom(page) {
       const correctRole = profile.role === (page.startsWith("teacher-") ? "teacher" : "student");
       const studyLinks = profile.role === "student"
         ? link("student-system-view", "Atlas Cloud", { source: "cloud" }) +
-          link("student-flashcards", "Ôn thẻ Cloud", { source: "cloud" })
+          link("student-flashcards", "Ôn thẻ Cloud", { source: "cloud" }) +
+          link("student-memory-quiz", "Tự luyện Cloud", { source: "cloud" })
         : profile.role === "teacher"
-          ? link("teacher-flashcard-builder", "Soạn thẻ Cloud", { source: "cloud" }) : "";
+          ? link("teacher-flashcard-builder", "Soạn thẻ Cloud", { source: "cloud" }) +
+            link("teacher-quiz-builder", "Ngân hàng quiz Cloud", { source: "cloud" }) : "";
       const actions = '<div class="actions">' + studyLinks + button("Đăng xuất", "data-logout") + back + '</div>';
       if (!correctRole) {
         const alternate = { student: "student-dashboard", teacher: "teacher-class-management" }[profile.role];
@@ -196,7 +198,8 @@ export async function mountCloudClassroom(page) {
               '</li>').join("") + '</ul>' : empty("Chưa có lớp học.")) + '</section>' +
           '<section class="stack"><h2>Bài tập trắc nghiệm</h2>' +
             (teacher
-              ? (classes.length ? '<div class="actions">' + button("Soạn và giao bài", "data-publish", "primary") + '</div>' : "")
+              ? (classes.length ? '<div class="actions">' + button("Soạn và giao bài", "data-publish", "primary") +
+                button("Giao từ ngân hàng", "data-bank-assignment") + '</div>' : "")
               : '<p>Đã nộp ' + completed + '/' + assignments.length + ' bài.</p>') +
             renderAssignments(assignments, classes, teacher) + '</section>' +
           (page === "student-dashboard"
@@ -205,6 +208,11 @@ export async function mountCloudClassroom(page) {
         if (progress) void showMemoryProgress(progress);
         root.querySelector("[data-class]").onclick = () => classEditor(teacher, refresh);
         root.querySelector("[data-publish]")?.addEventListener("click", () => quizEditor(classes, refresh));
+        const fromBank = root.querySelector("[data-bank-assignment]");
+        if (fromBank) fromBank.onclick = () => run(fromBank, async () => {
+          const { chooseBankAssignment } = await import("./cloud-quiz.js");
+          await chooseBankAssignment(classes, refresh);
+        });
         root.querySelectorAll("[data-quiz]").forEach((control) => {
           control.onclick = () => run(control, async () => studentQuiz(await openCloudQuiz(control.dataset.quiz), refresh));
         });

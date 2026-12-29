@@ -36,3 +36,11 @@ Bản PDF và chỉ mục từng xuất hiện trong các commit cũ. Nhóm cầ
 | CLOUD-12 | A01–A06 · Quản trị Cloud | Codex | `codex/cloud-atlas-admin` | Số liệu, tài khoản Supabase Auth, danh mục, tài nguyên R2, duyệt nội dung và cấu hình công khai đọc hoặc ghi từ dịch vụ thật. Kiểm thử hồ sơ quản trị tạm thời và dữ liệu dùng riêng để nghiệm thu. Luồng quản trị cần tài khoản Supabase đã được cấp vai trò quản trị viên. |
 
 Phạm vi giữ bản mô phỏng ở các luồng chưa di trú gồm bài giao thẻ theo phiên bản ghim, đề xuất/FAQ của giảng viên, trình soạn bộ GLB nhiều phần, các phiên bản AR chưa có thiết bị thử và một số trang cá nhân. Sơ đồ SVG đang dùng tệp hiện có do nhóm cung cấp và lấy danh mục từ Supabase. Việc chuyển riêng tệp SVG lên R2 cần xác nhận giấy phép. Quiz định vị nhiều mesh tiếp tục dùng hình học của bản demo. PDF giáo trình và chỉ mục giữ trên máy.
+
+## CLOUD-13 · Bàn giao ngân hàng quiz, seed và sơ đồ
+
+Migration 0013–0014 bổ sung ngân hàng quiz, chấm điểm theo phiên bản, kiểm tra quyền trên kết quả và tham chiếu R2 cho tệp đã duyệt. Bản bàn giao gồm 16 bộ quiz, 56 câu gốc, 14 bộ thẻ, 48 thẻ gốc và metadata 2 bài giao mẫu. Seed bổ sung 11 quiz với 12 câu, 11 thẻ, 8 lượt tự luyện và 2 bài giao cho lớp Cloud mẫu. Cả hai seed được kiểm tra lặp lại trong cơ sở dữ liệu kiểm thử cục bộ. Ở bản hosted đang dùng, 9 tệp media trong manifest đã có lịch sử phát hành R2, còn mục tiêu mới của lô này là sơ đồ lồng ngực `asset.cloud.thorax`. Giữ nguyên toàn thân SVG và bộ GLB nhiều mesh đang có. [Hướng dẫn và hạn chế](r2-supabase-setup.md#7-bàn-giao-ngân-hàng-quiz-và-seed-cloud)
+
+## CLOUD-14 · Mở rộng dữ liệu lớp học mẫu
+
+Seed Cloud có 3 giảng viên, 5 lớp, 24 sinh viên và 35 lượt vào lớp. Các lớp có 6–8 sinh viên và 3 bài giao mỗi lớp. Dữ liệu gồm 45 lượt nộp với điểm 0, 25, 50, 75 hoặc 100, 77 lượt tự luyện, 234 dấu ghi nhớ và 21 hồ sơ ôn thẻ. Đã kiểm tra nâng cấp từ seed hai tài khoản, chạy lặp và mở giao diện theo từng vai trò trên bản xem trước cục bộ. [QA dữ liệu lớp mẫu](qa-report.md#mở-rộng-dữ-liệu-lớp-cloud-mẫu) · [Cách nạp seed](r2-supabase-setup.md#72-tạo-tài-khoản-demo-và-nạp-dữ-liệu)

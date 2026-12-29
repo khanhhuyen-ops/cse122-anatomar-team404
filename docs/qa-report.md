@@ -150,3 +150,33 @@ Nguồn mô hình toàn thân ghi công DBCLS, HuBMAP, MakeHuman và Open Anatom
 - Website vượt qua luồng soạn nháp, gửi duyệt, quản trị duyệt, sinh viên lật/đánh giá hai thẻ, tải lại và kiểm tra hai lần ghi đồng thời. Sáu màn quản trị được mở bằng tài khoản thử, với thêm tài khoản Auth, đổi vai trò/vô hiệu hóa, danh mục, thư viện R2 và cấu hình công khai. Dữ liệu kiểm thử được dọn theo định danh riêng.
 - HTTP HEAD trả 404 cho giáo trình, FAISS, metadata trích đoạn và báo cáo ingest trên bản phát hành. Tài liệu dẫn nguồn còn trong giao diện.
 - Hồi quy đầy đủ trên bản HTTPS đạt 20/20 ca, gồm Atlas toàn thân, Tim và quiz dùng mô hình 3D. Bộ kiểm thử dịch vụ đạt 25/25.
+
+## Bàn giao quiz Cloud · Kiểm thử cục bộ
+
+Windows, Chrome `159.0.8154.113`, frontend phục vụ trên loopback. Bản kiểm thử gồm các thay đổi cục bộ trên `dev` sau `8c09de0`. PostgreSQL chạy trong PGlite với bảng và vai trò Auth thử nghiệm. Chromium dùng HTTP fixture cho Supabase và R2.
+
+| Phạm vi | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| Migration và seed PostgreSQL | 14 migration qua. Chạy lô seed bổ sung hai lần cho cùng số bản ghi. 5 bộ SQL qua, gồm ACL, phiên bản ghim, chấm điểm, lưu tiến độ, thẻ, quản trị và thư viện | [Ca SQL ngân hàng quiz](../supabase/tests/cloud_quiz_bank.sql) |
+| Local Demo | 17/17 ca hồi quy và 3/3 ca 3D bổ sung. Cấu hình mặc định và nguồn `db.json` giữ nguyên | [Hồi quy local](../qa-artifacts/cloud-handover-acceptance-20261229-181413/report.json) · [3 ca 3D](../qa-artifacts/cloud-handover-local-3d-20261229-181624/report.json) |
+| Cloud 360 px | 7/7 với WebGL phần mềm và 7/7 khi tắt WebGL. Đăng nhập, CRUD quiz, lựa chọn vùng SVG, kết quả và đổi nguồn hoạt động. Ở ca WebGL, trình xem nạp phần rời và nhận mã `aorta` từ phương án | [WebGL](../qa-artifacts/cloud-quiz-20261229-181744/report.json) · [Fallback](../qa-artifacts/cloud-quiz-20261229-181801/report.json) |
+| Lớp, thẻ và thư viện | 3 kịch bản browser fixture qua, gồm tạo lớp/giao bài/nộp, ghi hai đánh giá thẻ và tải GLB riêng theo phiên | [Kịch bản lớp](../scripts/qa/cloud-classroom.py) · [Kịch bản thẻ](../scripts/qa/cloud-flashcards.py) · [Kịch bản tài nguyên](../scripts/qa/cloud-resources.py) |
+| Dịch vụ và Edge | 25/25 ca Node. Hai ca Deno qua, gồm từ chối token không có quyền, từ chối SVG sai checksum và ký đọc sau khi xác minh. Dry run 10/10 tệp khớp SHA-256 | [Kiểm thử Edge](../supabase/functions/r2-resource-signer/signer_test.ts) · [Lệnh dry run](r2-supabase-setup.md#73-phát-hành-svg-và-kiểm-tra-nguồn-cloud) |
+| Hosted Supabase và R2 | Chưa chạy cho lô này theo phạm vi kiểm thử cục bộ | [Trình tự phát hành](r2-supabase-setup.md#7-bàn-giao-ngân-hàng-quiz-và-seed-cloud) |
+
+Lần chạy browser đồng thời đầu tiên gặp lỗi máy chủ loopback. Một lượt khác hết thời gian chờ sự kiện tải toàn trang. Chạy tuần tự với hàng đợi kết nối lớn hơn và chờ DOM cùng trạng thái giao diện đã xử lý các lỗi đó. Báo cáo JSON và ảnh trong `qa-artifacts/` được lưu cục bộ.
+
+## Mở rộng dữ liệu lớp Cloud mẫu
+
+Ngày 29-12-2026, kiểm tra trên PostgreSQL cục bộ qua PGlite. Đã áp dụng đủ 14 migration, nạp seed cũ hai tài khoản, sau đó nạp seed mới hai lần. Hai bài giao cũ giữ ngày bắt đầu và hạn nộp. Dấu ghi nhớ mà người học đã bỏ vẫn ở trạng thái bỏ dấu sau lần nạp lại. Gọi API Auth mô phỏng xác nhận tạo thêm 25 tài khoản, tái sử dụng khi chạy lặp và dừng nếu email đã thuộc tài khoản ngoài lô seed. [Ca SQL phân quyền và tiến độ](../supabase/tests/cloud_demo_roster.sql)
+
+| Vai trò | Bằng chứng trên Chromium ở 360 px |
+| --- | --- |
+| Giảng viên 1 | 2 lớp phụ trách và 20 lượt đã nộp |
+| Giảng viên 2 | 2 lớp phụ trách và 15 lượt đã nộp |
+| Giảng viên 3 | 1 lớp phụ trách và 10 lượt đã nộp |
+| Sinh viên mẫu 1 | Đã nộp 4/6 bài và thuộc 9/11 thẻ tổng hợp |
+| Sinh viên mẫu 2 | Đã nộp 2/6 bài và thuộc 2/11 thẻ tổng hợp |
+| Sinh viên mẫu 3 | Đã nộp 0/3 bài, tiến độ ghi nhớ và ôn thẻ đều bằng 0 |
+
+Các phiên trình duyệt đọc RPC của cơ sở dữ liệu cục bộ đã nạp seed. Đăng nhập của bản xem trước dùng Auth mô phỏng. Sáu ca trình duyệt qua và không tràn chiều ngang ở 360 px. Chưa áp dụng lô này lên Supabase hosted. [Báo cáo và ảnh cục bộ](../qa-artifacts/cloud-demo-roster-20261229-210151/report.json)

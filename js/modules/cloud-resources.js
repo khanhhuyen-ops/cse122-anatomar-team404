@@ -235,7 +235,7 @@ export async function mountCloudResources(page) {
           return '<article class="panel cloud-resource-card"><h2>' + esc(entry.title) + '</h2>' +
             (entry.description ? '<p>' + esc(entry.description) + '</p>' : '') + '<p>' +
             badge(types[entry.resource_type] || entry.resource_type) + ' ' +
-            badge(entry.storage_provider === "r2" ? "R2" : "Tệp mẫu") + ' ' +
+            badge(entry.storage_provider === "r2" || entry.organ_models?.r2_key ? "R2" : "Tệp mẫu") + ' ' +
             badge(states[entry.status], stateColor[entry.status]) + '</p><div class="actions">' +
             button("Xem tài nguyên", 'data-cloud-preview="' + esc(entry.id) + '"') +
             (owns ? button("Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') +

@@ -59,6 +59,8 @@ Kết thúc lượt hiển thị số thẻ đã đánh giá và hành động �
 
 ## F07 · Làm và xem kết quả trắc nghiệm ghi nhớ
 
+**Cloud · T03 → A05 → S04/S06 hoặc T10 → S01.** Giảng viên tạo, sửa, gửi duyệt hoặc lưu trữ bộ câu hỏi của mình. Khi được duyệt, Sinh viên thuộc phạm vi công bố có thể tự luyện. T10 ghim phiên bản khi giao vào lớp Cloud. Danh sách câu hỏi cho Sinh viên giữ các mã vùng SVG và bộ phận 3D của lựa chọn. S06 hiển thị giải thích và đánh dấu đáp án sau khi Supabase chấm. Bản câu hỏi định vị nhiều mesh tiếp tục dùng bộ GLB đi kèm khi bộ phận chưa đủ điều kiện chuyển R2.
+
 **Sinh viên · S01/S02 → S04 → S06.** Chọn hệ và bài, đọc mục tiêu, số câu và cách chấm. «Bắt đầu làm bài» mở một bản nháp cố định bộ câu. Mỗi bước hiển thị câu hỏi về vị trí hoặc chức năng cùng nhóm lựa chọn. Cho phép quay lại, đổi đáp án và tiếp tục khi mở lại phiên. Mỗi câu có một đáp án đúng. Thời gian làm do sinh viên tự điều chỉnh.
 
 «Kiểm tra và nộp» mở tóm tắt câu đã trả lời, câu bỏ trống và liên kết đi tới từng câu. Hộp thoại xác nhận ghi rõ câu bỏ trống tính 0 điểm và kết quả sẽ được lưu. Chỉ chuyển sang S06 khi đã ghi nhận lượt làm. Lỗi giữ bản nháp và cho nộp lại cùng lượt.

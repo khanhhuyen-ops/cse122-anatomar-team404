@@ -1,5 +1,6 @@
 import { getConfig } from "./config.js";
 import { request } from "./http-client.js";
+import { markCloudVerified } from "./mode-state.js";
 
 const config = () => ({ ...getConfig(), mode: "cloud" });
 
@@ -15,16 +16,19 @@ export async function loadAtlasCatalog() {
   return catalog;
 }
 
-export async function loadAtlasModelUrl(variant) {
+async function loadSignedMediaUrl(query) {
   const { url } = await request("/functions/v1/r2-resource-signer", {
-    query: new URLSearchParams({ atlas: variant }),
+    query: new URLSearchParams(query),
     config: config(), useCache: false,
   });
   const model = URL.parse(url);
   if (model?.protocol !== "https:" || !model.hostname.endsWith(".r2.cloudflarestorage.com") ||
-      model.username || model.password) throw new Error("URL mô hình Atlas không hợp lệ.");
+      model.username || model.password) throw new Error("URL tài nguyên R2 không hợp lệ.");
   return model.href;
 }
+
+export const loadAtlasModelUrl = (variant) => loadSignedMediaUrl({ atlas: variant });
+export const loadCuratedMediaUrl = (id) => loadSignedMediaUrl({ media: id });
 
 const search = (path, filters) => request("/rest/v1/" + path, {
   query: new URLSearchParams(filters), config: config(), useCache: false,
@@ -52,6 +56,7 @@ export async function publicAnatomy() {
   systems.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) || a.display_order - b.display_order);
   const organOrder = new Map((settings.featured_organ_ids || []).map((id, index) => [id, index]));
   organs.sort((a, b) => (organOrder.get(a.id) ?? Infinity) - (organOrder.get(b.id) ?? Infinity));
+  markCloudVerified();
   return {
     systems: systems.map((row) => ({ id: row.id, nameVi: row.name_vi, summary: row.summary })),
     organs: organs.map((row) => ({

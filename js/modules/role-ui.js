@@ -10,6 +10,7 @@ import {
 } from '../services/mode-state.js';
 import { interfaceIcon } from './icons.js';
 import { mountRagChatbot, clearRagChatSession, unmountRagChatbot } from './rag-chatbot.js';
+import { dataSourceSwitch } from './data-source.js';
 
 const demoEmails = {
   student: 'demo.sv01@anatomar.test',
@@ -243,6 +244,7 @@ function shell(user, page) {
   const modeActions = root.querySelector('[data-data-mode-actions]');
   const retryBtn = root.querySelector('[data-mode-retry]');
   const demoBtn = root.querySelector('[data-mode-demo]');
+  root.querySelector('[data-data-mode-control]').append(dataSourceSwitch());
   if (unsubscribeModeBadge) {
     unsubscribeModeBadge();
     unsubscribeModeBadge = null;

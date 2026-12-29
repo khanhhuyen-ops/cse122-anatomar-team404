@@ -109,10 +109,17 @@ Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, 
 
 ## Chế độ dữ liệu: Local Demo vs. Supabase Cloud
 
-AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
+AnatomAR hỗ trợ hai chế độ dữ liệu thông qua `js/services/`. Xem [kiến trúc cơ sở dữ liệu nền](docs/database-architecture.md) để tra schema và RLS, cùng [bảng công việc Cloud](docs/cloud-migration-board.md) để theo dõi các phần đã di trú.
 
-- **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
-- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). T05, T09, A04 và S03 có thư viện tài nguyên Cloud qua `?source=cloud`. T07, T10, S01 và S04 có lớp học Cloud với tài khoản Supabase riêng cho giảng viên và sinh viên. Trạng thái di trú và các phần còn dùng dữ liệu mẫu được theo dõi trong [Bảng công việc Cloud](docs/cloud-migration-board.md).
+- **Local Demo (mặc định, gồm cả trang chủ).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
+- **Supabase Cloud.** Chọn **Bản Cloud** cạnh huy hiệu dữ liệu hoặc mở màn hình hỗ trợ với `?source=cloud`. Chọn **Bản Demo** để quay về nguồn cục bộ. Atlas, học liệu R2, lớp, bài giao và thẻ đã có đường Cloud trong repo. T03 mở ngân hàng quiz để soạn và gửi A05 duyệt. T10 giao phiên bản đã duyệt vào lớp, S04 làm quiz tự luyện và S06 đọc kết quả từ Supabase. Các RPC quiz và lô seed mới đã kiểm thử cục bộ, chờ áp dụng migration 0013–0014 lên dự án hosted. [Trạng thái và lệnh triển khai](docs/r2-supabase-setup.md#7-bàn-giao-ngân-hàng-quiz-và-seed-cloud)
+
+| Truy cập Cloud sau khi nạp seed | Email demo | Mật khẩu |
+| --- | --- | --- |
+| [Giảng viên · Quản lý lớp](http://localhost:8000/pages/teacher-class-management.html?source=cloud) | `cloud.teacher@anatomar.test`, `cloud.teacher.02@anatomar.test`, `cloud.teacher.03@anatomar.test` | Cấp từ `ANATOMAR_DEMO_TEACHER_PASSWORD` |
+| [Sinh viên · Xem tiến độ](http://localhost:8000/pages/student-dashboard.html?source=cloud) | `cloud.student@anatomar.test`, `cloud.student.02@anatomar.test`, `cloud.student.03@anatomar.test` | Cấp từ `ANATOMAR_DEMO_STUDENT_PASSWORD` |
+
+Lô Cloud mẫu có 3 giảng viên, 5 lớp, 24 sinh viên và 15 bài giao. Mỗi giảng viên quản lý 1–2 lớp. Ba tài khoản sinh viên ở bảng trên lần lượt minh họa có nhiều bài đã nộp, đang học dở và mới vào lớp. A05 dùng tài khoản quản trị riêng được nhóm cấp. Khách có thể xem tên và số câu của các quiz công khai. [Cấu hình Supabase Auth](https://supabase.com/docs/reference/javascript/auth-admin-createuser)
 
 ## Chạy bản demo
 
