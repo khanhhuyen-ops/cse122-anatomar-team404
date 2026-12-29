@@ -25,3 +25,14 @@ Cập nhật ngày 29-12-2026, giờ Việt Nam. Lớp học Cloud phát hành t
 Bản sao dữ liệu chứa các bảng public và nằm trong thư mục backup riêng của máy triển khai. Supabase Auth giữ các tài khoản hiện có. Rollback giao diện có thể phát hành lại bản ổn định, đồng thời giữ chế độ lớp học Cloud hoặc cho phép vào bản mô phỏng bằng `?source=demo`. Rollback tính năng lớp học không cần xóa các bản ghi đã phát sinh. Bản phát hành lại cần giữ biện pháp loại giáo trình riêng tư.
 
 Bản PDF và chỉ mục từng xuất hiện trong các commit cũ. Nhóm cần quyết định riêng nếu muốn xử lý lịch sử repository hoặc bản lưu ở dịch vụ khác.
+
+## Đợt Atlas, AR, thẻ và quản trị
+
+| ID | Yêu cầu | Người thực hiện | Nhánh | Bằng chứng và trạng thái |
+| --- | --- | --- | --- | --- |
+| CLOUD-09 | X01, S02 · Atlas, danh mục, sơ đồ và so sánh | Codex | `codex/cloud-atlas-admin` | Hai GLB Nam/Nữ CC BY 4.0 đã được đưa lên R2, giữ nguyên byte và xác minh SHA-256. Danh mục mesh, hệ, cơ quan và cấu hình hiển thị đọc từ Supabase. Edge chỉ ký URL khách cho đúng biến thể, tài nguyên và revision đã duyệt. |
+| CLOUD-10 | S03, T09 · AR trên học liệu xuất bản | Codex | `codex/cloud-atlas-admin` | Nút AR dùng GLB có URL ký từ R2. Chromium kiểm tra tải mô hình và chế độ xem 3D khi thiết bị không hỗ trợ AR. Còn chờ thử đặt mô hình bằng camera trên điện thoại hỗ trợ WebXR hoặc Quick Look. |
+| CLOUD-11 | S05, T08, A05 · Soạn, duyệt và ôn thẻ | Codex, Gemini review | `codex/cloud-flashcards` → `codex/cloud-atlas-admin` | PostgreSQL dùng bộ thẻ xuất bản và quyền lớp. Đánh giá lưu theo sinh viên, phiên bản và thẻ. Gemini đề xuất ca ghi đồng thời và đối chứng sai phiên bản. Codex thực hiện mã và kiểm thử. |
+| CLOUD-12 | A01–A06 · Quản trị Cloud | Codex | `codex/cloud-atlas-admin` | Số liệu, tài khoản Supabase Auth, danh mục, tài nguyên R2, duyệt nội dung và cấu hình công khai đọc hoặc ghi từ dịch vụ thật. Kiểm thử hồ sơ quản trị tạm thời và dữ liệu dùng riêng để nghiệm thu. |
+
+Phạm vi giữ bản mô phỏng ở các luồng chưa di trú gồm bài giao thẻ theo phiên bản ghim, đề xuất/FAQ của giảng viên, trình soạn bộ GLB nhiều phần, các phiên bản AR chưa có thiết bị thử và một số trang cá nhân. Sơ đồ SVG đang dùng tệp hiện có do nhóm cung cấp và lấy danh mục từ Supabase. Việc chuyển riêng tệp SVG lên R2 cần xác nhận giấy phép. Quiz định vị nhiều mesh tiếp tục dùng hình học của bản demo. PDF giáo trình và chỉ mục giữ trên máy.

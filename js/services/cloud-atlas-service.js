@@ -26,27 +26,37 @@ export async function loadAtlasModelUrl(variant) {
   return model.href;
 }
 
-export async function publicAnatomy() {
-  const search = (path, filters) => request("/rest/v1/" + path, {
-    query: new URLSearchParams(filters), config: config(), useCache: false,
+const search = (path, filters) => request("/rest/v1/" + path, {
+  query: new URLSearchParams(filters), config: config(), useCache: false,
+});
+
+export async function atlasPublicSettings() {
+  const rows = await search("public_settings", {
+    select: "featured_system_ids,featured_organ_ids,featured_asset_ids", id: "eq.default",
   });
+  return rows[0] || {};
+}
+
+export async function publicAnatomy() {
   const [systems, organs, settings] = await Promise.all([
     search("body_systems", {
       select: "id,name_vi,summary,display_order,is_public", is_public: "eq.true", order: "display_order.asc,id.asc",
     }),
     search("organs", {
-      select: "id,name_vi,name_en,description_vi,location_vi,function_vi,system_id,system_ids", order: "name_vi.asc,id.asc",
+      select: "id,name_vi,name_en,description_vi,location_vi,function_vi,system_id,system_ids,ta2", order: "name_vi.asc,id.asc",
     }),
-    search("public_settings", { select: "featured_system_ids,featured_organ_ids,featured_asset_ids", id: "eq.default" }),
+    atlasPublicSettings(),
   ]);
-  const featured = settings[0]?.featured_system_ids || [];
+  const featured = settings.featured_system_ids || [];
   const order = new Map(featured.map((id, index) => [id, index]));
   systems.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) || a.display_order - b.display_order);
+  const organOrder = new Map((settings.featured_organ_ids || []).map((id, index) => [id, index]));
+  organs.sort((a, b) => (organOrder.get(a.id) ?? Infinity) - (organOrder.get(b.id) ?? Infinity));
   return {
     systems: systems.map((row) => ({ id: row.id, nameVi: row.name_vi, summary: row.summary })),
     organs: organs.map((row) => ({
       id: row.id, nameVi: row.name_vi, nameEn: row.name_en, descriptionVi: row.description_vi,
-      location: row.location_vi, function: row.function_vi, systemId: row.system_id, systemIds: row.system_ids,
+      location: row.location_vi, function: row.function_vi, systemId: row.system_id, systemIds: row.system_ids, ta2: row.ta2,
     })),
   };
 }

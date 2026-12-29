@@ -46,19 +46,20 @@ function studyDeck(group, cards, refresh) {
       saving = true;
       const other = answer ? repeat : known;
       close.disabled = other.disabled = true;
+      let next;
       try {
-        await run(control, async () => {
-          const next = await rateCloudFlashcard(group, card, answer);
-          group.ratings = next.ratings;
-          group.ratedAt = next.ratedAt;
-          index += 1;
-          revealed = false;
-          render();
-          (main.querySelector("[data-reveal]") || close).focus();
-        });
+        next = await run(control, () => rateCloudFlashcard(group, card, answer), modal.querySelector(".form-message"));
       } finally {
         close.disabled = other.disabled = false;
+        saving = false;
       }
+      if (!next) return;
+      group.ratings = next.ratings;
+      group.ratedAt = next.ratedAt;
+      index += 1;
+      revealed = false;
+      render();
+      (main.querySelector("[data-reveal]") || close).focus();
     }
     known.onclick = () => save(known, true);
     repeat.onclick = () => save(repeat, false);

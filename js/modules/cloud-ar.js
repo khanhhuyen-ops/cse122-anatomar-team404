@@ -24,6 +24,8 @@ export function bindCloudAr(root, entry) {
       '" alt="' + esc(entry.title) + '" ar ar-modes="webxr quick-look" camera-controls>' +
       '<button slot="ar-button" class="primary">Đặt mô hình vào không gian</button></model-viewer>' +
       '<p class="muted" data-ar-help>Dùng thiết bị có hỗ trợ AR và cho phép truy cập camera.</p>');
+    modal.querySelector("h2").id = "cloud-ar-dialog-title";
+    modal.setAttribute("aria-labelledby", "cloud-ar-dialog-title");
     const viewer = modal.querySelector("model-viewer");
     const help = modal.querySelector("[data-ar-help]");
     viewer.addEventListener("load", () => {

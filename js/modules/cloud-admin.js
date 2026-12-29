@@ -88,7 +88,7 @@ async function accounts(root, refresh) {
 async function taxonomy(root, refresh) {
   const [systems, subdivisions, organs] = await Promise.all([
     readAdminRows("body_systems", { select: "id,name_vi,name_en,summary,display_order,is_public,archived_at,updated_at", order: "display_order.asc,id.asc" }),
-    readAdminRows("system_subdivisions", { select: "id,system_id,name_vi,name_en,archived_at,updated_at", order: "name_vi.asc,id.asc" }),
+    readAdminRows("system_subdivisions", { select: "id,system_id,name_vi,archived_at,updated_at", order: "name_vi.asc,id.asc" }),
     readAdminRows("organs", { select: "id,name_vi,description_vi,location_vi,function_vi,system_id,system_ids,updated_at", order: "name_vi.asc,id.asc" }),
   ]);
   const systemName = new Map(systems.map((item) => [item.id, item.name_vi]));
@@ -130,12 +130,11 @@ async function taxonomy(root, refresh) {
   function editSubdivision(item) {
     dialog(item ? "Sửa đề mục" : "Thêm đề mục",
       field("Tên đề mục", "name", item?.name_vi, "text", 'required minlength="2" maxlength="100"') +
-      field("Tên tiếng Anh", "english", item?.name_en, "text", 'maxlength="100"') +
       (item ? '<label class="check"><input type="checkbox" name="archived"' + (item.archived_at ? ' checked' : '') + '> Lưu trữ đề mục</label>' : ''),
     async (form) => {
       await saveRow("system_subdivisions", item, {
         ...(item ? {} : { id: "subdivision." + crypto.randomUUID(), system_id: selectedSystem.id }),
-        name_vi: value(form, "name"), name_en: value(form, "english") || null,
+        name_vi: value(form, "name"),
         archived_at: form.elements.archived?.checked ? item.archived_at || new Date().toISOString() : null,
       });
       return refresh;
@@ -169,7 +168,7 @@ async function settings(root, refresh) {
   const [settings, systems, organs, assets] = await Promise.all([
     readAdminRows("public_settings", { id: "eq.default", select: "*" }),
     readAdminRows("body_systems", { is_public: "eq.true", archived_at: "is.null", select: "id,name_vi" }),
-    readAdminRows("organs", { kind: "eq.organ", select: "id,name_vi" }),
+    readAdminRows("organs", { select: "id,name_vi" }),
     readAdminRows("organ_models", { status: "eq.ready", public_use_allowed: "eq.true", select: "id,title" }),
   ]);
   const current = settings[0];
@@ -198,17 +197,31 @@ async function settings(root, refresh) {
   };
 }
 
+function reviewVersion(version) {
+  if (!version) return "";
+  const fields = [version.location, version.function_text, version.anatomy].filter(Boolean)
+    .map((value) => '<p>' + esc(value) + '</p>').join("");
+  const cards = Array.isArray(version.cards) ? version.cards.map((card) =>
+    '<li><strong>' + esc(card.front) + '</strong><p>' + esc(card.back) + '</p></li>').join("") : "";
+  const questions = Array.isArray(version.questions) ? version.questions.map((question) =>
+    '<li>' + esc(question.prompt || question.promptVi || question.question) + '</li>').join("") : "";
+  return '<section class="panel"><h3>' + esc(version.title) + '</h3><p>Phiên bản ' +
+    esc(version.version_number) + '</p>' + fields + (cards || questions ? '<ol>' + cards + questions + '</ol>' : '') + '</section>';
+}
+
 async function reviews(root, refresh) {
   const [content, suggestions] = await Promise.all([
     readAdminRows("moderation_requests", { select: "id,content_type,version_id,compared_version_id,status,decided_at,review_reason", order: "created_at.desc", limit: "100" }),
     readAdminRows("topic_suggestions", { assignee_id: "is.null", select: "id,requested_name,note,status,response_vi,decided_at", order: "created_at.desc", limit: "100" }),
   ]);
-  const versionIds = [...new Set(content.map((item) => item.version_id))];
+  const versionIds = [...new Set(content.flatMap((item) => [item.version_id, item.compared_version_id]).filter(Boolean))];
   const values = await Promise.all(versionIds.map((id) => readAdminRows("content_versions", {
-    id: "eq." + id, select: "id,title,state,visibility",
+    id: "eq." + id, select: "id,title,state,visibility,version_number,location,function_text,anatomy,questions,cards",
   })));
-  const titles = new Map(values.flat().map((entry) => [entry.id, entry.title]));
-  const items = [...content.map((entry) => ({ ...entry, kind: "content", title: titles.get(entry.version_id), note: entry.review_reason })),
+  const versions = new Map(values.flat().map((entry) => [entry.id, entry]));
+  const items = [...content.map((entry) => ({
+    ...entry, kind: "content", title: versions.get(entry.version_id)?.title, note: entry.review_reason,
+  })),
     ...suggestions.map((entry) => ({ ...entry, kind: "suggestion", title: entry.requested_name }))];
   const statuses = { pending: "Đang chờ", accepted: "Đã tiếp nhận", published: "Đã xuất bản", rejected: "Đã từ chối", withdrawn: "Đã rút", fulfilled: "Đã hoàn thành" };
   root.innerHTML = '<div class="stack">' + (items.map((item, index) => row(item.title || "Học liệu", statuses[item.status] || item.status,
@@ -220,7 +233,10 @@ async function reviews(root, refresh) {
       });
       return refresh;
     };
-    const details = '<p>' + esc(item.note || item.response_vi || statuses[item.status] || item.status) + '</p>';
+    const details = '<p>' + esc(item.note || item.response_vi || statuses[item.status] || item.status) + '</p>' +
+      reviewVersion(versions.get(item.version_id)) +
+      (item.compared_version_id ? '<details><summary>Phiên bản trước</summary>' +
+        reviewVersion(versions.get(item.compared_version_id)) + '</details>' : '');
     if (item.status !== "pending") {
       dialog(item.title || "Học liệu", details);
       return;

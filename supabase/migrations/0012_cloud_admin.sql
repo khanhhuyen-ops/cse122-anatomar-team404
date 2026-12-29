@@ -8,6 +8,10 @@ alter table public.system_subdivisions add column archived_at timestamptz;
 revoke insert, update, delete on public.profiles from anon, authenticated;
 grant update (name) on public.profiles to authenticated;
 grant select (id, email) on public.profiles to service_role;
+drop policy if exists profiles_update_self on public.profiles;
+create policy profiles_update_self on public.profiles for update to authenticated
+  using (id = private.current_profile_id()) with check (id = private.current_profile_id());
+
 
 create function public.cloud_admin_update_profile(
   p_id text, p_name text, p_role text, p_active boolean, p_previous_update timestamptz
