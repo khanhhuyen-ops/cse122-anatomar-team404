@@ -837,3 +837,43 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Kiểm tra nâng cấp seed hai tài khoản và chạy lặp, giữ hạn nộp cũ và giữ dấu ghi nhớ đã sửa. Năm bộ SQL liên quan đạt. Auth fixture xác nhận tạo thêm 25 tài khoản, tái dùng khi chạy lặp và từ chối email trùng ngoài lô. Sáu phiên Chromium ở 360 px xác nhận lớp của từng giảng viên và các mức 4/6, 2/6, 0/3 bài đã nộp theo từng sinh viên mẫu. [QA dữ liệu lớp mẫu](qa-report.md#mở-rộng-dữ-liệu-lớp-cloud-mẫu)
 - **Điều học được**. Điểm giả cần khớp với phương án đúng của bản câu hỏi ghim. Dùng cùng RPC khi xem thử giúp kiểm chứng cả dữ liệu và phạm vi quyền của từng vai trò.
 - **Còn chờ nhóm**. Lô mở rộng đã sẵn sàng ở bản Cloud giả cục bộ. Nếu cần trình diễn hosted, nạp lô đã duyệt bằng quy trình seed Supabase.
+
+## 2026-12-29 · Chuẩn bị gói RAG và chỉ mục trên R2
+
+- **Công cụ**. Codex, PowerShell, Git, Python, FAISS, botocore, uv, Node.js và Playwright/Edge. Đọc tài liệu Hugging Face và Cloudflare. Dùng skill quản lý plugin, `anatomar-design` và `web-ui-qa`.
+- **Prompt chính**. Tìm cách chạy RAG khi Render Free thiếu RAM. Xem xét Docker Spaces, chuẩn bị gói và kiểm thử cục bộ, hỗ trợ lưu chỉ mục trên R2 và cập nhật phạm vi kiến thức.
+- **Phần AI thực hiện**. Đóng gói backend FastAPI dùng Torch CPU và model embedding đã ghim. Bổ sung phát hành R2 theo SHA-256, PUT có điều kiện, nạp bản đã chọn và kiểm tra checksum trước khi mở FAISS. Thêm chế độ ingest PDF ngoài giáo trình mặc định và kết nối nút hỏi đáp S01 với phiên Supabase.
+- **Phần nhóm tự sửa**. Nhóm cung cấp kết quả thử Render, chọn bàn giao gói cục bộ và đề xuất dùng R2. Chưa ghi nhận phần sửa mã thủ công của nhóm trong lượt này.
+- **Cách kiểm chứng**. 55/55 ca Python và 25/25 ca Node qua. Dùng CPU E5 và FAISS thật để thử hai bản chỉ mục tổng hợp và quay từ v2 về v1. R2, xác thực và câu trả lời Gemini dùng fixture. Edge đi qua 6 ca ở 360 px. Khởi động Uvicorn từ gói mã và giải bộ dependency Linux/Python 3.12. [Kết quả QA](qa-report.md#chỉ-mục-rag-trên-r2--kiểm-thử-cục-bộ)
+- **Điều học được**. Mã SHA-256 của manifest vừa xác định bản cần dùng vừa ràng buộc nội dung. Có thể kiểm tra bản mới và quay về bản cũ bằng biến cấu hình, dùng lại ảnh Docker khi encoder vẫn cùng phiên bản.
+- **Còn chờ nhóm**. Duyệt và chuẩn bị bộ tài liệu online, chọn nơi chạy Docker, cấu hình bucket và khóa, rồi kiểm tra R2, Supabase và Gemini trên dịch vụ thật.
+
+## 2026-12-29 · Tổng hợp nơi lưu dữ liệu AnatomAR
+
+- **Công cụ**. Codex, Git, PowerShell và Node.js.
+- **Prompt chính**. Tổng kết các dữ liệu của AnatomAR đang được lưu như thế nào.
+- **Phần AI thực hiện**. Đối chiếu dữ liệu mẫu và lưu trữ trình duyệt, Supabase Auth/Postgres, tệp học liệu R2 và chỉ mục RAG.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu tổng hợp hiện trạng. Lượt này chỉ bổ sung nhật ký.
+- **Cách kiểm chứng**. Website trả `db.json` và cấu hình mặc định `local-demo`. Danh mục Atlas hosted đọc được. RPC ngân hàng quiz mới trả `404/PGRST202`, còn đường dẫn health RAG của website trả `404`. Đối chiếu các tệp R2 đã nghiệm thu và phần lưu phiên, dữ liệu demo, GLB demo trong mã nguồn.
+- **Điều học được**. GitHub Pages phát hành giao diện và dữ liệu mẫu. Thay đổi trong Demo nằm trong trình duyệt. Dữ liệu dùng chung của Bản Cloud nằm trong Supabase, còn tệp đã đưa lên Cloud nằm ở R2.
+- **Còn chờ nhóm**. Triển khai ngân hàng quiz mới, lô seed bổ sung và backend RAG với tài liệu đã duyệt theo các bước bàn giao.
+
+## 2026-12-29 · Chế độ dùng trợ lý RAG
+
+- **Công cụ**. Codex, PowerShell và cURL.
+- **Prompt chính**. Xác nhận có cần dùng Bản Cloud mới hỏi được trợ lý RAG hay không.
+- **Phần AI thực hiện**. Đối chiếu địa chỉ FastAPI cho localhost và điều kiện phiên Supabase của luồng hosted.
+- **Phần nhóm tự sửa**. Chưa ghi nhận chỉnh sửa mã trong lượt hỏi đáp.
+- **Cách kiểm chứng**. Mã trình duyệt chọn FastAPI local ở cổng 8000 khi chạy trên localhost. Nút RAG ở S01 Cloud yêu cầu phiên sinh viên và URL hosted đã cấu hình. Website hiện trả HTTP 404 cho đường dẫn health RAG.
+- **Điều học được**. Bản Demo chạy được trợ lý với backend và chỉ mục cục bộ. Khi phục vụ RAG trên web theo phương án đã chuẩn bị, backend dùng phiên Supabase của sinh viên.
+- **Còn chờ nhóm**. Triển khai backend, nạp bộ chỉ mục đã duyệt và kiểm thử luồng hỏi đáp hosted.
+
+## 2026-12-29 · Triển khai RAG cho Bản Demo và Bản Cloud
+
+- **Công cụ**. Codex, Git, Supabase CLI, GitHub Pages, Deno, PostgreSQL qua PGlite, Python, Node.js và Playwright/Edge. Đối chiếu đặc tả và luồng S01 với skill `anatomar-design` và `web-ui-qa`.
+- **Prompt chính**. Triển khai để dùng được trợ lý RAG trên cả Bản Demo và Bản Cloud tại vtkh.cloud.
+- **Phần AI thực hiện**. Tạo Edge Function `rag-api` đọc 221 mục danh mục giải phẫu công khai, truy xuất ngữ cảnh và gọi Gemini với nguồn có thể mở. Tách hạn mức hai chế độ trong PostgreSQL, xác minh phiên Cloud, kết nối giao diện và phát hành nhánh `dev` qua GitHub Pages.
+- **Phần nhóm tự sửa**. Nhóm đăng nhập Supabase CLI bằng tài khoản có quyền triển khai dự án AnatomAR.
+- **Cách kiểm chứng**. Deno đạt 5/5 ca, Python 55/55 và Node 25/25. Kiểm tra SQL cục bộ và quyền thực thi RPC hosted. API thật trả lời câu hỏi Demo, câu tiếp nối và câu hỏi bằng phiên Cloud, đồng thời từ chối câu ngoài phạm vi. Edge Chromium 390 × 844 trên website thật nhận HTTP 200 và thấy nguồn ở cả hai chế độ. Phiên Demo gửi yêu cầu công khai, phiên Cloud gửi token Supabase. Đăng xuất Cloud đóng trợ lý. Đã dọn tài khoản và hồ sơ kiểm thử. [Kết quả API](../qa-artifacts/rag-live-20261229/api.json) · [Kiểm tra website](../qa-artifacts/rag-live-20261229/browser.json)
+- **Điều học được**. Backend Edge có thể đọc trực tiếp danh mục đã công bố, kiểm soát mức gọi Gemini và dùng chung cho hai chế độ. Nguồn câu trả lời online bám theo mục giải phẫu hiện có của AnatomAR.
+- **Còn chờ nhóm**. Bổ sung và duyệt nguồn công khai khi mở rộng phạm vi kiến thức. Đo tải sử dụng trong lớp để điều chỉnh hạn mức.
