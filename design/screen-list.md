@@ -38,7 +38,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi. Bản Cloud có nút hỏi trợ lý khi đã cấu hình backend và có phiên sinh viên | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
+| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi. Sinh viên ở Bản Demo hoặc Bản Cloud có thể hỏi trợ lý và mở nguồn giải phẫu | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
 | S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mục lục giáo trình có lọc, mở PDF theo trang và xác nhận bài đọc được giao | F02, F03, F05, F07, F24 | SV1 |
 | S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Tab Video / Hoạt ảnh phát video theo cơ quan. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Nhãn nhận diện bộ có câu định vị 3D/SVG; trình xem 3D ẩn tên bộ phận, xoay/phân tách và bấm mesh đồng bộ nhóm radio dự phòng khi WebGL lỗi | F07, F20 | SV2 |

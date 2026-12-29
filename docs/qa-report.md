@@ -194,3 +194,9 @@ Ngày 29-12-2026, mã thay đổi cục bộ trên nhánh `dev` sau `7eee89a`. D
 | Dịch vụ web | 25/25 ca Node qua. Bốn module JavaScript thay đổi qua kiểm tra cú pháp | [Kiểm thử dịch vụ](../scripts/db/test-services.mjs) |
 
 Tiến trình Windows đạt đỉnh 2.270 MiB RAM trong lượt thử nhỏ. Số đo này dùng để chọn cấu hình thử ban đầu. Kiểm thử tải theo quy mô lớp, build và deploy Docker, ghi bucket thật và hỏi đáp Gemini thật vẫn chờ môi trường hosted.
+
+## RAG website · Nghiệm thu API hosted
+
+Ngày 29-12-2026, Edge Function `rag-api` đã nạp 221 mục danh mục công khai và kiểm tra sẵn sàng trả HTTP 200. Gemini thật trả lời câu hỏi về vị trí của Tim trong Bản Demo, câu hỏi tiếp nối về chức năng của Tim và câu hỏi vị trí Thận từ phiên sinh viên Cloud thật. Câu hỏi thể thao nhận phản hồi thiếu căn cứ. [Kết quả API](../qa-artifacts/rag-live-20261229/api.json)
+
+API từ chối origin khác và yêu cầu Cloud thiếu phiên. Hạn mức hai chế độ được kiểm thử cục bộ với PostgreSQL qua PGlite. Trên dự án hosted, quyền thực thi RPC hạn mức chỉ cấp cho service role. Hồ sơ và tài khoản kiểm thử tạm đã được dọn sau lượt gọi API. [Bộ kiểm thử Edge](../supabase/functions/rag-api/handler_test.ts)

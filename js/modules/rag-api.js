@@ -1,7 +1,7 @@
 import { getCloudAccessToken } from '../services/auth-service.js';
 
-// Set the verified HTTPS API URL here when publishing the static site.
-const PUBLISHED_RAG_API_URL = '';
+const PUBLISHED_ORIGIN = 'https://vtkh.cloud';
+const PUBLISHED_RAG_API_URL = 'https://zqxwkgvnrnyigdegsqsn.supabase.co/functions/v1/rag-api';
 const STORAGE_API_URL_KEY = 'anatomar.rag.apiUrl';
 const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:8000';
@@ -28,7 +28,8 @@ function normalizeBaseUrl(raw) {
 }
 
 function configuredRagBaseUrl() {
-  return normalizeBaseUrl(globalThis.window?.ANATOMAR_RAG_API_URL) || PUBLISHED_RAG_API_URL;
+  return normalizeBaseUrl(globalThis.window?.ANATOMAR_RAG_API_URL) ||
+    (globalThis.location?.origin === PUBLISHED_ORIGIN ? PUBLISHED_RAG_API_URL : '');
 }
 
 export function getHostedRagApiBaseUrl() {
@@ -129,6 +130,17 @@ function parsePositiveIntArray(value) {
   return unique.sort((a, b) => a - b);
 }
 
+export function ragSourceUrl(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {
+    // Older sources can contain PDF page numbers only.
+  }
+  return null;
+}
+
 function validateSource(raw, index) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;
@@ -137,8 +149,9 @@ function validateSource(raw, index) {
   const citationId = parsePositiveInt(raw.citation_id) ?? (index + 1);
   const pdfPages = parsePositiveIntArray(raw.pdf_pages);
   const pdfPage = parsePositiveInt(raw.pdf_page) ?? pdfPages[0] ?? null;
+  const url = ragSourceUrl(raw.source_url);
 
-  if (pdfPage === null) {
+  if (pdfPage === null && !url) {
     return null;
   }
 
@@ -170,9 +183,10 @@ function validateSource(raw, index) {
     chunk_id: chunkId,
     document_id: typeof raw.document_id === 'string' ? raw.document_id : null,
     document_title: documentTitle,
+    source_url: url,
     chapter,
     pdf_page: pdfPage,
-    pdf_pages: pdfPages.length ? pdfPages : [pdfPage],
+    pdf_pages: pdfPages.length ? pdfPages : (pdfPage !== null ? [pdfPage] : []),
     printed_page: printedPage,
     printed_pages: printedPages.length ? printedPages : (printedPage !== null ? [printedPage] : []),
     excerpt,
@@ -230,7 +244,7 @@ function validateAskResponse(payload) {
   };
 }
 
-export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_TIMEOUT_MS, history } = {}) {
+export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_TIMEOUT_MS, history, mode = 'demo' } = {}) {
   const trimmed = typeof question === 'string' ? question.trim() : '';
   if (!trimmed) {
     throw new RagApiError('invalid_request', 'Vui lòng nhập câu hỏi.');
@@ -241,9 +255,10 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
 
   const base = getRagApiBaseUrl();
   const hosted = base && base === getHostedRagApiBaseUrl();
-  const accessToken = hosted ? getCloudAccessToken() : null;
-  if (hosted && !accessToken) {
-    throw new RagApiError('invalid_session', 'Vào Bản Cloud và đăng nhập để hỏi trợ lý giải phẫu.', { status: 401 });
+  const cloudSession = hosted && mode === 'cloud';
+  const accessToken = cloudSession ? getCloudAccessToken() : null;
+  if (cloudSession && !accessToken) {
+    throw new RagApiError('invalid_session', 'Vui lòng đăng nhập lại Bản Cloud để hỏi trợ lý giải phẫu.', { status: 401 });
   }
 
   const timer = createTimeoutSignal(timeoutMs, signal);
@@ -252,6 +267,7 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
     let response;
     try {
       const body = { question: trimmed };
+      if (hosted) body.mode = mode;
       if (Array.isArray(history) && history.length) {
         const cleanHistory = history
           .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim())

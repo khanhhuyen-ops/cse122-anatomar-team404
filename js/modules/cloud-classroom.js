@@ -221,7 +221,7 @@ export async function mountCloudClassroom(page) {
         });
       }
       if (correctRole && profile.role === "student" && getHostedRagApiBaseUrl()) {
-        mountRagChatbot(profile);
+        mountRagChatbot(profile, { mode: "cloud" });
       } else {
         unmountRagChatbot();
       }

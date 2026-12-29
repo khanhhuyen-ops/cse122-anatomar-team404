@@ -1,6 +1,6 @@
 import { interfaceIcon } from './icons.js';
 import { hasLocalTextbookPdf, textbookPdfPageUrl as buildTextbookPdfUrl } from './textbook.js';
-import { askAnatomyRag, MAX_QUESTION_LENGTH } from './rag-api.js';
+import { askAnatomyRag, MAX_QUESTION_LENGTH, ragSourceUrl } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
 const MAX_STORED_MESSAGES = 40;
@@ -316,7 +316,7 @@ function errorContentFor(error) {
 
 let activeInstance = null;
 
-function createChatbotInstance(user) {
+function createChatbotInstance(user, mode) {
   const userId = String(user.id || 'student');
   let isOpen = false;
   let isLoading = false;
@@ -338,7 +338,7 @@ function createChatbotInstance(user) {
           '<span class="rag-bot-badge" aria-hidden="true">' + botGlyph() + '</span>' +
           '<div class="rag-header-text">' +
             '<h2 id="rag-chat-title">Trợ lý giải phẫu</h2>' +
-            '<p id="rag-chat-subtitle">Hỏi đáp dựa trên giáo trình</p>' +
+            '<p id="rag-chat-subtitle">Hỏi đáp dựa trên học liệu giải phẫu</p>' +
           '</div>' +
         '</div>' +
         '<div class="rag-header-actions">' +
@@ -423,8 +423,10 @@ function createChatbotInstance(user) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = canOpenLocalPdf && source.document_id === 'anatomy-textbook'
+      const pdfUrl = canOpenLocalPdf && source.pdf_page && source.document_id === 'anatomy-textbook'
         ? buildTextbookPdfUrl(source.pdf_page) : null;
+      const catalogUrl = ragSourceUrl(source.source_url);
+      const referenceUrl = catalogUrl || pdfUrl;
 
       const pageMetaParts = [];
       if (printedRange) {
@@ -445,9 +447,9 @@ function createChatbotInstance(user) {
             '</div>' +
           '</div>' +
           (source.excerpt ? `<blockquote class="rag-citation-excerpt">${escapeHtml(source.excerpt)}</blockquote>` : '') +
-          (pdfUrl
-            ? `<a class="rag-pdf-link" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">` +
-              `${interfaceIcon('book-open')}<span>Xem trang giáo trình</span>${externalLinkGlyph()}</a>`
+          (referenceUrl
+            ? `<a class="rag-pdf-link" href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer">` +
+              `${interfaceIcon('book-open')}<span>${catalogUrl ? 'Xem mục giải phẫu' : 'Xem trang giáo trình'}</span>${externalLinkGlyph()}</a>`
             : '') +
         '</article>'
       );
@@ -672,13 +674,13 @@ function createChatbotInstance(user) {
     messages = [...messages, userMsg, loadingMsg];
     if (fromInput) input.value = '';
     renderMessages(true);
-    announce('Đang tìm kiếm giáo trình và tạo câu trả lời.');
+    announce('Đang tìm học liệu và tạo câu trả lời.');
 
     activeController = new AbortController();
     const controller = activeController;
 
     try {
-      const result = await askAnatomyRag(question, { signal: controller.signal, history: priorHistory });
+      const result = await askAnatomyRag(question, { signal: controller.signal, history: priorHistory, mode });
       if (controller !== activeController) return;
 
       const aiMsg = result.status === 'insufficient_evidence'
@@ -686,7 +688,7 @@ function createChatbotInstance(user) {
             id: `a-${++messageSeq}`,
             role: 'assistant',
             kind: 'insufficient_evidence',
-            text: INSUFFICIENT_EVIDENCE_MESSAGE,
+            text: result.answer || INSUFFICIENT_EVIDENCE_MESSAGE,
             sources: []
           }
         : {
@@ -809,6 +811,7 @@ function createChatbotInstance(user) {
 
   return {
     userId,
+    mode,
     resetConversation,
     destroy() {
       if (activeController) {
@@ -821,19 +824,19 @@ function createChatbotInstance(user) {
   };
 }
 
-export function mountRagChatbot(user) {
+export function mountRagChatbot(user, { mode = 'demo' } = {}) {
   if (!user || user.role !== 'student') {
     unmountRagChatbot();
     return;
   }
 
   const userId = String(user.id || 'student');
-  if (activeInstance && activeInstance.userId === userId) {
+  if (activeInstance && activeInstance.userId === userId && activeInstance.mode === mode) {
     return;
   }
 
   unmountRagChatbot();
-  activeInstance = createChatbotInstance(user);
+  activeInstance = createChatbotInstance(user, mode);
 }
 
 export function unmountRagChatbot() {

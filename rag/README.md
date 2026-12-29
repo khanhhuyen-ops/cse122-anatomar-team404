@@ -287,6 +287,14 @@ Kết quả thực tế (không làm giả số liệu) được xuất ra:
 
 ## 9. Triển khai Production
 
+### RAG đang phục vụ trên website
+
+Sinh viên mở [Bản Demo](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=demo) hoặc [Bản Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=cloud), đăng nhập theo chế độ đã chọn và mở «Hỏi đáp giải phẫu». Cả hai truy cập Edge Function `rag-api`. Luồng Demo dùng quyền đọc học liệu công khai. Luồng Cloud kiểm tra phiên Supabase trước khi hỏi.
+
+Function truy xuất từ danh mục hệ và cơ quan công khai trên Supabase rồi gửi ngữ cảnh phù hợp tới Gemini. Nguồn trong câu trả lời dẫn về mục giải phẫu AnatomAR. Khi danh mục đã chỉnh sửa được công bố, function nạp lại sau khi cache hết hạn 5 phút. Gói FastAPI/E5 và các chỉ mục FAISS được dùng theo hướng dẫn Docker bên dưới.
+
+Khi redeploy function, áp dụng riêng [SQL hạn mức RAG](../supabase/functions/rag-api/quota.sql) rồi deploy `rag-api`. Đặt `ANATOMAR_RAG_GEMINI_API_KEY` và `ANATOMAR_RAG_QUOTA_SALT` trong Secrets. Backend có hạn mức theo ngày, đếm riêng cho Bản Demo và Bản Cloud trong PostgreSQL. Bảng đếm chỉ lưu mã người gọi đã băm có salt. Bản Demo cho phép 100 lượt tạo câu trả lời mỗi ngày, tối đa 15 lượt theo IP. Bản Cloud cho phép 300 lượt mỗi ngày, tối đa 40 lượt mỗi tài khoản. [Triển khai Edge Function](https://supabase.com/docs/guides/functions/deploy)
+
 ### 9.1 Đóng gói FastAPI
 
 Từ gốc repo, tạo một thư mục build mới. Gói chứa Dockerfile CPU, cấu hình Spaces, các dependency đã ghim phiên bản và mã `rag/app`. Docker nạp sẵn model embedding công khai theo revision trong Dockerfile và chạy một worker ở cổng 7860. Có thể đặt `PORT` theo máy chủ ngoài Spaces.

@@ -36,3 +36,6 @@ verify_jwt = false
 
 [functions.anatomar-admin]
 verify_jwt = false
+
+[functions.rag-api]
+verify_jwt = false
