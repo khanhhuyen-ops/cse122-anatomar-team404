@@ -83,7 +83,9 @@ def run_evaluation(
     store = VectorStore(cfg.resolved_index_dir)
     store.load()
 
-    embedder = get_embedding_model(cfg.embedding_model, batch_size=cfg.embedding_batch_size)
+    embedder = get_embedding_model(
+        cfg.embedding_model, batch_size=cfg.embedding_batch_size, model_path=cfg.embedding_model_path
+    )
     eff_k = top_k if top_k is not None else cfg.top_k
     eff_threshold = threshold if threshold is not None else cfg.similarity_threshold
 

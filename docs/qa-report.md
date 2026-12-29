@@ -180,3 +180,17 @@ Ngày 29-12-2026, kiểm tra trên PostgreSQL cục bộ qua PGlite. Đã áp d�
 | Sinh viên mẫu 3 | Đã nộp 0/3 bài, tiến độ ghi nhớ và ôn thẻ đều bằng 0 |
 
 Các phiên trình duyệt đọc RPC của cơ sở dữ liệu cục bộ đã nạp seed. Đăng nhập của bản xem trước dùng Auth mô phỏng. Sáu ca trình duyệt qua và không tràn chiều ngang ở 360 px. Chưa áp dụng lô này lên Supabase hosted. [Báo cáo và ảnh cục bộ](../qa-artifacts/cloud-demo-roster-20261229-210151/report.json)
+
+## Chỉ mục RAG trên R2 · Kiểm thử cục bộ
+
+Ngày 29-12-2026, mã thay đổi cục bộ trên nhánh `dev` sau `7eee89a`. Dùng hai PDF kiểm thử tự tạo, model `multilingual-e5-base` chạy CPU và FAISS thật. R2, Supabase Auth và phản hồi Gemini dùng fixture.
+
+| Phạm vi | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| Backend | 55/55 ca. Kiểm tra SHA-256 trước khi mở FAISS, từ chối chỉ mục hỏng, phát hành lại với PUT có điều kiện, chặn chỉ mục giáo trình mặc định và từ chối cấu hình đồng thời hai kho | [Bộ kiểm tra artifact](../rag/tests/test_artifacts.py) |
+| Nâng cấp và quay về bản cũ | Ba lượt v1 → v2 → v1 qua. Mỗi lượt đọc đúng mã bản, trả nguồn đúng tài liệu và trang PDF 1. Tiền kiểm CORS trả 200. Hỏi thiếu phiên trả 401 | [Kết quả API](../qa-artifacts/rag-r2-20261229/api-results.json) |
+| Gói Docker | Giải được bộ dependency cho Linux x86-64 và Python 3.12 với Torch CPU. Khởi chạy Uvicorn cục bộ từ các tệp trong gói, `/api/rag/ready` trả 200. Máy Windows chưa có Docker để build ảnh | [Kết quả khởi chạy](../qa-artifacts/rag-r2-20261229/bundle-results.json) |
+| S01 Bản Cloud | 6 ca kiểm tra bằng Edge Chromium ở 360 × 800 px. Đăng nhập, mở bằng bàn phím, gửi câu hỏi và xem trích dẫn. URL QA do localStorage chỉnh không nhận token. Đăng xuất dọn phiên và nút hỏi đáp | [Báo cáo trình duyệt](../qa-artifacts/rag-r2-20261229/browser-results.json) · [Ảnh](../qa-artifacts/rag-r2-20261229/student-cloud-rag.png) |
+| Dịch vụ web | 25/25 ca Node qua. Bốn module JavaScript thay đổi qua kiểm tra cú pháp | [Kiểm thử dịch vụ](../scripts/db/test-services.mjs) |
+
+Tiến trình Windows đạt đỉnh 2.270 MiB RAM trong lượt thử nhỏ. Số đo này dùng để chọn cấu hình thử ban đầu. Kiểm thử tải theo quy mô lớp, build và deploy Docker, ghi bucket thật và hỏi đáp Gemini thật vẫn chờ môi trường hosted.

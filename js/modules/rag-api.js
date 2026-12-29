@@ -1,3 +1,7 @@
+import { getCloudAccessToken } from '../services/auth-service.js';
+
+// Set the verified HTTPS API URL here when publishing the static site.
+const PUBLISHED_RAG_API_URL = '';
 const STORAGE_API_URL_KEY = 'anatomar.rag.apiUrl';
 const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:8000';
@@ -23,11 +27,26 @@ function normalizeBaseUrl(raw) {
   return trimmed.replace(/\/+$/, '');
 }
 
-export function getRagApiBaseUrl() {
-  if (typeof window !== 'undefined' && typeof window.ANATOMAR_RAG_API_URL === 'string') {
-    const fromWindow = normalizeBaseUrl(window.ANATOMAR_RAG_API_URL);
-    if (fromWindow) return fromWindow;
+function configuredRagBaseUrl() {
+  return normalizeBaseUrl(globalThis.window?.ANATOMAR_RAG_API_URL) || PUBLISHED_RAG_API_URL;
+}
+
+export function getHostedRagApiBaseUrl() {
+  const base = configuredRagBaseUrl();
+  try {
+    const url = new URL(base);
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) {
+      return base;
+    }
+  } catch {
+    // An absent or invalid deployment URL cannot receive a Cloud session.
   }
+  return '';
+}
+
+export function getRagApiBaseUrl() {
+  const configured = configuredRagBaseUrl();
+  if (configured) return configured;
 
   try {
     if (typeof localStorage !== 'undefined') {
@@ -149,6 +168,7 @@ function validateSource(raw, index) {
   return {
     citation_id: citationId,
     chunk_id: chunkId,
+    document_id: typeof raw.document_id === 'string' ? raw.document_id : null,
     document_title: documentTitle,
     chapter,
     pdf_page: pdfPage,
@@ -219,6 +239,13 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
     throw new RagApiError('invalid_request', `Câu hỏi không được vượt quá ${MAX_QUESTION_LENGTH} ký tự.`);
   }
 
+  const base = getRagApiBaseUrl();
+  const hosted = base && base === getHostedRagApiBaseUrl();
+  const accessToken = hosted ? getCloudAccessToken() : null;
+  if (hosted && !accessToken) {
+    throw new RagApiError('invalid_session', 'Vào Bản Cloud và đăng nhập để hỏi trợ lý giải phẫu.', { status: 401 });
+  }
+
   const timer = createTimeoutSignal(timeoutMs, signal);
 
   try {
@@ -232,12 +259,12 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
           .map((t) => ({ role: t.role, content: t.content.trim().slice(0, MAX_QUESTION_LENGTH) }));
         if (cleanHistory.length) body.history = cleanHistory;
       }
-      response = await fetch(buildEndpoint('/api/rag/ask'), {
+      const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      response = await fetch(`${base}/api/rag/ask`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
+        headers,
+        redirect: accessToken ? 'error' : 'follow',
         body: JSON.stringify(body),
         signal: timer.signal
       });

@@ -64,7 +64,11 @@ function clearCloudSession() {
   }
 }
 
-setAccessTokenProvider(() => readCloudSession()?.access_token || null);
+export function getCloudAccessToken() {
+  return readCloudSession()?.access_token || null;
+}
+
+setAccessTokenProvider(getCloudAccessToken);
 
 function isExplicitLocalDemo() {
   return getConfig().mode === "local-demo";

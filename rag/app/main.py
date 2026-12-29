@@ -6,14 +6,16 @@ import logging
 import time
 from collections import defaultdict, deque
 from contextlib import AsyncExitStack, asynccontextmanager
+from functools import partial
 from typing import Deque, Dict, Optional
 
+import anyio
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .artifacts import load_hf_artifacts
+from .artifacts import load_remote_artifacts
 from .config import Settings, get_settings
 from .embeddings import EmbeddingModel, get_embedding_model
 from .generator import GeminiGenerator, GeneratorError
@@ -72,7 +74,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         store = vector_store
-        if store is None and not cfg.use_hf_artifacts:
+        if store is None and not cfg.uses_remote_artifacts:
             store = VectorStore(cfg.resolved_index_dir)
         emb = embedder
         gen = generator or GeminiGenerator(
@@ -84,23 +86,24 @@ def create_app(
 
         if load_on_startup:
             try:
-                if store is None and cfg.use_hf_artifacts:
-                    store = load_hf_artifacts(cfg)
+                if store is None and cfg.uses_remote_artifacts:
+                    store = load_remote_artifacts(cfg)
                 elif store is not None and not store.is_loaded and store.exists_on_disk():
                     store.load()
             except Exception as exc:
                 logger.error("Failed to load RAG index on startup: %s", type(exc).__name__)
-            if emb is None and (not cfg.use_hf_artifacts or store is not None):
+            if emb is None and (not cfg.uses_remote_artifacts or store is not None):
                 try:
                     emb = get_embedding_model(
                         cfg.embedding_model,
                         batch_size=cfg.embedding_batch_size,
+                        model_path=cfg.embedding_model_path,
                     )
                 except Exception as exc:
                     logger.error("Failed to load embedding model on startup: %s", type(exc).__name__)
 
         if (
-            cfg.use_hf_artifacts
+            cfg.uses_remote_artifacts
             and store is not None
             and store.index is not None
             and emb is not None
@@ -114,6 +117,7 @@ def create_app(
         app.state.embedder = emb
         app.state.generator = gen
         app.state.rate_limiter = InMemoryRateLimiter(cfg.rate_limit_per_minute)
+        app.state.ask_limiter = anyio.CapacityLimiter(1)
         app.state.rag_service = (
             RAGService(
                 retriever=Retriever(
@@ -274,7 +278,10 @@ def create_app(
                 if payload.history
                 else None
             )
-            return service.ask(payload.question, top_k=payload.top_k, history=history)
+            return await anyio.to_thread.run_sync(
+                partial(service.ask, payload.question, top_k=payload.top_k, history=history),
+                limiter=request.app.state.ask_limiter,
+            )
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

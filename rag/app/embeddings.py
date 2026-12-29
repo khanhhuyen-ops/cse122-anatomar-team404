@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -30,6 +31,7 @@ class EmbeddingModel:
         *,
         batch_size: int = 32,
         device: Optional[str] = None,
+        model_path: str = "",
     ) -> None:
         self.model_name = model_name
         self.batch_size = batch_size
@@ -39,7 +41,11 @@ class EmbeddingModel:
         from sentence_transformers import SentenceTransformer
 
         logger.info("Loading embedding model %s on %s", self.model_name, self.device)
-        self._model = SentenceTransformer(self.model_name, device=self.device)
+        if model_path and not Path(model_path).is_dir():
+            raise FileNotFoundError("The local embedding model directory is missing")
+        self._model = SentenceTransformer(
+            model_path or self.model_name, device=self.device, local_files_only=bool(model_path)
+        )
         dim_fn = getattr(
             self._model,
             "get_embedding_dimension",
@@ -94,7 +100,7 @@ class EmbeddingModel:
 
 
 _LOCK = threading.Lock()
-_INSTANCES: Dict[str, EmbeddingModel] = {}
+_INSTANCES: Dict[tuple[str, Optional[str], str], EmbeddingModel] = {}
 
 
 def get_embedding_model(
@@ -102,14 +108,16 @@ def get_embedding_model(
     *,
     batch_size: int = 32,
     device: Optional[str] = None,
+    model_path: str = "",
 ) -> EmbeddingModel:
     """Return a thread-safe singleton EmbeddingModel for the given model name."""
-    key = f"{model_name}::{device or 'auto'}"
+    key = (model_name, device, model_path)
     with _LOCK:
         if key not in _INSTANCES:
             _INSTANCES[key] = EmbeddingModel(
                 model_name=model_name,
                 batch_size=batch_size,
                 device=device,
+                model_path=model_path,
             )
         return _INSTANCES[key]

@@ -117,13 +117,15 @@ def clean_page_text(
     return joined
 
 
-def process_pages(pages: List[PageRecord]) -> Tuple[List[ProcessedPage], List[dict]]:
+def process_pages(
+    pages: List[PageRecord], *, skip_textbook_front_matter: bool = True
+) -> Tuple[List[ProcessedPage], List[dict]]:
     """Process extracted PDF pages, marking front matter / empty pages as skipped."""
     processed: List[ProcessedPage] = []
     skipped_summary: List[dict] = []
 
     for page in pages:
-        if page.pdf_page in FRONT_MATTER_REASONS:
+        if skip_textbook_front_matter and page.pdf_page in FRONT_MATTER_REASONS:
             reason = FRONT_MATTER_REASONS[page.pdf_page]
             processed.append(
                 ProcessedPage(

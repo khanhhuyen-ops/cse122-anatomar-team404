@@ -184,8 +184,9 @@ def load_pdf_document(
     *,
     enable_ocr_fallback: bool = False,
     low_text_threshold: int = 80,
+    use_textbook_layout: bool = True,
 ) -> Tuple[List[PageRecord], Dict[str, Any]]:
-    """Extract all pages from the textbook PDF and produce a quality report."""
+    """Extract PDF text and produce a quality report."""
     pdf_path = Path(pdf_path)
     if not pdf_path.exists():
         raise FileNotFoundError(f"PDF file not found: {pdf_path}")
@@ -222,7 +223,9 @@ def load_pdf_document(
                     ocr_succeeded_pages.append(pdf_page)
 
             char_count = len(stripped)
-            chapter, printed_page = resolve_section_for_pdf_page(pdf_page)
+            chapter, printed_page = (
+                resolve_section_for_pdf_page(pdf_page) if use_textbook_layout else (None, None)
+            )
             if chapter:
                 sections_seen.add(chapter)
 
@@ -271,7 +274,7 @@ def load_pdf_document(
         "ocr_succeeded_pages": ocr_succeeded_pages,
         "vn_diacritics_ratio": round(vn_chars / max(1, total_alpha), 4),
         "replacement_char_count": replacement_chars,
-        "sections_defined": len(TEXTBOOK_SECTIONS),
+        "sections_defined": len(TEXTBOOK_SECTIONS) if use_textbook_layout else 0,
         "sections_covered": len(sections_seen),
     }
     return pages, report

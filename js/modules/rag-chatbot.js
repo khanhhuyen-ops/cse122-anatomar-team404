@@ -177,7 +177,7 @@ function deduplicateSources(sources) {
     const id = Number(source.citation_id);
     if (!Number.isInteger(id) || id < 1 || seenIds.has(id)) continue;
 
-    const fingerprint = `${source.pdf_page}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
+    const fingerprint = `${source.document_id || ''}|${source.pdf_page}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
     if (seenContent.has(fingerprint)) continue;
 
     seenIds.add(id);
@@ -423,7 +423,8 @@ function createChatbotInstance(user) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = canOpenLocalPdf ? buildTextbookPdfUrl(source.pdf_page) : null;
+      const pdfUrl = canOpenLocalPdf && source.document_id === 'anatomy-textbook'
+        ? buildTextbookPdfUrl(source.pdf_page) : null;
 
       const pageMetaParts = [];
       if (printedRange) {

@@ -4,6 +4,8 @@ import {
   classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, openCloudQuiz, publishCloudQuiz, submitCloudQuiz,
 } from "../services/classroom-service.js";
 import { ApiError } from "../services/http-client.js";
+import { getHostedRagApiBaseUrl } from "./rag-api.js";
+import { clearRagChatSession, mountRagChatbot, unmountRagChatbot } from "./rag-chatbot.js";
 
 const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
 const scoreText = ({ correct, total, score }) => correct + "/" + total + " câu đúng · " + score + "%";
@@ -168,6 +170,7 @@ export async function mountCloudClassroom(page) {
       return;
     }
     if (!hasClassroomSession()) {
+      unmountRagChatbot();
       renderSignIn(root, back, refresh);
       return;
     }
@@ -217,12 +220,20 @@ export async function mountCloudClassroom(page) {
           control.onclick = () => run(control, async () => studentQuiz(await openCloudQuiz(control.dataset.quiz), refresh));
         });
       }
+      if (correctRole && profile.role === "student" && getHostedRagApiBaseUrl()) {
+        mountRagChatbot(profile);
+      } else {
+        unmountRagChatbot();
+      }
       root.querySelector("[data-logout]").onclick = () => run(root.querySelector("[data-logout]"), async () => {
+        clearRagChatSession(profile.id);
+        unmountRagChatbot();
         await classroomSignOut();
         await refresh();
       });
     } catch (error) {
       if (error.status === 401) {
+        unmountRagChatbot();
         await classroomSignOut();
         renderSignIn(root, back, refresh);
         feedback("Phiên đã hết hạn. Vui lòng đăng nhập lại.", true);
