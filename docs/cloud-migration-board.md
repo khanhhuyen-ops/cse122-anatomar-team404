@@ -1,6 +1,6 @@
 # Bảng công việc Cloud của AnatomAR
 
-Cập nhật ngày 29-12-2026, giờ Việt Nam. Bản đầu đã triển khai với mã `488f44b`. [Kết quả GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52444269017). Đối chiếu với mục 10, 13, 21, 22 và 25 của [yêu cầu CSE122](../.agents/skills/AnatomAR-project-requirements.md) và [bảng kiểm kê giao diện](../design/screen-list.md).
+Cập nhật ngày 29-12-2026, giờ Việt Nam. Lớp học Cloud phát hành tại `488f44b`, tiến độ ghi nhớ phát hành tại `f6ea7cd`. [Lần phát hành mới nhất có thay đổi ứng dụng](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52445022412). Đối chiếu với mục 10, 13, 21, 22 và 25 của [yêu cầu CSE122](../.agents/skills/AnatomAR-project-requirements.md) và [bảng kiểm kê giao diện](../design/screen-list.md).
 
 | ID | Yêu cầu liên quan | Ưu tiên | Người thực hiện | Branch | Triển khai và kiểm thử | Commit, merge và deployment | Bằng chứng |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ Cập nhật ngày 29-12-2026, giờ Việt Nam. Bản đầu đã triển khai 
 | CLOUD-05 | §12 · Chatbot RAG tùy chọn | P2 | Codex | `codex/rag-cloud-readiness` | 50/50 kiểm thử backend offline. Có kiểm tra artifact, revision, SHA-256 và phiên Supabase tùy cấu hình. | `08f26d1` · Chưa deploy RAG/Supabase Auth endpoint và chưa tải corpus hoặc index lên Hugging Face. | [Cấu hình và QA](../rag/README.md) |
 | CLOUD-06 | §8, §10, §22 · Toàn bộ luồng dùng dữ liệu Cloud | P1 | Codex | Backlog | Còn cần mở rộng lớp Cloud cho quản lý thành viên, lưu trữ lớp, hoạt động đọc và thẻ, hồ sơ học tập, thông báo, đề xuất/duyệt nội dung và chức năng CRUD quản trị. | Bản Local Demo vẫn phục vụ các luồng này. Cần quyền và dữ liệu Cloud thực trước khi chuyển mặc định. | [Bảng màn hình](../design/screen-list.md) |
 | CLOUD-07 | §11, §22 · Atlas, quiz định vị, AR và so sánh sử dụng CDN | P1 | Codex | Backlog | Cloud S03 đã hỗ trợ học liệu ký URL. Còn tài nguyên từ thư mục tĩnh và luồng mô hình nhiều phần/AR cần đối chiếu giấy phép, di trú từng nhóm và kiểm thử tương đương. | Bản tĩnh được giữ cho Local Demo, Atlas và các bài định vị chưa chuyển nguồn. | [Nguồn và điều kiện sử dụng](../README.md#mô-hình-cơ-quan-và-nguồn-tài-nguyên) |
-| CLOUD-08 | §8, §10, §22 · Sinh viên lưu tiến độ ghi nhớ | P1 | Codex | `codex/cloud-memory-progress` | S03 đánh dấu hoặc bỏ dấu trên Supabase. S01 hiển thị số đã thuộc theo hệ. PostgreSQL và hai phiên trình duyệt gọi Supabase production đã kiểm tra đúng quyền và lưu bền. | Migration `20261229035502` đã áp dụng trên Supabase. | [QA ghi nhớ](qa-report.md#ghi-nhớ-và-tiến-độ-cloud) |
+| CLOUD-08 | §8, §10, §22 · Sinh viên lưu tiến độ ghi nhớ | P1 | Codex | `codex/cloud-memory-progress` | S03 đánh dấu hoặc bỏ dấu trên Supabase. S01 hiển thị số đã thuộc theo hệ. PostgreSQL và hai phiên trên website đã kiểm tra đúng quyền và lưu bền. | Migration `20261229035502`, commit `f2d570c`, [PR 16](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/16), [PR 17](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/17). | [QA ghi nhớ](qa-report.md#ghi-nhớ-và-tiến-độ-cloud) |
 
 ## Chạy lại lớp học Cloud
 
