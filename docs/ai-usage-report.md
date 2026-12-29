@@ -784,3 +784,5 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI thực hiện**. Codex triển khai Tim/Tụy qua Edge lên R2, giữ ID và kiểm tra từ hai vai trò. Bổ sung thao tác đánh dấu cơ quan đã thuộc trên S03 và thống kê tiến độ S01 lưu trong Supabase.
 - **Cách kiểm chứng**. Đối chiếu SHA-256 sau khi tải và kiểm tra quyền đọc, CORS, WebGL trên website. Kiểm tra trạng thái học trên hai phiên trình duyệt riêng và kiểm thử SQL với hai sinh viên, khách chưa đăng nhập và giảng viên. [Bằng chứng](qa-report.md#nghiệm-thu-website-và-học-liệu-r2)
 - **Điều học được**. Giữ nguyên ID tài nguyên cho phép đổi kho tệp mà vẫn dùng các tham chiếu hiện có. Phải kiểm tra tiến độ trên một phiên độc lập để xác nhận dữ liệu đã lưu phía máy chủ.
+
+- **Đối chiếu cuối**. Gemini đề xuất kiểm tra lại SHA-256, URL hết hạn, nguồn học liệu và bằng chứng hai vai trò. Codex chạy các ca trên tên miền demo, xác nhận URL R2 cũ hết hạn và URL mới hoạt động, cập nhật ma trận và hợp nhất phiên bản mới.
