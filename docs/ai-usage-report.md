@@ -768,3 +768,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm thực hiện**. Nhóm kích hoạt R2 cho tài khoản Cloudflare.
 - **Cách kiểm chứng**. Hai tài khoản Auth thật chạy luồng tải, công bố, tải từ phiên riêng, thay và xóa GLB. Kiểm tra CORS, từ chối GET thiếu chữ ký và chặn ghi đè HTTP 412. Cron nhận HTTP 200 từ Edge Function. [Bằng chứng kiểm thử](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2)
 - **Điều học được**. URL ký S3 dùng được với khóa riêng cho bucket. Có thể kiểm tra thực tế tính bất biến của object và tách quyền của bộ lập lịch khỏi quyền service-role.
+
+## 2026-12-29 · Di trú dữ liệu nghiệp vụ AnatomAR lên Cloud
+
+- **Công cụ**. Codex, Gemini, Supabase CLI, GitHub CLI, Playwright/Edge, PostgreSQL, Node.js và pytest.
+- **Prompt chính của nhóm**. Tiếp tục triển khai dữ liệu AnatomAR trên dịch vụ quản lý. Dùng Supabase cho dữ liệu và quyền nghiệp vụ, R2 cho học liệu dung lượng lớn, khảo sát backend lưu trữ RAG. Kiểm thử trên dữ liệu và tài khoản thật trước khi xác nhận phát hành.
+- **Phần AI thực hiện**. Sao lưu dữ liệu nghiệp vụ, thiết kế RPC và giao diện lớp Cloud, kiểm tra quyền theo vai trò, bổ sung điều kiện backend RAG và gỡ liên kết phát hành của bản giáo trình cục bộ. Gemini đối chiếu tiêu chí kiểm định định dạng, nguồn, ID, phân quyền và phục hồi khi chuyển mô hình sang R2.
+- **Phần nhóm thực hiện**. Nhóm quyết định giữ giáo trình và dữ liệu dẫn xuất trên máy trong khi xác nhận quyền sử dụng. Nhóm đã cấu hình quyền truy cập các dịch vụ từ đợt triển khai trước.
+- **Cách kiểm chứng**. Dùng hai phiên trình duyệt gọi Supabase production, kiểm tra ghi và đọc lại lớp, bài giao và điểm. Chạy đối chứng RLS/RPC, hồi quy Local Demo, xác minh seed và các ca offline cho RAG. [Kết quả kiểm thử](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ)
+- **Điều học được**. Chấm điểm trong transaction phía máy chủ bảo vệ đáp án và giúp lượt nộp lại trả kết quả gốc. Phiên riêng của hai vai trò phát hiện lỗi đồng bộ mà kiểm thử chung một hồ sơ trình duyệt dễ bỏ sót.
+- **Còn chờ nhóm**. Xác nhận quyền với giáo trình, mesh chưa rõ nguồn và xử lý các bản phát hành lịch sử nếu cần. Theo dõi chức năng chưa di trú và chuẩn bị bước kiểm thử với tài khoản giảng viên trình diễn. [Bảng công việc Cloud](cloud-migration-board.md)

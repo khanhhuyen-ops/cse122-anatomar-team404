@@ -1,0 +1,26 @@
+# Bảng công việc Cloud của AnatomAR
+
+Cập nhật ngày 29-12-2026, giờ Việt Nam. Đối chiếu với mục 10, 13, 21, 22 và 25 của [yêu cầu CSE122](../.agents/skills/AnatomAR-project-requirements.md) và [bảng kiểm kê giao diện](../design/screen-list.md).
+
+| ID | Yêu cầu liên quan | Ưu tiên | Người thực hiện | Branch | Triển khai và kiểm thử | Commit, merge và deployment | Bằng chứng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CLOUD-01 | §10, §13 · Bảo toàn dữ liệu và tài khoản | P0 | Codex | `codex/supabase-data-completion` | Sao lưu 34 bảng public, 549 hàng trong một snapshot. Đối chiếu lịch sử migration phía hosted và dry run trước từng lần áp dụng. | Migrations `20261229035500` và `20261229035501` đã áp dụng trên Supabase. | [Kiểm thử Cloud](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ) |
+| CLOUD-02 | §8, §10, §22 · Lớp, bài tập, nộp và xem điểm | P0 | Codex | `codex/supabase-data-completion` | T07/T10 và S01/S04 đã chạy Playwright với PostgreSQL/Supabase hosted. Hai phiên độc lập xác nhận lưu và chấm điểm. | `67934bc`, `2293687` · [PR 14](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/14). | [Kịch bản chạy lại](#chạy-lại-lớp-học-cloud) |
+| CLOUD-03 | §11, §22 · Học liệu 3D có nguồn và quyền | P1 | Codex, Gemini review | `codex/r2-asset-inventory` và `codex/supabase-data-completion` | Bucket riêng tư đang hoạt động. Kiểm định GLB 2.0 tự chứa, đối chiếu SHA-256 và giữ ID tài nguyên khi chuyển. Gemini review phương án kiểm thử; Codex vận hành. | Edge đã triển khai từ PR 13. Cập nhật metadata/tệp chạy qua Edge hiện có. | [QA tài nguyên](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2) |
+| CLOUD-04 | §11, §21 · Quyền phát hành giáo trình | P0 | Codex | `codex/protect-textbook-assets` | Bản sao PDF, chỉ mục FAISS, trích đoạn và báo cáo ingest giữ trên máy. Bản phát hành bỏ tệp và liên kết Drive đang dùng, giữ thông tin trích dẫn. | `84fc7f4`, `f6ba0e1` · Supabase đã xác nhận 0 liên kết cũ, còn trích dẫn trong 9 phiên bản quiz và 9 phiên bản thẻ. | [QA giáo trình](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ) |
+| CLOUD-05 | §12 · Chatbot RAG tùy chọn | P2 | Codex | `codex/rag-cloud-readiness` | 50/50 kiểm thử backend offline. Có kiểm tra artifact, revision, SHA-256 và phiên Supabase tùy cấu hình. | `08f26d1` · Chưa deploy RAG/Supabase Auth endpoint và chưa tải corpus hoặc index lên Hugging Face. | [Cấu hình và QA](../rag/README.md) |
+| CLOUD-06 | §8, §10, §22 · Toàn bộ luồng dùng dữ liệu Cloud | P1 | Codex | Backlog | Còn cần mở rộng lớp Cloud cho quản lý thành viên, lưu trữ lớp, hoạt động đọc và thẻ, hồ sơ học tập, thông báo, đề xuất/duyệt nội dung và chức năng CRUD quản trị. | Bản Local Demo vẫn phục vụ các luồng này. Cần quyền và dữ liệu Cloud thực trước khi chuyển mặc định. | [Bảng màn hình](../design/screen-list.md) |
+| CLOUD-07 | §11, §22 · Atlas, quiz định vị, AR và so sánh sử dụng CDN | P1 | Codex | Backlog | Cloud S03 đã hỗ trợ học liệu ký URL. Còn tài nguyên từ thư mục tĩnh và luồng mô hình nhiều phần/AR cần đối chiếu giấy phép, di trú từng nhóm và kiểm thử tương đương. | Bản tĩnh được giữ cho các luồng sử dụng tài nguyên hiện có. | [Nguồn và điều kiện sử dụng](../README.md#mô-hình-cơ-quan-và-nguồn-tài-nguyên) |
+
+## Chạy lại lớp học Cloud
+
+1. Giảng viên mở [Lớp học Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/teacher-class-management.html?source=cloud), đăng nhập tài khoản Supabase được nhóm cấp, tạo lớp và lưu mã tham gia.
+2. Giảng viên soạn bài trắc nghiệm, chọn lớp và hạn trong tương lai rồi bấm giao bài.
+3. Sinh viên dùng một hồ sơ trình duyệt khác, vào [Lớp học Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=cloud), đăng nhập rồi dùng mã lớp, làm bài và nộp.
+4. Tải lại ở cả hai phiên và kiểm tra điểm, trạng thái nộp và danh sách kết quả. Người chấm có thể lặp lại luồng bằng tài khoản riêng được cấp đúng vai trò.
+
+## Bảo toàn và phục hồi
+
+Bản sao dữ liệu chứa các bảng public và nằm trong thư mục backup riêng của máy triển khai. Supabase Auth giữ các tài khoản hiện có. Rollback giao diện có thể phát hành lại bản ổn định, đồng thời giữ chế độ lớp học Cloud hoặc cho phép vào bản mô phỏng bằng `?source=demo`. Rollback tính năng lớp học không cần xóa các bản ghi đã phát sinh. Bản phát hành lại cần giữ biện pháp loại giáo trình riêng tư.
+
+Bản PDF và chỉ mục từng xuất hiện trong các commit cũ. Nhóm cần quyết định riêng nếu muốn xử lý lịch sử repository hoặc bản lưu ở dịch vụ khác.

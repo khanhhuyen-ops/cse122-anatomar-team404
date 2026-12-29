@@ -5,13 +5,15 @@ from __future__ import annotations
 import logging
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Deque, Dict, Optional
 
-from fastapi import FastAPI, HTTPException, Request, status
+import httpx
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .artifacts import load_hf_artifacts
 from .config import Settings, get_settings
 from .embeddings import EmbeddingModel, get_embedding_model
 from .generator import GeminiGenerator, GeneratorError
@@ -24,6 +26,7 @@ from .schemas import (
     DocumentsResponse,
     HealthResponse,
 )
+from .supabase_auth import supabase_user_endpoint, verify_user
 from .vector_store import VectorStore
 
 logger = logging.getLogger("rag.api")
@@ -56,14 +59,21 @@ def create_app(
     embedder: Optional[EmbeddingModel] = None,
     generator: Optional[GeminiGenerator] = None,
     load_on_startup: bool = True,
+    auth_transport: httpx.AsyncBaseTransport | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI app (supports DI for testing)."""
     cfg = settings or get_settings()
     logging.basicConfig(level=getattr(logging, cfg.log_level.upper(), logging.INFO))
+    auth_endpoint = (
+        supabase_user_endpoint(cfg.supabase_url, cfg.supabase_publishable_key)
+        if cfg.requires_supabase_auth else None
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        store = vector_store or VectorStore(cfg.resolved_index_dir)
+        store = vector_store
+        if store is None and not cfg.use_hf_artifacts:
+            store = VectorStore(cfg.resolved_index_dir)
         emb = embedder
         gen = generator or GeminiGenerator(
             api_key=cfg.gemini_api_key,
@@ -73,19 +83,31 @@ def create_app(
         )
 
         if load_on_startup:
-            if not store.is_loaded and store.exists_on_disk():
-                try:
+            try:
+                if store is None and cfg.use_hf_artifacts:
+                    store = load_hf_artifacts(cfg)
+                elif store is not None and not store.is_loaded and store.exists_on_disk():
                     store.load()
-                except Exception as exc:
-                    logger.error("Failed to load FAISS index on startup: %s", exc)
-            if emb is None:
+            except Exception as exc:
+                logger.error("Failed to load RAG index on startup: %s", type(exc).__name__)
+            if emb is None and (not cfg.use_hf_artifacts or store is not None):
                 try:
                     emb = get_embedding_model(
                         cfg.embedding_model,
                         batch_size=cfg.embedding_batch_size,
                     )
                 except Exception as exc:
-                    logger.error("Failed to load embedding model on startup: %s", exc)
+                    logger.error("Failed to load embedding model on startup: %s", type(exc).__name__)
+
+        if (
+            cfg.use_hf_artifacts
+            and store is not None
+            and store.index is not None
+            and emb is not None
+            and store.index.d != emb.dimension
+        ):
+            logger.error("RAG embedding dimension does not match the private artifact index")
+            emb = None
 
         app.state.settings = cfg
         app.state.vector_store = store
@@ -111,10 +133,20 @@ def create_app(
                 max_context_chars=cfg.max_context_chars,
                 debug=cfg.rag_debug,
             )
-            if emb is not None
+            if emb is not None and store is not None
             else None
         )
-        yield
+        async with AsyncExitStack() as clients:
+            app.state.auth_client = (
+                await clients.enter_async_context(httpx.AsyncClient(
+                    transport=auth_transport,
+                    timeout=min(cfg.request_timeout, 5),
+                    follow_redirects=False,
+                    trust_env=False,
+                ))
+                if auth_endpoint else None
+            )
+            yield
 
     app = FastAPI(
         title="AnatomAR RAG API",
@@ -131,6 +163,18 @@ def create_app(
         allow_headers=["Content-Type", "Authorization"],
     )
 
+    async def authenticated_id(request: Request) -> str | None:
+        if not cfg.requires_supabase_auth:
+            return None
+        if auth_endpoint is None:
+            raise HTTPException(status_code=503, detail="Dịch vụ đăng nhập chưa được cấu hình.")
+        return await verify_user(
+            request.app.state.auth_client,
+            auth_endpoint,
+            cfg.supabase_publishable_key,
+            request.headers.get("Authorization"),
+        )
+
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
         logger.error("Unhandled API exception: %s", type(exc).__name__)
@@ -139,6 +183,7 @@ def create_app(
             content={"detail": "Đã xảy ra lỗi nội bộ trên máy chủ. Vui lòng thử lại sau."},
         )
 
+    @app.get("/health", response_model=HealthResponse, include_in_schema=False)
     @app.get("/api/rag/health", response_model=HealthResponse)
     async def health(request: Request) -> HealthResponse:
         store: VectorStore = request.app.state.vector_store
@@ -161,9 +206,23 @@ def create_app(
             llm_model=cur_cfg.llm_model,
         )
 
+    @app.get("/ready", response_model=HealthResponse, include_in_schema=False)
+    @app.get("/api/rag/ready", response_model=HealthResponse)
+    async def ready(request: Request, response: Response) -> HealthResponse:
+        state = await health(request)
+        if (
+            state.status != "ok"
+            or not state.llm_configured
+            or (cfg.requires_supabase_auth and auth_endpoint is None)
+        ):
+            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+            state.status = "degraded"
+        return state
+
     @app.get("/api/rag/documents", response_model=DocumentsResponse)
     async def list_documents(request: Request) -> DocumentsResponse:
-        store: VectorStore = request.app.state.vector_store
+        await authenticated_id(request)
+        store: VectorStore | None = request.app.state.vector_store
         manifest = store.manifest if (store and store.manifest) else (
             store.read_manifest() if store else None
         )
@@ -188,15 +247,22 @@ def create_app(
     async def ask(payload: AskRequest, request: Request) -> AskResponse:
         limiter: InMemoryRateLimiter = request.app.state.rate_limiter
         client_ip = request.client.host if request.client else "unknown"
-        if not limiter.allow(client_ip):
+        if not limiter.allow(f"ip:{client_ip}"):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.",
+            )
+
+        user_id = await authenticated_id(request)
+        if user_id is not None and not limiter.allow(f"user:{user_id}"):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.",
             )
 
         service: Optional[RAGService] = request.app.state.rag_service
-        store: VectorStore = request.app.state.vector_store
-        if service is None or not store.is_loaded:
+        store: VectorStore | None = request.app.state.vector_store
+        if service is None or store is None or not store.is_loaded:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Kho tri thức RAG chưa sẵn sàng. Vui lòng chạy script ingest trước.",

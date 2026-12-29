@@ -1352,3 +1352,7 @@ body.role-pages {
 .cloud-resource-auth { width: min(100%, 32rem); justify-self: center; }
 .cloud-resource-card h2 { overflow-wrap: anywhere; }
 [data-resource-progress] { width: 100%; }
+
+.role-pages fieldset.cloud-quiz-question { padding: 1rem; }
+.cloud-quiz-question legend { padding-inline: .35rem; font-weight: 650; overflow-wrap: anywhere; }
+.cloud-resource-card h3 { overflow-wrap: anywhere; }
