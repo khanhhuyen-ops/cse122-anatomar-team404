@@ -740,3 +740,41 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Gemini thực hiện phân tích tĩnh. Codex kiểm tra chuyển hướng giữ `system`, `organ` và fragment. Ca `teacher_new_organ` thực hiện từ mở T02 ở 360px đến lưu, gửi duyệt và thấy cơ quan trong danh mục sau khi quản trị viên duyệt.
 - **Điều học được**. Chuyển hướng đúng trang và giữ định danh là hai điều kiện khác nhau. Dữ liệu nháp chưa được duyệt cần mở lại được ngay cả khi chưa có `organId`.
 - **Còn chờ nhóm**. Xác nhận các thao tác T02/T05 trong video OBS, kiểm tra tải GLB, hotspot SVG và lưu trữ đầy đủ theo bảng nghiệm thu.
+
+## 2026-12-28 · Kết nối thư viện tài nguyên với Supabase và Cloudflare R2
+
+- **Công cụ**. Codex, Git, PostgreSQL, Deno, Node.js và Playwright/Edge. Đối chiếu tài liệu chính thức của Supabase và Cloudflare.
+- **Prompt chính của nhóm**. Tệp “MASTER PROMPT: Nối Database (Supabase) & Lưu trữ Bảo mật (Cloudflare R2) cho Các Trang Quản lý Tài nguyên — AnatomAR”. Tạo nhánh riêng, audit các trang quản lý và schema trước khi viết code, thêm `resources` và RLS, dùng Supabase Auth để phân quyền thao tác qua Edge Function. Ký URL PUT trong 300 giây từ server, tải trực tiếp lên R2, chỉ báo thành công khi R2 và Postgres xác nhận. Dọn object khi ghi thất bại, khi thay hoặc xóa tệp. Giữ tài nguyên mẫu `assets/`, ghi hướng dẫn triển khai và kiểm tra bốn ca tải GLB, quyền sinh viên, sai định dạng hoặc quá dung lượng và xóa tệp.
+- **Phần AI thực hiện**. Codex triển khai migration, Edge Function, luồng quản lý T05/T09/A04 và đọc tài nguyên tại S03. Dùng thông tin xác thực R2 tạm thời theo từng object để giữ mã Access Key dài hạn ở server. Thêm kiểm tra quyền sở hữu, phiên bản bản ghi và hàng đợi dọn theo giao dịch. Soạn hướng dẫn CORS, secrets, lịch dọn và nghiệm thu.
+- **Phần nhóm tự sửa**. Nhóm cung cấp prompt và tiêu chí demo. Chưa có thay đổi code thủ công của nhóm được kiểm chứng trong lượt này.
+- **Cách kiểm chứng**. Chạy migration và test RLS trên PostgreSQL cục bộ, nhập 10 metadata mẫu, chạy hai ca Deno và 25 ca dịch vụ Node.js. Playwright kiểm tra Cloud bằng Supabase/R2 mô phỏng ở các phiên giảng viên, sinh viên và quản trị viên, có xem GLB bằng WebGL. Hồi quy Local Demo đạt 20/20. Đã gửi truy vấn đọc tới Supabase của dự án để xác nhận danh mục hiện có và trạng thái triển khai bảng/function. [Bằng chứng QA](qa-report.md#thư-viện-tài-nguyên-cloud)
+- **Điều học được**. URL S3 ký sẵn chứa mã Access Key dùng để ký. Thông tin xác thực tạm thời theo từng object giữ mã khóa cha ở server. Xóa object trong khi URL PUT còn hạn có thể cho phép dùng URL đó ghi lại object. Hàng đợi giữ yêu cầu dọn tới khi hết hạn.
+- **Còn chờ nhóm**. Cấp quyền trên Supabase và cấu hình bucket R2 thử nghiệm, tạo tài khoản theo vai trò, áp dụng migration, triển khai function và chạy đủ ca trên dịch vụ thật trước buổi demo.
+
+## 2026-12-28 · Thiết lập môi trường tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI và Python.
+- **Prompt chính của nhóm**. Thiết lập tài nguyên Cloud cho AnatomAR trên dịch vụ thực tế, thao tác trực tiếp và yêu cầu người dùng hỗ trợ khi gặp bước đăng nhập.
+- **Phần AI thực hiện**. Đẩy nhánh tính năng lên GitHub. Đối chiếu lịch sử migration Supabase, chạy dry run, áp dụng đúng migration tài nguyên, triển khai Edge Function và tạo hai tài khoản thử nghiệm theo vai trò. Mở trang R2 của tài khoản Cloudflare quản lý tên miền demo.
+- **Phần nhóm tự sửa**. Người dùng xác thực Supabase CLI và đăng nhập Cloudflare. Bước kích hoạt R2 yêu cầu chủ tài khoản xác nhận thanh toán theo mức sử dụng.
+- **Cách kiểm chứng**. Đọc lại trạng thái Edge và migration trên Supabase, xác nhận 10 tài nguyên công bố và RLS. Gọi API bằng phiên giảng viên và sinh viên thật để kiểm tra quyền đọc và ghi, quyền xin URL và lỗi định dạng hoặc dung lượng. [Bằng chứng QA](qa-report.md#kiểm-tra-trên-supabase-của-dự-án)
+- **Điều học được**. Dự án đã có lịch sử migration theo timestamp, nên cần đối chiếu bản ghi hosted và dry run trước khi áp dụng migration mới.
+- **Còn chờ nhóm**. Hoàn tất kích hoạt R2. Sau đó cấu hình bucket, secrets và lịch dọn, thử tải và xóa tệp thật, tích hợp bản Cloud vào website demo.
+
+## 2026-12-28 · Tiếp tục triển khai thư viện tài nguyên Cloud
+
+- **Công cụ**. Codex, Edge, Supabase CLI, GitHub CLI, Deno, Node.js và Python.
+- **Phần AI thực hiện**. Tạo bucket R2 riêng tư, cấu hình CORS, dùng khóa S3 giới hạn theo bucket cho URL ký, và đặt lịch dọn tệp qua Supabase Cron. Chuẩn bị và kiểm tra bản phát hành website trên nhánh `dev`.
+- **Phần nhóm thực hiện**. Nhóm kích hoạt R2 cho tài khoản Cloudflare.
+- **Cách kiểm chứng**. Hai tài khoản Auth thật chạy luồng tải, công bố, tải từ phiên riêng, thay và xóa GLB. Kiểm tra CORS, từ chối GET thiếu chữ ký và chặn ghi đè HTTP 412. Cron nhận HTTP 200 từ Edge Function. [Bằng chứng kiểm thử](qa-report.md#kiểm-tra-trực-tiếp-cloudflare-r2)
+- **Điều học được**. URL ký S3 dùng được với khóa riêng cho bucket. Có thể kiểm tra thực tế tính bất biến của object và tách quyền của bộ lập lịch khỏi quyền service-role.
+
+## 2026-12-29 · Di trú dữ liệu nghiệp vụ AnatomAR lên Cloud
+
+- **Công cụ**. Codex, Gemini, Supabase CLI, GitHub CLI, Playwright/Edge, PostgreSQL, Node.js và pytest.
+- **Prompt chính của nhóm**. Tiếp tục triển khai dữ liệu AnatomAR trên dịch vụ quản lý. Dùng Supabase cho dữ liệu và quyền nghiệp vụ, R2 cho học liệu dung lượng lớn, khảo sát backend lưu trữ RAG. Kiểm thử trên dữ liệu và tài khoản thật trước khi xác nhận phát hành.
+- **Phần AI thực hiện**. Sao lưu dữ liệu nghiệp vụ, thiết kế RPC và giao diện lớp Cloud, kiểm tra quyền theo vai trò, bổ sung điều kiện backend RAG và gỡ liên kết phát hành của bản giáo trình cục bộ. Gemini đối chiếu tiêu chí kiểm định định dạng, nguồn, ID, phân quyền và phục hồi khi chuyển mô hình sang R2.
+- **Phần nhóm thực hiện**. Nhóm quyết định giữ giáo trình và dữ liệu dẫn xuất trên máy trong khi xác nhận quyền sử dụng. Nhóm đã cấu hình quyền truy cập các dịch vụ từ đợt triển khai trước.
+- **Cách kiểm chứng**. Dùng hai phiên trình duyệt gọi Supabase production, kiểm tra ghi và đọc lại lớp, bài giao và điểm. Chạy đối chứng RLS/RPC, hồi quy Local Demo, xác minh seed và các ca offline cho RAG. [Kết quả kiểm thử](qa-report.md#lớp-học-cloud-và-giáo-trình-cục-bộ)
+- **Điều học được**. Chấm điểm trong transaction phía máy chủ bảo vệ đáp án và giúp lượt nộp lại trả kết quả gốc. Phiên riêng của hai vai trò phát hiện lỗi đồng bộ mà kiểm thử chung một hồ sơ trình duyệt dễ bỏ sót.
+- **Còn chờ nhóm**. Xác nhận quyền với giáo trình, mesh chưa rõ nguồn và xử lý các bản phát hành lịch sử nếu cần. Theo dõi chức năng chưa di trú và chuẩn bị bước kiểm thử với tài khoản giảng viên trình diễn. [Bảng công việc Cloud](cloud-migration-board.md)

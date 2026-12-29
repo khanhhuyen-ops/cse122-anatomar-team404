@@ -21,6 +21,9 @@ __pycache__/
 # QA testing artifacts
 /qa-artifacts/
 
+# Personal textbook kept outside the public deployment
+/assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf
+
 # RAG backend local secrets, storage, and Python caches
 rag/.env
 rag/storage/

@@ -6,7 +6,7 @@
  */
 
 import { getConfig, isCloudConfigured } from "./config.js";
-import { ApiError, authRequest, isCloudConnectionError, setAccessTokenProvider } from "./http-client.js";
+import { ApiError, authRequest, clearCache, isCloudConnectionError, setAccessTokenProvider } from "./http-client.js";
 import { localAdapter } from "./local-adapter.js";
 import { DATA_MODES, markCloudOffline, markCloudVerified, setDataMode } from "./mode-state.js";
 
@@ -33,6 +33,7 @@ function readCloudSession() {
 }
 
 function saveCloudSession(session) {
+  clearCache();
   try {
     if (typeof globalThis.sessionStorage === "undefined") return;
     if (!session?.access_token) {
@@ -55,6 +56,7 @@ function saveCloudSession(session) {
 }
 
 function clearCloudSession() {
+  clearCache();
   try {
     globalThis.sessionStorage?.removeItem(CLOUD_SESSION_KEY);
   } catch {
@@ -96,27 +98,26 @@ export async function signIn(email, password) {
     setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
     return localAdapter.signIn(email, password);
   }
-  if (!shouldUseCloud()) {
-    throw new ApiError("Chưa cấu hình kết nối Supabase Cloud.", {
-      status: 0,
-      code: "CLOUD_NOT_CONFIGURED",
-      isNetwork: true,
-    });
-  }
+  return signInCloud(email, password);
+}
+
+// An explicit Cloud screen can authenticate without changing the site's Local Demo mode.
+export async function signInCloud(email, password, config = getConfig()) {
   try {
     const data = await authRequest("token?grant_type=password", {
+      config,
       method: "POST",
       body: { email: String(email).trim(), password: String(password) },
       accessToken: null,
     });
     saveCloudSession(data);
-    markCloudVerified();
+    if (shouldUseCloud()) markCloudVerified();
     return {
       user: normalizeCloudUser(data?.user),
       session: { expiresAt: data?.expires_at || null, mode: DATA_MODES.CLOUD },
     };
   } catch (error) {
-    if (isCloudConnectionError(error)) {
+    if (shouldUseCloud() && isCloudConnectionError(error)) {
       markCloudOffline(error);
     }
     throw error;
@@ -161,21 +162,20 @@ export async function signUp({ name, email, password }) {
   }
 }
 
+export async function signOutCloud(config = getConfig()) {
+  const session = readCloudSession();
+  clearCloudSession();
+  if (!session) return;
+  try {
+    await authRequest("logout", { config, method: "POST", accessToken: session.access_token });
+  } catch {
+    // The local Cloud session has already been cleared.
+  }
+}
+
 export async function signOut() {
-  if (shouldUseCloud()) {
-    const session = readCloudSession();
-    if (session?.access_token) {
-      try {
-        await authRequest("logout", { method: "POST", accessToken: session.access_token });
-      } catch {
-        // Always clear local session even if remote logout fails.
-      }
-    }
-    clearCloudSession();
-  }
-  if (isExplicitLocalDemo()) {
-    await localAdapter.signOut();
-  }
+  if (shouldUseCloud()) await signOutCloud();
+  if (isExplicitLocalDemo()) await localAdapter.signOut();
 }
 
 export async function getSession(role) {
