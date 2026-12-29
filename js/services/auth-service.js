@@ -6,7 +6,7 @@
  */
 
 import { getConfig, isCloudConfigured } from "./config.js";
-import { ApiError, authRequest, isCloudConnectionError, setAccessTokenProvider } from "./http-client.js";
+import { ApiError, authRequest, clearCache, isCloudConnectionError, setAccessTokenProvider } from "./http-client.js";
 import { localAdapter } from "./local-adapter.js";
 import { DATA_MODES, markCloudOffline, markCloudVerified, setDataMode } from "./mode-state.js";
 
@@ -33,6 +33,7 @@ function readCloudSession() {
 }
 
 function saveCloudSession(session) {
+  clearCache();
   try {
     if (typeof globalThis.sessionStorage === "undefined") return;
     if (!session?.access_token) {
@@ -55,6 +56,7 @@ function saveCloudSession(session) {
 }
 
 function clearCloudSession() {
+  clearCache();
   try {
     globalThis.sessionStorage?.removeItem(CLOUD_SESSION_KEY);
   } catch {

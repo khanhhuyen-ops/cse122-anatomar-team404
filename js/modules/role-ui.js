@@ -223,11 +223,14 @@ function shell(user, page) {
   const nav = teacher ? ['Giảng dạy', 'Học liệu'].map((name, index) =>
     '<div class="sidebar-nav-group"><span>' + name + '</span>' + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
     '</div>').join('') : links(routes[user.role]);
+  const cloudClassroom = admin ? '' : '<a href="' + href(
+    teacher ? 'teacher-class-management' : 'student-dashboard', { source: 'cloud' },
+  ) + '" title="Lớp học Cloud">' + icon('people') + '<span>Lớp học Cloud</span></a>';
   root.hidden = false;
   root.classList.remove('menu-open');
   root.innerHTML = '<aside class="role-sidebar" id="role-sidebar"><a class="brand" href="' + href(routes[user.role][0][0]) +
     '" aria-label="AnatomAR" title="AnatomAR"><span class="brand-mark" aria-hidden="true">' + icon('pulse') +
-    '</span><span class="brand-name">AnatomAR</span></a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav +
+    '</span><span class="brand-name">AnatomAR</span></a><p class="sidebar-label">' + label + '</p><nav aria-label="Điều hướng vai trò">' + nav + cloudClassroom +
     '</nav><div class="sidebar-account"><span class="avatar">' + esc(initial(user.displayName)) + '</span><div><strong>' +
     label + '</strong><small>' + esc(user.displayName) + '</small></div></div></aside>' +
     '<header class="role-header"><button type="button" class="menu-toggle" aria-controls="role-sidebar" aria-expanded="false">' + iconLabel('Menu', 'menu') + '</button>' +
