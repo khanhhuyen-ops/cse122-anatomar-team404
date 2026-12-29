@@ -94,3 +94,13 @@ Tổng 51 dòng gồm 33 PASS, 10 PARTIAL, 0 FAIL và 8 UNVERIFIED. Không có d
 | REL-01 · Phát hành | Bản `f6ea7cd` đã deploy, hai vai trò và 20 ca hồi quy mô phỏng qua HTTPS đạt. | Xác nhận tài khoản và thiết bị trình diễn của giảng viên theo kịch bản demo. |
 
 Các minh chứng nhóm cần cung cấp ở REQ-06, REQ-08, REQ-09, REQ-10 và REQ-13 tiếp tục theo ma trận ngày 28-12. [Bảng di trú Cloud](cloud-migration-board.md) · [Kết quả QA](qa-report.md) · [Phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52445022412)
+
+### Đợt Cloud cho Atlas, AR, thẻ và quản trị
+
+| Mã | Bằng chứng mới trên HTTPS | Còn mở |
+| --- | --- | --- |
+| X01, S02, S03 | Đổi mẫu Atlas nam/nữ theo GLB ký từ R2, mở SVG và bảng so sánh trên viewport di động, đọc mô hình và video từ R2. | Bộ GLB phân tách và quiz định vị nhiều mesh. |
+| S03, T09 · AR | Khởi tạo trình xem với GLB ký và công bố khả năng xem 3D khi trình duyệt không hỗ trợ AR. | Ca camera và đặt mô hình trên phần cứng tương thích. |
+| S05, T08, A05 | Giảng viên tạo nháp, gửi duyệt, quản trị xuất bản. Sinh viên lật thẻ, lưu đánh giá và thấy lại kết quả sau tải trang. Hai lần đánh giá đồng thời giữ đủ dữ liệu. | Thẻ theo nhiệm vụ ghim phiên bản và nhập hàng loạt qua giao diện Cloud. |
+| A01–A06 | Thống kê, tạo tài khoản, đổi vai trò, chặn tài khoản đã vô hiệu hóa, tạo/lưu trữ hệ, đề mục, thư viện R2, duyệt và lưu cấu hình. | Tài khoản quản trị dùng ở buổi demo cần vai trò phù hợp. |
+| REL-01 | [PR 20](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/20) triển khai `e870fda`. [Lần chạy GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52448756625) và [báo cáo QA](qa-report.md#atlas-ar-thẻ-và-quản-trị-cloud) đối chiếu thay đổi này. | PDF và artefact giáo trình giữ trên máy theo quyết định của nhóm. |
