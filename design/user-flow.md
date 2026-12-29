@@ -187,3 +187,9 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 **S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Bản cục bộ có tệp được phép truy cập sẽ mở ở trang đầu của bài. Bản trực tuyến hiển thị trích dẫn và số trang để tra cứu.
 
 **T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.
+
+### Atlas, AR, thẻ và quản trị Cloud
+
+X01 tải hai mẫu cơ thể và dữ liệu danh mục đã xuất bản. Từ sơ đồ S02, người học chọn cơ quan hoặc so sánh thông tin rồi sang S03. S03 hiển thị mô hình trước khi người học chọn AR. Nếu trình duyệt hỗ trợ, người học tiếp tục theo yêu cầu camera của thiết bị. Nếu thiếu hỗ trợ camera/AR, trình xem 3D vẫn sẵn sàng.
+
+Giảng viên tạo bản nháp ở T08 và gửi duyệt. Quản trị viên xem nội dung và phiên bản trước ở A05 trước khi chấp nhận hoặc từ chối. Mỗi sinh viên ở S05 nhận phiên bản được cấp quyền, lật thẻ, lưu đánh giá và có thể lọc đến hạn. Các màn quản trị dùng tài khoản Supabase đúng vai trò; A02 giữ hồ sơ mẫu ở chế độ chỉ xem và quản lý tài khoản đã liên kết Auth.

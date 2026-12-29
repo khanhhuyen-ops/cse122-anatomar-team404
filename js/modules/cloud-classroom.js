@@ -176,7 +176,12 @@ export async function mountCloudClassroom(page) {
       const { profile, classes, assignments } = await classroomState();
       const teacher = profile.role === "teacher";
       const correctRole = profile.role === (page.startsWith("teacher-") ? "teacher" : "student");
-      const actions = '<div class="actions">' + button("Đăng xuất", "data-logout") + back + '</div>';
+      const studyLinks = profile.role === "student"
+        ? link("student-system-view", "Atlas Cloud", { source: "cloud" }) +
+          link("student-flashcards", "Ôn thẻ Cloud", { source: "cloud" })
+        : profile.role === "teacher"
+          ? link("teacher-flashcard-builder", "Soạn thẻ Cloud", { source: "cloud" }) : "";
+      const actions = '<div class="actions">' + studyLinks + button("Đăng xuất", "data-logout") + back + '</div>';
       if (!correctRole) {
         const alternate = { student: "student-dashboard", teacher: "teacher-class-management" }[profile.role];
         root.innerHTML = heading("Không có quyền vào trang này", "Trang yêu cầu tài khoản đúng vai trò.", actions) +

@@ -75,3 +75,10 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 
 
 Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn hình 3D là trạng thái của trang mở chúng. Ví dụ `student-system-view.html?system=circulatory&organ=heart` mở lại hệ và cơ quan. Trạng thái điều hướng và truy cập được quy định trong [tương tác](../.agents/skills/anatomar-design/references/interaction.md).
+
+### Đường vào bản Cloud
+
+- X01 lấy danh mục hệ từ Supabase và hai mẫu Atlas từ R2. S02 có đường vào `?source=cloud` cho Atlas, sơ đồ và so sánh thông tin cơ quan.
+- S03 và T09 mở học liệu R2 được cấp quyền, có lựa chọn AR với GLB đã xuất bản. Xem 3D tiếp tục hoạt động trên trình duyệt thiếu AR.
+- S05 và T08 dùng `?source=cloud` để ôn hoặc soạn thẻ. T08 gửi phiên bản chờ duyệt vào A05. Kết quả S05 lưu theo tài khoản và phiên bản.
+- A01–A06 có các đường vào `?source=cloud`. Supabase Auth quyết định quyền truy cập quản trị. A04 dùng chung dịch vụ tệp R2.

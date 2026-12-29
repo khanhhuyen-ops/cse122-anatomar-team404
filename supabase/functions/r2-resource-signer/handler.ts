@@ -261,6 +261,23 @@ async function signUpload(admin: Admin, actor: string, id: string, body: Body) {
   return { uploadUrl, publicUrl, objectKey: key, contentType: file.mime };
 }
 
+async function signAtlasVariant(variant: string) {
+  requireValue(variant === "male" || variant === "female", "Mẫu Atlas không hợp lệ.");
+  const admin = client();
+  const mapping = await admin.from("atlas_models").select("resource_id,revision").eq("variant", variant).maybeSingle();
+  dbError(mapping.error);
+  requireValue(mapping.data, "Chưa công bố mẫu Atlas này.", 404);
+  const { data: resource, error } = await admin.from("resources").select("object_key")
+    .eq("id", mapping.data.resource_id).eq("revision", mapping.data.revision).eq("storage_provider", "r2")
+    .eq("resource_type", "glb").eq("status", "published").maybeSingle();
+  dbError(error);
+  requireValue(resource && isObjectKey(resource.object_key), "Chưa công bố mẫu Atlas này.", 404);
+  return {
+    url: await getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: resource.object_key }),
+      { expiresIn: uploadLifetime }),
+  };
+}
+
 export async function handle(request: Request) {
   const origin = request.headers.get("Origin");
   const headers = new Headers({
@@ -279,12 +296,15 @@ export async function handle(request: Request) {
     requireValue(!origin || origins.has(origin), "Nguồn truy cập không được phép.", 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     requireValue(["GET", "POST"].includes(request.method), "Phương thức không hỗ trợ.", 405);
+    const params = new URL(request.url).searchParams;
+    if (request.method === "GET" && params.has("atlas")) {
+      return json(await signAtlasVariant(params.get("atlas") ?? ""));
+    }
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^\s,]+)$/i)?.[1];
     requireValue(token, "Vui lòng đăng nhập Supabase.", 401);
     const admin = client();
     let body: Body;
     if (request.method === "GET") {
-      const params = new URL(request.url).searchParams;
       body = { action: "read-resource", id: params.get("resource"), slot: params.get("slot") };
     } else {
       requireValue(Number(request.headers.get("content-length") || 0) <= 16384, "Yêu cầu quá lớn.", 413);

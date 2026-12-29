@@ -4,6 +4,8 @@ import {
   listResources, resourceRelations, resourceUrl, saveResource, deleteResource, retryResourceCleanup,
 } from "../services/resource-service.js";
 
+import { arControls, bindCloudAr } from "./cloud-ar.js";
+import { atlasPublicSettings } from "../services/cloud-atlas-service.js";
 import { cloudOrganMemory } from "../services/classroom-service.js";
 
 const types = { glb: "Mô hình GLB", usdz: "Mô hình USDZ", pdf: "Tài liệu PDF", image: "Ảnh", video: "Video MP4" };
@@ -44,7 +46,8 @@ function preview(entry, closeFocus) {
       if (canPlay) {
         if (entry.resource_type === "glb") {
           content.innerHTML = '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage></div>' +
-            '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + '</div>';
+            '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + arControls(entry) + '</div>';
+          bindCloudAr(content, entry);
           const { mountOrganModel } = await import("./role-viewer.js");
           if (isCurrent()) await mountOrganModel(content, { url, title: entry.title }, { isCurrent });
         } else {
@@ -199,6 +202,12 @@ export async function mountCloudResources(page) {
         listResources({ organ: query.get("organ"), system: query.get("system"), published: reader }),
         reader ? null : resourceRelations(),
       ]);
+      if (reader && !query.has("organ") && !query.has("system")) {
+        const settings = await atlasPublicSettings();
+        const order = new Map((settings.featured_asset_ids || []).map((id, index) => [id, index]));
+        entries.sort((first, second) => (order.get(first.legacy_model_id) ?? Infinity) -
+          (order.get(second.legacy_model_id) ?? Infinity));
+      }
       const actions = '<div class="actions">' + goBack + button("Đăng xuất Cloud", "data-cloud-logout") +
         (reader ? '' : button("Thêm tài nguyên", "data-cloud-add", "primary") +
           button("Thử dọn tệp chờ", "data-cloud-cleanup")) + '</div>';

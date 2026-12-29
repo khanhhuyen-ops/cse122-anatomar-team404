@@ -787,3 +787,11 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 
 - **Đối chiếu cuối**. Gemini đề xuất kiểm tra lại SHA-256, URL hết hạn, nguồn học liệu và bằng chứng hai vai trò. Codex chạy các ca trên tên miền demo, xác nhận URL R2 cũ hết hạn và URL mới hoạt động, cập nhật ma trận và hợp nhất phiên bản mới.
 - **Review RPC ghi nhớ**. Gemini rà luồng ghi trạng thái với hai phiên cùng đánh dấu một cơ quan và nêu các điều kiện về quyền, ràng buộc duy nhất và tính lũy đẳng. Codex đối chiếu migration và thử hai yêu cầu thật đồng thời trên Supabase, kiểm tra đúng một bản ghi và giữ nguyên thời điểm đánh dấu khi gọi lặp.
+
+## 2026-12-29 · Di trú Atlas, AR, thẻ và quản trị
+
+- **Công cụ**. Codex, Gemini, PostgreSQL, Supabase CLI, Cloudflare R2, GitHub CLI và Playwright/Edge.
+- **Prompt chính của nhóm**. Tiếp tục chuyển dữ liệu Atlas, AR, thẻ và các màn quản trị còn dùng bản mô phỏng sang Supabase/R2. Hợp nhất, triển khai và kiểm thử trên website thật. Giáo trình vẫn giữ trên máy.
+- **Phần AI thực hiện**. Codex phát triển Atlas dùng catalog Supabase và GLB R2, nối trình xem AR, chuyển các màn quản trị và luồng soạn/duyệt/ôn thẻ. Gemini phản biện về ghi đồng thời qua JSONB, kiểm tra phiên bản đang công bố và quyền đọc theo lớp. Codex đối chiếu nhận xét với tên cột, ràng buộc và dữ liệu của dự án trước khi áp dụng.
+- **Phần nhóm thực hiện**. Nhóm quyết định tiếp tục giữ bản giáo trình và các tệp dẫn xuất trên máy. Các mô hình đưa lên R2 được chọn từ tài nguyên có điều kiện sử dụng đã đối chiếu.
+- **Điều học được**. Có thể công bố riêng hai GLB được duyệt bằng danh sách phiên bản cho phép, đồng thời giữ tệp khác sau đăng nhập. Việc lưu một đánh giá theo từng thẻ trong transaction tránh ghi đè đánh giá của tab khác.
