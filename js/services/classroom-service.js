@@ -22,3 +22,6 @@ export const publishCloudQuiz = (classId, title, dueAt, questions) =>
 export const openCloudQuiz = (id) => rpc("cloud_quiz_for_student", { p_assignment_id: id });
 export const submitCloudQuiz = (id, answers) =>
   rpc("cloud_submit_quiz", { p_assignment_id: id, p_answers: answers });
+export const cloudOrganMemory = (organ, active = null) =>
+  rpc("cloud_organ_memory", { p_organ_id: organ, p_active: active });
+export const cloudMemoryProgress = () => rpc("cloud_memory_progress");
