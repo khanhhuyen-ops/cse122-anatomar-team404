@@ -184,6 +184,6 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 
 ## F24 · Đọc giáo trình theo bài
 
-**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Mở tệp tại trang đầu của bài, với đường dẫn Drive tham khảo khi thiếu tệp cục bộ.
+**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Bản cục bộ có tệp được phép truy cập sẽ mở ở trang đầu của bài. Bản trực tuyến hiển thị trích dẫn và số trang để tra cứu.
 
 **T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.

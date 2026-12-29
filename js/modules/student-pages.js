@@ -9,6 +9,7 @@ import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, stude
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
 import { renderTextbook, textbookLink } from './textbook-pages.js';
+import { isRestrictedTextbookUrl } from './textbook.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
@@ -363,6 +364,7 @@ async function systems(root, user, paint) {
 
 function studyReference(reference) {
   const url = safeUrl(reference?.url);
+  if (isRestrictedTextbookUrl(url)) return '<p class="media-credit">' + esc(reference.label) + '</p>';
   return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
     esc(reference.label) + ' ↗</a></p>' : '';
 }
