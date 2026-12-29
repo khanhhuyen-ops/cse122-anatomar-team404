@@ -83,3 +83,14 @@ Tổng 51 dòng gồm 33 PASS, 10 PARTIAL, 0 FAIL và 8 UNVERIFIED. Không có d
 - [PR #10](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/10) phát hành bản phục hồi tải dữ liệu ở `1bb74ea`. [GitHub Pages run 52307046796](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52307046796). [PR #11](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/11) đồng bộ bản này vào `main` tại `cacd3f0`. Cây ứng dụng trùng bản GitHub Pages. Đợt sau bổ sung kết quả QA vào `main`.
 - Checkout gốc ở `dev` tại `4420994` còn thay đổi cục bộ của nhóm. Worktree phát hành dùng nhánh riêng tách từ `origin/dev`. Các nhánh cục bộ của nhóm được giữ nguyên trong phiên này.
 - [Bảng kiểm kê](../design/screen-list.md) là căn cứ ghi OBS. Mỗi dòng đã được giảng viên duyệt cần mã task, người quay, PR/commit, frame Figma và URL video. Dùng tên `{SV}-{mã-màn-hình}-{tên-trang}.mp4`; xác minh video có phần sửa và chạy lại trực tiếp.
+
+## Cập nhật nghiệm thu ngày 29-12-2026
+
+| Yêu cầu | Phạm vi đã xác minh trên website | Còn mở |
+| --- | --- | --- |
+| S01, S04, T07, T10 · Lớp và trắc nghiệm Cloud | Hai tài khoản Supabase độc lập tạo lớp, tham gia, giao bài, nhận điểm và kiểm tra lại sau tải trang. RPC giới hạn theo vai trò, lớp và phiên. | Quản lý thành viên, đọc/thẻ theo bài giao và báo cáo chi tiết cấp lớp. |
+| S01, S03 · Ghi nhớ theo hệ; S03, T09 · Học liệu R2 | Sinh viên đánh dấu Tụy và thấy số tiến độ cập nhật ở phiên riêng. Tim và Tụy dựng WebGL từ R2, có kiểm tra SHA-256, chữ ký và CORS. | Tích hợp nguồn R2 cho Atlas, mô hình nhiều phần, quiz định vị và AR. |
+| REQ-11, EXT-01 · Quyền học liệu và RAG | Tệp giáo trình và chỉ mục trả HTTP 404 trên bản phát hành. Trích dẫn còn hiển thị; tệp gốc được giữ trên máy. Backend RAG chạy 50 ca offline. | Nhóm xác nhận quyền với giáo trình và tài nguyên chưa rõ nguồn, đồng thời xác nhận môi trường phù hợp nếu đưa RAG lên Cloud. |
+| REL-01 · Phát hành | Bản `f6ea7cd` đã deploy, hai vai trò và 20 ca hồi quy mô phỏng qua HTTPS đạt. | Xác nhận tài khoản và thiết bị trình diễn của giảng viên theo kịch bản demo. |
+
+Các minh chứng nhóm cần cung cấp ở REQ-06, REQ-08, REQ-09, REQ-10 và REQ-13 tiếp tục theo ma trận ngày 28-12. [Bảng di trú Cloud](cloud-migration-board.md) · [Kết quả QA](qa-report.md) · [Phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52445022412)
