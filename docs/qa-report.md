@@ -122,3 +122,30 @@ Ngày 29-12-2026, Supabase production áp dụng `20261229035500_0007_managed_cl
 - Các kịch bản giao diện Cloud với API mô phỏng kiểm tra việc lưu/bỏ đánh dấu, xác nhận lại sau tải trang, điểm tự chấm và cách ly theo vai trò.
 - GitHub Pages phát hành `f6ea7cd` từ `dev`. Kiểm thử lại trên tên miền demo đạt luồng đánh dấu Tụy và thay đổi chính xác bộ đếm qua hai hồ sơ. Lớp học hai vai trò, tệp Tim/Tụy ở hai vai trò, trích dẫn giáo trình và 20/20 ca Local Demo qua HTTPS đều đạt. RPC ghi nhớ từ chối ghi bằng tài khoản giảng viên và từ chối đọc khi chưa đăng nhập. Các bản ghi kiểm thử được dọn theo định danh đã tạo. [Phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52445022412) · [Hợp nhất main](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/17)
 - Hai phiên Supabase gửi yêu cầu đánh dấu Tụy đồng thời cho cùng tài khoản thử nghiệm. Cả hai nhận trạng thái đã thuộc, bảng chỉ có một bản ghi. Lần đánh dấu lặp giữ nguyên thời điểm ghi, rồi bản ghi kiểm thử được dọn.
+
+## Atlas, AR, thẻ và quản trị Cloud
+
+Bản phát hành `e870fda` từ [PR 20](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/20) và [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52448756625). Sao lưu riêng trước thay đổi gồm 17 bảng nghiệp vụ, 406 hàng. Supabase áp dụng ba migration `20261229041910`, `20261229041911`, `20261229041912` và cập nhật hai Edge Function.
+
+| Tệp chuyển mới | Byte | SHA-256 đối chiếu sau tải |
+| --- | ---: | --- |
+| Atlas nam | 7.614.076 | `25248bef02f0ca43eedbd25231f8b6f9681865a57016f9d5e352d407407336c7` |
+| Atlas nữ | 8.134.732 | `2eee011f8cb7a189af0757f5e287754e84276dd084faeb2daca45572942f4ce2` |
+| Não có hoạt ảnh | 28.030.004 | `b5864ea9e2c392889bd669f8037d8625d93160c3ff9d8aaca315904efb77e017` |
+| Phổi có hoạt ảnh | 18.258.412 | `b71a4cc7cadf4ad46d6df90fff4988c5a9303b77e710f43ccf758eea82b81c7e` |
+| Thận có hoạt ảnh | 19.907.428 | `7dc8e067e614f0c1b3cfd1970d0621c4422253c7a5d35119668680a50bc7c829` |
+| Dạ dày có hoạt ảnh | 57.606.068 | `7963fac249910b9f96eff9e01be51239df3f3ea50c49d1532d3b3cd76c2fba66` |
+| Hạ cơ hoành | 170.033 | `8045722cb6af048c03ced98ce2045d4aca778fe3eefd5a25e4e851a3982f71a3` |
+| Nhu động | 47.893 | `d83bca99bfc0076ea389e72b9cac82828e4b98a402472afb6c044bb3893c5358` |
+| Điện thế hoạt động | 2.082.962 | `d2ddf5008dbee926577f004eae99b2f5ee1f54c3e104ca056eab609cf9e78c30` |
+
+Nguồn mô hình toàn thân ghi công DBCLS, HuBMAP, MakeHuman và Open Anatomy 3D. Các mô hình cơ quan giữ ghi công Grab3D; ba video chuyển định dạng giữ giấy phép và tác giả của tệp gốc, không có luồng âm thanh theo `ffprobe`. Tổng 11 học liệu đang công bố trên R2 gồm chín tệp mới và Tim/Tụy đã chuyển trước đó. [Nguồn Open Anatomy 3D](https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b) · [Nguồn mô hình cơ quan](../README.md#mô-hình-cơ-quan-và-nguồn-tài-nguyên) · [Nguồn video](icon-animation-sources.md)
+
+- PostgreSQL kiểm tra quyền của khách, sinh viên, giảng viên và quản trị viên. Policy sửa hồ sơ cũ gây lỗi đệ quy khi kiểm tra quyền quản trị đã được thay thế bằng điều kiện dựa trên ID hiện tại và quyền sửa riêng cột tên. Ca sinh viên tự nâng vai trò bị từ chối.
+- Kịch bản Cloud trước triển khai giao diện chạy từ cục bộ với Supabase/R2 thật. Hai phiên đánh giá hai thẻ đồng thời giữ đủ cả hai kết quả. Phiên gửi ID thẻ không tồn tại bị từ chối. Bản nháp và bộ thẻ chờ duyệt được giữ ngoài danh mục sinh viên.
+- Đối chứng không đăng nhập với Edge đã xác nhận đúng hai biến thể Atlas được ký, tham số mô hình bất kỳ bị chặn, quyền đọc kho học liệu thông thường và quyền gọi Edge quản trị vẫn yêu cầu đăng nhập.
+- Bộ kiểm thử UI phát hiện thao tác thẻ thứ hai bị khóa sau lần lưu đầu. Sau bản sửa, `scripts/qa/cloud-flashcards.py` xác nhận lật, ghi hai lần liên tục và đọc lại sau tải trang.
+- Nghiệm thu qua HTTPS xác nhận hai mẫu Atlas từ R2 có WebGL, chuyển mẫu, ghi công, Sơ đồ SVG và so sánh ở viewport 390 px. Trình xem AR nhận đúng URL ký và cung cấp xem 3D khi thiết bị không hỗ trợ AR. Cần kiểm tra camera và đặt mô hình trên thiết bị AR thật.
+- Chromium trên website dựng WebGL cho Não, Phổi, Thận và Dạ dày từ R2 và tải metadata sau GET có Range của cả ba video. Giữ tên, ID hiện có và giấy phép. Các phần rời chưa rõ quyền tiếp tục nằm trong phạm vi bản mô phỏng.
+- Website vượt qua luồng soạn nháp, gửi duyệt, quản trị duyệt, sinh viên lật/đánh giá hai thẻ, tải lại và kiểm tra hai lần ghi đồng thời. Sáu màn quản trị được mở bằng tài khoản thử, với thêm tài khoản Auth, đổi vai trò/vô hiệu hóa, danh mục, thư viện R2 và cấu hình công khai. Dữ liệu kiểm thử được dọn theo định danh riêng.
+- HTTP HEAD trả 404 cho giáo trình, FAISS, metadata trích đoạn và báo cáo ingest trên bản phát hành. Tài liệu dẫn nguồn còn trong giao diện.
