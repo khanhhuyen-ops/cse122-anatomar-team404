@@ -112,7 +112,7 @@ Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, 
 AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
 
 - **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
-- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). T05, T09, A04 và S03 có thư viện tài nguyên Cloud qua `?source=cloud`. Các luồng nghiệp vụ còn lại của bản demo tiếp tục dùng dữ liệu mẫu.
+- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). T05, T09, A04 và S03 có thư viện tài nguyên Cloud qua `?source=cloud`. T07, T10, S01 và S04 có lớp học Cloud với tài khoản Supabase riêng cho giảng viên và sinh viên. Trạng thái di trú và các phần còn dùng dữ liệu mẫu được theo dõi trong [Bảng công việc Cloud](docs/cloud-migration-board.md).
 
 ## Chạy bản demo
 

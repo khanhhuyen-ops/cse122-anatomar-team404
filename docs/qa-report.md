@@ -98,3 +98,12 @@ Ngày 28-12-2026, bucket `anatomar-resources` đã bật và ở chế độ ri�
 - Edge trả HTTP 403 khi sinh viên yêu cầu xóa. Bản ghi đã xóa biến mất ở phiên sinh viên. Hai object của bài kiểm tra được đưa vào hàng dọn sau khi URL PUT hết hạn.
 - Lịch `anatomar-r2-resource-cleanup` chạy mỗi hai phút. Cron báo `succeeded` và pg_net nhận HTTP 200. Tác vụ dùng token chỉ dành cho dọn tệp.
 - Kiểm thử dịch vụ dữ liệu đạt 25/25 ca. Bộ kiểm thử Deno cho Edge đạt 2/2 ca.
+
+## Lớp học Cloud và giáo trình cục bộ
+
+Ngày 29-12-2026, Supabase production áp dụng `20261229035500_0007_managed_classroom.sql` và `20261229035501_0008_local_textbook_references.sql` sau dry run. Bản sao trước thay đổi bao gồm 34 bảng public và 549 hàng.
+
+- Playwright với hai hồ sơ trình duyệt và hai tài khoản Supabase xác nhận tạo lớp, cấp mã, tham gia, giao bài, nộp bài, chấm 1/1 và thấy lại điểm sau tải lại. Kịch bản chạy từ frontend cục bộ gọi Supabase production.
+- Sinh viên ngoài lớp nhận HTTP 404, tài khoản sinh viên tạo lớp bị HTTP 403, người chưa đăng nhập bị từ chối và PostgREST không trả hàng Cloud khi đọc bảng trực tiếp. Tải bài qua RPC không gửi đáp án; nộp lặp với lựa chọn khác giữ nguyên điểm đã lưu.
+- PostgreSQL cục bộ chạy seed và ca kiểm thử SQL cho lớp học mới và tài nguyên R2. Kiểm thử dịch vụ Node.js 25/25, Playwright Local Demo 20/20 gồm Atlas/Tim/quiz 3D, hai kịch bản giao diện Cloud mô phỏng và RAG offline 50/50. Kiểm tra seed sinh từ `db.json` đạt 26 bảng, 539 hàng.
+- Supabase giữ trích dẫn trong 9 phiên bản quiz và 9 phiên bản bộ thẻ. Truy vấn xác nhận không còn URL Drive cũ trong hai cột liên quan. PDF, chỉ mục FAISS, trích đoạn và báo cáo ingest được giữ trên máy. Bản offline tiếp tục hỗ trợ mở PDF khi tệp đã được đặt cục bộ.
