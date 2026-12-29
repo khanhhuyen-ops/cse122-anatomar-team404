@@ -149,3 +149,4 @@ Nguồn mô hình toàn thân ghi công DBCLS, HuBMAP, MakeHuman và Open Anatom
 - Chromium trên website dựng WebGL cho Não, Phổi, Thận và Dạ dày từ R2 và tải metadata sau GET có Range của cả ba video. Giữ tên, ID hiện có và giấy phép. Các phần rời chưa rõ quyền tiếp tục nằm trong phạm vi bản mô phỏng.
 - Website vượt qua luồng soạn nháp, gửi duyệt, quản trị duyệt, sinh viên lật/đánh giá hai thẻ, tải lại và kiểm tra hai lần ghi đồng thời. Sáu màn quản trị được mở bằng tài khoản thử, với thêm tài khoản Auth, đổi vai trò/vô hiệu hóa, danh mục, thư viện R2 và cấu hình công khai. Dữ liệu kiểm thử được dọn theo định danh riêng.
 - HTTP HEAD trả 404 cho giáo trình, FAISS, metadata trích đoạn và báo cáo ingest trên bản phát hành. Tài liệu dẫn nguồn còn trong giao diện.
+- Hồi quy đầy đủ trên bản HTTPS đạt 20/20 ca, gồm Atlas toàn thân, Tim và quiz dùng mô hình 3D. Bộ kiểm thử dịch vụ đạt 25/25.
