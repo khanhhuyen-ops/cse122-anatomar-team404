@@ -12,6 +12,15 @@ if (['teacher-anatomy-manage', 'teacher-organ-editor'].includes(page)) {
 } else if (cloudPage && cloud) {
   const { mountCloudResources } = await import('./cloud-resources.js');
   await mountCloudResources(page);
+} else if (cloud && page.startsWith('admin-')) {
+  const { mountCloudAdmin } = await import('./cloud-admin.js');
+  await mountCloudAdmin(page);
+} else if (cloud && page === 'student-system-view' && new URLSearchParams(location.search).get('view') !== 'textbook') {
+  const { mountCloudAtlas } = await import('./cloud-atlas.js');
+  await mountCloudAtlas();
+} else if (cloud && ['student-flashcards', 'teacher-flashcard-builder'].includes(page)) {
+  const { mountCloudFlashcards } = await import('./cloud-flashcards.js');
+  await mountCloudFlashcards(page);
 } else if (classroomPage && cloud) {
   const { mountCloudClassroom } = await import('./cloud-classroom.js');
   await mountCloudClassroom(page);

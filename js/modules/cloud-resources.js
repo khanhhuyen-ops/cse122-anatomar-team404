@@ -4,6 +4,7 @@ import {
   listResources, resourceRelations, resourceUrl, saveResource, deleteResource, retryResourceCleanup,
 } from "../services/resource-service.js";
 
+import { arControls, bindCloudAr } from "./cloud-ar.js";
 import { cloudOrganMemory } from "../services/classroom-service.js";
 
 const types = { glb: "Mô hình GLB", usdz: "Mô hình USDZ", pdf: "Tài liệu PDF", image: "Ảnh", video: "Video MP4" };
@@ -44,7 +45,8 @@ function preview(entry, closeFocus) {
       if (canPlay) {
         if (entry.resource_type === "glb") {
           content.innerHTML = '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage></div>' +
-            '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + '</div>';
+            '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + arControls(entry) + '</div>';
+          bindCloudAr(content, entry);
           const { mountOrganModel } = await import("./role-viewer.js");
           if (isCurrent()) await mountOrganModel(content, { url, title: entry.title }, { isCurrent });
         } else {
