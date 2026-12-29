@@ -37,6 +37,7 @@ def sample_glb():
 def main():
     records, uploaded, events = {}, set(), []
     fail_next_save = False
+    memorized = False
     cors = {"Access-Control-Allow-Origin": BASE.rstrip("/"), "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
             "Access-Control-Allow-Headers": "authorization,apikey,content-type,if-none-match"}
     glb = sample_glb()
@@ -45,7 +46,7 @@ def main():
         route.fulfill(status=status, headers=cors, json=data)
 
     def api(route):
-        nonlocal fail_next_save
+        nonlocal fail_next_save, memorized
         request = route.request
         if request.method == "OPTIONS":
             respond(route, status=204)
@@ -61,6 +62,12 @@ def main():
             staff = role in ("teacher", "admin")
             if path == "/rest/v1/resources":
                 respond(route, [row for row in records.values() if staff or row["status"] == "published"])
+            elif path == "/rest/v1/rpc/cloud_organ_memory":
+                assert not staff and request.post_data_json["p_organ_id"] == "organ.heart"
+                active = request.post_data_json["p_active"]
+                if active is not None:
+                    memorized = active
+                respond(route, memorized)
             elif path == "/rest/v1/body_systems":
                 respond(route, [{"id": "circulatory", "name_vi": "Hệ tuần hoàn"}])
             elif path == "/rest/v1/organs":
@@ -168,8 +175,16 @@ def main():
         other.goto(BASE + "pages/teacher-visual-builder.html?source=cloud")
         sign_in(other, "student@example.test")
         expect(other.get_by_role("heading", name="Bạn không có quyền quản lý tài nguyên")).to_be_visible()
-        other.goto(BASE + "pages/student-organ-model.html?source=cloud")
+        other.goto(BASE + "pages/student-organ-model.html?source=cloud&organ=organ.heart")
         expect(other.get_by_role("heading", name="Mô hình thử nghiệm")).to_be_visible()
+        mark = other.locator("[data-cloud-memory]")
+        expect(mark).to_have_attribute("aria-pressed", "false")
+        mark.click()
+        expect(mark).to_have_attribute("aria-pressed", "true")
+        other.reload()
+        expect(mark).to_have_attribute("aria-pressed", "true")
+        mark.click()
+        expect(mark).to_have_attribute("aria-pressed", "false")
         other.get_by_role("button", name="Xem tài nguyên").click()
         expect(other.get_by_role("link", name="Mở hoặc tải tệp")).to_have_attribute("href", BUCKET + "/download.glb")
         expect(other.locator("[data-organ-stage] canvas")).to_be_visible(timeout=40000)

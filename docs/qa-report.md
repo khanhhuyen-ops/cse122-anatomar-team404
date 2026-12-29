@@ -107,3 +107,16 @@ Ngày 29-12-2026, Supabase production áp dụng `20261229035500_0007_managed_cl
 - Sinh viên ngoài lớp nhận HTTP 404, tài khoản sinh viên tạo lớp bị HTTP 403, người chưa đăng nhập bị từ chối và PostgREST không trả hàng Cloud khi đọc bảng trực tiếp. Tải bài qua RPC không gửi đáp án; nộp lặp với lựa chọn khác giữ nguyên điểm đã lưu.
 - PostgreSQL cục bộ chạy seed và ca kiểm thử SQL cho lớp học mới và tài nguyên R2. Kiểm thử dịch vụ Node.js 25/25, Playwright Local Demo 20/20 gồm Atlas/Tim/quiz 3D, hai kịch bản giao diện Cloud mô phỏng và RAG offline 50/50. Kiểm tra seed sinh từ `db.json` đạt 26 bảng, 539 hàng.
 - Supabase giữ trích dẫn trong 9 phiên bản quiz và 9 phiên bản bộ thẻ. Truy vấn xác nhận không còn URL Drive cũ trong hai cột liên quan. PDF, chỉ mục FAISS, trích đoạn và báo cáo ingest được giữ trên máy. Bản offline tiếp tục hỗ trợ mở PDF khi tệp đã được đặt cục bộ.
+
+## Nghiệm thu website và học liệu R2
+
+- GitHub Pages phát hành commit `488f44b` từ `dev`. S01/S04 và T07/T10 trên tên miền demo vượt qua luồng lớp học hai vai trò, các ca từ chối và việc nộp lại. Hồi quy Local Demo qua HTTPS đạt 20/20, gồm Atlas, mô hình Tim và quiz 3D. Các lớp kiểm thử được dọn sau bài chạy. Bảy lớp dữ liệu mẫu trước đó vẫn còn. [Lần phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52444269017)
+- Tài nguyên Tim `3af1d359-5979-4397-ad22-400ffbeb4389` và Tụy `12594fe4-4a64-4657-bae8-e6e40ca44eb8` chuyển từ `local_asset` sang `r2` qua Edge. Tài nguyên giữ nguyên tên, ID, organ, system, tác giả, nguồn và giấy phép. Tệp Tim 13.307.496 byte, SHA-256 `1c938bc772143a05f1ce69d34016c4bdf4d303960fa6f26d414c1d3f478f6e56`. Tệp Tụy 26.791.260 byte, SHA-256 `9d2c8e2f58437a716ad3fa8590e524a808da1604a07170a6bd6519d6fdbbc0e7`. [Nguồn Tim, CC BY 4.0](https://aizity.com/assets/free-3d-model-download/human-heart-cross-section-3d-model) · [Nguồn Tụy, CC0](https://grab3d.com/models/anatomy/pancreas/)
+- Trình duyệt nhận đúng số byte qua GET R2 và dựng WebGL trong cả hai phiên S03/T09. CORS chấp nhận `https://vtkh.cloud`. R2 từ chối GET thiếu chữ ký và Edge từ chối đọc khi thiếu phiên. Tài khoản di trú tạm được thu hồi. Supabase xác nhận hai tài nguyên R2, không còn tài khoản di trú hoặc lượt tải đang chờ.
+- Trên website, HEAD cho PDF giáo trình, chỉ mục FAISS, metadata trích đoạn và báo cáo ingest trả HTTP 404. Tệp cục bộ giữ tại bản sao của nhóm. Lịch sử Git trước bản phát hành này vẫn còn.
+
+## Ghi nhớ và tiến độ Cloud
+
+- Áp dụng migration `20261229035502_0009_cloud_memory_progress.sql` sau khi SQL cục bộ qua kiểm thử sinh viên A/B, giảng viên và khách chưa đăng nhập.
+- Playwright với frontend cục bộ và Supabase production xác nhận thao tác đánh dấu Tụy tồn tại khi tải lại, số cơ quan đã thuộc trong hệ Tiêu hóa đổi đúng trên hồ sơ trình duyệt thứ hai, rồi trả về giá trị ban đầu sau khi bỏ đánh dấu.
+- Các kịch bản giao diện Cloud với API mô phỏng kiểm tra việc lưu/bỏ đánh dấu, xác nhận lại sau tải trang, điểm tự chấm và cách ly theo vai trò.

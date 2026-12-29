@@ -1,7 +1,7 @@
 import { heading, field, textarea, select, option, button, badge, link, dialog, empty, esc, formError, run, feedback } from "./role-ui.js";
 import {
   classroomConfigured, hasClassroomSession, classroomSignIn, classroomSignOut,
-  classroomState, createCloudClass, joinCloudClass, openCloudQuiz, publishCloudQuiz, submitCloudQuiz,
+  classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, openCloudQuiz, publishCloudQuiz, submitCloudQuiz,
 } from "../services/classroom-service.js";
 import { ApiError } from "../services/http-client.js";
 
@@ -141,6 +141,21 @@ function renderAssignments(entries, classes, teacher) {
   }).join("");
 }
 
+async function showMemoryProgress(section) {
+  try {
+    const systems = await cloudMemoryProgress();
+    section.innerHTML = heading("Ghi nhớ theo hệ") + (systems.length
+      ? '<ul>' + systems.map((system) => '<li>' + esc(system.systemName) + ' · ' +
+        esc(system.memorized) + '/' + esc(system.total) + ' cơ quan đã thuộc</li>').join("") + '</ul>'
+      : empty("Chưa có cơ quan trong danh mục Cloud."));
+  } catch {
+    section.innerHTML = heading("Ghi nhớ theo hệ", "Chưa tải được tiến độ.",
+      button("Thử lại", "data-memory-retry"));
+    section.querySelector("[data-memory-retry]").onclick = (event) =>
+      run(event.currentTarget, () => showMemoryProgress(section));
+  }
+}
+
 export async function mountCloudClassroom(page) {
   const root = document.querySelector("#role-main");
   root.classList.add("cloud-resource-page");
@@ -178,7 +193,11 @@ export async function mountCloudClassroom(page) {
             (teacher
               ? (classes.length ? '<div class="actions">' + button("Soạn và giao bài", "data-publish", "primary") + '</div>' : "")
               : '<p>Đã nộp ' + completed + '/' + assignments.length + ' bài.</p>') +
-            renderAssignments(assignments, classes, teacher) + '</section>';
+            renderAssignments(assignments, classes, teacher) + '</section>' +
+          (page === "student-dashboard"
+            ? '<section class="panel" data-memory-progress><p role="status">Đang tải tiến độ ghi nhớ…</p></section>' : '');
+        const progress = root.querySelector("[data-memory-progress]");
+        if (progress) void showMemoryProgress(progress);
         root.querySelector("[data-class]").onclick = () => classEditor(teacher, refresh);
         root.querySelector("[data-publish]")?.addEventListener("click", () => quizEditor(classes, refresh));
         root.querySelectorAll("[data-quiz]").forEach((control) => {
