@@ -17,6 +17,7 @@ if (!selected.length || (args.asset && selected.length !== new Set(args.asset).s
 
 const endpoint = URL.parse(process.env.SUPABASE_URL || "");
 const serverKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const publishToken = process.env.R2_CURATED_PUBLISH_TOKEN;
 const local = endpoint?.protocol === "http:" && ["localhost", "127.0.0.1"].includes(endpoint.hostname);
 if (args.apply && (!endpoint || endpoint.username || endpoint.password || endpoint.pathname !== "/" ||
   !(local || (endpoint.protocol === "https:" && endpoint.hostname.endsWith(".supabase.co"))) || !serverKey)) {
@@ -28,13 +29,22 @@ async function edge(action, id) {
   try {
     response = await fetch(new URL("/functions/v1/r2-resource-signer", endpoint), {
       method: "POST",
-      headers: { apikey: serverKey, Authorization: "Bearer " + serverKey, "Content-Type": "application/json" },
+      headers: {
+        apikey: serverKey,
+        Authorization: "Bearer " + serverKey,
+        "Content-Type": "application/json",
+        ...(publishToken ? { "X-R2-Curated-Publish-Token": publishToken } : {}),
+      },
       body: JSON.stringify({ action, id }), redirect: "error", signal: AbortSignal.timeout(120000),
     });
   } catch {
     throw new Error(action + " could not reach the Edge Function for " + id + ".");
   }
-  if (!response.ok) throw new Error(action + " failed for " + id + " (HTTP " + response.status + ").");
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    const message = typeof detail?.message === "string" ? " " + detail.message : "";
+    throw new Error(action + " failed for " + id + " (HTTP " + response.status + ")." + message);
+  }
   return response.json();
 }
 

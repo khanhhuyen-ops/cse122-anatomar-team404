@@ -169,7 +169,7 @@ S02 dùng bản nhóm cung cấp của Bộ môn Giải phẫu, Trường Đại
 
 ### 7.3 Phát hành SVG và kiểm tra nguồn Cloud
 
-Trên dự án AnatomAR đã có các GLB/video trong R2, triển khai Edge mới rồi đồng bộ riêng sơ đồ lồng ngực. Nếu dựng kho mới, bỏ tham số `--asset` để duyệt cả danh sách. Lệnh dry run kiểm tra byte và giấy phép đã ghi trong repo. Edge ký PUT có điều kiện, đọc lại object và kiểm tra SHA-256 trước khi ghi địa chỉ vào Postgres.
+Trên dự án AnatomAR đã có các GLB/video trong R2, triển khai Edge mới rồi đồng bộ riêng sơ đồ lồng ngực. Nếu dựng kho mới, bỏ tham số `--asset` để duyệt cả danh sách. Tiến trình phát hành có thể dùng `R2_CURATED_PUBLISH_TOKEN` riêng, đặt cùng giá trị trong Supabase Edge Secrets và môi trường máy phát hành. Token này cấp quyền cho thao tác đồng bộ tệp trong danh sách đã duyệt. Lệnh dry run kiểm tra byte và giấy phép đã ghi trong repo. Edge ký PUT có điều kiện, đọc lại object và kiểm tra SHA-256 trước khi ghi địa chỉ vào Postgres.
 
 ```powershell
 node scripts/db/cloud-r2-seed.mjs

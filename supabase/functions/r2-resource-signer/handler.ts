@@ -8,7 +8,7 @@ import {
 import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3.1020.0";
 import { FetchHttpHandler } from "npm:@smithy/fetch-http-handler@5.8.1";
 import { createClient } from "npm:@supabase/supabase-js@2.95.3";
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { allowedUpload, isObjectKey, isUuid, type Upload, validateMagic } from "./validation.ts";
 import curatedMedia from "./curated-media.json" with { type: "json" };
 
@@ -17,6 +17,7 @@ const SUPABASE_URL = env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = env.get("SUPABASE_PUBLISHABLE_KEY") || env.get("SUPABASE_ANON_KEY") || "";
 const SERVICE_KEY = env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CLEANUP_TOKEN = env.get("R2_CLEANUP_TOKEN");
+const CURATED_PUBLISH_TOKEN = env.get("R2_CURATED_PUBLISH_TOKEN");
 const BUCKET = env.get("R2_BUCKET_NAME") ?? "";
 const PUBLIC_BASE = env.get("R2_PUBLIC_BASE_URL") || SUPABASE_URL + "/functions/v1/r2-resource-signer";
 const origins = new Set(
@@ -310,8 +311,9 @@ async function finishCuratedAsset(admin: Admin, id: unknown) {
   const { asset, row, key } = await curatedAsset(admin, id);
   requireValue(!row.r2_key || row.r2_key === key, "Tài nguyên đã có phiên bản R2 khác.", 409);
   const object = await r2().send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
-  requireValue(object.Body && object.ContentLength === asset.size &&
-    object.ContentType?.split(";")[0] === asset.mime, "Tệp R2 không khớp định dạng hoặc dung lượng.", 422);
+  requireValue(object.Body && object.ContentType?.split(";")[0] === asset.mime,
+    "Tệp R2 không khớp định dạng.", 422);
+  // R2 can omit Content-Length for compressed responses. Verify the actual byte count and digest below.
   const reader = object.Body.transformToWebStream().getReader();
   const hash = createHash("sha256");
   let size = 0;
@@ -382,7 +384,12 @@ export async function handle(request: Request) {
       body = payload;
     }
     if (body.action === "curated-ticket" || body.action === "curated-verify") {
-      requireValue(SERVICE_KEY && token === SERVICE_KEY, "Chỉ tiến trình phát hành được đồng bộ tệp đã duyệt.", 403);
+      const publishToken = request.headers.get("X-R2-Curated-Publish-Token");
+      const releaseAuthorized = !origin && CURATED_PUBLISH_TOKEN && publishToken &&
+        timingSafeEqual(createHash("sha256").update(CURATED_PUBLISH_TOKEN).digest(),
+          createHash("sha256").update(publishToken).digest());
+      requireValue(SERVICE_KEY && token === SERVICE_KEY || releaseAuthorized,
+        "Chỉ tiến trình phát hành được đồng bộ tệp đã duyệt.", 403);
       return json(await (body.action === "curated-ticket" ? curatedTicket(admin, body.id) : finishCuratedAsset(admin, body.id)));
     }
 

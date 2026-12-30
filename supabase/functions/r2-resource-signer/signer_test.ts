@@ -15,6 +15,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     R2_ACCESS_KEY_ID: "fixture-parent",
     R2_SECRET_ACCESS_KEY: "fixture-parent-secret",
     R2_CLEANUP_TOKEN: "fixture-scheduler-token",
+    R2_CURATED_PUBLISH_TOKEN: "fixture-release-token",
   };
   const previous = Object.fromEntries(Object.keys(values).map((key) => [key, Deno.env.get(key)]));
   for (const [key, value] of Object.entries(values)) Deno.env.set(key, value);
@@ -46,7 +47,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
           const bytes = diagramBytes.slice();
           if (!validDiagram) bytes[0] ^= 1;
           return new Response(bytes, { headers: {
-            "Content-Length": String(bytes.length), "Content-Type": "image/svg+xml",
+            "Content-Type": "image/svg+xml",
           } });
         }
         assert(request.headers.get("range") === "bytes=0-15", "Download check is not bounded to the header");
@@ -111,13 +112,20 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
   };
   const id = "00000000-0000-4000-8000-000000000101";
   const file = { name: "sample.glb", mime: "model/gltf-binary", size: 128 };
-  function invoke(body: unknown, options: { signedIn?: boolean; origin?: string; token?: string } = {}) {
+  function invoke(body: unknown, options: {
+    signedIn?: boolean;
+    origin?: string;
+    token?: string;
+    serverSide?: boolean;
+    publishToken?: string;
+  } = {}) {
     return handler(
       new Request("https://edge.example.test", {
         method: "POST",
         body: JSON.stringify(body),
         headers: {
-          Origin: options.origin || "https://vtkh.cloud",
+          ...(options.serverSide ? {} : { Origin: options.origin || "https://vtkh.cloud" }),
+          ...(options.publishToken ? { "X-R2-Curated-Publish-Token": options.publishToken } : {}),
           "Content-Type": "application/json",
           ...(options.signedIn === false ? {} : { Authorization: `Bearer ${options.token ?? "fixture-jwt"}` }),
         },
@@ -243,7 +251,15 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     const readDiagram = () => handler(new Request("https://edge.example.test?media=" + diagram.id));
     assert((await readDiagram()).status === 404, "Unpublished SVG is readable");
     assert((await invoke(curated("curated-ticket"))).status === 403, "Browser token obtained a curated upload");
-    const seed = await invoke(curated("curated-ticket"), publish);
+    assert((await invoke(curated("curated-ticket"), {
+      serverSide: true, publishToken: "wrong-token",
+    })).status === 403, "Incorrect release token was accepted");
+    assert((await invoke(curated("curated-ticket"), {
+      publishToken: "fixture-release-token",
+    })).status === 403, "Release token was accepted from a browser origin");
+    const seed = await invoke(curated("curated-ticket"), {
+      serverSide: true, publishToken: "fixture-release-token",
+    });
     assert(seed.status === 200, "Curated script cannot reserve approved SVG");
     const svgTicket = await seed.json();
     assert(svgTicket.key.endsWith(diagram.sha256 + ".svg") && svgTicket.mime === "image/svg+xml", "Invalid SVG ticket");
