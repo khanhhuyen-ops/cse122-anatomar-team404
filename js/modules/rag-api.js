@@ -30,6 +30,12 @@ export function getRagApiBaseUrl() {
     if (fromWindow) return fromWindow;
   }
 
+  if (typeof location !== 'undefined') {
+    if (location.protocol === 'https:' && !LOCAL_DEV_HOSTS.has(location.hostname)) {
+      return PUBLISHED_RAG_API_URL;
+    }
+  }
+
   try {
     if (typeof localStorage !== 'undefined') {
       const fromStorage = normalizeBaseUrl(localStorage.getItem(STORAGE_API_URL_KEY));
@@ -42,9 +48,6 @@ export function getRagApiBaseUrl() {
   if (typeof location !== 'undefined') {
     if (LOCAL_DEV_HOSTS.has(location.hostname) || location.protocol === 'file:') {
       return DEFAULT_LOCAL_API_URL;
-    }
-    if (location.protocol === 'https:') {
-      return PUBLISHED_RAG_API_URL;
     }
   }
 
