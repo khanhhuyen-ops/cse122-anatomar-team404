@@ -510,7 +510,6 @@ body.role-pages {
   padding: .65rem; border-bottom: 1px solid var(--divider); text-align: left; vertical-align: top;
 }
 .role-pages .teaching-table th[scope="col"] { background: var(--surface-muted); white-space: nowrap; }
-.role-pages .teaching-table th[scope="row"] { min-inline-size: 8.5rem; overflow-wrap: break-word; }
 .role-pages .teaching-table .badge { margin: .1rem; }
 .role-pages .student-assignment-table { overflow-wrap: normal; }
 .role-pages .student-assignment-table :is(th, td):nth-child(2) { min-inline-size: 7.5rem; }
@@ -853,31 +852,9 @@ body.role-pages {
   .role-pages .menu-open .role-sidebar { display: flex; inset: var(--header) auto 0 0; width: min(18rem, 88vw); box-shadow: 8px 0 20px #101f2a25; }
   .role-pages .menu-open .sidebar-account { margin-top: 1rem; }
   .role-pages .role-header, .role-pages #role-main { margin-left: 0; }
-  .role-pages .role-header .menu-toggle {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: .35rem;
-    padding-inline: .65rem;
-    white-space: nowrap;
-  }
-  .role-pages .role-header > strong {
-    min-width: 0;
-    margin-right: auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .role-pages .role-header {
-    flex-wrap: wrap;
-    gap: .45rem .6rem;
-    padding: .45rem .75rem;
-  }
-  .role-pages .role-header .header-actions {
-    flex-shrink: 0;
-    gap: .4rem;
-  }
+  .role-pages .role-header .menu-toggle { display: inline-flex; }
+  .role-pages .role-header > strong { margin-right: auto; }
+  .role-pages .role-header { padding: .35rem 1rem; }
   .role-pages .editor-aside { position: static; }
 }
 @media (max-width: 680px) {
@@ -1369,27 +1346,4 @@ body.role-pages {
     font-size: .78rem;
     font-weight: 700;
   }
-}
-
-.role-pages #role-shell[hidden] + #role-main.cloud-resource-page { align-content: start; }
-.cloud-resource-auth { width: min(100%, 32rem); justify-self: center; }
-.cloud-resource-card h2 { overflow-wrap: anywhere; }
-[data-resource-progress] { width: 100%; }
-
-.role-pages fieldset.cloud-quiz-question { padding: 1rem; }
-.cloud-quiz-question legend { padding-inline: .35rem; font-weight: 650; overflow-wrap: anywhere; }
-.cloud-resource-card h3 { overflow-wrap: anywhere; }
-
-.atlas-ar-viewer {
-  display: block;
-  width: 100%;
-  height: clamp(18rem, 50vh, 30rem);
-  background: #102632;
-  border-radius: .75rem;
-}
-
-.atlas-ar-viewer button[slot="ar-button"] {
-  position: absolute;
-  right: .75rem;
-  bottom: .75rem;
 }

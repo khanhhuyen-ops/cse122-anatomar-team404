@@ -1,14 +1,5 @@
 import { clearSession, getCurrentSession, getNotifications, getUserSettings } from "../api.js";
-import {
-  DATA_MODES,
-  DATA_MODE_LABELS,
-  getDataModeInfo,
-  retryCloudConnection,
-  subscribeDataMode,
-  switchToLocalDemo,
-} from "../services/mode-state.js";
 import { icon } from "./role-ui.js";
-import { cloudSource, dataSourceSwitch } from "./data-source.js";
 
 const page = document.body.dataset.page;
 const pagePath = window.location.pathname.toLowerCase();
@@ -130,51 +121,7 @@ function renderFooter() {
         <a href="${prefix}login.html">Đăng nhập</a>
       </nav>
       <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>
-      <span class="data-mode-control" data-data-mode-control>
-        <span class="data-mode-badge" data-data-mode-badge role="status" aria-live="polite"></span>
-        <span class="data-mode-actions" data-data-mode-actions hidden>
-          <button type="button" class="data-mode-action" data-mode-retry>Thử lại</button>
-          <button type="button" class="data-mode-action data-mode-action--secondary" data-mode-demo>Dùng Local Demo</button>
-        </span>
-      </span>
     </div>`;
-  const badge = footer.querySelector("[data-data-mode-badge]");
-  const actions = footer.querySelector("[data-data-mode-actions]");
-  const retryBtn = footer.querySelector("[data-mode-retry]");
-  const demoBtn = footer.querySelector("[data-mode-demo]");
-  footer.querySelector("[data-data-mode-control]").append(dataSourceSwitch());
-  const syncBadge = (info) => {
-    if (!badge || !badge.isConnected) return;
-    const mode = cloudSource() && info?.mode === DATA_MODES.LOCAL_DEMO
-      ? DATA_MODES.CONNECTING : info?.mode || DATA_MODES.LOCAL_DEMO;
-    const label = DATA_MODE_LABELS[mode] || info?.label || "Dữ liệu mẫu cục bộ";
-    badge.dataset.mode = mode;
-    badge.textContent = info?.unsyncedChanges > 0
-      ? `${label} (${info.unsyncedChanges} chưa đồng bộ)`
-      : label;
-    badge.title = info?.lastError || label;
-    if (actions) actions.hidden = mode !== DATA_MODES.OFFLINE;
-  };
-  retryBtn?.addEventListener("click", async () => {
-    retryBtn.disabled = true;
-    try {
-      await retryCloudConnection();
-    } finally {
-      window.location.reload();
-    }
-  });
-  demoBtn?.addEventListener("click", async () => {
-    demoBtn.disabled = true;
-    try {
-      await switchToLocalDemo();
-    } finally {
-      const url = new URL(location.href);
-      url.searchParams.set("source", "demo");
-      location.assign(url.href);
-    }
-  });
-  syncBadge(getDataModeInfo());
-  subscribeDataMode(syncBadge);
 }
 
 async function initializeShell() {

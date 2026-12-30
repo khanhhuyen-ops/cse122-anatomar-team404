@@ -7,8 +7,6 @@ node_modules/
 # Environment variables
 .env
 .env.local
-js/config.local.js
-supabase/.temp/
 
 # Logs
 *.log
@@ -21,9 +19,6 @@ __pycache__/
 
 # QA testing artifacts
 /qa-artifacts/
-
-# Personal textbook kept outside the public deployment
-/assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf
 
 # RAG backend local secrets, storage, and Python caches
 rag/.env

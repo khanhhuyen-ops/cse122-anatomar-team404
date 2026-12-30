@@ -158,34 +158,13 @@ Truy cập `http://127.0.0.1:5500`, đăng nhập vai trò **Học sinh (Student
 
 ### Cấu hình URL Backend trên Frontend
 Frontend (`js/modules/rag-api.js`) hỗ trợ cấu hình linh hoạt theo thứ tự ưu tiên:
-1. `window.ANATOMAR_RAG_API_URL` từ script cấu hình tin cậy, hoặc `PUBLISHED_RAG_API_URL` trong `js/modules/rag-api.js` khi triển khai production.
+1. `window.ANATOMAR_RAG_API_URL` (khai báo toàn cục khi triển khai production).
 2. `localStorage.getItem('anatomar.rag.apiUrl')` (ghi đè nhanh trên trình duyệt).
 3. Mặc định `http://127.0.0.1:8000` khi chạy trên `localhost` / `127.0.0.1`.
 
 ---
 
 ## 6. Tài liệu API
-
-### Kiểm tra sẵn sàng và nạp artifact riêng tư
-
-`GET /api/rag/health` (hoặc `/health`) cho biết tiến trình có phản hồi. `GET /api/rag/ready` (hoặc `/ready`) trả 503 khi chỉ mục, embedding, cấu hình bộ sinh hoặc cấu hình Auth bắt buộc chưa sẵn sàng. Kiểm tra này xác nhận cấu hình bộ sinh đã có, chưa gửi yêu cầu thực tới mô hình ngôn ngữ.
-
-Để dùng một bộ artifact **đã được phép lưu trữ**, chuẩn bị repository riêng tư trên Hugging Face với `index/faiss.index`, `index/metadata.json` và `index/manifest.json`. Manifest giữ metadata của bước ingest và bổ sung trường `artifact_sha256` với khóa `faiss.index` và `metadata.json`, giá trị là SHA-256 dạng hex thường của từng tệp. Đặt các biến sau trong môi trường server.
-
-| Biến | Giá trị |
-| --- | --- |
-| `RAG_HF_ARTIFACT_REPO` | Mã repo riêng tư, dạng `namespace/repository` |
-| `RAG_HF_ARTIFACT_REPO_TYPE` | `dataset` (mặc định) hoặc `model` |
-| `RAG_HF_ARTIFACT_REVISION` | SHA của commit đã kiểm tra, đủ 40 ký tự hex thường |
-| `RAG_HF_ARTIFACT_MANIFEST_SHA256` | SHA-256 của `manifest.json` đã xác minh |
-| `RAG_HF_ARTIFACT_TOKEN` | Token đọc chỉ có quyền trên repo đó |
-| `RAG_SUPABASE_URL` | URL HTTPS gốc của dự án Supabase |
-| `RAG_SUPABASE_PUBLISHABLE_KEY` | Publishable key dạng `sb_publishable_…` |
-| `ALLOWED_ORIGINS` | Danh sách origin HTTPS của frontend, ví dụ `https://vtkh.cloud` |
-
-Backend xác nhận repo còn riêng tư, kiểm tra revision và checksum trước khi đọc FAISS, rồi giữ chỉ mục trong bộ nhớ đến khi tiến trình khởi động lại. Nếu kiểm tra lỗi, API báo chưa sẵn sàng. Khi các biến chọn artifact HF để trống, backend đọc `INDEX_DIR` như trước. Có thể yêu cầu Auth cho chế độ chỉ mục cục bộ bằng `RAG_SUPABASE_AUTH_REQUIRED=true`.
-
-Với artifact HF hoặc R2, hoặc khi bật yêu cầu Auth, `POST /api/rag/ask` và `GET /api/rag/documents` cần `Authorization: Bearer <supabase-access-token>`. Cấu hình frontend chỉ gửi token tới URL HTTPS khai báo trong mã hoặc script cấu hình. Giữ giáo trình hiện tại, trích đoạn và chỉ mục dẫn xuất của giáo trình trên máy nhóm. Gói triển khai backend chứa mã và dependency. Dùng fixture tổng hợp để kiểm thử tải artifact.
 
 ### `GET /api/rag/health`
 Kiểm tra tình trạng nạp mô hình embedding, chỉ mục FAISS và cấu hình API key.
@@ -287,102 +266,12 @@ Kết quả thực tế (không làm giả số liệu) được xuất ra:
 
 ## 9. Triển khai Production
 
-### RAG đang phục vụ trên website
-
-Sinh viên mở [Bản Demo](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=demo) hoặc [Bản Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=cloud), đăng nhập theo chế độ đã chọn và mở «Hỏi đáp giải phẫu». Cả hai truy cập Edge Function `rag-api`. Luồng Demo dùng quyền đọc học liệu công khai. Luồng Cloud kiểm tra phiên Supabase trước khi hỏi.
-
-Function truy xuất từ danh mục hệ và cơ quan công khai trên Supabase rồi gửi ngữ cảnh phù hợp tới Gemini. Nguồn trong câu trả lời dẫn về mục giải phẫu AnatomAR. Khi danh mục đã chỉnh sửa được công bố, function nạp lại sau khi cache hết hạn 5 phút. Gói FastAPI/E5 và các chỉ mục FAISS được dùng theo hướng dẫn Docker bên dưới.
-
-Backend có hạn mức theo ngày, đếm riêng cho Bản Demo và Bản Cloud trong PostgreSQL. Bảng đếm chỉ lưu mã người gọi đã băm có salt. Bản Demo cho phép 100 lượt tạo câu trả lời mỗi ngày, tối đa 15 lượt theo IP. Bản Cloud cho phép 300 lượt mỗi ngày, tối đa 40 lượt mỗi tài khoản.
-
-#### Các bước đã dùng để phát hành
-
-1. Từ thư mục gốc repo, đăng nhập Supabase CLI bằng tài khoản quản lý dự án AnatomAR. Áp dụng riêng [SQL hạn mức RAG](../supabase/functions/rag-api/quota.sql) để tạo bảng đếm và RPC dành cho service role.
-
-   ```powershell
-   $ragProjectRef = 'zqxwkgvnrnyigdegsqsn'
-   npx.cmd --yes supabase login
-   npx.cmd --yes supabase db query "--remote=$ragProjectRef" --yes --file supabase/functions/rag-api/quota.sql
-   ```
-
-2. Nạp biến môi trường cho function từ tệp tạm ngoài repo. Lấy khóa Gemini từ `rag/.env`, dùng publishable key của dự án AnatomAR và tạo một salt ngẫu nhiên cho hạn mức. Supabase cấp `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` cho function lúc chạy. Lần cập nhật mã có thể dùng lại các secrets đã đặt. [Biến môi trường Edge Functions](https://supabase.com/docs/guides/functions/secrets)
-
-   ```dotenv
-   ANATOMAR_RAG_GEMINI_API_KEY=<khóa Gemini của nhóm>
-   ANATOMAR_RAG_GEMINI_MODEL=gemini-3.5-flash-lite
-   ANATOMAR_RAG_PUBLISHABLE_KEY=<publishable key của dự án Supabase>
-   ANATOMAR_RAG_QUOTA_SALT=<giá trị ngẫu nhiên dành cho hạn mức>
-   ```
-
-   ```powershell
-   $ragSecretsFile = 'D:\duong-dan\anatomar-rag.env'
-   npx.cmd --yes supabase secrets set "--remote=$ragProjectRef" --yes --env-file $ragSecretsFile
-   ```
-
-   Xóa tệp tạm sau khi nạp thành công.
-
-3. Deploy function từ [entrypoint](../supabase/functions/rag-api/index.ts). `--use-api` để Supabase đóng gói phía máy chủ. `--no-verify-jwt` cho phép yêu cầu Demo đi qua gateway. Handler giới hạn origin về `https://vtkh.cloud` và xác minh Supabase access token đối với yêu cầu Cloud. [Triển khai Edge Function](https://supabase.com/docs/guides/functions/deploy)
-
-   ```powershell
-   npx.cmd --yes supabase functions deploy rag-api "--remote=$ragProjectRef" --use-api --no-verify-jwt --yes
-   ```
-
-4. Đặt `PUBLISHED_RAG_API_URL` trong [module RAG](../js/modules/rag-api.js) thành `https://zqxwkgvnrnyigdegsqsn.supabase.co/functions/v1/rag-api`. Trên `vtkh.cloud`, giao diện gọi `POST /api/rag/ask` dưới URL đó. Bản Demo gửi `mode: "demo"`. Bản Cloud gửi `mode: "cloud"` và access token. Đợt này đẩy commit `2ecc3ab` lên `dev` để GitHub Pages phát hành giao diện. [Lượt phát hành GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52560341475)
-
-5. Kiểm tra backend, sau đó thử hỏi trên hai màn hình sinh viên đã phát hành. Đợt này `ready` trả HTTP 200 với 221 mục danh mục. Hai lượt hỏi thật đều trả lời kèm liên kết nguồn. [Bản Demo](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=demo) · [Bản Cloud](https://vtkh.cloud/cse122-anatomar-team404/pages/student-dashboard.html?source=cloud)
-
-   ```powershell
-   $ragApiUrl = "https://$ragProjectRef.supabase.co/functions/v1/rag-api"
-   curl.exe --fail --silent --show-error "$ragApiUrl/api/rag/ready"
-   ```
-
-### 9.1 Đóng gói FastAPI
-
-Từ gốc repo, tạo một thư mục build mới. Gói chứa Dockerfile CPU, cấu hình Spaces, các dependency đã ghim phiên bản và mã `rag/app`. Docker nạp sẵn model embedding công khai theo revision trong Dockerfile và chạy một worker ở cổng 7860. Có thể đặt `PORT` theo máy chủ ngoài Spaces.
-
-```powershell
-python -m rag.scripts.deploy bundle .\qa-artifacts\rag-deploy
-docker build -t anatomar-rag .\qa-artifacts\rag-deploy
-```
-
-Với máy chủ chạy liên tục, có thể bắt đầu đo trên 2 vCPU và 4 GB RAM, kiểm tra mức RAM và độ trễ theo tải trước khi mở cho lớp. Docker Space CPU Basic có 16 GB RAM và tự ngủ sau thời gian không dùng. Tạo Docker Space hiện cần quyền của gói PRO hoặc Team/Enterprise. Có thể dùng cùng gói trên máy chủ Docker khi cần hoạt động liên tục. [Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker) · [Gói và tài nguyên Spaces](https://huggingface.co/docs/hub/spaces-overview) · [Chế độ ngủ của Spaces](https://huggingface.co/docs/hub/spaces-gpus#set-a-custom-sleep-time)
-
-### 9.2 Lưu chỉ mục phiên bản hóa trên R2
-
-Tạo bucket riêng tư dành cho RAG. Chọn **Object Read & Write** cho khóa của người phát hành và **Object Read only** cho khóa của backend, giới hạn cả hai trong bucket đó. R2 lưu `faiss.index`, `metadata.json` và `manifest.json`. Vì metadata chứa các đoạn trích truy xuất, chỉ dùng dữ liệu có quyền triển khai và giữ lô giáo trình mặc định trên máy nhóm. Backend đọc R2 qua S3 API từ máy chủ. [Khóa R2](https://developers.cloudflare.com/r2/api/tokens/) · [API tương thích S3](https://developers.cloudflare.com/r2/api/s3/api/)
-
-Đối với tài liệu bổ sung đã được nhóm duyệt, đặt ID, tiêu đề và thư mục chỉ mục riêng. Dùng cùng model và revision nhúng với Dockerfile để vector câu hỏi và vector tài liệu tương thích. Có thể tải trọng số công khai vào cache cục bộ như sau.
-
-```powershell
-$env:EMBEDDING_MODEL_PATH = (python -c "from huggingface_hub import snapshot_download; print(snapshot_download('intfloat/multilingual-e5-base', revision='d128750597153bb5987e10b1c3493a34e5a4502a', ignore_patterns=['onnx/*', 'openvino/*', 'pytorch_model.bin'], token=False))").Trim()
-$env:DOCUMENT_ID = 'hoc-lieu-da-duyet'
-$env:DOCUMENT_TITLE = 'Học liệu giải phẫu đã duyệt'
-$env:INDEX_DIR = 'rag/storage/hoc-lieu-v1'
-python -m rag.scripts.ingest --generic-pdf --pdf 'D:\hoc-lieu\giai-phau-da-duyet.pdf' --report 'rag/storage/hoc-lieu-v1-ingest.json'
-python -m rag.scripts.deploy r2 $env:INDEX_DIR
-```
-
-Tùy chọn `--generic-pdf` dùng số trang thật của PDF bổ sung. Trình ingest nhận một PDF cho mỗi lần dựng chỉ mục. Khi thêm phần kiến thức, nhóm có thể cập nhật bản PDF đã duyệt và dựng một thư mục chỉ mục mới. Dùng `--publish` sau khi kiểm tra chỉ mục và cấu hình khóa ghi trong `rag/.env` hoặc biến môi trường của người phát hành.
-
-```powershell
-python -m rag.scripts.deploy r2 $env:INDEX_DIR --publish
-```
-
-Lệnh in giá trị `RAG_R2_ARTIFACT_MANIFEST_SHA256`. Mỗi bản nằm dưới `rag/index/<sha256-manifest>/`. Script tải hai tệp dữ liệu trước và manifest sau cùng, dùng PUT có điều kiện để tránh ghi đè bản đã phát hành. Nếu tải bị gián đoạn, chạy lại với cùng thư mục chỉ mục. Backend kiểm tra checksum trước khi mở FAISS, giữ bản đang dùng trong bộ nhớ và báo `503` nếu lần khởi động mới không đọc được bản đã chọn.
-
-### 9.3 Nối website và cập nhật kiến thức
-
-| Biến trên backend | Giá trị |
-| --- | --- |
-| `RAG_R2_ACCOUNT_ID`, `RAG_R2_BUCKET`, `RAG_R2_ARTIFACT_MANIFEST_SHA256` | Tài khoản R2, bucket riêng tư và mã bản chỉ mục |
-| `RAG_R2_ACCESS_KEY_ID`, `RAG_R2_SECRET_ACCESS_KEY` | Khóa đọc của bucket, lưu dưới dạng secret |
-| `GEMINI_API_KEY` | Secret Gemini của nhóm |
-| `RAG_SUPABASE_URL`, `RAG_SUPABASE_PUBLISHABLE_KEY` | Dự án Supabase của ứng dụng |
-| `ALLOWED_ORIGINS` | Origin HTTPS của website, ví dụ `https://vtkh.cloud` |
-
-Chọn R2 hoặc nguồn artifact Hugging Face cho mỗi backend. Cho reverse proxy hoặc dịch vụ host kiểm tra `/api/rag/ready` và chỉ điều hướng lưu lượng khi trả 200. Sau đó thử câu có nguồn, câu ngoài phạm vi và đối chứng không đăng nhập. Điền URL HTTPS đã xác minh vào `PUBLISHED_RAG_API_URL` trong [module RAG](../js/modules/rag-api.js). Trong S01 Bản Cloud, nút hỏi đáp hiện sau khi sinh viên đăng nhập. Website gửi phiên Supabase tới URL đó. [Health check của Render](https://render.com/docs/health-checks)
-
-Khi phát hành bộ kiến thức mới, kiểm tra các câu hỏi mới, câu cũ và trích dẫn trên một backend thử nghiệm với SHA mới. Chuyển một biến `RAG_R2_ARTIFACT_MANIFEST_SHA256` trên backend chính sau khi đạt kiểm thử. Giữ SHA trước và đổi lại biến đó nếu cần quay về bản cũ. Có thể dùng cùng ảnh Docker cho các lần đổi chỉ mục với cùng encoder. Với backend chạy một instance, lần chuyển này cần khởi động lại. Nếu cần tránh gián đoạn, dùng hai instance sau proxy và chuyển lưu lượng sau khi instance mới báo sẵn sàng.
+1. **Quản lý bí mật:** Đặt `GEMINI_API_KEY` bằng biến môi trường của máy chủ / secret manager (Docker secrets, systemd `EnvironmentFile`, Cloud Secret Manager), không lưu trên repo.
+2. **CORS chặt chẽ:** Chỉ định chính xác tên miền frontend trong `ALLOWED_ORIGINS` (ví dụ `https://anatomar.edu.vn`), không dùng `*`.
+3. **Cấu hình URL Frontend:** Khai báo `window.ANATOMAR_RAG_API_URL = 'https://api.anatomar.edu.vn'` trước khi tải module frontend (không hardcode `localhost`).
+4. **Reverse Proxy & HTTPS:** Đặt Nginx/Caddy phía trước `uvicorn` (hoặc `gunicorn -k uvicorn.workers.UvicornWorker --workers 2`), bật HTTPS và nén gzip.
+5. **Chỉ mục & bộ nhớ:** Xây dựng sẵn `rag/storage/index` trong bước build hoặc mount volume bền vững; hạn chế số worker vì mỗi worker nạp một bản sao mô hình embedding (~1.1 GB RAM).
+6. **Giám sát & giới hạn tần suất:** Điều chỉnh `RATE_LIMIT_PER_MINUTE` phù hợp lưu lượng lớp học; nếu chạy nhiều worker, cân nhắc chuyển rate limiter sang Redis.
 
 ---
 

@@ -6,9 +6,9 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import List, Literal
+from typing import List
 
-from pydantic import Field, SecretStr
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Repo root is two levels above rag/app/config.py
@@ -42,7 +42,6 @@ class Settings(BaseSettings):
     embedding_model: str = Field(
         default="intfloat/multilingual-e5-base", alias="EMBEDDING_MODEL"
     )
-    embedding_model_path: str = Field(default="", alias="EMBEDDING_MODEL_PATH")
     embedding_batch_size: int = Field(default=32, alias="EMBEDDING_BATCH_SIZE", ge=1, le=256)
 
     # Chunking & retrieval
@@ -68,18 +67,6 @@ class Settings(BaseSettings):
         default="assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf", alias="PDF_PATH"
     )
     index_dir: str = Field(default="rag/storage/index", alias="INDEX_DIR")
-    hf_artifact_repo: str = Field(default="", alias="RAG_HF_ARTIFACT_REPO")
-    hf_artifact_repo_type: Literal["dataset", "model"] = Field(
-        default="dataset", alias="RAG_HF_ARTIFACT_REPO_TYPE"
-    )
-    hf_artifact_revision: str = Field(default="", alias="RAG_HF_ARTIFACT_REVISION")
-    hf_artifact_manifest_sha256: str = Field(default="", alias="RAG_HF_ARTIFACT_MANIFEST_SHA256")
-    hf_artifact_token: SecretStr = Field(default=SecretStr(""), alias="RAG_HF_ARTIFACT_TOKEN")
-    r2_account_id: str = Field(default="", alias="RAG_R2_ACCOUNT_ID")
-    r2_bucket: str = Field(default="", alias="RAG_R2_BUCKET")
-    r2_manifest_sha256: str = Field(default="", alias="RAG_R2_ARTIFACT_MANIFEST_SHA256")
-    r2_access_key_id: SecretStr = Field(default=SecretStr(""), alias="RAG_R2_ACCESS_KEY_ID")
-    r2_secret_access_key: SecretStr = Field(default=SecretStr(""), alias="RAG_R2_SECRET_ACCESS_KEY")
     report_path: str = Field(default="rag/storage/ingestion_report.json", alias="REPORT_PATH")
     document_id: str = Field(default="anatomy-textbook", alias="DOCUMENT_ID")
     document_title: str = Field(
@@ -104,9 +91,6 @@ class Settings(BaseSettings):
         alias="ALLOWED_ORIGINS",
     )
     rate_limit_per_minute: int = Field(default=30, alias="RATE_LIMIT_PER_MINUTE", ge=1, le=600)
-    supabase_auth_required: bool = Field(default=False, alias="RAG_SUPABASE_AUTH_REQUIRED")
-    supabase_url: str = Field(default="", alias="RAG_SUPABASE_URL")
-    supabase_publishable_key: str = Field(default="", alias="RAG_SUPABASE_PUBLISHABLE_KEY")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
     @property
@@ -116,22 +100,6 @@ class Settings(BaseSettings):
     @property
     def resolved_index_dir(self) -> Path:
         return _resolve_repo_path(self.index_dir)
-
-    @property
-    def use_hf_artifacts(self) -> bool:
-        return bool(self.hf_artifact_repo or self.hf_artifact_revision or self.hf_artifact_manifest_sha256)
-
-    @property
-    def use_r2_artifacts(self) -> bool:
-        return bool(self.r2_account_id or self.r2_bucket or self.r2_manifest_sha256)
-
-    @property
-    def uses_remote_artifacts(self) -> bool:
-        return self.use_hf_artifacts or self.use_r2_artifacts
-
-    @property
-    def requires_supabase_auth(self) -> bool:
-        return self.uses_remote_artifacts or self.supabase_auth_required
 
     @property
     def resolved_report_path(self) -> Path:

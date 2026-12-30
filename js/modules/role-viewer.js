@@ -536,7 +536,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     settings.sex = sex;
     store();
     try {
-      const catalog = await (options.loadCatalog || atlasCatalog)();
+      const catalog = await atlasCatalog();
       if (request !== requested || !stage.isConnected) return;
       attribution.innerHTML = esc(atlasCredit) + ' · ' +
         '<a href="' + esc(catalog.attribution) + '" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép CC BY 4.0</a>';
@@ -552,11 +552,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       });
       const byKey = new Map(bodyParts.map((part) => [part.key, part]));
       const loadedSurfaces = [];
-      const file = options.loadModelUrl
-        ? await options.loadModelUrl(sex)
-        : source + 'models/anatomy-' + sex + '.glb';
-      if (request !== requested || !stage.isConnected) return;
-      const result = await viewport(stage, file,
+      const result = await viewport(stage, source + 'models/anatomy-' + sex + '.glb',
         (T) => ({ target: new T.Vector3(0, .91, 0), distance: 3.55 }), (T, model) => {
           function register(mesh, part) {
             const color = organColors[part.key] || (part.system === 'organs' ? part.color : layerColors[part.system]);

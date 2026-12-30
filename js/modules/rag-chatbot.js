@@ -1,6 +1,6 @@
 import { interfaceIcon } from './icons.js';
-import { hasLocalTextbookPdf, textbookPdfPageUrl as buildTextbookPdfUrl } from './textbook.js';
-import { askAnatomyRag, MAX_QUESTION_LENGTH, ragSourceUrl } from './rag-api.js';
+import { textbook } from './textbook.js';
+import { askAnatomyRag, MAX_QUESTION_LENGTH } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
 const MAX_STORED_MESSAGES = 40;
@@ -70,7 +70,13 @@ function externalLinkGlyph() {
   );
 }
 
-export { buildTextbookPdfUrl };
+export function buildTextbookPdfUrl(pdfPage) {
+  const page = Number(pdfPage);
+  if (!Number.isInteger(page) || page < 1 || page > textbook.pages) {
+    return null;
+  }
+  return `${textbook.pdfUrl}#page=${page}`;
+}
 
 function formatInlineMarkdown(escapedText, messageId, validCitationIds) {
   let html = escapedText.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -177,7 +183,7 @@ function deduplicateSources(sources) {
     const id = Number(source.citation_id);
     if (!Number.isInteger(id) || id < 1 || seenIds.has(id)) continue;
 
-    const fingerprint = `${source.document_id || ''}|${source.pdf_page}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
+    const fingerprint = `${source.pdf_page}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
     if (seenContent.has(fingerprint)) continue;
 
     seenIds.add(id);
@@ -316,14 +322,12 @@ function errorContentFor(error) {
 
 let activeInstance = null;
 
-function createChatbotInstance(user, mode) {
+function createChatbotInstance(user) {
   const userId = String(user.id || 'student');
   let isOpen = false;
   let isLoading = false;
   let messages = loadHistory(userId);
   let activeController = null;
-  let canOpenLocalPdf = false;
-  let localPdfCheck = null;
   let messageSeq = Date.now();
 
   const root = document.createElement('div');
@@ -338,7 +342,7 @@ function createChatbotInstance(user, mode) {
           '<span class="rag-bot-badge" aria-hidden="true">' + botGlyph() + '</span>' +
           '<div class="rag-header-text">' +
             '<h2 id="rag-chat-title">Trợ lý giải phẫu</h2>' +
-            '<p id="rag-chat-subtitle">Hỏi đáp dựa trên học liệu giải phẫu</p>' +
+            '<p id="rag-chat-subtitle">Hỏi đáp dựa trên giáo trình</p>' +
           '</div>' +
         '</div>' +
         '<div class="rag-header-actions">' +
@@ -407,6 +411,12 @@ function createChatbotInstance(user, mode) {
     }
   }
 
+  function syncTextareaHeight() {
+    input.style.height = 'auto';
+    const nextHeight = Math.min(input.scrollHeight, 120);
+    input.style.height = `${Math.max(44, nextHeight)}px`;
+  }
+
   function updateInputControls() {
     const len = input.value.length;
     const trimmed = input.value.trim();
@@ -423,10 +433,7 @@ function createChatbotInstance(user, mode) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = canOpenLocalPdf && source.pdf_page && source.document_id === 'anatomy-textbook'
-        ? buildTextbookPdfUrl(source.pdf_page) : null;
-      const catalogUrl = ragSourceUrl(source.source_url);
-      const referenceUrl = catalogUrl || pdfUrl;
+      const pdfUrl = buildTextbookPdfUrl(source.pdf_page);
 
       const pageMetaParts = [];
       if (printedRange) {
@@ -447,9 +454,9 @@ function createChatbotInstance(user, mode) {
             '</div>' +
           '</div>' +
           (source.excerpt ? `<blockquote class="rag-citation-excerpt">${escapeHtml(source.excerpt)}</blockquote>` : '') +
-          (referenceUrl
-            ? `<a class="rag-pdf-link" href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer">` +
-              `${interfaceIcon('book-open')}<span>${catalogUrl ? 'Xem mục giải phẫu' : 'Xem trang giáo trình'}</span>${externalLinkGlyph()}</a>`
+          (pdfUrl
+            ? `<a class="rag-pdf-link" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">` +
+              `${interfaceIcon('book-open')}<span>Xem trang giáo trình</span>${externalLinkGlyph()}</a>`
             : '') +
         '</article>'
       );
@@ -566,10 +573,6 @@ function createChatbotInstance(user, mode) {
     fab.setAttribute('aria-expanded', String(isOpen));
 
     if (isOpen) {
-      localPdfCheck ??= hasLocalTextbookPdf().then((available) => {
-        canOpenLocalPdf = available;
-        if (available && isOpen && root.isConnected) renderMessages();
-      });
       requestAnimationFrame(() => {
         scrollToBottom(true);
         input.focus();
@@ -609,18 +612,18 @@ function createChatbotInstance(user, mode) {
     }
 
     if (!copied) {
-      const helper = document.createElement('textarea');
-      helper.className = 'rag-copy-buffer';
-      helper.value = target.text;
-      helper.readOnly = true;
       try {
+        const helper = document.createElement('textarea');
+        helper.value = target.text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
         document.body.append(helper);
         helper.select();
         copied = document.execCommand('copy');
+        helper.remove();
       } catch {
         copied = false;
-      } finally {
-        helper.remove();
       }
     }
 
@@ -672,15 +675,18 @@ function createChatbotInstance(user, mode) {
 
     isLoading = true;
     messages = [...messages, userMsg, loadingMsg];
-    if (fromInput) input.value = '';
+    if (fromInput) {
+      input.value = '';
+      syncTextareaHeight();
+    }
     renderMessages(true);
-    announce('Đang tìm học liệu và tạo câu trả lời.');
+    announce('Đang tìm kiếm giáo trình và tạo câu trả lời.');
 
     activeController = new AbortController();
     const controller = activeController;
 
     try {
-      const result = await askAnatomyRag(question, { signal: controller.signal, history: priorHistory, mode });
+      const result = await askAnatomyRag(question, { signal: controller.signal, history: priorHistory });
       if (controller !== activeController) return;
 
       const aiMsg = result.status === 'insufficient_evidence'
@@ -688,7 +694,7 @@ function createChatbotInstance(user, mode) {
             id: `a-${++messageSeq}`,
             role: 'assistant',
             kind: 'insufficient_evidence',
-            text: result.answer || INSUFFICIENT_EVIDENCE_MESSAGE,
+            text: INSUFFICIENT_EVIDENCE_MESSAGE,
             sources: []
           }
         : {
@@ -728,6 +734,7 @@ function createChatbotInstance(user, mode) {
       // Preserve user input on failed request so they can edit or resend immediately.
       if (fromInput && !input.value.trim()) {
         input.value = question;
+        syncTextareaHeight();
       }
       announce(message);
     } finally {
@@ -751,7 +758,10 @@ function createChatbotInstance(user, mode) {
     resetConversation(true);
   });
 
-  input.addEventListener('input', updateInputControls);
+  input.addEventListener('input', () => {
+    syncTextareaHeight();
+    updateInputControls();
+  });
 
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -808,10 +818,10 @@ function createChatbotInstance(user, mode) {
   document.addEventListener('keydown', onDocumentKeydown);
 
   renderMessages(false);
+  syncTextareaHeight();
 
   return {
     userId,
-    mode,
     resetConversation,
     destroy() {
       if (activeController) {
@@ -824,19 +834,19 @@ function createChatbotInstance(user, mode) {
   };
 }
 
-export function mountRagChatbot(user, { mode = 'demo' } = {}) {
+export function mountRagChatbot(user) {
   if (!user || user.role !== 'student') {
     unmountRagChatbot();
     return;
   }
 
   const userId = String(user.id || 'student');
-  if (activeInstance && activeInstance.userId === userId && activeInstance.mode === mode) {
+  if (activeInstance && activeInstance.userId === userId) {
     return;
   }
 
   unmountRagChatbot();
-  activeInstance = createChatbotInstance(user, mode);
+  activeInstance = createChatbotInstance(user);
 }
 
 export function unmountRagChatbot() {

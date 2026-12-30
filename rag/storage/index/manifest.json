@@ -1,0 +1,17 @@
+{
+  "document_id": "anatomy-textbook",
+  "document_title": "Giải phẫu người — Bộ môn Giải phẫu, Đại học Y Hà Nội (NXB Y học, 2006)",
+  "pdf_filename": "Giai Phau Nguoi-DH Y HN - virad.org.pdf",
+  "pdf_sha256": "7f37fba6b06f1c964d7fbb3611a7d6b8a3e36937e05b8ea46ed3d9a454444547",
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "chunk_size": 400,
+  "chunk_overlap": 80,
+  "config_fingerprint": "81fce960987720c4",
+  "total_pdf_pages": 516,
+  "indexed_pages": 506,
+  "sections_covered": 45,
+  "dimension": 768,
+  "chunk_count": 1063,
+  "index_type": "IndexFlatIP",
+  "created_at": "2026-12-18T10:44:10.472122+00:00"
+}

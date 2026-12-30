@@ -35,7 +35,6 @@ def run_ingestion(
     pdf_path: Path | None = None,
     report_path: Path | None = None,
     rebuild: bool = False,
-    generic_pdf: bool = False,
 ) -> Dict[str, Any]:
     """Run PDF extraction, cleaning, chunking, embedding, and FAISS indexing."""
     settings = get_settings()
@@ -49,8 +48,6 @@ def run_ingestion(
     started = time.perf_counter()
     pdf_sha256 = compute_file_sha256(target_pdf)
     fingerprint = settings.config_fingerprint()
-    if generic_pdf:
-        fingerprint += ":generic-pdf"
     store = VectorStore(index_dir)
 
     if not rebuild and store.is_up_to_date(pdf_sha256, fingerprint):
@@ -72,10 +69,9 @@ def run_ingestion(
         target_pdf,
         enable_ocr_fallback=settings.enable_ocr_fallback,
         low_text_threshold=settings.low_text_threshold,
-        use_textbook_layout=not generic_pdf,
     )
 
-    processed_pages, skipped_pages = process_pages(raw_pages, skip_textbook_front_matter=not generic_pdf)
+    processed_pages, skipped_pages = process_pages(raw_pages)
     indexed_pages = [p for p in processed_pages if not p.skipped]
 
     chunks = chunk_pages(
@@ -98,7 +94,6 @@ def run_ingestion(
     embedder = get_embedding_model(
         settings.embedding_model,
         batch_size=settings.embedding_batch_size,
-        model_path=settings.embedding_model_path,
     )
     texts_to_embed = [
         f"{c.chapter}\n{c.text}" if c.chapter else c.text for c in chunks
@@ -175,17 +170,12 @@ def main() -> int:
         default=None,
         help="Optional output path for JSON quality report (defaults to REPORT_PATH).",
     )
-    parser.add_argument(
-        "--generic-pdf", action="store_true",
-        help="Use actual PDF page numbers without the default textbook layout.",
-    )
     args = parser.parse_args()
 
     result = run_ingestion(
         pdf_path=args.pdf,
         report_path=args.report,
         rebuild=args.rebuild,
-        generic_pdf=args.generic_pdf,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
