@@ -1,3 +1,4 @@
+const PUBLISHED_RAG_API_URL = 'https://zqxwkgvnrnyigdegsqsn.supabase.co/functions/v1/rag-api';
 const STORAGE_API_URL_KEY = 'anatomar.rag.apiUrl';
 const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:8000';
@@ -41,6 +42,9 @@ export function getRagApiBaseUrl() {
   if (typeof location !== 'undefined') {
     if (LOCAL_DEV_HOSTS.has(location.hostname) || location.protocol === 'file:') {
       return DEFAULT_LOCAL_API_URL;
+    }
+    if (location.protocol === 'https:') {
+      return PUBLISHED_RAG_API_URL;
     }
   }
 
@@ -110,6 +114,17 @@ function parsePositiveIntArray(value) {
   return unique.sort((a, b) => a - b);
 }
 
+export function ragSourceUrl(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {
+    // Older sources can contain PDF page numbers only.
+  }
+  return null;
+}
+
 function validateSource(raw, index) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;
@@ -118,8 +133,9 @@ function validateSource(raw, index) {
   const citationId = parsePositiveInt(raw.citation_id) ?? (index + 1);
   const pdfPages = parsePositiveIntArray(raw.pdf_pages);
   const pdfPage = parsePositiveInt(raw.pdf_page) ?? pdfPages[0] ?? null;
+  const sourceUrl = ragSourceUrl(raw.source_url);
 
-  if (pdfPage === null) {
+  if (pdfPage === null && !sourceUrl) {
     return null;
   }
 
@@ -150,9 +166,10 @@ function validateSource(raw, index) {
     citation_id: citationId,
     chunk_id: chunkId,
     document_title: documentTitle,
+    source_url: sourceUrl,
     chapter,
     pdf_page: pdfPage,
-    pdf_pages: pdfPages.length ? pdfPages : [pdfPage],
+    pdf_pages: pdfPages.length ? pdfPages : (pdfPage !== null ? [pdfPage] : []),
     printed_page: printedPage,
     printed_pages: printedPages.length ? printedPages : (printedPage !== null ? [printedPage] : []),
     excerpt,
@@ -224,7 +241,9 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
   try {
     let response;
     try {
+      const base = getRagApiBaseUrl();
       const body = { question: trimmed };
+      if (base === PUBLISHED_RAG_API_URL) body.mode = 'demo';
       if (Array.isArray(history) && history.length) {
         const cleanHistory = history
           .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim())

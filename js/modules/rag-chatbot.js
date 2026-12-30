@@ -1,6 +1,6 @@
 import { interfaceIcon } from './icons.js';
 import { textbook } from './textbook.js';
-import { askAnatomyRag, MAX_QUESTION_LENGTH } from './rag-api.js';
+import { askAnatomyRag, MAX_QUESTION_LENGTH, ragSourceUrl } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
 const MAX_STORED_MESSAGES = 40;
@@ -183,7 +183,7 @@ function deduplicateSources(sources) {
     const id = Number(source.citation_id);
     if (!Number.isInteger(id) || id < 1 || seenIds.has(id)) continue;
 
-    const fingerprint = `${source.pdf_page}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
+    const fingerprint = `${source.source_url || source.pdf_page || ''}|${source.chapter || ''}|${(source.excerpt || '').slice(0, 120)}`;
     if (seenContent.has(fingerprint)) continue;
 
     seenIds.add(id);
@@ -433,7 +433,10 @@ function createChatbotInstance(user) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = buildTextbookPdfUrl(source.pdf_page);
+      const pdfUrl = source.pdf_page ? buildTextbookPdfUrl(source.pdf_page) : null;
+      const webSourceUrl = !pdfUrl ? ragSourceUrl(source.source_url) : null;
+      const linkUrl = pdfUrl || webSourceUrl;
+      const linkLabel = pdfUrl ? 'Xem trang giáo trình' : 'Xem mục giải phẫu';
 
       const pageMetaParts = [];
       if (printedRange) {
@@ -454,9 +457,9 @@ function createChatbotInstance(user) {
             '</div>' +
           '</div>' +
           (source.excerpt ? `<blockquote class="rag-citation-excerpt">${escapeHtml(source.excerpt)}</blockquote>` : '') +
-          (pdfUrl
-            ? `<a class="rag-pdf-link" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">` +
-              `${interfaceIcon('book-open')}<span>Xem trang giáo trình</span>${externalLinkGlyph()}</a>`
+          (linkUrl
+            ? `<a class="rag-pdf-link" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">` +
+              `${interfaceIcon('book-open')}<span>${linkLabel}</span>${externalLinkGlyph()}</a>`
             : '') +
         '</article>'
       );
