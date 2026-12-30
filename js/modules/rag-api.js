@@ -255,7 +255,8 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
           .map((t) => ({ role: t.role, content: t.content.trim().slice(0, MAX_QUESTION_LENGTH) }));
         if (cleanHistory.length) body.history = cleanHistory;
       }
-      response = await fetch(buildEndpoint('/api/rag/ask'), {
+      const endpoint = buildEndpoint('/api/rag/ask');
+      const requestOptions = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -263,7 +264,11 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
         },
         body: JSON.stringify(body),
         signal: timer.signal
-      });
+      };
+      response = await fetch(endpoint, requestOptions);
+      if (base === PUBLISHED_RAG_API_URL && response.status === 502 && !timer.signal.aborted) {
+        response = await fetch(endpoint, requestOptions);
+      }
     } catch (error) {
       if (timer.didTimeout()) {
         throw new RagApiError('timeout', 'Yêu cầu quá thời gian chờ.', { cause: error });
