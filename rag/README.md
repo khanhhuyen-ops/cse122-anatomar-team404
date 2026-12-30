@@ -166,27 +166,6 @@ Frontend (`js/modules/rag-api.js`) hỗ trợ cấu hình linh hoạt theo thứ
 
 ## 6. Tài liệu API
 
-### Kiểm tra sẵn sàng và nạp artifact riêng tư
-
-`GET /api/rag/health` (hoặc `/health`) cho biết tiến trình có phản hồi. `GET /api/rag/ready` (hoặc `/ready`) trả 503 khi chỉ mục, embedding, cấu hình bộ sinh hoặc cấu hình Auth bắt buộc chưa sẵn sàng. Kiểm tra này xác nhận cấu hình bộ sinh đã có, chưa gửi yêu cầu thực tới mô hình ngôn ngữ.
-
-Để dùng một bộ artifact **đã được phép lưu trữ**, chuẩn bị repository riêng tư trên Hugging Face với `index/faiss.index`, `index/metadata.json` và `index/manifest.json`. Manifest giữ metadata của bước ingest và bổ sung trường `artifact_sha256` với khóa `faiss.index` và `metadata.json`, giá trị là SHA-256 dạng hex thường của từng tệp. Đặt các biến sau trong môi trường server.
-
-| Biến | Giá trị |
-| --- | --- |
-| `RAG_HF_ARTIFACT_REPO` | Mã repo riêng tư, dạng `namespace/repository` |
-| `RAG_HF_ARTIFACT_REPO_TYPE` | `dataset` (mặc định) hoặc `model` |
-| `RAG_HF_ARTIFACT_REVISION` | SHA của commit đã kiểm tra, đủ 40 ký tự hex thường |
-| `RAG_HF_ARTIFACT_MANIFEST_SHA256` | SHA-256 của `manifest.json` đã xác minh |
-| `RAG_HF_ARTIFACT_TOKEN` | Token đọc chỉ có quyền trên repo đó |
-| `RAG_SUPABASE_URL` | URL HTTPS gốc của dự án Supabase |
-| `RAG_SUPABASE_PUBLISHABLE_KEY` | Publishable key dạng `sb_publishable_…` |
-| `ALLOWED_ORIGINS` | Danh sách origin HTTPS của frontend, ví dụ `https://vtkh.cloud` |
-
-Backend xác nhận repo còn riêng tư, kiểm tra revision và checksum trước khi đọc FAISS, rồi giữ chỉ mục trong bộ nhớ đến khi tiến trình khởi động lại. Nếu kiểm tra lỗi, API báo chưa sẵn sàng. Khi các biến chọn artifact HF để trống, backend đọc `INDEX_DIR` như trước. Có thể yêu cầu Auth cho chế độ chỉ mục cục bộ bằng `RAG_SUPABASE_AUTH_REQUIRED=true`.
-
-Với artifact HF hoặc khi bật yêu cầu Auth, `POST /api/rag/ask` và `GET /api/rag/documents` cần `Authorization: Bearer <supabase-access-token>`. Cấu hình frontend chỉ gửi token tới URL HTTPS production đã được xác nhận. Giữ giáo trình hiện tại, trích đoạn và chỉ mục dẫn xuất của giáo trình trên máy nhóm. Gói triển khai backend chỉ cần mã và dependency. Dùng fixture tổng hợp để kiểm thử tải artifact.
-
 ### `GET /api/rag/health`
 Kiểm tra tình trạng nạp mô hình embedding, chỉ mục FAISS và cấu hình API key.
 

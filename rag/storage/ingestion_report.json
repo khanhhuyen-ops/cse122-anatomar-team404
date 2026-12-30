@@ -1,0 +1,105 @@
+{
+  "status": "built",
+  "elapsed_seconds": 101.21,
+  "device": "cuda",
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "embedding_dimension": 768,
+  "index_dir": "D:\\abcdetuhoc\\VTKH_prd\\du_an\\AnatomAR\\rag\\storage\\index",
+  "pdf_quality": {
+    "pdf_filename": "Giai Phau Nguoi-DH Y HN - virad.org.pdf",
+    "pdf_sha256": "7f37fba6b06f1c964d7fbb3611a7d6b8a3e36937e05b8ea46ed3d9a454444547",
+    "total_pages": 516,
+    "total_chars": 971172,
+    "min_chars_per_page": 0,
+    "median_chars_per_page": 1757,
+    "max_chars_per_page": 3724,
+    "empty_pages": [
+      2
+    ],
+    "low_text_pages": [
+      {
+        "pdf_page": 56,
+        "printed_page": 52,
+        "chapter": "Bài 4A · Thành ngực, thành bụng và ống bẹn",
+        "char_count": 61,
+        "preview": "Hình 4A.1. Các mốc bề mặt và các vùng của thành bụng trước\n52"
+      }
+    ],
+    "ocr_fallback_enabled": false,
+    "ocr_attempted_pages": [],
+    "ocr_succeeded_pages": [],
+    "vn_diacritics_ratio": 0.2769,
+    "replacement_char_count": 0,
+    "sections_defined": 45,
+    "sections_covered": 45
+  },
+  "skipped_pages": [
+    {
+      "pdf_page": 1,
+      "reason": "cover"
+    },
+    {
+      "pdf_page": 2,
+      "reason": "blank"
+    },
+    {
+      "pdf_page": 3,
+      "reason": "title_page"
+    },
+    {
+      "pdf_page": 4,
+      "reason": "editorial_board"
+    },
+    {
+      "pdf_page": 5,
+      "reason": "foreword"
+    },
+    {
+      "pdf_page": 6,
+      "reason": "abbreviations"
+    },
+    {
+      "pdf_page": 7,
+      "reason": "toc"
+    },
+    {
+      "pdf_page": 8,
+      "reason": "toc"
+    },
+    {
+      "pdf_page": 9,
+      "reason": "duplicate_intro_page"
+    },
+    {
+      "pdf_page": 10,
+      "reason": "duplicate_toc_page"
+    }
+  ],
+  "indexed_pages_count": 506,
+  "chunk_stats": {
+    "total_chunks": 1063,
+    "min_est_tokens": 15,
+    "median_est_tokens": 320,
+    "max_est_tokens": 400,
+    "avg_chars": 1048.3,
+    "chunks_with_chapter": 1063,
+    "chunks_with_printed_page": 1061
+  },
+  "manifest": {
+    "document_id": "anatomy-textbook",
+    "document_title": "Giải phẫu người — Bộ môn Giải phẫu, Đại học Y Hà Nội (NXB Y học, 2006)",
+    "pdf_filename": "Giai Phau Nguoi-DH Y HN - virad.org.pdf",
+    "pdf_sha256": "7f37fba6b06f1c964d7fbb3611a7d6b8a3e36937e05b8ea46ed3d9a454444547",
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "chunk_size": 400,
+    "chunk_overlap": 80,
+    "config_fingerprint": "81fce960987720c4",
+    "total_pdf_pages": 516,
+    "indexed_pages": 506,
+    "sections_covered": 45,
+    "dimension": 768,
+    "chunk_count": 1063,
+    "index_type": "IndexFlatIP",
+    "created_at": "2026-12-18T10:44:10.472122+00:00"
+  }
+}

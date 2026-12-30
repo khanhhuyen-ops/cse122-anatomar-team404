@@ -9,7 +9,6 @@ import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, stude
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
 import { renderTextbook, textbookLink } from './textbook-pages.js';
-import { isRestrictedTextbookUrl } from './textbook.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
   studentAssignmentLink, studentAssignmentRows } from './assignment-pages.js';
@@ -363,11 +362,9 @@ async function systems(root, user, paint) {
 }
 
 function studyReference(reference) {
-  if (!reference?.label) return '';
-  const url = safeUrl(reference.url);
-  if (!url || isRestrictedTextbookUrl(url)) return '<p class="media-credit">' + esc(reference.label) + '</p>';
-  return '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-    esc(reference.label) + ' ↗</a></p>';
+  const url = safeUrl(reference?.url);
+  return url ? '<p class="media-credit"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(reference.label) + ' ↗</a></p>' : '';
 }
 
 function mediaCard(entry) {
@@ -452,8 +449,7 @@ async function organ(root, user, paint) {
       'literary') + (task ? assignmentBanner(task) : '<nav class="segmented" aria-label="Loại học liệu">' + tabs.map(([key, label]) =>
       link(organPage, label, { ...common, tab: key }, activeTab === key ? 'selected' : 'secondary', key === 'video' ? 'play' : undefined)).join('') + '</nav>') +
     (!task && activeTab === 'pdf' ? article('Giáo trình Giải phẫu người', textbookLink(system, catalogOrgan, data.organs)) : '') +
-    content + notePanel + inlineFaqs + '<div class="actions">' +
-    link(organPage, 'Tài nguyên trên Cloud', { source: 'cloud', organ: id, system }) + (discussion.classes.length ?
+    content + notePanel + inlineFaqs + '<div class="actions">' + (discussion.classes.length ?
       button('Hỏi giảng viên', 'data-ask-lesson') : (activeTab === 'questions' || task ?
         small('Tham gia một lớp đang mở để đặt câu hỏi cho giảng viên.') : '')) + '</div>' +
     (task ? '' : '<div class="actions">' + button(memorized ? 'Bỏ dấu đã thuộc' : 'Đánh dấu đã thuộc', 'data-mark aria-pressed="' +

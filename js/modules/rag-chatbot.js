@@ -1,5 +1,5 @@
 import { interfaceIcon } from './icons.js';
-import { hasLocalTextbookPdf, textbookPdfPageUrl as buildTextbookPdfUrl } from './textbook.js';
+import { textbook } from './textbook.js';
 import { askAnatomyRag, MAX_QUESTION_LENGTH } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
@@ -70,7 +70,13 @@ function externalLinkGlyph() {
   );
 }
 
-export { buildTextbookPdfUrl };
+export function buildTextbookPdfUrl(pdfPage) {
+  const page = Number(pdfPage);
+  if (!Number.isInteger(page) || page < 1 || page > textbook.pages) {
+    return null;
+  }
+  return `${textbook.pdfUrl}#page=${page}`;
+}
 
 function formatInlineMarkdown(escapedText, messageId, validCitationIds) {
   let html = escapedText.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -322,8 +328,6 @@ function createChatbotInstance(user) {
   let isLoading = false;
   let messages = loadHistory(userId);
   let activeController = null;
-  let canOpenLocalPdf = false;
-  let localPdfCheck = null;
   let messageSeq = Date.now();
 
   const root = document.createElement('div');
@@ -407,6 +411,12 @@ function createChatbotInstance(user) {
     }
   }
 
+  function syncTextareaHeight() {
+    input.style.height = 'auto';
+    const nextHeight = Math.min(input.scrollHeight, 120);
+    input.style.height = `${Math.max(44, nextHeight)}px`;
+  }
+
   function updateInputControls() {
     const len = input.value.length;
     const trimmed = input.value.trim();
@@ -423,7 +433,7 @@ function createChatbotInstance(user) {
     const cards = sources.map((source) => {
       const pdfRange = formatPageRange(source.pdf_page, source.pdf_pages);
       const printedRange = formatPageRange(source.printed_page, source.printed_pages);
-      const pdfUrl = canOpenLocalPdf ? buildTextbookPdfUrl(source.pdf_page) : null;
+      const pdfUrl = buildTextbookPdfUrl(source.pdf_page);
 
       const pageMetaParts = [];
       if (printedRange) {
@@ -563,10 +573,6 @@ function createChatbotInstance(user) {
     fab.setAttribute('aria-expanded', String(isOpen));
 
     if (isOpen) {
-      localPdfCheck ??= hasLocalTextbookPdf().then((available) => {
-        canOpenLocalPdf = available;
-        if (available && isOpen && root.isConnected) renderMessages();
-      });
       requestAnimationFrame(() => {
         scrollToBottom(true);
         input.focus();
@@ -606,18 +612,18 @@ function createChatbotInstance(user) {
     }
 
     if (!copied) {
-      const helper = document.createElement('textarea');
-      helper.className = 'rag-copy-buffer';
-      helper.value = target.text;
-      helper.readOnly = true;
       try {
+        const helper = document.createElement('textarea');
+        helper.value = target.text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
         document.body.append(helper);
         helper.select();
         copied = document.execCommand('copy');
+        helper.remove();
       } catch {
         copied = false;
-      } finally {
-        helper.remove();
       }
     }
 
@@ -669,7 +675,10 @@ function createChatbotInstance(user) {
 
     isLoading = true;
     messages = [...messages, userMsg, loadingMsg];
-    if (fromInput) input.value = '';
+    if (fromInput) {
+      input.value = '';
+      syncTextareaHeight();
+    }
     renderMessages(true);
     announce('Đang tìm kiếm giáo trình và tạo câu trả lời.');
 
@@ -725,6 +734,7 @@ function createChatbotInstance(user) {
       // Preserve user input on failed request so they can edit or resend immediately.
       if (fromInput && !input.value.trim()) {
         input.value = question;
+        syncTextareaHeight();
       }
       announce(message);
     } finally {
@@ -748,7 +758,10 @@ function createChatbotInstance(user) {
     resetConversation(true);
   });
 
-  input.addEventListener('input', updateInputControls);
+  input.addEventListener('input', () => {
+    syncTextareaHeight();
+    updateInputControls();
+  });
 
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -805,6 +818,7 @@ function createChatbotInstance(user) {
   document.addEventListener('keydown', onDocumentKeydown);
 
   renderMessages(false);
+  syncTextareaHeight();
 
   return {
     userId,

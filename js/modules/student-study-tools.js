@@ -455,7 +455,7 @@ export function submitMockExam(userId, id, autoSubmitted = false) {
   return finalized;
 }
 
-function organCompareRecord(data, organId, source) {
+function organCompareRecord(data, organId) {
   const organ = (data?.organs || []).find((entry) => entry.id === organId);
   const lesson = (data?.lessons || []).find((entry) => entry.organId === organId);
   if (!organ || !lesson) return null;
@@ -477,7 +477,7 @@ function organCompareRecord(data, organId, source) {
     anatomy: lesson.anatomy || lesson.descriptionVi || organ.descriptionVi || 'Đang cập nhật',
     functionText: lesson.function || 'Đang cập nhật',
     isPublishedLesson,
-    href: href('student-organ-model', { system: primarySystemId, organ: organ.id, source })
+    href: href('student-organ-model', { system: primarySystemId, organ: organ.id })
   };
 }
 
@@ -491,10 +491,10 @@ function buildCompareOptions(records, selectedId) {
   return renderGroup('Học liệu đã xuất bản', published) + renderGroup('Cơ quan công khai khác', catalog);
 }
 
-export function openOrganCompareDialog(data, initialOrganId = '', { source } = {}) {
+export function openOrganCompareDialog(data, initialOrganId = '') {
   const seen = new Set();
   const records = (data?.lessons || [])
-    .map((lesson) => organCompareRecord(data, lesson.organId, source))
+    .map((lesson) => organCompareRecord(data, lesson.organId))
     .filter((entry) => {
       if (!entry || seen.has(entry.organId)) return false;
       seen.add(entry.organId);

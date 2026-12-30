@@ -10,11 +10,8 @@ Website giáo dục giải phẫu cho Khách, Sinh viên, Giảng viên và Qu�
 - [Luồng người dùng](design/user-flow.md)
 - [Phân công hai thành viên](docs/team-assignment.md)
 - [Rà soát giải phẫu 11 hệ](docs/anatomy-audit.md)
-- [Nghiệm thu CSE122 và trạng thái phát hành](docs/nghiem-thu-cse122.md)
 - [Nguồn icon và animation](docs/icon-animation-sources.md)
 - [Báo cáo kiểm toán yêu cầu](docs/audit-report.md)
-- [Kiến trúc cơ sở dữ liệu & Supabase](docs/database-architecture.md)
-- [Thiết lập thư viện tài nguyên Supabase và R2](docs/r2-supabase-setup.md)
 - [Báo cáo sử dụng AI](docs/ai-usage-report.md)
 
 ## Cấu trúc thư mục
@@ -28,7 +25,6 @@ AnatomAR/
 │   ├── ai-usage-report.md
 │   ├── anatomy-audit.md
 │   ├── audit-report.md
-│   ├── database-architecture.md
 │   ├── icon-animation-sources.md
 │   ├── project-proposal.md
 │   ├── screen-list.md
@@ -68,10 +64,6 @@ AnatomAR/
 ├── js/
 │   ├── main.js
 │   ├── api.js
-│   ├── config.example.js        # Mẫu cấu hình runtime (sao chép sang js/config.local.js)
-│   ├── services/                # Lớp dịch vụ dữ liệu hai chế độ (Cloud Supabase / Local Demo)
-│   │   ├── index.js, config.js, mode-state.js, http-client.js, local-adapter.js
-│   │   └── auth-service.js, atlas-service.js, learning-service.js, assessment-service.js, user-service.js
 │   └── modules/                 # 35 module ES theo nghiệp vụ
 │       ├── site-shell.js, auth.js, icons.js, profile.js, settings.js, notifications.js
 │       ├── visitor-entry.js, role-entry.js, role-ui.js, role-content.js, role-learning.js, role-assignments.js
@@ -80,16 +72,6 @@ AnatomAR/
 │       ├── teacher-pages.js, teacher-library.js, teacher-proposals.js, teacher-analytics.js, teacher-import.js, assignment-pages.js, lesson-questions.js, teaching-preview.js
 │       └── admin-pages.js, admin-data.js, admin-curriculum.js
 ├── db.json
-├── .env.example                 # Mẫu biến môi trường (chỉ dùng publishable/anon key)
-├── scripts/
-│   └── db/                      # migrate-db-json.mjs, verify-seed.mjs
-├── supabase/
-│   ├── config.toml
-│   ├── seed.sql                 # 537 dòng dữ liệu idempotent (đã bỏ mật khẩu)
-│   ├── seed-report.json
-│   └── migrations/
-│       ├── 0001_initial_schema.sql
-│       └── 0002_rls_policies.sql
 ├── rag/                         # Dữ liệu RAG cục bộ (đang chờ hợp nhất mã nguồn Python riêng)
 ├── third-part/
 └── .agents/
@@ -107,13 +89,6 @@ AnatomAR/
 
 Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, mở luồng để xác định trạng thái, rồi đối chiếu trang và các tệp CSS, JS hoặc dữ liệu liên quan. Màn hình Sinh viên và Giảng viên dùng `css/role-pages.css` và `js/modules/role-entry.js`. Giữ đường dẫn tài nguyên tương đối và ghi nguồn khi thêm ảnh, SVG hoặc mô hình.
 
-## Chế độ dữ liệu: Local Demo vs. Supabase Cloud
-
-AnatomAR hỗ trợ kiến trúc dữ liệu hai chế độ thông qua `js/services/`. Chi tiết schema 31 bảng, chính sách RLS, sơ đồ ERD và hướng dẫn thiết lập xem tại [Kiến trúc cơ sở dữ liệu](docs/database-architecture.md).
-
-- **Local Demo (mặc định trên website đồ án).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
-- **Supabase Cloud (tích hợp thử nghiệm).** Đặt `mode: "cloud"` qua `window.__ANATOMAR_CONFIG__` để kiểm tra danh mục Supabase bằng `node scripts/db/test-cloud-integration.mjs`. Dùng URL và khóa `publishable`/`anon` theo [`js/config.example.js`](js/config.example.js). T05, T09, A04 và S03 có thư viện tài nguyên Cloud qua `?source=cloud`. T07, T10, S01 và S04 có lớp học Cloud với tài khoản Supabase riêng cho giảng viên và sinh viên. Trạng thái di trú và các phần còn dùng dữ liệu mẫu được theo dõi trong [Bảng công việc Cloud](docs/cloud-migration-board.md).
-
 ## Chạy bản demo
 
 Các trang cần tải `db.json`, vì vậy hãy chạy máy chủ tĩnh tại thư mục gốc dự án thay vì mở trực tiếp bằng `file://`:
@@ -126,7 +101,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 | Vai trò | Email | Dữ liệu để trình bày |
 | --- | --- | --- |
-| Sinh viên | `demo.sv02@anatomar.test` | Lớp Demo D1 · Tuần hoàn, có tiến độ và lượt ôn mẫu. `demo.sv01@anatomar.test` có bộ nhiệm vụ đã hoàn thành. |
+| Sinh viên | `demo.sv01@anatomar.test` | Lớp Demo D1 · Tuần hoàn, nhiệm vụ đã hoàn thành đủ bài đọc, quiz và thẻ. |
 | Giảng viên | `teacher@anatomar.test` | Các lớp đang mở, kho học liệu và báo cáo tiến độ của Demo D1 và Demo D2. |
 | Quản trị viên | `admin@anatomar.test` | Tài khoản, hệ cơ quan, thư viện tài nguyên và cấu hình công khai. |
 
@@ -161,7 +136,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - `assets/icons/` (36 SVG từ Health Icons CC0 1.0 & Lucide ISC/MIT) và `assets/animations/` (3 tệp MP4/WebP) đã được ghi nhận đầy đủ giấy phép trong [docs/icon-animation-sources.md](docs/icon-animation-sources.md).
 - `assets/images/heart-openstax.jpg` và `assets/organ-svg/thorax.svg`: tài liệu tham chiếu giải phẫu nguồn [OpenStax Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body) (CC BY 4.0; giữ yêu cầu ghi công nguồn).
 - `assets/data/open-anatomy-catalog.json`: danh mục tham chiếu thuật ngữ/cấu trúc giải phẫu nguồn Open Anatomy Project / Terminologia Anatomica 2 (xem thêm [docs/anatomy-audit.md](docs/anatomy-audit.md)).
-- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB): **chỉ dùng bản sao cục bộ được phép truy cập** trong khi nhóm xác nhận quyền chia sẻ/phát hành.
+- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB): **còn chờ nhóm xác nhận quyền chia sẻ/phát hành** trước khi đưa lên môi trường công khai.
 
 ## Điểm ghép với các màn hình khác
 
@@ -182,8 +157,8 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 ### Demo giao bài đọc giáo trình
 
-- Bản PDF cục bộ đặt tại `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf`. Mục lục có 45 mục, mỗi mục dùng chung tệp 516 trang. Bài 20 «Tim và hệ bạch huyết» ở trang in 210–221, tương ứng trang PDF 214–225 của bản này.
-- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Bản trực tuyến hiển thị thông tin trích dẫn và số trang cần tra trong bản sách cá nhân.
+- Bản PDF cục bộ đặt tại `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf`. Mục lục có 45 mục, mỗi mục dùng chung tệp 516 trang. Bài 20 «Tim và hệ bạch huyết» ở trang in 210–221, tương ứng trang PDF 214–225 của bản này. [Nguồn giáo trình](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view)
+- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Khi tệp cục bộ chưa có, trang hiện bản tham khảo trên Drive và số trang cần đến.
 - Giảng viên mở T10 và chọn «Giao bài đọc Tim» để điền sẵn Bài 20 và quiz mẫu 3 câu nếu quiz thuộc phạm vi giao của lớp. Các bài khác chọn trong «Bài đọc từ giáo trình Giải phẫu người». Chọn lớp và hạn trước khi giao.
 - Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Việc phát hành bản PDF cần được xác nhận theo điều kiện chia sẻ của tài liệu.
 
@@ -198,4 +173,4 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 
 Mỗi nhiệm vụ gồm bài đọc giáo trình, một quiz và một bộ thẻ. Quiz được giao yêu cầu ít nhất 75%. Số cơ quan sinh viên tự đánh dấu đã thuộc, tỷ lệ làm quiz và số thẻ tự đánh giá là các chỉ số riêng trên báo cáo tiến độ. Các lượt làm và đánh giá có sẵn là dữ liệu giả lập để trình diễn.
 
-Sinh viên vào «Trắc nghiệm» và «Thẻ ghi nhớ», lọc theo hệ để xem 11 bộ mỗi loại. Mỗi bộ có 4 câu hoặc 4 thẻ. Các bộ ôn tập được soạn riêng cho demo. Nguồn tham khảo hiện ở đáp án và mặt sau thẻ. Giải phẫu người, ĐH Y Hà Nội, NXB Y học, 2006 · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)
+Sinh viên vào «Trắc nghiệm» và «Thẻ ghi nhớ», lọc theo hệ để xem 11 bộ mỗi loại. Mỗi bộ có 4 câu hoặc 4 thẻ. Các bộ ôn tập được soạn riêng cho demo. Nguồn tham khảo hiện ở đáp án và mặt sau thẻ. [Giải phẫu người, ĐH Y Hà Nội, NXB Y học, 2006](https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view) · [OpenStax 5.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin) · [OpenStax 5.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-2-accessory-structures-of-the-skin) · [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)
