@@ -30,6 +30,10 @@ export function getRagApiBaseUrl() {
     if (fromWindow) return fromWindow;
   }
 
+  if (typeof location !== 'undefined' && location.origin === 'https://vtkh.cloud') {
+    return PUBLISHED_RAG_API_URL;
+  }
+
   try {
     if (typeof localStorage !== 'undefined') {
       const fromStorage = normalizeBaseUrl(localStorage.getItem(STORAGE_API_URL_KEY));

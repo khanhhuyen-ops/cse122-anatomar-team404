@@ -159,8 +159,9 @@ Truy cập `http://127.0.0.1:5500`, đăng nhập vai trò **Học sinh (Student
 ### Cấu hình URL Backend trên Frontend
 Frontend (`js/modules/rag-api.js`) hỗ trợ cấu hình linh hoạt theo thứ tự ưu tiên:
 1. `window.ANATOMAR_RAG_API_URL` (khai báo toàn cục khi triển khai production).
-2. `localStorage.getItem('anatomar.rag.apiUrl')` (ghi đè nhanh trên trình duyệt).
-3. Mặc định `http://127.0.0.1:8000` khi chạy trên `localhost` / `127.0.0.1`.
+2. API Supabase đã xuất bản khi mở `https://vtkh.cloud`.
+3. `localStorage.getItem('anatomar.rag.apiUrl')` trên các host còn lại.
+4. Mặc định `http://127.0.0.1:8000` khi chạy cục bộ, hoặc API Supabase đã xuất bản cho các host HTTPS còn lại.
 
 ---
 
