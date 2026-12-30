@@ -48,13 +48,13 @@ export async function resourceRelations() {
 
 const assetRoot = new URL("../../", import.meta.url);
 
-export async function resourceUrl(entry, slot = "file") {
+export async function resourceUrl(entry, slot = "file", { inline = false } = {}) {
   if (slot === "file" && entry.storage_provider === "local_asset" && entry.organ_models?.r2_key) {
     return loadCuratedMediaUrl(entry.legacy_model_id);
   }
   const path = slot === "thumbnail" ? entry.thumbnail_url : entry.file_url;
   const staticAsset = entry.storage_provider === "local_asset" || (slot === "thumbnail" && path?.startsWith("assets/"));
-  const raw = staticAsset ? path : (await call("read-resource", { id: entry.id, slot })).url;
+  const raw = staticAsset ? path : (await call("read-resource", { id: entry.id, slot, inline })).url;
   const url = typeof raw === "string" && raw.trim() ? URL.parse(raw, assetRoot) : null;
   const allowed = staticAsset ? url?.href.startsWith(new URL("assets/", assetRoot).href) : url?.protocol === "https:";
   if (!allowed || url.username || url.password) {

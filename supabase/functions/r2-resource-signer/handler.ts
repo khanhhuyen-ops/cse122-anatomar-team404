@@ -399,7 +399,7 @@ export async function handle(request: Request) {
     if (body.action === "read-resource") {
       requireValue(isUuid(body.id), "Mã tài nguyên không hợp lệ.");
       const { data: resource, error } = await caller.from("resources")
-        .select("storage_provider,object_key,thumbnail_object_key,file_url,thumbnail_url").eq("id", body.id)
+        .select("resource_type,storage_provider,object_key,thumbnail_object_key,file_url,thumbnail_url").eq("id", body.id)
         .maybeSingle();
       dbError(error);
       requireValue(resource, "Tài nguyên không tồn tại hoặc bạn không có quyền xem.", 404);
@@ -413,7 +413,9 @@ export async function handle(request: Request) {
           new GetObjectCommand({
             Bucket: BUCKET,
             Key: key,
-            ResponseContentDisposition: "attachment",
+            ResponseContentDisposition: body.inline === true && !thumbnail && resource.resource_type === "pdf"
+              ? "inline"
+              : "attachment",
           }),
           { expiresIn: uploadLifetime },
         );

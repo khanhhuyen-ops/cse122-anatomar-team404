@@ -181,6 +181,7 @@ export async function mountCloudClassroom(page) {
       const correctRole = profile.role === (page.startsWith("teacher-") ? "teacher" : "student");
       const studyLinks = profile.role === "student"
         ? link("student-system-view", "Atlas Cloud", { source: "cloud" }) +
+          link("student-system-view", "Giáo trình", { source: "cloud", view: "textbook" }) +
           link("student-flashcards", "Ôn thẻ Cloud", { source: "cloud" }) +
           link("student-memory-quiz", "Tự luyện Cloud", { source: "cloud" })
         : profile.role === "teacher"

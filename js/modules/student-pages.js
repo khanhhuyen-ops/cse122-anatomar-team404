@@ -309,7 +309,7 @@ async function systems(root, user, paint) {
   const selectedId = params.get('organ');
   if (task?.assigned.type === 'reading' || !task && params.get('view') === 'textbook') {
     const data = await studentCatalog();
-    return renderTextbook(root, data, task, reference, paint, user);
+    return renderTextbook(root, data, { task, reference, paint, user });
   }
   const mode = task ? 'svg' : params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   if (mode === 'atlas') {

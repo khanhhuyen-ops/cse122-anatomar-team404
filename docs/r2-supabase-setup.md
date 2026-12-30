@@ -163,6 +163,10 @@ psql -X -v ON_ERROR_STOP=1 -f $seedFile
 
 Ba email giảng viên là `cloud.teacher@anatomar.test`, `cloud.teacher.02@anatomar.test` và `cloud.teacher.03@anatomar.test`. Các email sinh viên trình diễn là `cloud.student@anatomar.test`, `cloud.student.02@anatomar.test` và `cloud.student.03@anatomar.test`. Mỗi nhóm dùng mật khẩu vai trò đã cấu hình. 21 hồ sơ sinh viên bổ sung dùng mật khẩu sinh ngẫu nhiên. Tài khoản quản trị được cấp riêng cho luồng duyệt. [Thông tin Auth Admin](https://supabase.com/docs/reference/javascript/auth-admin-createuser)
 
+### Giáo trình Cloud
+
+S02 dùng bản nhóm cung cấp của Bộ môn Giải phẫu, Trường Đại học Y Hà Nội, NXB Y học 2006, gồm 516 trang. Bản cục bộ đọc tệp PDF được Git bỏ qua. Bản Cloud dùng tài nguyên `0e26a8c9-51f0-4656-af33-2aea59d05032` trong `resources`. Edge cấp URL có thời hạn sau khi kiểm tra phiên Supabase và quyền đọc bản ghi. Nút mở gắn số trang đầu của bài vào URL.
+
 ### 7.3 Phát hành SVG và kiểm tra nguồn Cloud
 
 Trên dự án AnatomAR đã có các GLB/video trong R2, triển khai Edge mới rồi đồng bộ riêng sơ đồ lồng ngực. Nếu dựng kho mới, bỏ tham số `--asset` để duyệt cả danh sách. Lệnh dry run kiểm tra byte và giấy phép đã ghi trong repo. Edge ký PUT có điều kiện, đọc lại object và kiểm tra SHA-256 trước khi ghi địa chỉ vào Postgres.

@@ -168,7 +168,7 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 - `assets/icons/` (36 SVG từ Health Icons CC0 1.0 & Lucide ISC/MIT) và `assets/animations/` (3 tệp MP4/WebP) đã được ghi nhận đầy đủ giấy phép trong [docs/icon-animation-sources.md](docs/icon-animation-sources.md).
 - `assets/images/heart-openstax.jpg` và `assets/organ-svg/thorax.svg`: tài liệu tham chiếu giải phẫu nguồn [OpenStax Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body) (CC BY 4.0; giữ yêu cầu ghi công nguồn).
 - `assets/data/open-anatomy-catalog.json`: danh mục tham chiếu thuật ngữ/cấu trúc giải phẫu nguồn Open Anatomy Project / Terminologia Anatomica 2 (xem thêm [docs/anatomy-audit.md](docs/anatomy-audit.md)).
-- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB): **chỉ dùng bản sao cục bộ được phép truy cập** trong khi nhóm xác nhận quyền chia sẻ/phát hành.
+- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB) là bản giáo trình nhóm cung cấp. Bản cục bộ đọc từ tệp được Git bỏ qua. Bản Cloud đọc cùng bản PDF từ R2 riêng tư qua Supabase Auth.
 
 ## Điểm ghép với các màn hình khác
 
@@ -190,9 +190,9 @@ Mở [Trang chủ](http://localhost:8000/) hoặc [Đăng nhập](http://localho
 ### Demo giao bài đọc giáo trình
 
 - Bản PDF cục bộ đặt tại `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf`. Mục lục có 45 mục, mỗi mục dùng chung tệp 516 trang. Bài 20 «Tim và hệ bạch huyết» ở trang in 210–221, tương ứng trang PDF 214–225 của bản này.
-- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Đọc trong giáo trình» tại cơ quan đã liên kết mở đúng mục. Bản trực tuyến hiển thị thông tin trích dẫn và số trang cần tra trong bản sách cá nhân.
+- Sinh viên mở «Giáo trình» từ S01 hoặc S02, lọc theo hệ và tìm bài. Nút «Mở PDF» đưa đến trang đầu của bài. Bản cục bộ dùng tệp trên máy. Bản Cloud yêu cầu đăng nhập Supabase trước khi mở bản lưu trên R2.
 - Giảng viên mở T10 và chọn «Giao bài đọc Tim» để điền sẵn Bài 20 và quiz mẫu 3 câu nếu quiz thuộc phạm vi giao của lớp. Các bài khác chọn trong «Bài đọc từ giáo trình Giải phẫu người». Chọn lớp và hạn trước khi giao.
-- Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Việc phát hành bản PDF cần được xác nhận theo điều kiện chia sẻ của tài liệu.
+- Sinh viên mở bài trong nhiệm vụ để ghi nhận đã mở và bấm «Xác nhận đã đọc» để hoàn thành mục đọc. Quiz giữ điểm riêng. T10 có cột bài đọc của từng sinh viên, T04 hiển thị tiến độ khi xem chi tiết. Dữ liệu demo dùng chung địa chỉ web và hồ sơ trình duyệt giữa các tài khoản. Tài khoản Cloud được cấp quyền có thể xem bản PDF qua liên kết R2 có thời hạn.
 
 ### Demo lớp học có tiến độ mẫu
 
