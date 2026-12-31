@@ -1,0 +1,248 @@
+import { button, badge, date, dialog, empty, esc, field, filterText, heading, link, option, options, select,
+  statusColor, textarea, value, run } from './role-ui.js';
+import { belongs, contentLabels, stateLabels } from './role-content.js';
+import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
+import { getSession } from '../services/auth-service.js';
+import { teachingPreview } from './teaching-preview.js';
+import { listResources, resourceUrl } from '../services/resource-service.js';
+import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
+import { changeMaterial, saveAtlasLesson, teacherMaterials, teachingViewPreset, saveTeachingView } from '../services/cloud-material-service.js';
+
+const atlasPage = 'teacher-visual-builder';
+const libraryPage = 'teacher-library';
+const otherEditors = { quiz: 'teacher-quiz-builder', flash: 'teacher-flashcard-builder' };
+const visibility = { public: 'Công khai', students: 'Người dùng đã đăng nhập', class: 'Theo lớp' };
+
+function labels(dictionary, chosen) {
+  return Object.entries(dictionary).map(([key, label]) => option(key, label, chosen)).join('');
+}
+
+function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
+  const isOrgan = kind === 'organ';
+  const base = entry?.version || {};
+  const id = entry?.id || 'lesson.' + crypto.randomUUID();
+  const requestedOrgan = anatomy.organs.find((organ) => organ.id === query.get('organ'));
+  const initialSystem = base.system_id ?? query.get('system') ?? requestedOrgan?.systemId ?? anatomy.systems[0]?.id;
+  const selectedResources = new Set((base.resources || []).map(({ id }) => id));
+  const modal = dialog(entry ? 'Sửa ' + contentLabels[kind].toLowerCase() : 'Soạn ' + contentLabels[kind].toLowerCase(),
+    '<div class="stack">' + field('Tên học liệu', 'title', base.title, 'text', 'required minlength="2" maxlength="160"') +
+    '<div class="grid two">' + select('Hệ cơ quan', 'system', options(anatomy.systems, initialSystem), 'required') +
+    select('Phạm vi', 'visibility', labels(visibility, base.visibility || 'students')) + '</div>' +
+    '<fieldset data-material-classes><legend>Lớp được xem</legend>' + (classes.map((group) =>
+      '<label class="check"><input type="checkbox" name="classId" value="' + esc(group.id) + '"' +
+      (base.class_ids?.includes(group.id) ? ' checked' : '') + '> ' + esc(group.name) + '</label>').join('') ||
+      empty('Bạn chưa có lớp đang mở.')) + '</fieldset>' +
+    (isOrgan ? select('Cơ quan', 'organ', '', 'required' + (base.organ_id ? ' disabled' : '')) +
+      textarea('Vị trí', 'location', base.location, 'rows="2" maxlength="3000"') +
+      textarea('Chức năng', 'function', base.function_text, 'rows="2" maxlength="3000"') +
+      textarea('Nội dung giải phẫu', 'anatomy', base.anatomy, 'rows="6" maxlength="12000"') :
+      '<fieldset class="stack"><legend>Chú thích trên sơ đồ</legend><div data-annotation-list class="stack"></div>' +
+      button('Thêm chú thích', 'data-add-annotation') + '</fieldset>') +
+    field('URL nguồn tham khảo', 'source', base.source_url, 'url', 'maxlength="500"') +
+    '<fieldset class="stack"><legend>Tài nguyên đã xuất bản</legend><div data-linked-resources></div></fieldset>' +
+    select('Trạng thái lưu', 'state', option('draft', 'Lưu nháp') + option('pending', 'Gửi duyệt')) + '</div>',
+  async (form) => {
+    const scope = value(form, 'visibility');
+    await saveAtlasLesson(kind, id, base.updated_at, {
+      title: value(form, 'title'), systemId: value(form, 'system'), organId: form.elements.organ?.value || '',
+      visibility: scope, classIds: scope === 'class' ? new FormData(form).getAll('classId') : [],
+      sourceUrl: value(form, 'source'), location: value(form, 'location'), function: value(form, 'function'),
+      anatomy: value(form, 'anatomy'), resourceIds: new FormData(form).getAll('resourceId'),
+      annotations: [...form.querySelectorAll('[data-annotation]')].map((row) => ({
+        organId: row.querySelector('[name=annotationOrgan]').value,
+        labelVi: row.querySelector('[name=annotationLabel]').value.trim(),
+      })),
+    }, value(form, 'state') === 'pending');
+    return refresh;
+  }, 'Lưu học liệu');
+
+  const form = modal.querySelector('form');
+  const classGroup = form.querySelector('[data-material-classes]');
+  const resourceGroup = form.querySelector('[data-linked-resources]');
+  const annotationList = form.querySelector('[data-annotation-list]');
+  const addAnnotation = form.querySelector('[data-add-annotation]');
+  const organOptions = (selected) => option('', 'Chọn cơ quan') +
+    options(anatomy.organs.filter((organ) => belongs(organ, form.elements.system.value)), selected);
+  function reflectResources() {
+    const system = form.elements.system.value;
+    const organId = form.elements.organ?.value;
+    const visible = resources.filter((entry) => (!entry.system_id || entry.system_id === system) &&
+      (!isOrgan || !entry.organ_id || entry.organ_id === organId));
+    resourceGroup.innerHTML = visible.map((entry) => '<label class="check"><input type="checkbox" name="resourceId" value="' +
+      esc(entry.id) + '"' + (selectedResources.has(entry.id) ? ' checked' : '') + '> ' + esc(entry.title) + '</label>').join('') ||
+      empty('Chưa có tài nguyên phù hợp.');
+  }
+  function reflectSystem(preferredOrgan) {
+    if (form.elements.organ) form.elements.organ.innerHTML = organOptions(preferredOrgan);
+    for (const control of form.querySelectorAll('[name=annotationOrgan]')) control.innerHTML = organOptions(control.value);
+    reflectResources();
+  }
+  resourceGroup.onchange = ({ target }) => {
+    if (target.checked) selectedResources.add(target.value);
+    else selectedResources.delete(target.value);
+  };
+  form.elements.system.onchange = () => reflectSystem(form.elements.organ?.value);
+  if (form.elements.organ) form.elements.organ.onchange = reflectResources;
+  form.elements.visibility.onchange = () => { classGroup.hidden = form.elements.visibility.value !== 'class'; };
+  form.elements.visibility.onchange();
+  reflectSystem(base.organ_id || requestedOrgan?.id || '');
+
+  function appendAnnotation(annotation = {}) {
+    const row = document.createElement('div');
+    row.className = 'grid two';
+    row.dataset.annotation = '';
+    row.innerHTML = select('Cơ quan', 'annotationOrgan', organOptions(annotation.organId), 'required') +
+      field('Nhãn chú thích', 'annotationLabel', annotation.labelVi, 'text', 'required maxlength="180"') +
+      button('Gỡ chú thích', 'data-remove-annotation');
+    row.querySelector('[data-remove-annotation]').onclick = () => {
+      row.remove();
+      addAnnotation.disabled = false;
+      addAnnotation.focus();
+    };
+    annotationList.append(row);
+    addAnnotation.disabled = annotationList.children.length >= 80;
+    return row;
+  }
+  if (addAnnotation) {
+    (base.annotations || []).forEach(appendAnnotation);
+    addAnnotation.onclick = () => appendAnnotation().querySelector('select').focus();
+  }
+  return modal;
+}
+
+export async function mountCloudTeacherMaterials(page) {
+  const root = document.querySelector('#role-main');
+  const query = new URLSearchParams(location.search);
+  const library = page === libraryPage;
+  const atlasOnly = (entry) => entry.kind === 'organ' || entry.kind === 'visual';
+  let initialEditor = query.get('edit');
+  let newType = query.has('diagram') ? 'visual' : query.has('new') ? 'organ' : '';
+  root.classList.add('cloud-resource-page');
+
+  async function present(entry, anatomy, assets) {
+    const teacher = await getSession("teacher");
+    const version = entry?.version || {};
+    const key = entry?.id || "atlas.default";
+    const initialPreset = await teachingViewPreset(teacher.id, key);
+    const ids = new Set((version.resources || []).map(({ id }) => id));
+    const assetsForPresentation = assets.filter((asset) => ids.has(asset.id) && asset.resource_type === "glb" &&
+      (asset.storage_provider === "r2" || asset.organ_models?.r2_key));
+    const modelUrls = await Promise.allSettled(assetsForPresentation.map(async (asset) => ({
+      id: asset.id, kind: "model", title: asset.title, url: await resourceUrl(asset, "file", { inline: true }),
+    })));
+    teachingPreview({
+      id: key, title: version.title || "Atlas giảng dạy", systemId: version.system_id || query.get("system") || anatomy.systems[0]?.id,
+      organId: version.organ_id, location: version.location, function: version.function_text,
+      anatomy: version.anatomy, annotations: version.annotations, sourceUrl: version.source_url,
+      resources: modelUrls.filter(({ status }) => status === "fulfilled").map(({ value }) => value),
+    }, anatomy, {
+      initialPreset, atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
+      savePreset: (preset) => saveTeachingView(teacher.id, key, preset),
+    });
+  }
+
+  async function refresh() {
+    root.innerHTML = '<p role="status">Đang tải học liệu…</p>';
+    const [material, anatomy, resources] = await Promise.all([teacherMaterials(), publicAnatomy(), listResources({ published: true })]);
+    const entries = library ? material.entries : material.entries.filter(atlasOnly);
+    const title = library ? 'Kho học liệu' : 'Biên soạn Atlas';
+    root.innerHTML = heading(title, '', '<div class="actions">' + button('Soạn bài cơ quan', 'data-create-organ', 'primary') +
+      button('Soạn sơ đồ chú thích', 'data-create-visual') + button('Mở trình chiếu', 'data-present-atlas') +
+      (library ? link(otherEditors.quiz, 'Soạn trắc nghiệm') + link(otherEditors.flash, 'Soạn thẻ ghi nhớ') :
+        link(libraryPage, 'Về kho học liệu')) + link(atlasPage, 'Thư viện tài nguyên', {
+      media: 1, organ: query.get('organ'), system: query.get('system'),
+    }) + '</div>') +
+    (library ? '' : '<section class="panel">' + bodyAtlasMarkup() + '</section>') +
+    '<div class="filters">' + field('Tìm học liệu', 'search', '', 'search') +
+    select('Loại học liệu', 'kind', option('', 'Tất cả các loại') + labels(library ? contentLabels : {
+      organ: contentLabels.organ, visual: contentLabels.visual,
+    }, query.has('diagrams') ? 'visual' : '')) +
+    select('Hệ cơ quan', 'systemFilter', option('', 'Tất cả các hệ') + options(anatomy.systems, query.get('system'))) +
+    select('Cơ quan', 'organFilter', option('', 'Tất cả cơ quan') + options(anatomy.organs, query.get('organ'))) +
+    select('Trạng thái', 'stateFilter', option('', 'Tất cả trạng thái') + labels({ draft: stateLabels.draft,
+      pending: stateLabels.pending, published: stateLabels.published, rejected: stateLabels.rejected, archived: stateLabels.archived })) +
+    select('Phạm vi', 'scopeFilter', option('', 'Tất cả phạm vi') + labels(visibility)) +
+    field('Cập nhật từ ngày', 'updated', '', 'date') + '</div><div class="stack" data-material-list></div>';
+    const filters = root.querySelector('.filters');
+    const list = root.querySelector('[data-material-list]');
+    const open = (entry, kind, scope = query) => editLesson(entry, kind, anatomy, material.classes, resources, scope, refresh);
+    const entryState = (entry) => entry.archivedAt ? 'archived' : entry.version.state;
+    const systemName = new Map(anatomy.systems.map((system) => [system.id, system.nameVi]));
+    function renderList() {
+      const active = Object.fromEntries([...filters.querySelectorAll('[name]')].map(({ name, value: selected }) => [name, selected]));
+      const shown = entries.filter(({ version: v, kind, archivedAt }) =>
+        (!active.kind || active.kind === kind) && (!active.systemFilter || active.systemFilter === v.system_id) &&
+        (!active.organFilter || active.organFilter === v.organ_id || v.annotations?.some((a) => a.organId === active.organFilter)) &&
+        (!active.stateFilter || active.stateFilter === (archivedAt ? 'archived' : v.state)) &&
+        (!active.scopeFilter || active.scopeFilter === v.visibility) && (!active.updated || v.updated_at.slice(0, 10) >= active.updated) &&
+        filterText(v.title).includes(filterText(active.search)));
+      list.innerHTML = shown.map((entry) => {
+        const v = entry.version;
+        const state = entryState(entry);
+        const attr = ' data-material="' + esc(entry.id) + '" data-kind="' + entry.kind + '"';
+        const edit = atlasOnly(entry) ? button('Sửa', attr + ' data-action="edit"') :
+          link(otherEditors[entry.kind], 'Sửa', { edit: entry.id });
+        const controls = state === 'archived' ? '' :
+          (state === 'pending' ? button('Hủy gửi duyệt', attr + ' data-action="withdraw"') :
+            edit + button('Lưu trữ', attr + ' data-action="archive"')) +
+          button('Nhân bản', attr + ' data-action="copy"') +
+          (atlasOnly(entry) ? button('Trình chiếu', attr + ' data-action="present"') : '') +
+          (entry.publishedVersionId ? link('teacher-assignments', 'Giao nhiệm vụ', { new: 1, material: entry.id, type: entry.kind }) : '');
+        return '<article class="panel cloud-resource-card"><h2>' + esc(v.title) + '</h2><p>' +
+          badge(stateLabels[state] || state, statusColor(state)) + ' ' + badge(contentLabels[entry.kind]) + ' · ' +
+          esc([systemName.get(v.system_id), visibility[v.visibility], 'Bản ' + v.version_number, date(v.updated_at)]
+            .filter(Boolean).join(' · ')) + '</p>' + (entry.reviewReason ? '<p>' + esc(entry.reviewReason) + '</p>' : '') +
+          '<div class="actions">' + controls + '</div></article>';
+      }).join('') || empty('Không có học liệu phù hợp.');
+    }
+    filters.oninput = renderList;
+    list.onclick = (event) => {
+      const control = event.target.closest('[data-material]');
+      if (!control) return;
+      const entry = entries.find(({ id, kind }) => id === control.dataset.material && kind === control.dataset.kind);
+      const action = control.dataset.action;
+      if (action === 'present') { void run(control, () => present(entry, anatomy, resources)); return; }
+      if (action === 'edit') { open(entry, entry.kind); return; }
+      const title = { withdraw: 'Hủy gửi duyệt', archive: 'Lưu trữ', copy: 'Nhân bản' }[action];
+      const copy = action === 'copy' ? 'material.' + crypto.randomUUID() : null;
+      dialog(title, '<p>' + esc(entry.version.title) + '</p>', async () => {
+        await changeMaterial(entry, action, copy);
+        return refresh;
+      }, title, action === 'archive');
+    };
+    root.querySelector('[data-create-organ]').onclick = () => open(null, 'organ');
+    root.querySelector('[data-create-visual]').onclick = () => open(null, 'visual');
+    root.querySelector('[data-present-atlas]').onclick = (event) => run(event.currentTarget, () => present(null, anatomy, resources));
+    renderList();
+    if (initialEditor) {
+      const entry = entries.find((item) => item.id === initialEditor);
+      initialEditor = '';
+      if (entry && !entry.archivedAt && entry.version.state !== 'pending' && atlasOnly(entry)) open(entry, entry.kind);
+    } else if (newType) {
+      const kind = newType;
+      newType = '';
+      open(null, kind);
+    }
+    const atlas = root.querySelector('[data-svg-atlas]');
+    if (atlas && anatomy.systems.length) {
+      void mountBodyAtlas(atlas, anatomy, query.get('system') || anatomy.systems[0].id, query.get('organ'), () => '#', {
+        storageKey: 'anatomar.teacher-atlas.layers.v1',
+        onOrgan(system, organ) {
+          const entry = entries.find((item) => item.kind === 'organ' && item.version.organ_id === organ.id &&
+            !item.archivedAt && item.version.state !== 'pending');
+          open(entry, 'organ', new URLSearchParams({ system, organ: organ.id }));
+        },
+      });
+    }
+  }
+  async function start() {
+    try {
+      await refresh();
+    } catch (error) {
+      root.innerHTML = heading('Chưa tải được học liệu', error.message,
+        button('Thử lại', 'data-material-retry') + link(atlasPage, 'Thư viện tài nguyên', { media: 1 }));
+      root.querySelector('[data-material-retry]').onclick = start;
+    }
+  }
+  await start();
+}

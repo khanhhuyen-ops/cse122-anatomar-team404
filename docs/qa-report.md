@@ -224,3 +224,38 @@ Ngày 31-12-2026, GitHub Pages đã phục vụ mã frontend tại `4711dd1`. Pl
 - Xác minh cả ba vai trò qua đăng nhập. Sinh viên và giảng viên bị từ chối ở các trang ngoài phạm vi quyền. Kiểm tra quản trị bằng tài khoản được cấp quyền riêng cho QA.
 - Trên phiên trình duyệt mới, tên hiển thị, cài đặt giảm chuyển động, ghi chú, dấu ôn lại và đáp án thi thử được tải lại. Xóa ghi chú, nộp thi thử, sửa mô tả lớp, nhận câu trả lời và lưu trạng thái đã đọc đều được kiểm tra.
 - Sau khi dọn dữ liệu thử, đối chiếu số dòng và dấu kiểm dữ liệu trước/sau cho sáu tập dữ liệu hiện có. Hồ sơ và liên kết Auth 21, thành viên lớp 12, tiến độ nhiệm vụ 15, dấu ghi nhớ 7, lượt làm quiz 12 và lịch sử ôn thẻ 11 đều khớp.
+
+## AnatomAR v1.0 · Nghiệm thu giao diện và Cloud
+
+### So sánh giao diện
+
+- Demo tham chiếu 0390037, bản production trước thay đổi 3d0974b. Chromium chạy ở 1440 × 920 và 390 × 844. Demo và bản ứng viên có sidebar. Production trước thay đổi thiếu sidebar và nút thu gọn ở dashboard Sinh viên.
+- Đã kiểm tra thu gọn và mở lại bằng nút trên desktop. Menu ở 390 px mở được và đóng bằng Escape. Hai kích thước không bị tràn ngang ở dashboard đã kiểm tra. Ảnh chụp so sánh ở thư mục QA cục bộ.
+- Giao diện Atlas 3D, trình chiếu và biểu mẫu dùng lại thành phần hiện có. Mô hình Tim nguyên vẹn tiếp tục được dùng theo giấy phép đã ghi. Các GLB bộ phận Tim chưa xác nhận quyền ở ngoài phạm vi phát hành.
+
+### Kiểm thử tích hợp
+
+- Đã áp dụng schema trên PostgreSQL 18 cô lập. Playwright chạy qua PostgREST 18 với cùng hợp đồng REST và JWT thử nghiệm. Phiên JWT ở staging chỉ dùng cho fixture. Supabase Auth hosted được kiểm tra riêng.
+- Giảng viên tạo lớp, sinh viên vào bằng mã, giảng viên thêm và gỡ thành viên, dữ liệu hiển thị đúng sau tải lại.
+- Giảng viên soạn bài cơ quan, quiz và thẻ. Quản trị viên mở thống kê, duyệt từng phiên bản và từ chối khu vực quản trị đối với sinh viên.
+- Giảng viên tạo nhiệm vụ có bài đọc Atlas, quiz và thẻ theo phiên bản. Sinh viên xác nhận đọc, chọn đáp án và đăng nhập lại trong một phiên trình duyệt mới. Đáp án còn nguyên. Sinh viên nộp bài, đánh giá thẻ và giảng viên thấy tiến độ 3/3.
+- Giảng viên lưu góc nhìn trình chiếu vào PostgreSQL và mở lại sau khi tải trang. Luồng làm mới phiên thử bằng Supabase thật thực hiện đúng một yêu cầu cấp token mới.
+- Kiểm tra RLS khi đang đăng nhập qua vai trò kiểm thử. Sinh viên B không đọc hoặc ghi được ghi chú riêng của A. Sinh viên không đổi được vai trò hoặc ghi trực tiếp vào lượt làm bài. Giảng viên ngoài lớp không đọc được danh sách thành viên. Fixture được rollback.
+- Chạy bộ kiểm thử dịch vụ 26/26 và kiểm tra cú pháp JavaScript. Bản sao công khai PostgreSQL trước migration lưu ngoài Git, quyền truy cập tệp 600.
+
+Chưa dùng minh chứng staging để đánh dấu kiểm thử production. Kiểm thử Firefox, WebKit và AR trên thiết bị vật lý cần ghi riêng theo môi trường.
+
+### Nghiệm thu production v1.0
+
+GitHub Pages đã phục vụ commit `a7b2f46` trên vtkh.cloud. Nội dung JavaScript kiểm tra được khớp với commit. Dữ liệu seed thô và GLB bộ phận Tim ngoài phạm vi cấp phép trả HTTP 404. [Lần triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52997623494).
+
+| Ca | Môi trường | Kết quả |
+| --- | --- | --- |
+| Đăng ký và khôi phục | vtkh.cloud, Supabase Auth, Resend | Gmail ngoài nhóm nhận thư thật. Liên kết xác minh và khôi phục mở đúng hai callback. Mật khẩu mới đăng nhập thành công. Mật khẩu cũ và liên kết đã dùng bị từ chối. |
+| Sinh viên và giảng viên | vtkh.cloud, PostgreSQL hosted | Giảng viên tạo lớp và giao quiz. Sinh viên mới tham gia, lưu đáp án và ghi chú, đăng nhập lại ở context khác, nộp bài. Giảng viên đọc được tiến độ. Đã thu hồi tài khoản và lớp chỉ dùng cho kiểm thử. |
+| Quản trị | vtkh.cloud, Supabase Auth | Tài khoản được cấp riêng mở được sáu trang quản trị. Sinh viên không mở được trang quản trị. Metadata đăng ký không thay đổi vai trò mặc định. Đã dọn tài khoản quản trị thử. |
+| Đường dẫn và giao diện | Chromium, desktop và giả lập mobile | 8 đường vào khách/tài khoản, 10 trang Sinh viên, 9 trang Giảng viên và 6 trang Quản trị đã được mở. Đã kiểm tra sidebar trên desktop và menu điều hướng ở 390 px. |
+| Atlas và trợ lý | R2 và Edge Function hosted | Hai URL ký trả byte GLB và Chromium mở được điều khiển WebGL khi đổi mẫu. Trợ lý trả lời qua phiên Supabase và trả nguồn danh mục. |
+| Dữ liệu | PostgreSQL hosted và bản sao lưu đã phục hồi cục bộ | Đã kiểm tra 21 hồ sơ cũ, 12 thành viên lớp, 15 bản ghi tiến độ, 12 lượt quiz, 7 dấu ghi nhớ và 11 lượt ôn thẻ. Dữ liệu đối chiếu khớp. Đã nạp 27 tài khoản mẫu có liên kết Auth, gồm 3 giảng viên và 24 sinh viên. |
+
+Chưa kiểm tra AR trên thiết bị vật lý, Firefox hoặc WebKit. Các tệp bộ phận Tim chờ xác nhận quyền, và giáo trình được mở từ tệp trên thiết bị người dùng. Các video OBS và minh chứng phân công là phần thành viên nhóm cần tự thực hiện theo yêu cầu học phần.

@@ -1,5 +1,5 @@
-import { button, dialog, empty, esc, feedback, field, filterText, formError, heading, link, option, run, select, textarea, value } from "./role-ui.js";
-import { classroomConfigured, classroomSignIn, classroomSignOut, classroomState, hasClassroomSession } from "../services/classroom-service.js";
+import { button, dialog, empty, esc, feedback, field, filterText, formError, heading, redirectToRoleLogin, link, option, run, select, textarea, value } from "./role-ui.js";
+import { classroomSignOut } from "../services/classroom-service.js";
 import { callAdmin, createCloudAccount, readAdminRows, saveAdminRow } from "../services/cloud-admin-service.js";
 import { ApiError } from "../services/http-client.js";
 
@@ -254,50 +254,18 @@ const screens = {
 
 export async function mountCloudAdmin(page) {
   const root = document.querySelector("#role-main");
-  root.classList.add("cloud-resource-page");
-  const back = link(page, "Về bản mô phỏng", { source: "demo" });
   async function refresh() {
-    if (!classroomConfigured()) {
-      root.innerHTML = heading("Chưa cấu hình Supabase", "", back);
-      return;
-    }
-    if (!hasClassroomSession()) {
-      root.innerHTML = '<section class="panel cloud-resource-auth">' + heading("Đăng nhập quản trị Cloud") +
-        '<form class="stack">' + field("Email", "email", "", "email", 'required autocomplete="username"') +
-        field("Mật khẩu", "password", "", "password", 'required autocomplete="current-password"') + formError +
-        '<div class="actions"><button class="primary" type="submit">Đăng nhập</button>' + back + '</div></form></section>';
-      const form = root.querySelector("form");
-      form.onsubmit = (event) => {
-        event.preventDefault();
-        run(event.submitter, async () => {
-          await classroomSignIn(value(form, "email"), form.elements.password.value);
-          form.elements.password.value = "";
-          await refresh();
-        }, form.querySelector(".form-message"));
-      };
-      return;
-    }
-    root.innerHTML = '<p role="status">Đang kiểm tra quyền quản trị…</p>';
+    root.innerHTML = '<p role="status">Đang tải dữ liệu quản trị…</p>';
     try {
-      const { profile } = await classroomState();
-      const logout = '<div class="actions">' + back + button("Đăng xuất Cloud", "data-cloud-logout") + '</div>';
-      if (profile.role === "admin") {
-        root.innerHTML = heading(pages[page], "Quản trị Cloud", logout) + nav(page) + '<div class="stack" data-admin-body></div>';
-      } else {
-        root.innerHTML = heading("Bạn không có quyền quản trị", "Vui lòng dùng tài khoản quản trị viên.", logout);
-      }
-      root.querySelector("[data-cloud-logout]").onclick = async () => {
-        await classroomSignOut();
-        await refresh();
-      };
-      if (profile.role === "admin") await screens[page](root.querySelector("[data-admin-body]"), refresh);
+      root.innerHTML = heading(pages[page]) + '<div class="stack" data-admin-body></div>';
+      await screens[page](root.querySelector("[data-admin-body]"), refresh);
     } catch (error) {
       if (error.status === 401) {
         await classroomSignOut();
-        await refresh();
+        redirectToRoleLogin();
         return;
       }
-      root.innerHTML = heading("Chưa tải được quản trị Cloud", error.message, back + button("Thử lại", "data-retry"));
+      root.innerHTML = heading("Chưa tải được dữ liệu quản trị", error.message, button("Thử lại", "data-retry"));
       root.querySelector("[data-retry]").onclick = refresh;
     }
   }

@@ -472,3 +472,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Gửi email thật tới hộp thư thử nghiệm ngoài nhóm Supabase, mở liên kết xác minh và khôi phục, thử lại liên kết đã dùng. Đăng xuất rồi đăng nhập trong một phiên trình duyệt khác để kiểm tra dữ liệu ghi bền. Kiểm tra ba vai trò, 25 ca kiểm thử dịch vụ và PostgreSQL hosted. Chạy lại luồng trực tiếp trên vtkh.cloud sau khi GitHub Pages phát hành và so sánh sáu tập dữ liệu sau khi dọn bản ghi thử. [Báo cáo QA](qa-report.md#supabase-auth-và-lưu-dữ-liệu-theo-tài-khoản).
 - **Điều học được**. Phải kiểm thử liên kết email bằng đúng tên miền triển khai và đọc lại dữ liệu trong một phiên độc lập. Kiểm tra đăng ký cần đối chiếu cả hồ sơ được tạo từ Auth lẫn quyền truy cập từng khu vực.
 - **Còn chờ nhóm**. Nếu cần nhập tiến độ từng lưu trong trình duyệt Demo, xác định hồ sơ và dữ liệu nguồn của từng thành viên. Giáo trình và chỉ mục lưu trên máy theo quyết định về quyền sử dụng.
+
+## 2026-12-31 · AnatomAR v1.0, khôi phục giao diện và thống nhất Supabase
+
+- **Công cụ**. Codex, Git worktree, kỹ năng anatomar-design và web-ui-qa, Playwright Chromium, PostgreSQL, PostgREST và Supabase CLI.
+- **Prompt chính**. Lấy demo ổn định làm chuẩn UX/UI, bỏ hai phiên bản người dùng, hoàn thiện thao tác có dữ liệu thật, kiểm tra Auth, R2, quyền và nghiệm thu trên vtkh.cloud.
+- **Phần AI sinh**. Khôi phục shell, biểu mẫu, trình chiếu và thống kê. Chuyển thành viên lớp, giao phiên bản học liệu, quiz, thẻ, đọc Atlas và cấu hình trình chiếu sang Supabase. Giữ giáo trình dưới dạng tệp do người dùng mở tại chỗ.
+- **Phần nhóm tự sửa**. Nhóm đã phát triển giao diện demo, bộ mô hình, kiểm thử học phần và cấu hình tài nguyên Cloud. Lượt này dùng các commit trước làm tham chiếu và giữ checkout đang thay đổi của nhóm.
+- **Cách kiểm chứng**. Đối chiếu screenshot, chạy kiểm thử frontend tích hợp PostgreSQL/PostgREST, thử làm mới phiên qua Supabase thật và kiểm tra RLS. Sau khi phát hành, mở lại 33 đường vào theo vai trò, kiểm tra Gmail ngoài nhóm, R2, trợ lý và tiến độ quiz/lớp trên vtkh.cloud. [Kết quả QA](qa-report.md#anatomar-v10--nghiệm-thu-giao-diện-và-cloud).
+- **Điều học được**. Có thể giữ khung điều hướng và trình xem chung khi thay nguồn dữ liệu. Mã màn hình, ID phiên bản, và quyền trên máy chủ giúp giữ nguyên luồng người dùng khi nâng cấp.
+- **Còn chờ nhóm**. Xác minh quyền phân phối các GLB bộ phận Tim, thiết bị AR và minh chứng OBS/Trello cần thành viên nhóm tự thực hiện.

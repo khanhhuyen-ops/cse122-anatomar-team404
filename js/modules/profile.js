@@ -1,6 +1,4 @@
-import { updateUserProfile } from "../api.js";
 import { updateProfile } from "../services/user-service.js";
-import { cloudSource } from "./data-source.js";
 import { requireUser, updateAccountName } from "./site-shell.js";
 
 const status = document.querySelector("[data-profile-status]");
@@ -46,7 +44,7 @@ if (user) {
 
     setBusy(true);
     try {
-      const updatedUser = await (cloudSource() ? updateProfile : updateUserProfile)(user.id, { name: nameInput.value });
+      const updatedUser = await updateProfile(user.id, { name: nameInput.value });
       nameInput.value = updatedUser.name;
       updateAccountName(updatedUser.name);
       document.querySelector("[data-profile-initials]").textContent = updatedUser.name

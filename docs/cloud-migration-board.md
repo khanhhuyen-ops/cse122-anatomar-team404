@@ -51,3 +51,26 @@ Seed Cloud có 3 giảng viên, 5 lớp, 24 sinh viên và 35 lượt vào lớp
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CLOUD-15 | §10, §13 · Auth và vai trò | P0 | Codex | `codex/cloud-account-crud` | Đăng ký, xác minh, gửi lại, đăng nhập, quên và đặt lại mật khẩu. Kiểm thử email ngoài nhóm và phân quyền qua Supabase production. | [PR 28](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/28) vào `dev`, [PR 29](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/29) vào `main`. GitHub Pages đã phát hành `4711dd1`. | [QA xác thực](qa-report.md#supabase-auth-và-lưu-dữ-liệu-theo-tài-khoản) |
 | CLOUD-16 | §8, §10, §22 · Lưu thao tác theo tài khoản | P1 | Codex | `codex/cloud-account-crud` | Hồ sơ, cài đặt, thông báo, ghi chú, đề xuất, hỏi đáp, quản lý lớp và thi thử. Đọc lại trong phiên độc lập. | Supabase production đã nhận các migration `20261231151617`, `20261231152900`, `20261231154100` và `20261231155000` tương ứng tệp 0017–0020. Frontend đã phát hành cùng CLOUD-15. | [QA ghi bền](qa-report.md#supabase-auth-và-lưu-dữ-liệu-theo-tài-khoản) |
+
+## AnatomAR v1.0
+
+Baseline giao diện là `0390037` trong worktree tham chiếu. Bản này giữ UI Local sau lần khôi phục, gồm Sidebar theo vai trò, trình chiếu và các màn trắc nghiệm định vị 3D từ `36290a8`. Baseline triển khai Cloud là `3d0974b`, commit GitHub Pages đã phục vụ trên vtkh.cloud trước đợt v1.0. Lần so sánh đầu tiên xác nhận có Sidebar và nút thu gọn ở demo, thiếu hai thành phần này ở dashboard Cloud. Bản ứng viên giữ lịch sử Cloud và không ghi lên checkout ban đầu đang có thay đổi cục bộ.
+
+| ID | Ưu tiên | Màn hình hoặc nghiệp vụ | Demo và sản xuất trước v1.0 | Thay đổi và kiểm thử |
+| --- | --- | --- | --- | --- |
+| V1-01 | P0 | X01–X07 · Điều hướng và Auth | Demo đăng nhập từ dữ liệu trình duyệt. Bản production còn lựa chọn Demo và biểu mẫu đăng nhập lặp. Phiên Supabase hết hạn khi token cũ hết hạn. | Dùng Supabase Auth, một trang đăng nhập và cùng bộ trang nghiệp vụ. Đường dẫn cũ giữ đích cũng như tham số hợp lệ. Đã kiểm thử làm mới phiên qua Supabase hosted. |
+| V1-02 | P1 | S01, T01, A01 · Sidebar và dashboard | Demo có Sidebar, menu tài khoản và thu gọn. Những nhánh Cloud render nội dung riêng thiếu thanh điều hướng. | Khôi phục bố cục theo vai trò, nút thu gọn và menu mobile. Số liệu đọc từ RPC. Đã đối chiếu ở 1440 px và 390 px. |
+| V1-03 | P1 | S02, S03, T05, T09 · Atlas và trình chiếu | Demo có dụng cụ trình chiếu, lưu góc nhìn cục bộ, đố và công bố đáp án. Cloud chủ yếu có danh sách tài nguyên. | Dùng lại trình chiếu và trình xem. Bộ biên soạn Atlas ghi bản nháp, gửi duyệt và lưu góc nhìn theo tài khoản trên PostgreSQL. Đã tạo học liệu, duyệt và mở lại cấu hình trong staging. |
+| V1-04 | P0 | T07, T10, S01 · Lớp và nhiệm vụ | Hoạt động đọc, quản lý thành viên và giao bộ thẻ theo phiên bản thiếu ở Cloud. | RPC mới quản lý thành viên, giao bản đã duyệt, lưu xác nhận đọc, quiz và thẻ. Đã chạy Playwright kèm PostgreSQL/PostgREST, giảng viên thấy 3/3 mục hoàn thành. |
+| V1-05 | P1 | S04, S05, S06 · Quiz và thi thử | Tự luyện chỉ lưu câu trả lời khi nộp. Thi thử Cloud chỉ dùng câu chữ. | Lưu từng đáp án và vị trí, mở lại bài đang làm. Thi thử chọn hệ, thời gian và có cùng trình xem SVG/3D với quiz. Model Tim nguyên vẹn tiếp tục dùng được. Các phần Tim chưa có căn cứ cấp phép ở ngoài bản phát hành. |
+| V1-06 | P0 | Tài nguyên và dữ liệu | Tệp seed và GLB chưa rõ giấy phép còn là tệp dưới cây website. | Đã tạo bản sao lưu schema public riêng trước migration. Bản build không đưa seed, tệp backend hoặc tài nguyên đang chờ quyền phân phối lên website. RLS và RPC chặn ghi điểm trực tiếp và truy cập riêng tư sai quyền. |
+| V1-07 | P1 | Báo cáo, Git và triển khai | Bản Cloud trước v1 đã phát hành từ `dev`. | Nhánh ứng viên `feat/anatomar-v1-cloud-unification`, người thực hiện Codex. Trạng thái kiểm thử và phát hành ghi trong [báo cáo QA](qa-report.md#anatomar-v10--nghiệm-thu-giao-diện-và-cloud). |
+
+Giáo trình PDF tiếp tục nằm trên thiết bị người dùng. Giao bài đọc Atlas lấy danh mục từ Supabase. Tài khoản mẫu dùng dấu nhận diện riêng và được cấp mật khẩu qua kênh riêng. Các mục cần thiết bị AR, quyền phân phối và minh chứng OBS/Trello được kiểm tra theo bằng chứng thực tế của nhóm.
+
+### Phát hành và trạng thái
+
+- [PR 32 vào dev](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/32) phát hành commit `a7b2f46` và [triển khai hoàn tất](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52997623494). [PR 33 đồng bộ main](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/33).
+- Supabase hosted đã áp dụng mười migration `20261231160021`–`20261231160030`, tương ứng 0021–0030. Migrations bổ sung được áp dụng trước khi GitHub Pages tự triển khai frontend. Dữ liệu public đã được sao lưu riêng và phục hồi thử vào PostgreSQL cục bộ.
+- Lô seed đã cấp 27 tài khoản giả lập liên kết Auth. Quản trị dùng tài khoản hiện có được cấp quyền riêng. Thông tin đăng nhập trình diễn nằm ngoài Git.
+- Đã chạy lại luồng xác minh, đặt lại mật khẩu, tham gia lớp, giữ ghi chú và điểm quiz qua hai phiên trên website. [Bằng chứng](qa-report.md#nghiệm-thu-production-v10).

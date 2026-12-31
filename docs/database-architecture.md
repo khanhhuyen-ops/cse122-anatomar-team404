@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Trạng thái triển khai Cloud hiện tại:** `[PENDING CLOUD CREDENTIALS]`
-> Hệ thống hiện **chưa kết nối** tới tài khoản hoặc dự án Supabase Cloud thật, và không tạo bất kỳ thông tin kết nối giả nào. Toàn bộ schema SQL, chính sách RLS, dữ liệu seed idempotent (537 dòng) và lớp dịch vụ hai chế độ (`js/services/`) đã sẵn sàng để kích hoạt ngay khi nhóm có thông tin dự án Supabase Free.
+> Bản vận hành dùng Supabase Auth và PostgreSQL. Phần khảo sát mô tả tình trạng ban đầu của đồ án trước khi chuyển sang Cloud.
 
 Tài liệu này mô tả khảo sát hiện trạng, quyết định chọn nền tảng miễn phí, kiến trúc dữ liệu trước–sau, sơ đồ ERD, từ điển 31 bảng, ma trận phân quyền RLS, hướng dẫn thiết lập Supabase Cloud và chiến lược tối ưu hạn mức miễn phí cho **AnatomAR**.
 
@@ -80,35 +80,17 @@ Trước khi tích hợp backend, AnatomAR là ứng dụng web tĩnh (35 trang 
 
 ---
 
-## 3. Kiến trúc trước & sau (Dual Mode)
+## 3. Kiến trúc vận hành
 
 ```text
-TRƯỚC:
-  [HTML Pages] -> [js/modules/*] -> [js/api.js] -> db.json + localStorage + sessionStorage
-
-SAU (Dual Mode qua js/services/):
-  [HTML Pages] -> [js/modules/*] -> [js/services/index.js]
-                                       ├── atlas-service.js
-                                       ├── auth-service.js
-                                       ├── learning-service.js
-                                       ├── assessment-service.js
-                                       └── user-service.js
-                                              │
-                         ┌────────────────────┴────────────────────┐
-                         ▼                                         ▼
-              [http-client.js + config.js]                [local-adapter.js]
-              Supabase Cloud (REST/Auth/RLS)              db.json + localStorage
+HTML/CSS/JS → Supabase Auth + PostgREST/RPC → PostgreSQL
+                   │                          │
+                   └ SMTP Resend              └ Metadata và dịch vụ ký URL → R2
 ```
 
-Hệ thống theo dõi trung thực 3 chế độ dữ liệu trong [`js/services/mode-state.js`](../js/services/mode-state.js):
+Supabase quản lý tài khoản, hồ sơ đã liên kết, vai trò và dữ liệu nghiệp vụ. RPC thực thi thao tác cần kiểm tra quyền, lưu phiên bản hoặc chấm điểm. RLS áp dụng hẹp cho bản ghi được phép truy cập. Mỗi lượt thi và nhiệm vụ ghim một phiên bản. Giáo trình riêng tư do người dùng mở từ tệp trên thiết bị.
 
-| Mã chế độ | Nhãn hiển thị | Ý nghĩa |
-| --- | --- | --- |
-| `cloud` | `Cloud · Supabase` | Đã cấu hình URL + `publishable` key hợp lệ và kiểm tra kết nối Supabase thành công. |
-| `local-demo` | `Dữ liệu mẫu cục bộ` | Chế độ mặc định khi chưa có cấu hình Supabase hoặc `mode: "local-demo"`. Không gửi request mạng ra Cloud. |
-| `offline-fallback` | `Ngoại tuyến (Local Demo)` | Đã cấu hình Cloud nhưng không kết nối được (mất mạng hoặc dự án tạm dừng); hệ thống ghi nhận lỗi rõ ràng và không âm thầm giả vờ đã đồng bộ lên Cloud. |
-
-Cấu hình `mode: "auto"` (mặc định) sẽ tự dùng `cloud` khi có cả `supabaseUrl` và `supabasePublishableKey` hợp lệ; ngược lại sẽ dùng `local-demo`. Nếu đặt `mode: "cloud"`, lỗi kết nối sẽ được báo trung thực qua `checkCloudHealth()`.
+Trình duyệt giữ phiên Auth, bộ đệm đọc và trạng thái giao diện. Khi có lỗi dịch vụ, trang báo lỗi và cung cấp thao tác thử lại. Thành phần sản phẩm luôn truy cập Supabase qua cùng một đường chạy. Bộ seed và adapter kiểm thử cũ phục vụ phát triển.
 
 ---
 
@@ -239,42 +221,9 @@ Toàn bộ 31 bảng đều đã bật `ALTER TABLE ... ENABLE ROW LEVEL SECURIT
 
 ---
 
-## 7. Hướng dẫn thiết lập Supabase Cloud (khi đã có tài khoản)
+## 7. Triển khai và bảo toàn dữ liệu
 
-1. **Tạo dự án Supabase Free:** Đăng nhập [Supabase Dashboard](https://supabase.com/dashboard), tạo project mới trên gói Free (không cần thẻ tín dụng), chọn region gần người dùng (ví dụ: Singapore `ap-southeast-1`).
-2. **Chạy migrations theo thứ tự:** Mở **SQL Editor** và chạy lần lượt:
-   - [`supabase/migrations/0001_initial_schema.sql`](../supabase/migrations/0001_initial_schema.sql) (tạo 31 bảng, chỉ mục và trigger `updated_at`)
-   - [`supabase/migrations/0002_rls_policies.sql`](../supabase/migrations/0002_rls_policies.sql) (bật RLS, tạo helper functions, policies và view `class_lesson_faqs`)
-3. **Nạp dữ liệu seed ban đầu:** Chạy nội dung [`supabase/seed.sql`](../supabase/seed.sql) trong SQL Editor (hoặc dùng Supabase CLI). Dữ liệu gồm 537 dòng idempotent; sau đó tạo tài khoản thật trong **Authentication → Users** và liên kết cột `profiles.auth_user_id`.
-4. **Cấu hình phía trình duyệt:**
-   - Sao chép [`js/config.example.js`](../js/config.example.js) thành `js/config.local.js` (đã được liệt kê trong `.gitignore`).
-   - Điền `supabaseUrl` (HTTPS) và **chỉ dùng `publishable` / `anon` key** lấy từ *Project Settings → API*.
-   - **Tuyệt đối KHÔNG đặt `service_role` key** trong `js/config.local.js`, HTML, `localStorage` hay bất kỳ tệp nào commit lên Git.
-   - Nạp `<script type="module" src="./js/config.local.js"></script>` trước các module ứng dụng khi thử nghiệm cục bộ.
-5. **Triển khai tĩnh (Static Hosting):** Deploy trực tiếp thư mục repo lên **GitHub Pages**, **Netlify** hoặc **Vercel** (không cần bước build server). Khi triển khai công khai, truyền cấu hình `window.__ANATOMAR_CONFIG__` chỉ chứa URL công khai và `publishable` key; bật đúng domain tại *Authentication → URL Configuration*.
-
-> Tham khảo thêm danh sách biến môi trường mẫu tại [`.env.example`](../.env.example). Lưu ý hosting tĩnh không tự đọc tệp `.env` khi chạy trên trình duyệt.
-
----
-
-## 8. Chiến lược tối ưu hạn mức miễn phí & xử lý khi cloud tạm dừng
-
-- **Tách tài nguyên nặng khỏi DB:** Giữ toàn bộ 56 mô hình `.glb`, PDF giáo trình, ảnh, SVG và video trong `assets/` (phục vụ qua CDN tĩnh của GitHub Pages/Netlify/Vercel). PostgreSQL chỉ lưu metadata, đường dẫn và thông tin giấy phép — dung lượng DB seed chỉ chiếm phần rất nhỏ trong hạn mức 500 MB.
-- **Bộ nhớ đệm TTL phía trình duyệt:** `DEFAULT_DATA_CONFIG.cacheTtlMs` mặc định **300.000 ms (5 phút)** trong `js/services/http-client.js` nhằm giảm băng thông DB egress cho các danh mục ít đổi như `body_systems`, `organs` và `anatomy_sources`.
-- **Chống gọi API thừa:** Áp dụng debounce cho ô tìm kiếm/bộ lọc, phân trang khi hiển thị danh sách dài, và tải kèm dữ liệu cần thiết thay vì gọi lặp kiểu N+1.
-- **Xử lý tự động tạm dừng sau 7 ngày không hoạt động:**
-  - Nếu dự án Supabase Free tạm dừng, `checkCloudHealth()` trong `js/services/index.js` phát hiện kết nối lỗi và chuyển sang `offline-fallback` (`Ngoại tuyến (Local Demo)`), hiển thị thông báo trung thực thay vì lỗi trắng trang hoặc giả vờ đã lưu lên Cloud.
-  - Quản trị viên có thể vào Supabase Dashboard để **Restore project** trong vòng 1 năm mà không mất dữ liệu đã lưu.
-  - Trước khi bảo vệ hoặc demo môn học, nên mở kiểm tra sức khỏe dự án ít nhất 1 lần để đánh thức DB.
-
----
-
-## 9. Trạng thái triển khai Cloud hiện tại
-
-| Hạng mục | Trạng thái |
-| --- | --- |
-| Schema chuẩn hóa 31 bảng (`0001_initial_schema.sql`) | Hoàn thành, sẵn sàng chạy |
-| Chính sách RLS & view ẩn danh `class_lesson_faqs` (`0002_rls_policies.sql`) | Hoàn thành, sẵn sàng chạy |
-| Script sinh seed & kiểm chứng (`scripts/db/migrate-db-json.mjs`, `verify-seed.mjs`) | Hoàn thành (537 dòng, 0 lỗi validation) |
-| Lớp dịch vụ hai chế độ (`js/services/`) & cấu hình an toàn (`js/config.example.js`) | Hoàn thành |
-| Kết nối & kiểm thử trên dự án Supabase Cloud thật | **`[PENDING CLOUD CREDENTIALS]`** — chờ nhóm tạo dự án Supabase Free và điền khóa công khai vào `js/config.local.js` |
+- Dùng Supabase hiện có, hoặc dự án kiểm thử riêng trong hạn mức miễn phí. Môi trường loopback nhận URL và khóa publishable riêng. Biến chứa quyền quản trị Auth dùng ở terminal hoặc backend.
+- Đối chiếu lịch sử migration hosted. Sao lưu dữ liệu public trước thay đổi, chạy toàn bộ migration trên staging và chỉ áp dụng phần còn thiếu. Tài khoản Auth hiện hữu và ID liên kết phải được kiểm tra trước/sau. [Triển khai và seed](r2-supabase-setup.md).
+- Seed SQL dùng dữ liệu mẫu có ID ổn định. Lô tài khoản mới dùng metadata phân biệt. Tài khoản ngoài lô giữ nguyên nếu trùng email với seed.
+- Frontend deploy từ nhánh dev bằng GitHub Pages. Tải học liệu đã duyệt theo chính sách R2. Tài nguyên chưa xác nhận quyền nằm ngoài cấu hình phát hành. [Sổ theo dõi v1.0](cloud-migration-board.md#anatomar-v10).

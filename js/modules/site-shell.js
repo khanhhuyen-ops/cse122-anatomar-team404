@@ -1,16 +1,6 @@
-import { clearSession, getCurrentSession, getNotifications, getUserSettings } from "../api.js";
-import {
-  DATA_MODES,
-  DATA_MODE_LABELS,
-  getDataModeInfo,
-  retryCloudConnection,
-  subscribeDataMode,
-  switchToLocalDemo,
-} from "../services/mode-state.js";
 import { getSession as getCloudProfile, signOutCloud } from "../services/auth-service.js";
 import { getPreferences, listCloudNotifications } from "../services/user-service.js";
 import { icon } from "./role-ui.js";
-import { cloudSource, dataSourceSwitch } from "./data-source.js";
 
 const page = document.body.dataset.page;
 const pagePath = window.location.pathname.toLowerCase();
@@ -19,8 +9,6 @@ const prefix = inPagesDirectory ? "" : "pages/";
 const homeHref = inPagesDirectory ? "../index.html" : "index.html";
 const isAuthPage = ["login", "register", "forgot-password"].includes(page);
 const isProtectedPage = document.body.hasAttribute("data-protected");
-const cloud = cloudSource();
-const sourceSuffix = new URLSearchParams(location.search).get("source") === "demo" ? "?source=demo" : "";
 const roleLabels = {
   student: "Sinh viên",
   teacher: "Giảng viên",
@@ -50,18 +38,18 @@ function renderHeader(user) {
 
   const dashboard = user && Object.hasOwn(roleHome, user.role) ? roleHome[user.role] : '';
   const authAction = page === "login"
-    ? `<a class="header-link" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`
-    : `<a class="header-link" href="${prefix}login.html${sourceSuffix}">Đăng nhập</a>`;
+    ? `<a class="header-link" href="${prefix}register.html">Tạo tài khoản</a>`
+    : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
   const nav = isAuthPage
     ? ""
     : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>${icon('menu')}Menu</button>
        <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
-         <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html${sourceSuffix}">Hệ cơ quan</a>
-         <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html${sourceSuffix}">Mô hình mẫu</a>
-         <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html${sourceSuffix}">Đề xuất chủ đề</a>
-         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html${sourceSuffix}">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html${sourceSuffix}">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html${sourceSuffix}">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html${sourceSuffix}">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`}
+         <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
+         <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html">Mô hình mẫu</a>
+         <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html">Đề xuất chủ đề</a>
+         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
        </nav>`;
 
   header.className = `site-header${isAuthPage ? " site-header--auth" : ""}`;
@@ -73,8 +61,8 @@ function renderHeader(user) {
       </a>
       ${nav}
       ${isAuthPage ? authAction : user
-        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}${sourceSuffix}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
-        : `<a class="button button-primary header-cta" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`}
+        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
+        : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
     </div>`;
 
   if (user) {
@@ -114,9 +102,8 @@ function renderHeader(user) {
   }
 
   header.querySelector("[data-logout]")?.addEventListener("click", async () => {
-    if (cloud) await signOutCloud();
-    else clearSession();
-    window.location.assign(homeHref + sourceSuffix);
+    await signOutCloud();
+    window.location.assign(homeHref);
   });
 }
 
@@ -131,55 +118,11 @@ function renderFooter() {
       <nav aria-label="Điều hướng cuối trang">
         <a href="${homeHref}">Trang chủ</a>
         <a href="${prefix}about.html">Giới thiệu</a>
-        <a href="${prefix}visitor-systems-overview.html${sourceSuffix}">Hệ cơ quan</a>
-        <a href="${prefix}login.html${sourceSuffix}">Đăng nhập</a>
+        <a href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
+        <a href="${prefix}login.html">Đăng nhập</a>
       </nav>
-      <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>
-      <span class="data-mode-control" data-data-mode-control>
-        <span class="data-mode-badge" data-data-mode-badge role="status" aria-live="polite"></span>
-        <span class="data-mode-actions" data-data-mode-actions hidden>
-          <button type="button" class="data-mode-action" data-mode-retry>Thử lại</button>
-          <button type="button" class="data-mode-action data-mode-action--secondary" data-mode-demo>Dùng Local Demo</button>
-        </span>
-      </span>
+      <p>Học giải phẫu trực quan</p>
     </div>`;
-  const badge = footer.querySelector("[data-data-mode-badge]");
-  const actions = footer.querySelector("[data-data-mode-actions]");
-  const retryBtn = footer.querySelector("[data-mode-retry]");
-  const demoBtn = footer.querySelector("[data-mode-demo]");
-  footer.querySelector("[data-data-mode-control]").append(dataSourceSwitch());
-  const syncBadge = (info) => {
-    if (!badge || !badge.isConnected) return;
-    const mode = cloudSource() && info?.mode === DATA_MODES.LOCAL_DEMO
-      ? DATA_MODES.CONNECTING : info?.mode || DATA_MODES.LOCAL_DEMO;
-    const label = DATA_MODE_LABELS[mode] || info?.label || "Dữ liệu mẫu cục bộ";
-    badge.dataset.mode = mode;
-    badge.textContent = info?.unsyncedChanges > 0
-      ? `${label} (${info.unsyncedChanges} chưa đồng bộ)`
-      : label;
-    badge.title = info?.lastError || label;
-    if (actions) actions.hidden = mode !== DATA_MODES.OFFLINE;
-  };
-  retryBtn?.addEventListener("click", async () => {
-    retryBtn.disabled = true;
-    try {
-      await retryCloudConnection();
-    } finally {
-      window.location.reload();
-    }
-  });
-  demoBtn?.addEventListener("click", async () => {
-    demoBtn.disabled = true;
-    try {
-      await switchToLocalDemo();
-    } finally {
-      const url = new URL(location.href);
-      url.searchParams.set("source", "demo");
-      location.assign(url.href);
-    }
-  });
-  syncBadge(getDataModeInfo());
-  subscribeDataMode(syncBadge);
 }
 
 async function initializeShell() {
@@ -191,7 +134,7 @@ async function refreshHeader() {
   let user = null;
   if (!isAuthPage) {
     try {
-      user = await (cloud ? getCloudProfile() : getCurrentSession());
+      user = await getCloudProfile();
     } catch (error) {
       showShellError(error.message);
     }
@@ -200,13 +143,13 @@ async function refreshHeader() {
   renderHeader(user);
   if (user) {
     const [settings, notifications] = await Promise.allSettled([
-      cloud ? getPreferences(user.id) : getUserSettings(user.id),
-      cloud ? listCloudNotifications(user.id) : getNotifications(user.id),
+      getPreferences(user.id),
+      listCloudNotifications(user.id),
     ]);
     if (settings.status === "fulfilled") {
       const saved = settings.value;
       document.body.classList.toggle("reduce-motion", Boolean(
-        (cloud ? saved?.reduced_motion : saved?.reduceMotion) ?? user.reducedMotion,
+        saved?.reduced_motion ?? user.reducedMotion,
       ));
     }
     if (notifications.status === "fulfilled") {
@@ -215,7 +158,10 @@ async function refreshHeader() {
   } else {
     document.body.classList.remove("reduce-motion");
     if (isProtectedPage && !document.querySelector("[data-shell-status]:not([hidden])")) {
-      window.location.replace(`${prefix}403.html?reason=expired${sourceSuffix ? "&source=demo" : ""}`);
+      const next = new URL(location.href);
+      next.searchParams.delete("source");
+      const target = next.pathname.split("/").at(-1) + next.search + next.hash;
+      window.location.replace(`${prefix}login.html?next=${encodeURIComponent(target)}`);
     }
   }
   return user;

@@ -39,10 +39,10 @@ Khi ghi lỗi, giữ nội dung rồi «Thử gửi lại». Chặn tạo bản 
 
 **Người dùng · X01/X02/X03/X04 → S01/T01/A01 → X05/X06/X07.**
 
-1. **Đăng nhập.** Trên Cloud, Supabase xác thực email và mật khẩu. Vai trò lấy từ hồ sơ được liên kết với tài khoản Auth. Người dùng đi về khu vực đúng vai trò hoặc đích nội bộ đã yêu cầu nếu có quyền.
+1. **Đăng nhập.** Supabase xác thực email và mật khẩu. Vai trò lấy từ hồ sơ được liên kết với tài khoản Auth. Người dùng đi về khu vực đúng vai trò hoặc đích nội bộ đã yêu cầu nếu có quyền.
 2. **Đăng ký.** X03 tạo tài khoản Sinh viên và yêu cầu xác minh email. Liên kết mở X02. Khi email chưa được xác minh hoặc liên kết hết hạn, người dùng có thể gửi lại từ X02 hoặc X03. Giao diện báo khi cần chờ trước lần gửi tiếp theo.
-3. **Quên mật khẩu.** X04 gửi liên kết đặt lại mật khẩu qua email. Liên kết mở X04 để nhập mật khẩu mới. Liên kết đã dùng hoặc hết hạn cho phép yêu cầu email mới. Đổi thành công quay về X02. Chế độ Demo dùng tài khoản và mã mô phỏng khi được chọn rõ ràng.
-4. **Sau đăng nhập.** Cloud lưu tên hiển thị tại X05, lựa chọn giảm chuyển động tại X06 và trạng thái đã đọc tại X07 trong Supabase. «Đăng xuất» kết thúc phiên trình duyệt. Dữ liệu đã lưu được tải lại khi đăng nhập.
+3. **Quên mật khẩu.** X04 gửi liên kết đặt lại mật khẩu qua email. Liên kết mở X04 để nhập mật khẩu mới. Liên kết đã dùng hoặc hết hạn cho phép yêu cầu email mới. Đổi thành công quay về X02.
+4. **Sau đăng nhập.** Supabase lưu tên hiển thị tại X05, lựa chọn giảm chuyển động tại X06 và trạng thái đã đọc tại X07 trong Supabase. «Đăng xuất» kết thúc phiên trình duyệt. Dữ liệu đã lưu được tải lại khi đăng nhập.
 5. **Truy cập.** Hết phiên tại trang riêng thì mở X08 với «Đăng nhập lại». Chọn đích quay lại từ trang nội bộ được phép. Thiếu quyền có «Về khu vực của tôi». X09 dùng cho bản ghi mất, nội dung đã ẩn hoặc bản ghi riêng ngoài phạm vi mà không cần tiết lộ sự tồn tại. Lỗi kết nối ưu tiên thông báo tại vùng nội dung và nút thử lại.
 
 ## F05 · Học theo hệ và cập nhật mức ghi nhớ

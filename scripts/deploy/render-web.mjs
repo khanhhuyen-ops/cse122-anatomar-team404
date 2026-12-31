@@ -14,7 +14,8 @@ const contentTypes = new Map(Object.entries({
 }));
 
 function publicFile(path) {
-  if (["index.html", "favicon.ico", "db.json"].includes(path)) return true;
+  if (["index.html", "favicon.ico"].includes(path)) return true;
+  if (path.startsWith("assets/models/heart/")) return path === "assets/models/heart/heart_full_animated.glb";
   if (path.startsWith("assets/data/")) return path === "assets/data/open-anatomy-catalog.json";
   if (path.startsWith("pages/")) return extname(path) === ".html";
   if (path.startsWith("js/")) return extname(path) === ".js" && !path.endsWith(".local.js");
@@ -52,7 +53,7 @@ const server = createServer(async (req, res) => {
     const type = contentTypes.get(extname(filename));
     if (!type) return res.writeHead(404).end();
 
-    const cacheControl = type.startsWith("text/") || path === "db.json" ? "no-cache" : "public, max-age=3600";
+    const cacheControl = type.startsWith("text/") ? "no-cache" : "public, max-age=3600";
     const etag = `W/"${info.size}-${Math.trunc(info.mtimeMs)}"`;
     const validators = (req.headers["if-none-match"] || "").split(",").map((tag) => tag.trim());
     if (!req.headers.range && (validators.includes(etag) || validators.includes("*"))) {

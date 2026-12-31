@@ -1,19 +1,17 @@
-/**
- * AnatomAR — Authentication Service.
- * Cloud mode: Supabase GoTrue `/auth/v1/*` (ZERO silent fallback to Local Demo).
- * Local Demo mode: `local-adapter` (`js/api.js`) only when explicitly selected.
- * Session tokens are never logged or placed in URLs.
- */
-
-import { getConfig, isCloudConfigured } from "./config.js";
+/** Supabase Auth session and profile services. */
+import { CLOUD_PUBLIC_CONFIG, getConfig } from "./config.js";
 import { ApiError, authRequest, clearCache, isCloudConnectionError, restGet, setAccessTokenProvider } from "./http-client.js";
-import { localAdapter } from "./local-adapter.js";
-import { DATA_MODES, markCloudOffline, markCloudVerified, setDataMode } from "./mode-state.js";
+import { DATA_MODES, markCloudOffline, markCloudVerified } from "./mode-state.js";
 
 const AUTH_PAGES = "https://vtkh.cloud/cse122-anatomar-team404/pages/";
 const emailRedirect = (page) => new URLSearchParams({ redirect_to: new URL(page, AUTH_PAGES).href });
 
 const CLOUD_SESSION_KEY = "anatomar.cloudSession.v1";
+let pendingRefresh;
+
+function belongsToProject(session, config) {
+  return Boolean(session && (session.projectUrl || CLOUD_PUBLIC_CONFIG.supabaseUrl) === config.supabaseUrl);
+}
 
 function readCloudSession() {
   try {
@@ -25,17 +23,13 @@ function readCloudSession() {
       globalThis.sessionStorage.removeItem(CLOUD_SESSION_KEY);
       return null;
     }
-    if (parsed.expires_at && Number(parsed.expires_at) * 1000 <= Date.now()) {
-      globalThis.sessionStorage.removeItem(CLOUD_SESSION_KEY);
-      return null;
-    }
     return parsed;
   } catch {
     return null;
   }
 }
 
-function saveCloudSession(session) {
+function saveCloudSession(session, config = getConfig()) {
   clearCache();
   try {
     if (typeof globalThis.sessionStorage === "undefined") return;
@@ -51,6 +45,7 @@ function saveCloudSession(session) {
         expires_at: session.expires_at || null,
         token_type: session.token_type || "bearer",
         user: session.user,
+        projectUrl: config.supabaseUrl,
       }),
     );
   } catch {
@@ -67,20 +62,44 @@ function clearCloudSession() {
   }
 }
 
-export function getCloudAccessToken() {
-  return readCloudSession()?.access_token || null;
+export async function getCloudAccessToken(config = getConfig()) {
+  const session = readCloudSession();
+  if (!belongsToProject(session, config)) return null;
+  if (!session.expires_at || Number(session.expires_at) * 1000 > Date.now() + 45000) {
+    return session.access_token;
+  }
+  if (!session.refresh_token) {
+    if (Number(session.expires_at) * 1000 > Date.now()) return session.access_token;
+    clearCloudSession();
+    return null;
+  }
+  if (pendingRefresh?.token === session.refresh_token && pendingRefresh.url === config.supabaseUrl) {
+    return pendingRefresh.promise;
+  }
+  const refresh = { token: session.refresh_token, url: config.supabaseUrl };
+  pendingRefresh = refresh;
+  refresh.promise = authRequest("token?grant_type=refresh_token", {
+    config, method: "POST", body: { refresh_token: refresh.token }, accessToken: null,
+  }).then((next) => {
+    if (readCloudSession()?.refresh_token !== refresh.token) return null;
+    if (!next?.access_token || !next.user) {
+      throw new ApiError("Supabase không trả về phiên đăng nhập hợp lệ.", { status: 502 });
+    }
+    saveCloudSession(next, config);
+    return next.access_token;
+  }).catch((error) => {
+    const isExpired = ["refresh_token_not_found", "refresh_token_already_used",
+      "session_not_found", "session_expired", "user_banned"].includes(error.code) || error.status === 401;
+    if (!isExpired) throw error;
+    if (readCloudSession()?.refresh_token === refresh.token) clearCloudSession();
+    return null;
+  }).finally(() => {
+    if (pendingRefresh === refresh) pendingRefresh = undefined;
+  });
+  return refresh.promise;
 }
 
 setAccessTokenProvider(getCloudAccessToken);
-
-function isExplicitLocalDemo() {
-  return getConfig().mode === "local-demo";
-}
-
-function shouldUseCloud() {
-  const cfg = getConfig();
-  return cfg.mode !== "local-demo" && isCloudConfigured(cfg);
-}
 
 function normalizeCloudUser(user) {
   if (!user) return null;
@@ -97,18 +116,11 @@ function normalizeCloudUser(user) {
 
 export function getCloudSessionUser() {
   const session = readCloudSession();
-  return session?.user ? normalizeCloudUser(session.user) : null;
+  return belongsToProject(session, getConfig()) ? normalizeCloudUser(session.user) : null;
 }
 
-export async function signIn(email, password) {
-  if (isExplicitLocalDemo()) {
-    setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
-    return localAdapter.signIn(email, password);
-  }
-  return signInCloud(email, password);
-}
+export const signIn = (email, password) => signInCloud(email, password);
 
-// An explicit Cloud screen can authenticate without changing the site's Local Demo mode.
 export async function signInCloud(email, password, config = getConfig()) {
   try {
     const data = await authRequest("token?grant_type=password", {
@@ -117,14 +129,14 @@ export async function signInCloud(email, password, config = getConfig()) {
       body: { email: String(email).trim(), password: String(password) },
       accessToken: null,
     });
-    saveCloudSession(data);
-    if (shouldUseCloud()) markCloudVerified();
+    saveCloudSession(data, config);
+    markCloudVerified();
     return {
       user: normalizeCloudUser(data?.user),
       session: { expiresAt: data?.expires_at || null, mode: DATA_MODES.CLOUD },
     };
   } catch (error) {
-    if (shouldUseCloud() && isCloudConnectionError(error)) {
+    if (isCloudConnectionError(error)) {
       markCloudOffline(error);
     }
     throw error;
@@ -132,17 +144,6 @@ export async function signInCloud(email, password, config = getConfig()) {
 }
 
 export async function signUp({ name, email, password }) {
-  if (isExplicitLocalDemo()) {
-    setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
-    return localAdapter.signUp({ name, email, password });
-  }
-  if (!shouldUseCloud()) {
-    throw new ApiError("Chưa cấu hình kết nối Supabase Cloud.", {
-      status: 0,
-      code: "CLOUD_NOT_CONFIGURED",
-      isNetwork: true,
-    });
-  }
   try {
     const data = await authRequest("signup", {
       method: "POST",
@@ -173,7 +174,7 @@ export async function signUp({ name, email, password }) {
 export async function signOutCloud(config = getConfig()) {
   const session = readCloudSession();
   clearCloudSession();
-  if (!session) return;
+  if (!belongsToProject(session, config)) return;
   try {
     await authRequest("logout", { config, method: "POST", accessToken: session.access_token });
   } catch {
@@ -181,44 +182,28 @@ export async function signOutCloud(config = getConfig()) {
   }
 }
 
-export async function signOut() {
-  if (shouldUseCloud()) await signOutCloud();
-  if (isExplicitLocalDemo()) await localAdapter.signOut();
-}
+export const signOut = () => signOutCloud();
 
 export async function getSession(role) {
-  if (shouldUseCloud()) {
-    const cloudSession = readCloudSession();
-    if (!cloudSession?.user) return null;
-    const [profile] = await restGet("profiles", {
-      select: "id,name,email,role,is_active",
-      eq: { auth_user_id: cloudSession.user.id, is_active: true },
-      limit: 1,
-    }, { useCache: false });
-    if (!profile || (role && profile.role !== role)) {
-      throw new ApiError("Tài khoản hiện tại chưa có hồ sơ hoạt động hoặc không có quyền vào khu vực này.", {
-        status: 403,
-        code: "FORBIDDEN",
-      });
-    }
-    markCloudVerified();
-    return { ...profile, displayName: profile.name, isActive: profile.is_active };
-  }
-  return localAdapter.getSession(role);
-}
-
-export async function requestPasswordReset(email, newPassword) {
-  if (isExplicitLocalDemo()) {
-    setDataMode(DATA_MODES.LOCAL_DEMO, { lastError: null });
-    return localAdapter.requestPasswordReset(email, newPassword);
-  }
-  if (!shouldUseCloud()) {
-    throw new ApiError("Chưa cấu hình kết nối Supabase Cloud.", {
-      status: 0,
-      code: "CLOUD_NOT_CONFIGURED",
-      isNetwork: true,
+  const accessToken = await getCloudAccessToken();
+  const cloudSession = readCloudSession();
+  if (!accessToken || !cloudSession?.user) return null;
+  const [profile] = await restGet("profiles", {
+    select: "id,name,email,role,is_active",
+    eq: { auth_user_id: cloudSession.user.id, is_active: true },
+    limit: 1,
+  }, { useCache: false, accessToken });
+  if (!profile || (role && profile.role !== role)) {
+    throw new ApiError("Tài khoản hiện tại chưa có hồ sơ hoạt động hoặc không có quyền vào khu vực này.", {
+      status: 403,
+      code: "FORBIDDEN",
     });
   }
+  markCloudVerified();
+  return { ...profile, displayName: profile.name, isActive: profile.is_active };
+}
+
+export async function requestPasswordReset(email) {
   try {
     await authRequest("recover", {
       method: "POST",

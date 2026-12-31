@@ -1,6 +1,10 @@
-import { badge, button, dialog, empty, esc, field, filterText, formError, heading, link, option, options, run, select, textarea, value } from "./role-ui.js";
-import { classroomConfigured, classroomSignIn, classroomSignOut, classroomState, hasClassroomSession } from "../services/classroom-service.js";
+import { badge, button, dialog, empty, esc, field, filterText, formError, heading, redirectToRoleLogin, link, option, options, run, select, textarea, value } from "./role-ui.js";
+import { assignmentBanner, assignmentReference } from "./assignment-pages.js";
+import { cloudAssignmentItem, openAssignedDeck, rateAssignedCard } from "../services/cloud-assignment-service.js";
+import { classroomSignOut } from "../services/classroom-service.js";
 import { getCloudFlashcards, rateCloudFlashcard, saveCloudFlashcards } from "../services/cloud-flashcards-service.js";
+import { ApiError } from "../services/http-client.js";
+import { openBulkImportDialog } from "./teacher-import.js";
 import { publicAnatomy } from "../services/cloud-atlas-service.js";
 
 const status = { draft: "Bản nháp", pending: "Chờ duyệt", published: "Đã xuất bản", rejected: "Bị từ chối" };
@@ -48,7 +52,7 @@ function studyDeck(group, cards, refresh) {
       close.disabled = other.disabled = true;
       let next;
       try {
-        next = await run(control, () => rateCloudFlashcard(group, card, answer), modal.querySelector(".form-message"));
+        next = await run(control, () => group.assignmentId ? rateAssignedCard(group, card.id, answer) : rateCloudFlashcard(group, card, answer), modal.querySelector(".form-message"));
       } finally {
         close.disabled = other.disabled = false;
         saving = false;
@@ -73,6 +77,8 @@ function renderStudent(root, decks, refresh) {
     '<div class="stack" data-decks></div>';
   const search = root.querySelector("[name=search]");
   const mode = root.querySelector("[name=mode]");
+  const query = new URLSearchParams(location.search);
+  if (query.get("focus") === "due") mode.value = "due";
   const list = root.querySelector("[data-decks]");
   function renderList() {
     const query = filterText(search.value);
@@ -97,18 +103,23 @@ function renderStudent(root, decks, refresh) {
   search.addEventListener("input", renderList);
   mode.addEventListener("change", renderList);
   renderList();
+  const selected = decks.findIndex((deck) => deck.id === query.get("group"));
+  if (selected >= 0) root.querySelector('[data-study="' + selected + '"]')?.focus();
 }
 
-function editDeck(deck, systems, refresh) {
+function editDeck(deck, { systems, organs }, refresh) {
   const modal = dialog(deck ? "Sửa bộ thẻ" : "Tạo bộ thẻ",
     field("Tên bộ thẻ", "title", deck?.title, "text", 'required minlength="2" maxlength="160"') +
     select("Hệ cơ quan", "system", option("", "Tổng hợp") + options(systems, deck?.systemId)) +
-    '<div class="stack" data-card-editors></div>' + button("Thêm thẻ", "data-add-card") +
+    '<div class="stack" data-card-editors></div><div class="actions">' + button("Thêm thẻ", "data-add-card") +
+    button("Nhập hàng loạt (CSV / JSON)", "data-import-cards") + '</div>' +
     select("Trạng thái lưu", "state", option("draft", "Lưu bản nháp") + option("pending", "Gửi duyệt")),
   async (form) => {
     const cards = [...form.querySelectorAll("[data-card-editor]")].map((item) => ({
+      id: item.dataset.cardId,
       front: item.querySelector("[name=front]").value.trim(),
       back: item.querySelector("[name=back]").value.trim(),
+      organId: item.querySelector("[name=organ]").value || null,
     }));
     await saveCloudFlashcards(deck, value(form, "title"), value(form, "system"), cards, value(form, "state") === "pending");
     return refresh;
@@ -126,8 +137,11 @@ function editDeck(deck, systems, refresh) {
     const item = document.createElement("fieldset");
     item.className = "panel stack";
     item.dataset.cardEditor = "";
+    item.dataset.cardId = card.id || crypto.randomUUID();
     item.innerHTML = "<legend></legend>" + textarea("Mặt trước", "front", card.front, 'required maxlength="400" rows="2"') +
-      textarea("Mặt sau", "back", card.back, 'required maxlength="1000" rows="2"') + button("Xóa thẻ này", "data-remove");
+      textarea("Mặt sau", "back", card.back, 'required maxlength="1000" rows="2"') +
+      select("Cơ quan liên quan", "organ", option("", "Chưa liên kết") + options(organs, card.organId)) +
+      button("Xóa thẻ này", "data-remove");
     item.querySelector("[data-remove]").onclick = () => {
       item.remove();
       reindex();
@@ -139,18 +153,33 @@ function editDeck(deck, systems, refresh) {
   }
   (deck?.cards?.length ? deck.cards : [{}]).forEach(append);
   add.onclick = () => append().querySelector("[name=front]").focus();
+  modal.querySelector("[data-import-cards]").onclick = () => openBulkImportDialog("flash", {
+    existingCount: list.childElementCount, organs, systemId: modal.querySelector("[name=system]").value,
+    onImport(items) {
+      const blank = list.childElementCount === 1 &&
+        ![...list.firstElementChild.querySelectorAll("textarea, select")].some((field) => field.value.trim());
+      if (list.childElementCount - Number(blank) + items.length > 100) {
+        throw new ApiError("Mỗi bộ thẻ tối đa 100 thẻ.", { status: 422 });
+      }
+      if (blank) list.firstElementChild.remove();
+      const added = items.map(append);
+      return () => added[0]?.querySelector("[name=front]").focus();
+    },
+  });
 }
 
-function renderTeacher(root, decks, systems, refresh) {
+function renderTeacher(root, decks, anatomy, refresh, initialEdit) {
   root.innerHTML = '<div class="actions">' + button("Tạo bộ thẻ", "data-create", "primary") + '</div>' +
     (decks.map((deck, index) => '<article class="panel cloud-resource-card"><h3>' + esc(deck.title) +
       '</h3><p>' + badge(status[deck.state] || deck.state) + ' · ' + (deck.cards?.length || 0) + ' thẻ</p>' +
       (deck.reviewReason ? '<p>' + esc(deck.reviewReason) + '</p>' : '') +
       (deck.state === "pending" ? '' : button("Sửa bộ thẻ", 'data-edit="' + index + '"')) + '</article>').join("") ||
-      empty("Bạn chưa có bộ thẻ Cloud."));
-  root.querySelector("[data-create]").onclick = () => editDeck(null, systems, refresh);
+      empty("Bạn chưa có bộ thẻ ghi nhớ."));
+  root.querySelector("[data-create]").onclick = () => editDeck(null, anatomy, refresh);
+  const requested = decks.find((deck) => deck.id === initialEdit && deck.state !== "pending");
+  if (requested) editDeck(requested, anatomy, refresh);
   root.querySelectorAll("[data-edit]").forEach((control) => {
-    control.onclick = () => editDeck(decks[Number(control.dataset.edit)], systems, refresh);
+    control.onclick = () => editDeck(decks[Number(control.dataset.edit)], anatomy, refresh);
   });
 }
 
@@ -158,51 +187,28 @@ export async function mountCloudFlashcards(page) {
   const root = document.querySelector("#role-main");
   root.classList.add("cloud-resource-page");
   const teacher = page.startsWith("teacher-");
-  const back = link(page, "Về bản mô phỏng", { source: "demo" });
+  const reference = teacher ? null : assignmentReference();
+  let initialEdit = new URLSearchParams(location.search).get("edit");
+  const back = teacher ? link("teacher-library", "Về kho học liệu") : "";
 
   async function refresh() {
-    const title = teacher ? "Soạn thẻ ghi nhớ Cloud" : "Ôn thẻ ghi nhớ Cloud";
-    if (!classroomConfigured()) {
-      root.innerHTML = heading("Chưa cấu hình Supabase", "", back);
-      return;
-    }
-    if (!hasClassroomSession()) {
-      root.innerHTML = '<section class="panel cloud-resource-auth">' + heading(title, "Đăng nhập bằng tài khoản Supabase.") +
-        '<form class="stack">' + field("Email", "email", "", "email", 'required autocomplete="username"') +
-        field("Mật khẩu", "password", "", "password", 'required autocomplete="current-password"') + formError +
-        '<div class="actions"><button class="primary" type="submit">Đăng nhập</button>' + back + '</div></form></section>';
-      const form = root.querySelector("form");
-      form.onsubmit = (event) => {
-        event.preventDefault();
-        run(event.submitter, async () => {
-          await classroomSignIn(value(form, "email"), form.elements.password.value);
-          form.elements.password.value = "";
-          await refresh();
-        }, form.querySelector(".form-message"));
-      };
-      return;
-    }
     root.innerHTML = '<p role="status">Đang tải bộ thẻ…</p>';
     try {
-      const { profile } = await classroomState();
-      const logout = '<div class="actions">' + back + button("Đăng xuất Cloud", "data-logout") + '</div>';
-      if (profile.role !== (teacher ? "teacher" : "student")) {
-        root.innerHTML = heading("Bạn không có quyền mở trang này", "Hãy dùng tài khoản đúng vai trò.", logout);
-      } else {
-        const [decks, catalog] = await Promise.all([getCloudFlashcards(), teacher ? publicAnatomy() : null]);
-        root.innerHTML = heading(title, "", logout) + '<div class="stack" data-cards></div>';
-        const cards = root.querySelector("[data-cards]");
-        if (teacher) renderTeacher(cards, decks, catalog.systems, refresh);
-        else renderStudent(cards, decks, refresh);
+      const [decks, catalog, task] = reference
+        ? await Promise.all([openAssignedDeck(reference).then((deck) => [deck]), null, cloudAssignmentItem(reference)])
+        : await Promise.all([getCloudFlashcards(), teacher ? publicAnatomy() : null, null]);
+      const title = teacher ? "Soạn thẻ ghi nhớ" : "Ôn thẻ ghi nhớ";
+      root.innerHTML = heading(title, "", back) + (task ? assignmentBanner(task) : "") + '<div class="stack" data-cards></div>';
+      const cards = root.querySelector("[data-cards]");
+      if (teacher) {
+        renderTeacher(cards, decks, catalog, refresh, initialEdit);
+        initialEdit = null;
       }
-      root.querySelector("[data-logout]").onclick = async () => {
-        await classroomSignOut();
-        await refresh();
-      };
+      else renderStudent(cards, decks, refresh);
     } catch (error) {
       if (error.status === 401) {
         await classroomSignOut();
-        await refresh();
+        redirectToRoleLogin();
         return;
       }
       root.innerHTML = heading("Chưa tải được thẻ ghi nhớ", error.message, back + button("Thử lại", "data-retry"));
