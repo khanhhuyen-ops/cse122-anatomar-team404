@@ -21,6 +21,7 @@ export async function library(root, _user, paint) {
     }))];
   });
   const create = link(contentPages.organ, 'Biên soạn Atlas') +
+    link('teacher-library', 'Tài nguyên trên Cloud', { source: 'cloud' }) +
     link(contentPages.visual, 'Tạo sơ đồ', { diagram: '1' }) +
     link(contentPages.quiz, 'Tạo trắc nghiệm', { new: '1' }) +
     link(contentPages.flash, 'Tạo nhóm thẻ', { new: '1' });

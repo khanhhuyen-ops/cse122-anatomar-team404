@@ -1,7 +1,9 @@
 import { getPublicCatalog } from './api.js';
+import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from './services/cloud-atlas-service.js';
 
 const atlas = document.querySelector('[data-home-atlas]');
 const systems = document.querySelector('[data-home-systems]');
+const demo = new URLSearchParams(location.search).get('source') === 'demo';
 
 function showAtlasStartupError() {
   const message = document.createElement('p');
@@ -20,7 +22,8 @@ async function startAtlas() {
   atlas.setAttribute('aria-busy', 'true');
   try {
     const { mountAtlas } = await import('./modules/role-viewer.js');
-    mountAtlas(atlas, 'Không tải được Atlas 3D. Bạn vẫn có thể khám phá các hệ cơ quan bên dưới.');
+    mountAtlas(atlas, 'Không tải được Atlas 3D. Bạn vẫn có thể khám phá các hệ cơ quan bên dưới.',
+      demo ? {} : { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl });
   } catch {
     showAtlasStartupError();
   } finally {
@@ -58,7 +61,8 @@ function renderHomeSystems(catalog) {
     summary.textContent = system.summary || 'Xem danh mục cơ quan và học liệu công khai thuộc hệ này.';
     const link = document.createElement('a');
     link.className = 'text-link';
-    link.href = `pages/visitor-systems-overview.html?detail=${encodeURIComponent(system.id)}`;
+    link.href = demo ? `pages/visitor-systems-overview.html?system=${encodeURIComponent(system.id)}`
+      : `pages/visitor-systems-overview.html?detail=${encodeURIComponent(system.id)}`;
     link.textContent = 'Khám phá hệ';
     card.append(heading, summary, link);
     systems.append(card);
@@ -70,7 +74,7 @@ async function loadHomeSystems() {
   if (!systems) return;
   systems.setAttribute('aria-busy', 'true');
   try {
-    renderHomeSystems(await getPublicCatalog());
+    renderHomeSystems(await (demo ? getPublicCatalog() : publicAnatomy()));
   } catch {
     systems.replaceChildren();
     const message = document.createElement('p');
