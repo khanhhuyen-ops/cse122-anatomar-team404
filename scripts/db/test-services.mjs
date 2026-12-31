@@ -144,6 +144,8 @@ const {
   assessmentService,
 } = services;
 
+const { localAdapter } = await import("../../js/services/local-adapter.js");
+
 const LOCAL_DEMO_CONFIG = {
   supabaseUrl: "",
   supabasePublishableKey: "",
@@ -193,18 +195,42 @@ const CLOUD_CONFIG = {
 // 1. Config & Security
 // =====================================================================
 
-await test("Config: the classroom release defaults to Local Demo; explicit Cloud config remains supported", () => {
+await test("Config: the product defaults to Supabase and a Node fixture can still select its adapter", () => {
   windowShim.__ANATOMAR_CONFIG__ = {};
   const cfg = getConfig();
-  assert.equal(cfg.mode, "local-demo");
-  assert.equal(isCloudConfigured(cfg), false);
-  assert.equal(getDataModeInfo().configured, false);
+  assert.equal(cfg.mode, "cloud");
+  assert.equal(isCloudConfigured(cfg), true);
+  assert.equal(getDataModeInfo().configured, true);
   assert.equal(cfg.supabaseUrl, "https://zqxwkgvnrnyigdegsqsn.supabase.co");
   assert.ok(cfg.supabasePublishableKey, "Expected publishable key");
   assert.equal(validatePublishableKey(cfg.supabasePublishableKey).valid, true);
   windowShim.__ANATOMAR_CONFIG__ = { mode: "cloud" };
   assert.equal(isCloudConfigured(), true);
   assert.equal(getDataModeInfo().configured, true);
+});
+
+await test("Auth: concurrent API callers reuse one session refresh", async () => {
+  resetState(CLOUD_CONFIG);
+  const cloudKey = "anatomar.cloudSession.v1";
+  const fakeUser = { id: "fixture-user", email: "session@anatomar.test" };
+  sessionStorageShim.setItem(cloudKey, JSON.stringify({
+    projectUrl: CLOUD_CONFIG.supabaseUrl, access_token: "old-test-session",
+    refresh_token: "test-refresh", expires_at: 1, user: fakeUser,
+  }));
+  let tokenRequests = 0;
+  activeFetch = async (input, options) => {
+    assert.match(String(input), /grant_type=refresh_token/);
+    assert.equal(JSON.parse(options.body).refresh_token, "test-refresh");
+    tokenRequests++;
+    return Response.json({
+      user: fakeUser, access_token: "refreshed-test-session", refresh_token: "rotated-test-refresh",
+      expires_at: Math.floor(Date.now()/1000) + 3600,
+    });
+  };
+  const expected = Array(3).fill("refreshed-test-session");
+  assert.deepEqual(await Promise.all(expected.map(() => authService.getCloudAccessToken())), expected);
+  assert.equal(tokenRequests, 1);
+  assert.equal(JSON.parse(sessionStorageShim.getItem(cloudKey)).refresh_token, "rotated-test-refresh");
 });
 
 await test("Security: rejects service_role JWT", () => {
@@ -311,14 +337,14 @@ await test("Local Demo: atlasService.listOrganModels filters by kind and publicO
 });
 
 await test("Local Demo: authService.signIn succeeds for demo teacher and student", async () => {
-  const studentRes = await authService.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
+  const studentRes = await localAdapter.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
   assert.equal(studentRes.user.role, "student");
   assert.equal(studentRes.session.mode, DATA_MODES.LOCAL_DEMO);
   assert.equal(getDataMode(), DATA_MODES.LOCAL_DEMO);
 
   await authService.signOut();
 
-  const teacherRes = await authService.signIn("teacher@anatomar.test", "AnatomAR-demo");
+  const teacherRes = await localAdapter.signIn("teacher@anatomar.test", "AnatomAR-demo");
   assert.equal(teacherRes.user.role, "teacher");
   assert.equal(teacherRes.session.mode, DATA_MODES.LOCAL_DEMO);
   assert.equal(getDataMode(), DATA_MODES.LOCAL_DEMO);
@@ -327,7 +353,7 @@ await test("Local Demo: authService.signIn succeeds for demo teacher and student
 await test("Local Demo: authService.signIn rejects disabled account and wrong password", async () => {
   // Verify wrong password rejection on active demo account
   await assert.rejects(
-    () => authService.signIn("demo.sv01@anatomar.test", "wrong-password-123"),
+    () => localAdapter.signIn("demo.sv01@anatomar.test", "wrong-password-123"),
     (err) => err instanceof Error && err.status === 401 && /mật khẩu|email/i.test(err.message),
   );
 
@@ -345,14 +371,14 @@ await test("Local Demo: authService.signIn rejects disabled account and wrong pa
     },
   ]));
   await assert.rejects(
-    () => authService.signIn("disabled.test@anatomar.test", "AnatomAR-demo"),
+    () => localAdapter.signIn("disabled.test@anatomar.test", "AnatomAR-demo"),
     (err) => err instanceof Error && err.status === 401 && /vô hiệu hóa/i.test(err.message),
   );
   assert.equal(getDataMode(), DATA_MODES.LOCAL_DEMO);
 });
 
 await test("Local Demo: learningService.listClasses returns array shape matching Cloud mode", async () => {
-  await authService.signIn("teacher@anatomar.test", "AnatomAR-demo");
+  await localAdapter.signIn("teacher@anatomar.test", "AnatomAR-demo");
   const classes = await learningService.listClasses();
   assert.ok(
     Array.isArray(classes) && classes.length > 0,
@@ -362,7 +388,7 @@ await test("Local Demo: learningService.listClasses returns array shape matching
 });
 
 await test("Local Demo: learningService.toggleMemorizedOrgan marks an organ for student", async () => {
-  await authService.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
+  await localAdapter.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
   const organs = await atlasService.listOrgans({ limit: 1 });
   assert.ok(organs.length === 1);
   const marked = await learningService.toggleMemorizedOrgan(organs[0].id, true);
@@ -371,7 +397,7 @@ await test("Local Demo: learningService.toggleMemorizedOrgan marks an organ for 
 });
 
 await test("Local Demo: assessmentService quizzes, study notes, and mock exams", async () => {
-  const { user } = await authService.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
+  const { user } = await localAdapter.signIn("demo.sv01@anatomar.test", "AnatomAR-demo");
   const quizzes = await assessmentService.listQuizzes();
   assert.ok(Array.isArray(quizzes) && quizzes.length > 0);
 

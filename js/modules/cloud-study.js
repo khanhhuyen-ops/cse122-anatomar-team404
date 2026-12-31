@@ -164,7 +164,8 @@ export function mountTeacherCloudProgress(root, classes) {
     return;
   }
   const requested = new URLSearchParams(location.search).get("class");
-  root.innerHTML = select("Lớp học", "progressClass", options(classes, requested || classes[0].id, "name")) +
+  const selected = classes.some((entry) => entry.id === requested) ? requested : classes[0].id;
+  root.innerHTML = select("Lớp học", "progressClass", options(classes, selected, "name")) +
     '<div class="stack" data-progress-rows aria-live="polite"></div>';
   const input = root.querySelector("[name=progressClass]");
   const output = root.querySelector("[data-progress-rows]");
@@ -175,10 +176,27 @@ export function mountTeacherCloudProgress(root, classes) {
     return renderSection(output, async () => {
       const rows = await teacherCloudProgress(input.value);
       if (!output.isConnected || generation !== current) return;
-      output.innerHTML = rows.length ? '<ul>' + rows.map((row) => '<li><strong>' + esc(row.name) +
+      output.innerHTML = rows.length ? button("Xuất báo cáo CSV", "data-progress-csv") +
+        '<ul>' + rows.map((row) => '<li><strong>' + esc(row.name) +
         '</strong> · ' + esc(row.memorized) + ' cơ quan đã thuộc · ' + esc(row.itemsCompleted) +
         ' mục đã hoàn thành · Điểm quiz ' + esc(row.quizAverage == null ? "chưa có" : row.quizAverage + "%") +
         '</li>').join("") + '</ul>' : empty("Lớp chưa có sinh viên.");
+      const exportButton = output.querySelector("[data-progress-csv]");
+      if (exportButton) exportButton.onclick = () => {
+        const heading = ["Sinh viên", "Cơ quan đã thuộc", "Mục đã hoàn thành", "Điểm quiz (%)"];
+        const cells = rows.map((row) => [row.name, row.memorized, row.itemsCompleted, row.quizAverage ?? ""]);
+        const csv = [heading, ...cells].map((row) => row.map((cell) => {
+          const text = String(cell);
+          const safe = /^[=+@-\s]/.test(text) ? "'" + text : text;
+          return '"' + safe.replaceAll('"', '""') + '"';
+        }).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "anatomar-tien-do.csv";
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
     });
   }
   input.onchange = () => void load();

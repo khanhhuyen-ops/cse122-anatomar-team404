@@ -10,7 +10,7 @@ import "../config.js";
 export const CLOUD_PUBLIC_CONFIG = Object.freeze({
   supabaseUrl: "https://zqxwkgvnrnyigdegsqsn.supabase.co",
   supabasePublishableKey: "sb_publishable_7dw4EwNLXYQPkd7XIHwwtQ_Q3H4ou_v",
-  mode: "local-demo",
+  mode: "cloud",
   timeoutMs: 10000,
   cacheTtlMs: 300000,
   maxGetRetries: 2,
@@ -167,16 +167,15 @@ export function getConfig() {
     (typeof globalThis.window !== "undefined" && globalThis.window?.__ANATOMAR_CONFIG__) ||
     globalThis.__ANATOMAR_CONFIG__ ||
     {};
-  const localCfg = safeReadLocalStorage(DATA_CONFIG_STORAGE_KEY) || {};
-  const merged = {
+  const host = globalThis.location?.hostname;
+  const development = !host || host === "localhost" || host === "127.0.0.1";
+  const localCfg = development ? safeReadLocalStorage(DATA_CONFIG_STORAGE_KEY) || {} : {};
+  return normalizeConfig({
     ...DEFAULT_DATA_CONFIG,
-    ...(typeof globalCfg === "object" && globalCfg ? globalCfg : {}),
+    ...(development && typeof globalCfg === "object" && globalCfg ? globalCfg : {}),
     ...localCfg,
-  };
-  const source = new URLSearchParams(globalThis.location?.search || "").get("source");
-  if (source === "demo") merged.mode = "local-demo";
-  if (source === "cloud") merged.mode = "cloud";
-  return normalizeConfig(merged);
+    ...(host ? { mode: "cloud" } : {}),
+  });
 }
 
 export function isCloudConfigured(config = getConfig()) {

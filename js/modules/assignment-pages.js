@@ -1,13 +1,29 @@
-import { check, newId } from '../api.js';
-import { assignmentAction, assignmentKinds, assignmentLabels, confirmAssignmentItem, itemKey, saveAssignment,
-  teacherAssignments } from './role-assignments.js';
-import { textbookPracticeQuiz } from './textbook.js';
+import { ApiError } from "../services/http-client.js";
+import { actOnCloudAssignment, confirmCloudAssignmentItem, cloudTeacherAssignments, saveCloudAssignment }
+  from "../services/cloud-assignment-service.js";
 import * as ui from './role-ui.js';
 
 const { esc, heading, link, href, field, textarea, select, option, options, params, button, badge, empty, date, value,
   run, formError, dialog, filterText } = ui;
 const page = 'teacher-assignments';
 const studentPage = 'student-dashboard';
+
+const assignmentLabels = { draft: "Bản nháp", assigned: "Đã giao", active: "Đang hoạt động",
+  closed: "Đã đóng", cancelled: "Đã hủy" };
+const assignmentKinds = { theory: "Đọc tài liệu", model: "Khám phá 3D", flash: "Ôn thẻ",
+  quiz: "Làm trắc nghiệm", visual: "Đọc sơ đồ", resource: "Đọc tài nguyên", reading: "Đọc Atlas" };
+const itemKey = ({ type, contentId, resourceId }) => [type, contentId, resourceId || ""].join("|");
+
+function check(condition, status, message) {
+  if (!condition) throw new ApiError(message, { status });
+}
+
+function deadlineValue(input) {
+  const deadline = new Date(input);
+  check(input && Number.isFinite(deadline.valueOf()), 422, "Nhập thời điểm hợp lệ.");
+  return deadline.toISOString();
+}
+
 
 const progressLabels = { new: 'Chưa bắt đầu', started: 'Đang thực hiện', complete: 'Đã hoàn thành' };
 const dateTime = (time) => time ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(time)) : '—';
@@ -44,7 +60,7 @@ export function teacherAssignmentRows(entries, groups = []) {
 }
 
 export async function assignments(root, _user, paint) {
-  const data = await teacherAssignments();
+  const data = await cloudTeacherAssignments();
   const id = params.get('assignment');
   const copyId = params.get('copy');
   const selectedClass = params.get('class');
@@ -92,7 +108,8 @@ export async function assignments(root, _user, paint) {
       control.onclick = () => dialog(control.textContent, control.dataset.action === 'deadline' ?
         field('Hạn hoàn thành mới', 'deadline', localTime(entry.dueAt), 'datetime-local', 'required') :
         '<p>' + esc(entry.title) + '</p>', async (form) => {
-        await assignmentAction(entry.id, control.dataset.action, value(form, 'deadline'));
+        const action = control.dataset.action;
+        await actOnCloudAssignment(entry.id, action, action === "deadline" ? deadlineValue(value(form, 'deadline')) : null);
         return async () => { await paint(); ui.feedback('Đã cập nhật nhiệm vụ.'); };
       }, 'Xác nhận', control.dataset.action === 'cancel');
     });
@@ -101,7 +118,7 @@ export async function assignments(root, _user, paint) {
   const openClass = classes.some((group) => group.id === selectedClass) ? selectedClass : '';
   root.innerHTML = heading('Nhiệm vụ học tập', '', classes.length ? '<div class="actions">' +
     link(page, 'Giao nhiệm vụ', { new: '1', class: openClass }, 'primary') +
-    link(page, 'Giao bài đọc Tim', { new: '1', class: openClass, reading: '20' }) + '</div>' : '') +
+    link('teacher-library', 'Mở kho học liệu') + '</div>' : '') +
     '<form class="filters"><label>Lớp<select name="class">' + option('', 'Tất cả lớp') + options(data.groups, selectedClass, 'name') +
     '</select></label><label>Trạng thái<select name="status">' + option('', 'Tất cả trạng thái') + Object.entries(assignmentLabels)
       .map(([key, label]) => option(key, label, params.get('status'))).join('') + '</select></label><button>Áp dụng</button></form>' +
@@ -133,15 +150,12 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
         }] : [];
       });
     }
-    if (params.get('reading') !== '20') return preferred && groupId === classId ? [preferred] : [];
-    return (data.choices[groupId] || []).filter((row) => row.kind === 'reading' && row.resourceId === '20' ||
-      row.kind === 'quiz' && row.contentId === textbookPracticeQuiz);
+    return preferred && groupId === classId ? [preferred] : [];
   };
   const selected = new Map((entry?.items || initialChoices(classId)).map((row) => [itemKey(row), row]));
-  const id = entry?.id || newId();
-  const editKey = newId();
-  const defaultTitle = source?.title || (params.get('reading') === '20' ? 'Đọc giáo trình · Tim và hệ bạch huyết' :
-    preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '');
+  const id = entry?.id || crypto.randomUUID();
+  const editKey = crypto.randomUUID();
+  const defaultTitle = source?.title || (preferred && params.has('followup') ? 'Ôn củng cố · ' + preferred.title : '');
   root.innerHTML = link(page, 'Về nhiệm vụ', source ? { assignment: source.id } : {}) +
     heading(source ? 'Sao chép nhiệm vụ' : entry ? 'Sửa bản nháp nhiệm vụ' : 'Giao nhiệm vụ',
       source ? 'Chọn lớp nhận, xem lại học liệu và đặt hạn mới.' : '',
@@ -191,8 +205,8 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
           '</div>' : '') + '</div>';
     };
     list.innerHTML = (reading.length ? '<details class="panel"' + (reading.some((row) => selected.has(itemKey(row))) ? ' open' : '') +
-      '><summary>Bài đọc từ giáo trình Giải phẫu người</summary>' +
-      field('Tìm bài đọc', 'readingQuery', '', 'search', 'data-reading-query placeholder="Ví dụ: Bài 20"') +
+      '><summary>Bài đọc theo hệ cơ quan</summary>' +
+      field('Tìm bài đọc', 'readingQuery', '', 'search', 'data-reading-query placeholder="Ví dụ: Hệ tuần hoàn"') +
       '<p data-no-reading hidden>Không có bài đọc phù hợp.</p><div class="assignment-choices" data-reading-list>' +
       reading.map(choice).join('') + '</div></details>' : '') +
       (materials.length ? '<div class="assignment-choices">' + materials.map(choice).join('') + '</div>' :
@@ -257,7 +271,9 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
     const input = { classId: value(form, 'class'), title: value(form, 'title'), description: value(form, 'description'),
       startsAt: value(form, 'startsAt'), dueAt: value(form, 'dueAt'), items: takeItems(), editKey };
     const submit = async () => {
-      const saved = await saveAssignment(id, input, entry?.updatedAt, send);
+      const saved = await saveCloudAssignment(id, {
+        ...input, startsAt: input.startsAt ? deadlineValue(input.startsAt) : null, dueAt: deadlineValue(input.dueAt),
+      }, entry?.updatedAt, send);
       dirty = false;
       return () => location.assign(href(page, { assignment: saved.id }));
     };
@@ -266,7 +282,7 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
   };
   form.querySelector('[data-cancel-draft]')?.addEventListener('click', () => dialog('Hủy bản nháp', '<p>' + esc(entry.title) + '</p>',
     async () => {
-      await assignmentAction(entry.id, 'cancel');
+      await actOnCloudAssignment(entry.id, 'cancel', null);
       dirty = false;
       return () => location.assign(href(page, { assignment: entry.id }));
     }, 'Hủy nhiệm vụ', true));
@@ -286,7 +302,7 @@ export function assignedHref(entry, assignment) {
   if (entry.type === 'quiz') return href('student-memory-quiz', { ...common, quiz: entry.contentId });
   if (entry.type === 'flash') return href('student-flashcards', { ...common, group: entry.contentId });
   if (entry.type === 'visual') return href('student-system-view', { ...common, view: 'svg' });
-  if (entry.type === 'reading') return href('student-system-view', { ...common, view: 'textbook', section: entry.resourceId });
+  if (entry.type === 'reading') return href('student-system-view', { ...common, view: 'svg', system: entry.systemId || entry.resourceId });
   return href('student-organ-model', { ...common, organ: entry.organId, resource: entry.resourceId });
 }
 
@@ -338,7 +354,7 @@ export function assignmentBanner(data) {
 
 export function bindAssignmentConfirmation(root, reference, paint) {
   root.querySelector('[data-confirm-assignment]')?.addEventListener('click', (event) => run(event.currentTarget, async () => {
-    await confirmAssignmentItem(reference, true);
+    await confirmCloudAssignmentItem(reference, true);
     await paint();
     ui.feedback('Đã ghi nhận hoàn thành học liệu.');
   }));

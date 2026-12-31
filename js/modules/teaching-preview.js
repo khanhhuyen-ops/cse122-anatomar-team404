@@ -7,7 +7,6 @@ const mapped = { heart: 'organ.heart', lung_l: 'organ.lung-left', lung_r: 'organ
   stomach: 'organ.stomach', kidney_l: 'organ.kidney-left', kidney_r: 'organ.kidney-right',
   brain: 'organ.brain', aorta: 'vessel.aorta' };
 
-const PRESET_KEY_PREFIX = 'anatomar.teaching.preset.v1:';
 const ATLAS_SESSION_KEY = 'anatomar.atlas.v1';
 
 function buildLessonKey(version) {
@@ -34,37 +33,17 @@ function sanitizeCamera(camera) {
   };
 }
 
-function readPreset(storageKey) {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
-    if (!['svg', 'atlas3d', 'organ3d'].includes(parsed.viewerType)) return null;
-    return {
-      version: 1,
-      lessonKey: typeof parsed.lessonKey === 'string' ? parsed.lessonKey : '',
-      viewerType: parsed.viewerType,
-      viewerValue: typeof parsed.viewerValue === 'string' ? parsed.viewerValue : '',
-      modelTitle: typeof parsed.modelTitle === 'string' ? parsed.modelTitle : '',
-      spread: Number.isFinite(Number(parsed.spread)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.spread)))) : 0,
-      layers: Array.isArray(parsed.layers) ? parsed.layers.filter((id) => typeof id === 'string') : [],
-      atlasSex: parsed.atlasSex === 'female' ? 'female' : 'male',
-      camera: sanitizeCamera(parsed.camera),
-      savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : ''
-    };
-  } catch {
-    return null;
-  }
-}
-
-function writePreset(storageKey, preset) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(preset));
-    return true;
-  } catch {
-    return false;
-  }
+function normalizePreset(parsed) {
+  if (!parsed || typeof parsed !== "object" || !["svg", "atlas3d", "organ3d"].includes(parsed.viewerType)) return null;
+  return {
+    viewerType: parsed.viewerType,
+    viewerValue: typeof parsed.viewerValue === "string" ? parsed.viewerValue : "",
+    modelTitle: typeof parsed.modelTitle === "string" ? parsed.modelTitle : "",
+    spread: Number.isFinite(Number(parsed.spread)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.spread)))) : 0,
+    layers: Array.isArray(parsed.layers) ? parsed.layers.filter((id) => typeof id === "string") : [],
+    atlasSex: parsed.atlasSex === "female" ? "female" : "male",
+    camera: sanitizeCamera(parsed.camera),
+  };
 }
 
 function seedAtlasSession(preset) {
@@ -89,7 +68,7 @@ function pickRandomCandidate(candidates, previousKey) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function teachingPreview(version, data, { presentation = true, structureLink = false } = {}) {
+export function teachingPreview(version, data, { presentation = true, structureLink = false, atlasOptions = {}, initialPreset, savePreset } = {}) {
   const resources = (version.resources || []).map((entry) => {
     const asset = data.assets?.find((row) => row.id === entry.assetId);
     const url = safeUrl(asset?.path || entry.url, Boolean(asset)) || safeUrl(entry.url) ||
@@ -109,14 +88,13 @@ export function teachingPreview(version, data, { presentation = true, structureL
         '<a href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer">Mở tài nguyên ↗</a>') + '</section>').join('');
 
   const lessonKey = buildLessonKey(version);
-  const presetStorageKey = PRESET_KEY_PREFIX + lessonKey;
-  let savedPreset = readPreset(presetStorageKey);
+  let savedPreset = normalizePreset(initialPreset);
 
   const presentationControls = presentation
     ? button('Đố ngẫu nhiên 1 bộ phận', 'data-teach-quiz', 'primary') +
       button('Công bố đáp án', 'data-teach-reveal hidden', 'selected') +
-      button('Lưu góc nhìn trình chiếu', 'data-teach-save-view') +
-      button('Khôi phục góc nhìn đã lưu', 'data-teach-restore-view' + (savedPreset ? '' : ' hidden'))
+      (savePreset ? button('Lưu góc nhìn trình chiếu', 'data-teach-save-view') +
+        button('Khôi phục góc nhìn đã lưu', 'data-teach-restore-view' + (savedPreset ? '' : ' hidden')) : '')
     : '';
 
   const modal = dialog(version.title, '<div class="actions teaching-controls">' +
@@ -351,6 +329,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
           seedAtlasSession(presetToApply);
         }
         atlasController = mountAtlas(panel, 'Không tải được Atlas 3D. Chọn Sơ đồ SVG để tiếp tục.', {
+          ...atlasOptions,
           initialCamera: presetToApply?.viewerType === 'atlas3d' ? presetToApply.camera : null,
           onSelect: (part, visible) => {
             pick(mapped[part?.key], version.systemId);
@@ -581,11 +560,16 @@ export function teachingPreview(version, data, { presentation = true, structureL
     };
   }
 
-  function savePresentationView() {
+  async function savePresentationView() {
     const preset = captureCurrentPreset();
-    if (!writePreset(presetStorageKey, preset)) {
-      setStatus('Không thể lưu góc nhìn do trình duyệt đang chặn bộ nhớ cục bộ (localStorage).');
+    saveViewBtn.disabled = true;
+    try {
+      await savePreset(preset);
+    } catch (error) {
+      setStatus(error.message || "Chưa lưu được góc nhìn.");
       return;
+    } finally {
+      saveViewBtn.disabled = false;
     }
     savedPreset = preset;
     if (restoreViewBtn) restoreViewBtn.hidden = false;
@@ -598,7 +582,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
   }
 
   async function restorePresentationView() {
-    const preset = readPreset(presetStorageKey);
+    const preset = savedPreset;
     if (!preset) {
       savedPreset = null;
       if (restoreViewBtn) restoreViewBtn.hidden = true;
