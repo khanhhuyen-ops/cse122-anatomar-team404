@@ -489,6 +489,6 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Prompt chính**. Nhóm xác nhận đã tạo các mesh minh họa bằng ChatGPT và yêu cầu đưa toàn bộ mesh Tim còn giữ lại lên bản phát hành.
 - **Phần AI sinh**. Đăng ký nguồn và quyền công bố cho 13 bản ghi, thêm manifest theo SHA-256, đồng bộ với R2 và nối chế độ phân tách vào trình xem chung. Dùng ID mô hình Tim để ghép bộ phận khi mô hình nguyên vẹn được tải từ một URL ký.
 - **Phần nhóm tự sửa**. Nhóm tạo các GLB minh họa, xác nhận nguồn và cho phép công bố trong AnatomAR.
-- **Cách kiểm chứng**. Đọc lại 13 tệp R2, so đối chiếu kích thước, mã băm, kiểu tệp, CORS và phản hồi khi thiếu chữ ký. Kiểm thử tải bộ phận, chọn Van ba lá, trở về mức 0% và thử tải lại khi signer báo lỗi. [Báo cáo QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim).
+- **Cách kiểm chứng**. Đọc lại 13 tệp R2, đối chiếu kích thước, mã băm, kiểu tệp, CORS và phản hồi khi thiếu chữ ký. Kiểm thử tải bộ phận, chọn Van ba lá, trở về mức 0% và thử tải lại khi signer báo lỗi. [Báo cáo QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim).
 - **Điều học được**. ID mô hình giữ liên kết với các bộ phận khi URL tải có thời hạn. Kiểm tra byte gốc và byte R2 giảm nguy cơ phát hành nhầm phiên bản.
 - **Còn chờ nhóm**. Kiểm chứng học liệu trên thiết bị AR vật lý trong buổi demo.
