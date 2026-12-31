@@ -67,3 +67,9 @@ Baseline giao diện là `0390037` trong worktree tham chiếu. Bản này giữ
 | V1-07 | P1 | Báo cáo, Git và triển khai | Bản Cloud trước v1 đã phát hành từ `dev`. | Nhánh ứng viên `feat/anatomar-v1-cloud-unification`, người thực hiện Codex. Trạng thái kiểm thử và phát hành ghi trong [báo cáo QA](qa-report.md#anatomar-v10--nghiệm-thu-giao-diện-và-cloud). |
 
 Giáo trình PDF tiếp tục nằm trên thiết bị người dùng. Giao bài đọc Atlas lấy danh mục từ Supabase. Tài khoản mẫu dùng dấu nhận diện riêng và được cấp mật khẩu qua kênh riêng. Các mục cần thiết bị AR, quyền phân phối và minh chứng OBS/Trello được kiểm tra theo bằng chứng thực tế của nhóm.
+
+## CLOUD-17 · Phát hành bộ phận Tim
+
+| ID | Yêu cầu | Ưu tiên | Người thực hiện | Nhánh | Triển khai | Kiểm thử | Commit, merge và deployment | Minh chứng |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CLOUD-17 | §11, §20, §22 · Mô hình 3D, quyền công bố và lưu trữ | P1 | Codex | `feat/anatomar-heart-mesh-r2` | Đăng ký 13 mesh nhóm xác nhận, tích hợp tải từ URL ký khi phân tách, lưu SHA-256 trong Supabase | 13/13 tệp R2 đọc lại khớp bản gốc. Kiểm tra tải lại khi một yêu cầu ký thất bại. | Migration hosted `20261231160031_0031_curated_heart_meshes.sql`; kiểm thử web và tham chiếu Git ghi trong báo cáo QA. | [Kết quả QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim) |

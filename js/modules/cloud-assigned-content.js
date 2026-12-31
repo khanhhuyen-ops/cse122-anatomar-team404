@@ -19,7 +19,7 @@ async function previewAssignedResource(resource, scope) {
   const modal = dialog(resource.title, '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage></div>' +
     '<div class="viewer-controls" data-organ-controls></div></div>' + content);
   const { mountOrganModel } = await import("./role-viewer.js");
-  await mountOrganModel(modal, { url, title: resource.title }, { isCurrent: () => modal.open });
+  await mountOrganModel(modal, { url, assetId: entry.legacy_model_id, title: resource.title }, { isCurrent: () => modal.open });
 }
 
 export async function mountAssignedContent(root) {
