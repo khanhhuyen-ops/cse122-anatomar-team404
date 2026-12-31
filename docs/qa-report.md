@@ -200,3 +200,18 @@ Tiến trình Windows đạt đỉnh 2.270 MiB RAM trong lượt thử nhỏ. S�
 Ngày 29-12-2026, Edge Function `rag-api` đã nạp 221 mục danh mục công khai và kiểm tra sẵn sàng trả HTTP 200. Gemini thật trả lời câu hỏi về vị trí của Tim trong Bản Demo, câu hỏi tiếp nối về chức năng của Tim và câu hỏi vị trí Thận từ phiên sinh viên Cloud thật. Câu hỏi thể thao nhận phản hồi thiếu căn cứ. [Kết quả API](../qa-artifacts/rag-live-20261229/api.json)
 
 API từ chối origin khác và yêu cầu Cloud thiếu phiên. Hạn mức hai chế độ được kiểm thử cục bộ với PostgreSQL qua PGlite. Trên dự án hosted, quyền thực thi RPC hạn mức chỉ cấp cho service role. Hồ sơ và tài khoản kiểm thử tạm đã được dọn sau lượt gọi API. [Bộ kiểm thử Edge](../supabase/functions/rag-api/handler_test.ts)
+
+## Supabase Auth và lưu dữ liệu theo tài khoản
+
+Ngày 31-12-2026, kiểm thử trên bản ứng viên kết nối Supabase production. Site URL là `https://vtkh.cloud/cse122-anatomar-team404/`. Hai đích trong email đã được đối chiếu là `pages/login.html` và `pages/forgot-password.html`. Supabase bật xác minh email và đặt khoảng chờ gửi tối thiểu 60 giây.
+
+| Ca kiểm tra | Kết quả trên bản ứng viên |
+| --- | --- |
+| X03 → xác minh → X02 | Hộp Gmail thử nghiệm ngoài nhóm Supabase nhận thư qua miền gửi `anatomar.vtkh.cloud`. Trước xác minh, đăng nhập bị từ chối. Liên kết mở X02, giao diện thông báo đã xác minh và dọn thông tin xác thực khỏi URL. Đăng nhập thành công với vai trò Sinh viên. |
+| Gửi lại xác minh | Gửi ngay trong khoảng chờ nhận HTTP 429 và thông báo tiếng Việt. Supabase chấp nhận yêu cầu sau khoảng chờ. |
+| X04 → đặt lại → X02 | Email mở X04. Mật khẩu cũ bị từ chối, mật khẩu mới đăng nhập được. Mở lại liên kết đã dùng hiển thị lỗi và biểu mẫu yêu cầu email mới. |
+| Vai trò | Hồ sơ tạo từ Auth nhận Sinh viên kể cả khi metadata có vai trò khác. Sinh viên bị từ chối khi mở trang giảng viên hoặc quản trị. Giảng viên mở đúng khu vực lớp học và bị từ chối ở trang quản trị. Tài khoản quản trị tạm đã mở được A01 và được dọn sau khi kiểm tra. |
+| Ghi bền | Hồ sơ và tùy chọn giảm chuyển động tải lại từ Supabase khi đăng nhập trong phiên trình duyệt mới. Ghi chú qua S03 tạo, sửa, đọc lại trong phiên mới và xóa được. Thi thử qua S04 lưu đáp án giữa hai phiên, nộp và hiển thị kết quả. |
+| Lớp và hỏi đáp | Giảng viên tạo lớp và cập nhật mô tả. Sinh viên dùng mã tham gia, gửi câu hỏi về cơ quan. Giảng viên xem tiến độ lớp, trả lời và ghim FAQ. Sinh viên thấy câu trả lời và thông báo. |
+
+Chế độ Demo dùng dữ liệu trình duyệt khi người dùng chọn `?source=demo`. Tiến độ đã lưu trong Supabase đi theo hồ sơ đã liên kết Auth. Dữ liệu Demo từng lưu trong trình duyệt cần quy trình nhập riêng nếu nhóm muốn chuyển. Thi thử Cloud dùng câu hỏi chữ đã xuất bản. Giáo trình và chỉ mục riêng tư tiếp tục lưu trên máy.

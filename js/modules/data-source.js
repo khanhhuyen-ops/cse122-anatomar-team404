@@ -1,8 +1,8 @@
 import { getConfig } from "../services/config.js";
 
 const cloudPages = new Set([
-  "login", "student-dashboard", "student-system-view", "student-organ-model", "student-memory-quiz",
-  "student-quiz-result", "student-flashcards", "teacher-class-management", "teacher-assignments",
+  "login", "register", "forgot-password", "profile", "settings", "notifications", "student-dashboard", "student-system-view", "student-organ-model", "student-memory-quiz",
+  "student-quiz-result", "student-flashcards", "teacher-class-management", "teacher-assignments", "teacher-dashboard", "teacher-student-progress", "teacher-proposals",
   "visitor-systems-overview", "visitor-organ-preview", "visitor-topic-suggestion",
   "teacher-quiz-builder", "teacher-visual-builder", "teacher-library", "teacher-flashcard-builder",
 ]);

@@ -4,7 +4,7 @@ import { cloudSource } from './data-source.js';
 
 const page = document.body.dataset.rolePage;
 const cloudPage = ['teacher-visual-builder', 'teacher-library', 'admin-model-library', 'student-organ-model'].includes(page);
-const classroomPage = ['teacher-class-management', 'teacher-assignments', 'student-dashboard'].includes(page);
+const classroomPage = ['teacher-class-management', 'teacher-assignments', 'teacher-dashboard', 'teacher-student-progress', 'teacher-proposals', 'student-dashboard'].includes(page);
 const cloud = cloudSource();
 if (['teacher-anatomy-manage', 'teacher-organ-editor'].includes(page)) {
   location.replace('teacher-visual-builder.html' + location.search + location.hash);

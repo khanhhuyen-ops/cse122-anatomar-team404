@@ -7,6 +7,8 @@ import {
   subscribeDataMode,
   switchToLocalDemo,
 } from "../services/mode-state.js";
+import { getSession as getCloudProfile, signOutCloud } from "../services/auth-service.js";
+import { getPreferences, listCloudNotifications } from "../services/user-service.js";
 import { icon } from "./role-ui.js";
 import { cloudSource, dataSourceSwitch } from "./data-source.js";
 
@@ -17,6 +19,8 @@ const prefix = inPagesDirectory ? "" : "pages/";
 const homeHref = inPagesDirectory ? "../index.html" : "index.html";
 const isAuthPage = ["login", "register", "forgot-password"].includes(page);
 const isProtectedPage = document.body.hasAttribute("data-protected");
+const cloud = cloudSource();
+const sourceSuffix = new URLSearchParams(location.search).get("source") === "demo" ? "?source=demo" : "";
 const roleLabels = {
   student: "Sinh viên",
   teacher: "Giảng viên",
@@ -46,18 +50,18 @@ function renderHeader(user) {
 
   const dashboard = user && Object.hasOwn(roleHome, user.role) ? roleHome[user.role] : '';
   const authAction = page === "login"
-    ? `<a class="header-link" href="${prefix}register.html">Tạo tài khoản</a>`
-    : `<a class="header-link" href="${prefix}login.html">Đăng nhập</a>`;
+    ? `<a class="header-link" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`
+    : `<a class="header-link" href="${prefix}login.html${sourceSuffix}">Đăng nhập</a>`;
   const nav = isAuthPage
     ? ""
     : `<button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>${icon('menu')}Menu</button>
        <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính">
          <a data-nav-page="home" href="${homeHref}">Trang chủ</a>
          <a data-nav-page="about" href="${prefix}about.html">Giới thiệu</a>
-         <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
-         <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html">Mô hình mẫu</a>
-         <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html">Đề xuất chủ đề</a>
-         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
+         <a data-nav-page="systems" href="${prefix}visitor-systems-overview.html${sourceSuffix}">Hệ cơ quan</a>
+         <a data-nav-page="preview" href="${prefix}visitor-organ-preview.html${sourceSuffix}">Mô hình mẫu</a>
+         <a data-nav-page="suggestion" href="${prefix}visitor-topic-suggestion.html${sourceSuffix}">Đề xuất chủ đề</a>
+         ${user ? `<a data-nav-page="profile" href="${prefix}profile.html${sourceSuffix}">Hồ sơ cá nhân</a><a data-nav-page="settings" href="${prefix}settings.html${sourceSuffix}">Cài đặt</a><a data-nav-page="notifications" href="${prefix}notifications.html${sourceSuffix}">Thông báo <span class="notification-count" data-unread-count hidden></span></a>` : `<a data-nav-page="login" href="${prefix}login.html${sourceSuffix}">Đăng nhập</a><a class="mobile-nav-cta" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`}
        </nav>`;
 
   header.className = `site-header${isAuthPage ? " site-header--auth" : ""}`;
@@ -69,8 +73,8 @@ function renderHeader(user) {
       </a>
       ${nav}
       ${isAuthPage ? authAction : user
-        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
-        : `<a class="button button-primary header-cta" href="${prefix}register.html">Tạo tài khoản</a>`}
+        ? `<div class="account-chip"><div class="account-identity"><span data-account-name></span><small class="account-role">(${roleLabels[user.role] || "Người dùng"})</small></div><div class="account-actions">${dashboard ? `<a class="button button-secondary" href="${prefix}${dashboard}${sourceSuffix}">Khu vực của tôi</a>` : ''}<button class="text-button" type="button" data-logout>Đăng xuất</button></div></div>`
+        : `<a class="button button-primary header-cta" href="${prefix}register.html${sourceSuffix}">Tạo tài khoản</a>`}
     </div>`;
 
   if (user) {
@@ -109,9 +113,10 @@ function renderHeader(user) {
     });
   }
 
-  header.querySelector("[data-logout]")?.addEventListener("click", () => {
-    clearSession();
-    window.location.assign(homeHref);
+  header.querySelector("[data-logout]")?.addEventListener("click", async () => {
+    if (cloud) await signOutCloud();
+    else clearSession();
+    window.location.assign(homeHref + sourceSuffix);
   });
 }
 
@@ -126,8 +131,8 @@ function renderFooter() {
       <nav aria-label="Điều hướng cuối trang">
         <a href="${homeHref}">Trang chủ</a>
         <a href="${prefix}about.html">Giới thiệu</a>
-        <a href="${prefix}visitor-systems-overview.html">Hệ cơ quan</a>
-        <a href="${prefix}login.html">Đăng nhập</a>
+        <a href="${prefix}visitor-systems-overview.html${sourceSuffix}">Hệ cơ quan</a>
+        <a href="${prefix}login.html${sourceSuffix}">Đăng nhập</a>
       </nav>
       <p>Học giải phẫu trực quan · Bản mô phỏng học tập</p>
       <span class="data-mode-control" data-data-mode-control>
@@ -179,55 +184,48 @@ function renderFooter() {
 
 async function initializeShell() {
   renderFooter();
+  return refreshHeader();
+}
+
+async function refreshHeader() {
   let user = null;
   if (!isAuthPage) {
     try {
-      user = await getCurrentSession();
+      user = await (cloud ? getCloudProfile() : getCurrentSession());
     } catch (error) {
       showShellError(error.message);
     }
   }
 
-  const reduceMotion = user && (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion);
-  document.body.classList.toggle("reduce-motion", Boolean(reduceMotion));
   renderHeader(user);
   if (user) {
-    try {
-      const notifications = await getNotifications(user.id);
-      updateUnreadNotificationCount(
-        notifications.filter((notification) => !notification.isRead).length,
-      );
-    } catch (error) {
-      showShellError(error.message);
+    const [settings, notifications] = await Promise.allSettled([
+      cloud ? getPreferences(user.id) : getUserSettings(user.id),
+      cloud ? listCloudNotifications(user.id) : getNotifications(user.id),
+    ]);
+    if (settings.status === "fulfilled") {
+      const saved = settings.value;
+      document.body.classList.toggle("reduce-motion", Boolean(
+        (cloud ? saved?.reduced_motion : saved?.reduceMotion) ?? user.reducedMotion,
+      ));
     }
-  }
-
-  if (isProtectedPage && !user) {
-    if (!document.querySelector("[data-shell-status]:not([hidden])")) {
-      window.location.replace(`${prefix}403.html?reason=expired`);
+    if (notifications.status === "fulfilled") {
+      updateUnreadNotificationCount(notifications.value.filter((item) => !item.isRead).length);
     }
-    return null;
+  } else {
+    document.body.classList.remove("reduce-motion");
+    if (isProtectedPage && !document.querySelector("[data-shell-status]:not([hidden])")) {
+      window.location.replace(`${prefix}403.html?reason=expired${sourceSuffix ? "&source=demo" : ""}`);
+    }
   }
   return user;
 }
 
 const shellReady = initializeShell();
-
 window.addEventListener("pageshow", async (event) => {
-  if (!event.persisted) return;
-  await shellReady;
-  if (isAuthPage) return;
-  let user = null;
-  try {
-    user = await getCurrentSession();
-  } catch (error) {
-    showShellError(error.message);
-  }
-  document.body.classList.toggle("reduce-motion", Boolean(user &&
-    (getUserSettings(user.id)?.reduceMotion ?? user.reducedMotion)));
-  renderHeader(user);
-  if (isProtectedPage && !user) {
-    window.location.replace(`${prefix}403.html?reason=expired`);
+  if (event.persisted && !isAuthPage) {
+    await shellReady;
+    await refreshHeader();
   }
 });
 

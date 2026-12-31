@@ -6,9 +6,12 @@
  */
 
 import { getConfig, isCloudConfigured } from "./config.js";
-import { ApiError, authRequest, clearCache, isCloudConnectionError, setAccessTokenProvider } from "./http-client.js";
+import { ApiError, authRequest, clearCache, isCloudConnectionError, restGet, setAccessTokenProvider } from "./http-client.js";
 import { localAdapter } from "./local-adapter.js";
 import { DATA_MODES, markCloudOffline, markCloudVerified, setDataMode } from "./mode-state.js";
+
+const AUTH_PAGES = "https://vtkh.cloud/cse122-anatomar-team404/pages/";
+const emailRedirect = (page) => new URLSearchParams({ redirect_to: new URL(page, AUTH_PAGES).href });
 
 const CLOUD_SESSION_KEY = "anatomar.cloudSession.v1";
 
@@ -87,7 +90,7 @@ function normalizeCloudUser(user) {
     email: user.email || "",
     name: meta.full_name || meta.name || user.email || "Người dùng",
     displayName: meta.full_name || meta.name || user.email || "Người dùng",
-    role: meta.role || "student",
+    role: "student",
     isActive: true,
   };
 }
@@ -143,17 +146,18 @@ export async function signUp({ name, email, password }) {
   try {
     const data = await authRequest("signup", {
       method: "POST",
+      query: emailRedirect("login.html"),
       body: {
         email: String(email).trim(),
         password: String(password),
-        data: { full_name: String(name || "").trim(), role: "student" },
+        data: { name: String(name || "").trim() },
       },
       accessToken: null,
     });
     if (data?.access_token) saveCloudSession(data);
     markCloudVerified();
     return {
-      user: normalizeCloudUser(data?.user),
+      user: normalizeCloudUser(data?.user || data),
       session: data?.access_token
         ? { expiresAt: data?.expires_at || null, mode: DATA_MODES.CLOUD }
         : null,
@@ -185,18 +189,20 @@ export async function signOut() {
 export async function getSession(role) {
   if (shouldUseCloud()) {
     const cloudSession = readCloudSession();
-    if (cloudSession?.user) {
-      const user = normalizeCloudUser(cloudSession.user);
-      if (role && user.role !== role) {
-        throw new ApiError("Tài khoản hiện tại không có quyền vào khu vực này.", {
-          status: 403,
-          code: "FORBIDDEN",
-          isAuth: true,
-        });
-      }
-      return user;
+    if (!cloudSession?.user) return null;
+    const [profile] = await restGet("profiles", {
+      select: "id,name,email,role,is_active",
+      eq: { auth_user_id: cloudSession.user.id, is_active: true },
+      limit: 1,
+    }, { useCache: false });
+    if (!profile || (role && profile.role !== role)) {
+      throw new ApiError("Tài khoản hiện tại chưa có hồ sơ hoạt động hoặc không có quyền vào khu vực này.", {
+        status: 403,
+        code: "FORBIDDEN",
+      });
     }
-    return null;
+    markCloudVerified();
+    return { ...profile, displayName: profile.name, isActive: profile.is_active };
   }
   return localAdapter.getSession(role);
 }
@@ -216,6 +222,7 @@ export async function requestPasswordReset(email, newPassword) {
   try {
     await authRequest("recover", {
       method: "POST",
+      query: emailRedirect("forgot-password.html"),
       body: { email: String(email).trim() },
       accessToken: null,
     });
@@ -227,4 +234,18 @@ export async function requestPasswordReset(email, newPassword) {
     }
     throw error;
   }
+}
+
+export function resendCloudSignup(email) {
+  return authRequest("resend", {
+    method: "POST",
+    query: emailRedirect("login.html"),
+    body: { type: "signup", email: String(email).trim() },
+    accessToken: null,
+  });
+}
+
+export async function finishCloudPasswordReset(password, accessToken) {
+  await authRequest("user", { method: "PUT", body: { password }, accessToken });
+  clearCloudSession();
 }

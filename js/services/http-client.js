@@ -124,7 +124,7 @@ function buildErrorFromResponse(status, payload) {
     payload?.error_description ||
     payload?.error ||
     `Yêu cầu máy chủ thất bại (HTTP ${status}).`;
-  const code = payload?.code || payload?.error || `HTTP_${status}`;
+  const code = payload?.error_code || payload?.code || payload?.error || `HTTP_${status}`;
   return new ApiError(String(rawMessage), {
     status,
     code: String(code),
