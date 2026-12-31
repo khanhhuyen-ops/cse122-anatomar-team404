@@ -379,7 +379,11 @@ export async function loadPublicCloudDatabase({ forceRefresh = false } = {}) {
     return publicDbInflight;
   }
 
-  const fetchOpts = { accessToken: null, ...(forceRefresh ? { useCache: false } : { cacheTtlMs: ttlMs }) };
+  const fetchOpts = {
+    accessToken: null,
+    config: { ...cfg, mode: "cloud" },
+    ...(forceRefresh ? { useCache: false } : { cacheTtlMs: ttlMs }),
+  };
 
   const task = Promise.all([
     restGet("anatomy_sources", { select: "*" }, fetchOpts),

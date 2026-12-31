@@ -169,7 +169,7 @@ function mountSystemDetail(root, detail) {
       ${preview}</article>`;
   }).join("") : `<p class="visitor-empty" role="status">Chưa có cơ quan công khai thuộc hệ này.</p>`;
   const resourceRows = assets.map((asset) => {
-    const href = safeUrl(asset.publicLink || localAsset(asset.path || asset.url || ""), true);
+    const href = safeUrl(asset.publicLink || asset.path || asset.url || "", true);
     if (!href) return "";
     return `<li><a href="${esc(href)}" target="${/^https:\/\//i.test(href) ? "_blank" : "_self"}"${/^https:\/\//i.test(href) ? ' rel="noopener noreferrer"' : ""}>${esc(asset.title || asset.name || "Học liệu công khai")}</a><span>${esc(asset.kind || "Tài liệu")}</span></li>`;
   }).filter(Boolean).join("");

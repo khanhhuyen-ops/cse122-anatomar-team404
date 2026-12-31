@@ -1,3 +1,5 @@
+import "../config.js";
+
 /**
  * AnatomAR — Runtime Data Service Configuration.
  * Resolves safely from `CLOUD_PUBLIC_CONFIG`,
@@ -171,9 +173,9 @@ export function getConfig() {
     ...(typeof globalCfg === "object" && globalCfg ? globalCfg : {}),
     ...localCfg,
   };
-  if (new URLSearchParams(globalThis.location?.search || "").get("source") === "demo") {
-    merged.mode = "local-demo";
-  }
+  const source = new URLSearchParams(globalThis.location?.search || "").get("source");
+  if (source === "demo") merged.mode = "local-demo";
+  if (source === "cloud") merged.mode = "cloud";
   return normalizeConfig(merged);
 }
 
