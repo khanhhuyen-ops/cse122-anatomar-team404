@@ -283,9 +283,15 @@ async function signAtlasVariant(variant: string) {
 }
 
 async function publicSample(id: string) {
-  const asset = curatedMedia.find((entry) => entry.id === id && ["model/gltf-binary", "video/mp4"].includes(entry.mime));
+  const asset = curatedMedia.find((entry) => entry.id === id);
   requireValue(asset, "Mẫu chưa được công bố.", 404);
   const admin = client();
+  if (asset.id === "asset.cloud.thorax") {
+    const { row, key } = await curatedAsset(admin, id);
+    requireValue(row.r2_key === key && row.r2_sha256 === asset.sha256, "Tệp R2 chưa được công bố.", 404);
+    return await getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+      { expiresIn: uploadLifetime });
+  }
   const [catalog, result] = await Promise.all([
     admin.from("organ_models").select("id").eq("id", id).eq("status", "ready")
       .eq("public_use_allowed", true).eq("license", asset.license).maybeSingle(),

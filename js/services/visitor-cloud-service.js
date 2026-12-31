@@ -4,7 +4,7 @@ import { request } from "./http-client.js";
 const sampleIds = new Set([
   "asset.heart-model", "asset.brain-model", "asset.lung-model", "asset.kidney-model",
   "asset.stomach-model", "asset.pancreas-model", "asset.diaphragmatic-breathing",
-  "asset.peristalsis", "asset.action-potential-propagation",
+  "asset.peristalsis", "asset.action-potential-propagation", "asset.cloud.thorax",
 ]);
 
 const api = (path, options) => request(path, {
