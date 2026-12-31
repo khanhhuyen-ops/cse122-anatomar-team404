@@ -6,7 +6,7 @@
 
 import { textbookPracticeQuiz } from "./modules/textbook.js";
 import { getConfig, isCloudConfigured } from "./services/config.js";
-import { loadPublicCloudDatabase } from "./services/cloud-provider.js";
+import { loadPublicCloudDatabase, loadVisitorCloudDatabase } from "./services/cloud-provider.js";
 
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
@@ -352,7 +352,7 @@ export function getPublicSettings(db) {
 }
 
 export async function getPublicCatalog({ cloud = false } = {}) {
-  const db = await (cloud ? loadPublicCloudDatabase() : publicDatabase());
+  const db = await (cloud ? loadVisitorCloudDatabase() : publicDatabase());
   const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
   const bodySystems = records(db.bodySystems).filter((entry) =>

@@ -364,6 +364,23 @@ export function invalidatePublicCloudCache() {
   invalidateCache("/rest/v1/");
 }
 
+export async function loadVisitorCloudDatabase() {
+  const rows = await restGet("rpc/get_visitor_catalog", {}, {
+    accessToken: null,
+    config: { ...getConfig(), mode: "cloud" },
+    useCache: false,
+  });
+  return {
+    publicSettings: mapPublicSettings(rows.settings ? [rows.settings] : []),
+    bodySystems: asArray(rows.systems).map(mapBodySystem),
+    systemSubdivisions: asArray(rows.subdivisions).map(mapSubdivision),
+    organs: asArray(rows.organs).map(mapOrgan),
+    organModels: asArray(rows.assets).map(mapOrganModel),
+    organLessons: asArray(rows.lessons).map((row) => mapLessonContainer(row, true)),
+    contentVersions: asArray(rows.versions).map(mapContentVersion),
+  };
+}
+
 /**
  * Loads the complete public Atlas & published-content dataset in parallel
  * from live Supabase PostgREST, normalized into the exact `db.json` camelCase shape.
