@@ -215,3 +215,12 @@ Ngày 31-12-2026, kiểm thử trên bản ứng viên kết nối Supabase prod
 | Lớp và hỏi đáp | Giảng viên tạo lớp và cập nhật mô tả. Sinh viên dùng mã tham gia, gửi câu hỏi về cơ quan. Giảng viên xem tiến độ lớp, trả lời và ghim FAQ. Sinh viên thấy câu trả lời và thông báo. |
 
 Chế độ Demo dùng dữ liệu trình duyệt khi người dùng chọn `?source=demo`. Tiến độ đã lưu trong Supabase đi theo hồ sơ đã liên kết Auth. Dữ liệu Demo từng lưu trong trình duyệt cần quy trình nhập riêng nếu nhóm muốn chuyển. Thi thử Cloud dùng câu hỏi chữ đã xuất bản. Giáo trình và chỉ mục riêng tư tiếp tục lưu trên máy.
+
+### Kiểm thử sau phát hành trên vtkh.cloud
+
+Ngày 31-12-2026, GitHub Pages đã phục vụ mã frontend tại `4711dd1`. Playwright Chromium chạy trực tiếp trên website với kết nối Supabase production và không thay nội dung frontend. [Lần triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52991333859).
+
+- Một địa chỉ Gmail thử nghiệm ngoài nhóm nhận email xác minh và đặt lại mật khẩu. Hai liên kết mở đúng trang, xóa thông tin xác thực khỏi thanh địa chỉ và hoàn tất luồng. Mật khẩu cũ bị từ chối. Liên kết đã dùng mở biểu mẫu xin email mới.
+- Xác minh cả ba vai trò qua đăng nhập. Sinh viên và giảng viên bị từ chối ở các trang ngoài phạm vi quyền. Kiểm tra quản trị bằng tài khoản được cấp quyền riêng cho QA.
+- Trên phiên trình duyệt mới, tên hiển thị, cài đặt giảm chuyển động, ghi chú, dấu ôn lại và đáp án thi thử được tải lại. Xóa ghi chú, nộp thi thử, sửa mô tả lớp, nhận câu trả lời và lưu trạng thái đã đọc đều được kiểm tra.
+- Sau khi dọn dữ liệu thử, đối chiếu số dòng và dấu kiểm dữ liệu trước/sau cho sáu tập dữ liệu hiện có. Hồ sơ và liên kết Auth 21, thành viên lớp 12, tiến độ nhiệm vụ 15, dấu ghi nhớ 7, lượt làm quiz 12 và lịch sử ôn thẻ 11 đều khớp.
