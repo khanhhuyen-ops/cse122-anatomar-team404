@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T03:49:42.784Z",
+  "generatedAt": "2026-12-31T16:27:24.648Z",
   "sourceFile": "db.json",
   "seedFile": "supabase/seed.sql",
   "tableCounts": {
@@ -12,7 +12,7 @@
     "visual_layers": 7,
     "anatomy_reference_assets": 13,
     "anatomy_prototype_bindings": 5,
-    "organ_models": 12,
+    "organ_models": 25,
     "organ_lessons": 5,
     "visual_lessons": 2,
     "quizzes": 16,
@@ -30,7 +30,7 @@
     "notifications": 11,
     "public_settings": 1
   },
-  "totalRows": 539,
+  "totalRows": 552,
   "emptySourceCollections": [
     "lessonQuestions",
     "moderationRequests"

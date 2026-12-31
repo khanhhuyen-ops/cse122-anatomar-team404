@@ -482,3 +482,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Đối chiếu screenshot, chạy kiểm thử frontend tích hợp PostgreSQL/PostgREST, thử làm mới phiên qua Supabase thật và kiểm tra RLS. Sau khi phát hành, mở lại 33 đường vào theo vai trò, kiểm tra Gmail ngoài nhóm, R2, trợ lý và tiến độ quiz/lớp trên vtkh.cloud. [Kết quả QA](qa-report.md#anatomar-v10--nghiệm-thu-giao-diện-và-cloud).
 - **Điều học được**. Có thể giữ khung điều hướng và trình xem chung khi thay nguồn dữ liệu. Mã màn hình, ID phiên bản, và quyền trên máy chủ giúp giữ nguyên luồng người dùng khi nâng cấp.
 - **Còn chờ nhóm**. Xác minh quyền phân phối các GLB bộ phận Tim, thiết bị AR và minh chứng OBS/Trello cần thành viên nhóm tự thực hiện.
+
+## 2026-12-31 · Công bố 13 mesh minh họa Tim
+
+- **Công cụ**. Codex, kỹ năng anatomar-design và web-ui-qa, Supabase CLI, Cloudflare R2, Git và Playwright Chromium.
+- **Prompt chính**. Nhóm xác nhận đã tạo các mesh minh họa bằng ChatGPT và yêu cầu đưa toàn bộ mesh Tim còn giữ lại lên bản phát hành.
+- **Phần AI sinh**. Đăng ký nguồn và quyền công bố cho 13 bản ghi, thêm manifest theo SHA-256, đồng bộ với R2 và nối chế độ phân tách vào trình xem chung. Dùng ID mô hình Tim để ghép bộ phận khi mô hình nguyên vẹn được tải từ một URL ký.
+- **Phần nhóm tự sửa**. Nhóm tạo các GLB minh họa, xác nhận nguồn và cho phép công bố trong AnatomAR.
+- **Cách kiểm chứng**. Đọc lại 13 tệp R2, so đối chiếu kích thước, mã băm, kiểu tệp, CORS và phản hồi khi thiếu chữ ký. Kiểm thử tải bộ phận, chọn Van ba lá, trở về mức 0% và thử tải lại khi signer báo lỗi. [Báo cáo QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim).
+- **Điều học được**. ID mô hình giữ liên kết với các bộ phận khi URL tải có thời hạn. Kiểm tra byte gốc và byte R2 giảm nguy cơ phát hành nhầm phiên bản.
+- **Còn chờ nhóm**. Kiểm chứng học liệu trên thiết bị AR vật lý trong buổi demo.

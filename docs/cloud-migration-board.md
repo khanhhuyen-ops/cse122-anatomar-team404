@@ -74,3 +74,9 @@ Giáo trình PDF tiếp tục nằm trên thiết bị người dùng. Giao bài
 - Supabase hosted đã áp dụng mười migration `20261231160021`–`20261231160030`, tương ứng 0021–0030. Migrations bổ sung được áp dụng trước khi GitHub Pages tự triển khai frontend. Dữ liệu public đã được sao lưu riêng và phục hồi thử vào PostgreSQL cục bộ.
 - Lô seed đã cấp 27 tài khoản giả lập liên kết Auth. Quản trị dùng tài khoản hiện có được cấp quyền riêng. Thông tin đăng nhập trình diễn nằm ngoài Git.
 - Đã chạy lại luồng xác minh, đặt lại mật khẩu, tham gia lớp, giữ ghi chú và điểm quiz qua hai phiên trên website. [Bằng chứng](qa-report.md#nghiệm-thu-production-v10).
+
+## CLOUD-17 · Phát hành bộ phận Tim
+
+| ID | Yêu cầu | Ưu tiên | Người thực hiện | Nhánh | Triển khai | Kiểm thử | Commit, merge và deployment | Minh chứng |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CLOUD-17 | §11, §20, §22 · Mô hình 3D, quyền công bố và lưu trữ | P1 | Codex | `feat/anatomar-heart-mesh-r2` | Đăng ký 13 mesh nhóm xác nhận, tích hợp tải từ URL ký khi phân tách, lưu SHA-256 trong Supabase | 13/13 tệp R2 đọc lại khớp bản gốc. Kiểm tra tải lại khi một yêu cầu ký thất bại. | Migration hosted `20261231160031_0031_curated_heart_meshes.sql`; kiểm thử web và tham chiếu Git ghi trong báo cáo QA. | [Kết quả QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim) |

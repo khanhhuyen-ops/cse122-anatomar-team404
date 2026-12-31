@@ -259,3 +259,13 @@ GitHub Pages đã phục vụ commit `a7b2f46` trên vtkh.cloud. Nội dung Java
 | Dữ liệu | PostgreSQL hosted và bản sao lưu đã phục hồi cục bộ | Đã kiểm tra 21 hồ sơ cũ, 12 thành viên lớp, 15 bản ghi tiến độ, 12 lượt quiz, 7 dấu ghi nhớ và 11 lượt ôn thẻ. Dữ liệu đối chiếu khớp. Đã nạp 27 tài khoản mẫu có liên kết Auth, gồm 3 giảng viên và 24 sinh viên. |
 
 Chưa kiểm tra AR trên thiết bị vật lý, Firefox hoặc WebKit. Các tệp bộ phận Tim chờ xác nhận quyền, và giáo trình được mở từ tệp trên thiết bị người dùng. Các video OBS và minh chứng phân công là phần thành viên nhóm cần tự thực hiện theo yêu cầu học phần.
+
+## Phát hành 13 mesh minh họa Tim
+
+Nhóm xác nhận tạo bộ mesh minh họa với ChatGPT và cho phép công bố trong AnatomAR. Áp dụng migration `20261231160031_0031_curated_heart_meshes.sql` trên Supabase và phát hành manifest mới của `r2-resource-signer`. Bộ dữ liệu có 13 bản ghi `asset.heart-part.*` với `r2_key` và `r2_sha256`.
+
+| Ca | Môi trường | Kết quả |
+| --- | --- | --- |
+| 13 GLB với HTTP, định dạng, byte và SHA-256 | R2 thật, origin `vtkh.cloud` | Đạt 13/13. Tổng dung lượng 14.355.620 byte. Yêu cầu trực tiếp thiếu chữ ký bị từ chối. |
+| Chọn Van ba lá, trở về 0%, tải lại khi signer lỗi | Chromium với frontend ứng viên và Supabase/R2 thật. Mô phỏng một lỗi signer | Đạt. Tăng lại mức phân tách tải đủ 13 GLB. |
+| Hồi quy dịch vụ, seed, quyền ký và xác minh tệp | Node và Deno | Đạt 26/26 ca Node, 2/2 ca Deno, kiểm tra seed và RLS đạt. |
