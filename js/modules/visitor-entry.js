@@ -6,12 +6,14 @@ import {
 } from "../api.js";
 import { mountOrganModel } from "./role-viewer.js";
 import { esc, filterText, icon } from "./role-ui.js";
-import { requireUser } from "./site-shell.js";
+import { cloudSource } from "./data-source.js";
+import { isPublicSample, lookupVisitorSuggestion, publicSampleLink, publicSampleUrl, submitVisitorSuggestion } from "../services/visitor-cloud-service.js";
 import { bodySystemIcon } from "./icons.js";
 import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from "./lesson-video.js";
 import { publicOrganVideos, safeUrl } from "./role-content.js";
 
 const page = document.body.dataset.page;
+const cloud = cloudSource();
 const labels = {
   pending: "Đang chờ xử lý",
   accepted: "Đã tiếp nhận",
@@ -167,7 +169,7 @@ function mountSystemDetail(root, detail) {
       ${preview}</article>`;
   }).join("") : `<p class="visitor-empty" role="status">Chưa có cơ quan công khai thuộc hệ này.</p>`;
   const resourceRows = assets.map((asset) => {
-    const href = safeUrl(asset.path || asset.url || "", true);
+    const href = safeUrl(asset.publicLink || asset.path || asset.url || "", true);
     if (!href) return "";
     return `<li><a href="${esc(href)}" target="${/^https:\/\//i.test(href) ? "_blank" : "_self"}"${/^https:\/\//i.test(href) ? ' rel="noopener noreferrer"' : ""}>${esc(asset.title || asset.name || "Học liệu công khai")}</a><span>${esc(asset.kind || "Tài liệu")}</span></li>`;
   }).filter(Boolean).join("");
@@ -197,7 +199,7 @@ function mountSystemDetail(root, detail) {
   </section>`;
 }
 
-function mountPreview(root, catalog) {
+async function mountPreview(root, catalog) {
   const modelRequest = Symbol("visitor-model-request");
   previewModelRequests.set(root, modelRequest);
   const params = new URLSearchParams(location.search);
@@ -226,6 +228,8 @@ function mountPreview(root, catalog) {
   const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
     .find((id) => catalog.systems.some((entry) => entry.id === id));
   const { version, asset, model, image } = previewMedia(organ, catalog);
+  const modelUrl = model && (cloud && isPublicSample(model.id)
+    ? await publicSampleUrl(model.id) : localAsset(model.path));
   const mediaCredit = asset ? [
     typeof asset.author === "string" && asset.author.trim() ? esc(asset.author.trim()) : "",
     typeof asset.license === "string" && asset.license.trim() ? esc(asset.license.trim()) : "",
@@ -233,11 +237,14 @@ function mountPreview(root, catalog) {
       ? `<a href="${esc(safeUrl(asset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
   ].filter(Boolean) : [];
   const lessonSource = safeUrl(version?.sourceUrl);
-  const videos = publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo);
+  const videos = await Promise.all(publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo)
+    .map(async (video) => cloud && isPublicSample(video.id)
+      ? { ...video, url: await publicSampleUrl(video.id) } : video));
   const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
     `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
       ${esc(entry.nameVi)} <span aria-hidden="true">→</span></a>`).join("");
 
+  if (previewModelRequests.get(root) !== modelRequest) return;
   root.innerHTML = `<div class="visitor-preview-top">
     <a href="visitor-systems-overview.html">← Tất cả hệ cơ quan</a>
     <a href="visitor-topic-suggestion.html?system=${encodeURIComponent(primarySystemId)}&organ=${encodeURIComponent(organ.id)}">Đề xuất học liệu</a>
@@ -278,7 +285,7 @@ function mountPreview(root, catalog) {
   </section>` : ""}`;
   bindLessonVideos(root);
   if (model) {
-    mountOrganModel(root, { url: localAsset(model.path), meshName: model.meshName }, {
+    mountOrganModel(root, { url: modelUrl, meshName: model.meshName }, {
       isCurrent: () => previewModelRequests.get(root) === modelRequest,
     });
   }
@@ -327,7 +334,7 @@ function mountSuggestion(root, catalog) {
       <h2>Tra cứu phản hồi</h2>
       <form data-lookup-form>
         <p class="visitor-form-status" role="alert" hidden></p>
-        <label>Mã tra cứu<input name="trackingCode" autocomplete="off" maxlength="8" pattern="[A-Za-z0-9]{8}" required></label>
+        <label>Mã tra cứu<input name="trackingCode" autocomplete="off" maxlength="${cloud ? 32 : 8}" pattern="[A-Za-z0-9]{${cloud ? 32 : 8}}" required></label>
         <button class="button" type="submit">Tra cứu</button>
       </form>
       <div class="visitor-lookup-result" data-lookup-result aria-live="polite"></div>
@@ -411,7 +418,7 @@ function mountSuggestion(root, catalog) {
     submit.textContent = "Đang gửi đề xuất…";
     form.setAttribute("aria-busy", "true");
     try {
-      const result = await submitPublicSuggestion(values);
+      const result = await (cloud ? submitVisitorSuggestion(values) : submitPublicSuggestion(values));
       form.hidden = true;
       const success = root.querySelector("[data-suggestion-success]");
       success.hidden = false;
@@ -457,7 +464,8 @@ function mountSuggestion(root, catalog) {
     submit.textContent = "Đang tra cứu…";
     form.setAttribute("aria-busy", "true");
     try {
-      const result = await getPublicSuggestion(new FormData(form).get("trackingCode"));
+      const code = new FormData(form).get("trackingCode");
+      const result = await (cloud ? lookupVisitorSuggestion(code) : getPublicSuggestion(code));
       resultRoot.innerHTML = `<article class="visitor-lookup-card">
         <span class="visitor-status-chip">${esc(statusLabel(result.status))}</span>
         <h3>${esc(result.requestedName)}</h3>
@@ -481,21 +489,21 @@ async function mount() {
   try {
     const params = new URLSearchParams(location.search);
     const detailId = page === "visitor-systems-overview" ? params.get("detail") : null;
-    if (detailId) {
-      mountSystemDetail(root, await getPublicSystemCatalog(detailId));
-      return;
+    const catalog = await getPublicCatalog({ cloud });
+    if (cloud) {
+      const cloudAssets = (items) => items
+        .filter((asset) => !["model", "video", "animation"].includes(asset.kind) || isPublicSample(asset.id))
+        .map((asset) => isPublicSample(asset.id) ? { ...asset, publicLink: publicSampleLink(asset.id) } : asset);
+      catalog.assets = cloudAssets(catalog.assets);
+      catalog.featuredAssets = cloudAssets(catalog.featuredAssets);
     }
-    const catalog = await getPublicCatalog();
-    if (page === "visitor-systems-overview") mountSystems(root, catalog);
-    else if (page === "visitor-organ-preview") {
-      await requireUser();
-      mountPreview(root, catalog);
-    }
+    if (detailId) mountSystemDetail(root, await getPublicSystemCatalog(detailId, { catalog }));
+    else if (page === "visitor-systems-overview") mountSystems(root, catalog);
+    else if (page === "visitor-organ-preview") await mountPreview(root, catalog);
     else mountSuggestion(root, catalog);
   } catch (error) {
-    if (page === "visitor-systems-overview") {
-      loadFailure(root.querySelector("[data-system-results]"), error, mount, "h2");
-    } else loadFailure(root, error, mount);
+    const list = root.querySelector("[data-system-results]");
+    loadFailure(list || root, error, mount, list ? "h2" : "h1");
   }
 }
 

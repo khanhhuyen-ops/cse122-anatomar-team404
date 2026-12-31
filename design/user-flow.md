@@ -59,6 +59,8 @@ Kết thúc lượt hiển thị số thẻ đã đánh giá và hành động �
 
 ## F07 · Làm và xem kết quả trắc nghiệm ghi nhớ
 
+**Cloud · T03 → A05 → S04/S06 hoặc T10 → S01.** Giảng viên tạo, sửa, gửi duyệt hoặc lưu trữ bộ câu hỏi của mình. Khi được duyệt, Sinh viên thuộc phạm vi công bố có thể tự luyện. T10 ghim phiên bản khi giao vào lớp Cloud. Danh sách câu hỏi cho Sinh viên giữ các mã vùng SVG và bộ phận 3D của lựa chọn. S06 hiển thị giải thích và đánh dấu đáp án sau khi Supabase chấm. Bản câu hỏi định vị nhiều mesh tiếp tục dùng bộ GLB đi kèm khi bộ phận chưa đủ điều kiện chuyển R2.
+
 **Sinh viên · S01/S02 → S04 → S06.** Chọn hệ và bài, đọc mục tiêu, số câu và cách chấm. «Bắt đầu làm bài» mở một bản nháp cố định bộ câu. Mỗi bước hiển thị câu hỏi về vị trí hoặc chức năng cùng nhóm lựa chọn. Cho phép quay lại, đổi đáp án và tiếp tục khi mở lại phiên. Mỗi câu có một đáp án đúng. Thời gian làm do sinh viên tự điều chỉnh.
 
 «Kiểm tra và nộp» mở tóm tắt câu đã trả lời, câu bỏ trống và liên kết đi tới từng câu. Hộp thoại xác nhận ghi rõ câu bỏ trống tính 0 điểm và kết quả sẽ được lưu. Chỉ chuyển sang S06 khi đã ghi nhận lượt làm. Lỗi giữ bản nháp và cho nộp lại cùng lượt.
@@ -80,6 +82,7 @@ T04 chọn lớp mình quản lý, lọc theo hệ và nhiệm vụ. Báo cáo l
 | Loại | Trình tự | Kiểm tra trước khi gửi duyệt |
 | --- | --- | --- |
 | Tài liệu cơ quan | T05 chọn cơ quan trên SVG hoặc danh mục → nhập tên, tên khoa học, vị trí giải phẫu, cấu tạo, chức năng và nguồn → lưu nháp hoặc gửi duyệt | Giữ ID cơ quan, dữ liệu vị trí cũ và quyền sở hữu. Chức năng, cấu tạo và nguồn HTTPS bắt buộc khi gửi duyệt |
+| Cơ quan mới | T05 → Đề xuất cơ quan mới → chọn hệ, nhập tên cơ quan và nội dung → lưu nháp hoặc gửi duyệt | Sau khi A05 duyệt, cơ quan có định danh và xuất hiện trong danh mục của hệ. Chú thích SVG dùng định danh đó. Một vùng bấm trên hình cần đường hình học đã ánh xạ. |
 | Bộ mô hình cơ quan do giảng viên tải lên | T05 chọn cơ quan → «Thêm bộ mô hình 3D (.glb)» → chọn các GLB bộ phận → nhập tên, vị trí và chức năng của từng mesh → xem trước → lưu nháp hoặc gửi duyệt | Các tệp dùng chung hệ tọa độ, gốc và tỷ lệ. GLB 2.0 có dữ liệu nhúng, tối đa 100 MB mỗi tệp. Có thể thêm GLB nguyên vẹn ở 0%. Vị trí và chức năng theo mesh, tác giả và giấy phép cần có khi gửi duyệt |
 | Trắc nghiệm | T03 tạo bản nháp theo hệ → thêm câu/lựa chọn → chọn đáp án đúng, nhập giải thích → xem thử | Ít nhất một câu, mỗi câu có bốn lựa chọn khác nhau, đúng một đáp án và có giải thích |
 | Sơ đồ chú thích đã soạn | T05 → Sơ đồ chú thích đã soạn → mở hoặc tạo sơ đồ → chọn cơ quan trực tiếp trên SVG toàn thân hoặc trong danh sách → nhập nhãn chú thích → xem trước | Dùng SVG toàn thân cho mọi hệ. Giữ nhãn và ID cơ quan của nội dung đã soạn. Biểu mẫu và dữ liệu mới bỏ tọa độ X/Y |
@@ -112,6 +115,8 @@ Khi tài khoản giảng viên còn phụ trách lớp đang mở, hướng dẫ
 **Quản trị viên · A01 → A03/A04/A06.** A03 tạo/sửa hệ, tên, mô tả, đề mục và thứ tự; xem danh sách cơ quan cùng tài nguyên gắn kèm; thêm cơ quan con, sửa tên/mô tả hoặc gỡ cơ quan khỏi hệ đang cấu hình. Gỡ chỉ xóa liên kết với hệ này, không xóa bản ghi cơ quan hay quan hệ với hệ khác. A04 đăng ký tham chiếu tệp GLB/SVG/ảnh, chọn cơ quan hoặc chế độ sử dụng, nhập tác giả, nguồn, giấy phép và mô tả thay thế. Chạy xem trước, kiểm tra tệp và khai báo hoạt ảnh nếu có. A06 chọn các mẫu công khai và thứ tự hiển thị ở P01/P02.
 
 Xác nhận trước khi lưu trữ hệ hoặc tài nguyên đã dùng. Khi còn cơ quan, mô hình mẫu hoặc học liệu xuất bản tham chiếu, hiển thị danh sách phụ thuộc và hướng dẫn đổi liên kết trước. Chỉ cấu hình mẫu từ các cơ quan đã xuất bản và mô hình còn dùng được. «Hủy» bỏ thay đổi đang nhập theo quy tắc dữ liệu chưa lưu. Công khai đọc cấu hình đã lưu gần nhất.
+
+**Tài nguyên Cloud · T05/T09/A04 → S03.** Giảng viên hoặc quản trị viên đăng nhập Supabase, chọn cơ quan/hệ, tải tệp và ảnh thu nhỏ, sau đó lưu nháp hoặc xuất bản. Form báo tiến độ, lỗi và kết quả lưu đã xác nhận. Người học có session mở tài nguyên đã xuất bản ở S03. Xóa tài nguyên gỡ metadata khỏi danh sách và chuyển tệp R2 sang hàng đợi dọn. [Thiết lập tài nguyên Cloud](../docs/r2-supabase-setup.md).
 
 ## F13 · Xử lý đề xuất chủ đề
 
@@ -175,12 +180,20 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 
 **S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời, có thể chọn bài mà sinh viên có quyền đọc và đánh dấu «Ghim thành Hỏi đáp chung (FAQ) cho lớp này» (cũng như bật/tắt ghim đối với câu đã trả lời trong lớp đang mở). Sinh viên nhận thông báo và đọc lại lịch sử. Trên S03, mục «Câu hỏi thường gặp của lớp» hiển thị các câu đã ghim của lớp đang học, ẩn tên người hỏi để bảo vệ riêng tư và lọc học liệu đính kèm theo quyền hiện tại; sinh viên ngoài lớp không thấy FAQ của lớp khác.
 
+**Trợ lý giải phẫu · S01 Bản Demo và Bản Cloud.** Sinh viên đăng nhập theo chế độ đã chọn và mở «Hỏi đáp giải phẫu». Trợ lý hiển thị câu trả lời và liên kết tới nguồn trong danh mục giải phẫu. Khi API gặp lỗi, sinh viên có thể thử lại hoặc tiếp tục các hoạt động học.
+
 ## F23 · Đối chiếu phiên bản và theo dõi độ phủ
 
 **A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 lưu và lọc trạng thái xác nhận nguồn, giấy phép của tài nguyên thư viện.
 
 ## F24 · Đọc giáo trình theo bài
 
-**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Mở tệp tại trang đầu của bài, với đường dẫn Drive tham khảo khi thiếu tệp cục bộ.
+**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Bản cục bộ đọc tệp của nhóm. Bản Cloud hiện trích dẫn và khoảng trang để tra trong bản sách cá nhân.
 
 **T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.
+
+### Atlas, AR, thẻ và quản trị Cloud
+
+X01 tải hai mẫu cơ thể và dữ liệu danh mục đã xuất bản. Từ sơ đồ S02, người học chọn cơ quan hoặc so sánh thông tin rồi sang S03. S03 hiển thị mô hình trước khi người học chọn AR. Nếu trình duyệt hỗ trợ, người học tiếp tục theo yêu cầu camera của thiết bị. Nếu thiếu hỗ trợ camera/AR, trình xem 3D vẫn sẵn sàng.
+
+Giảng viên tạo bản nháp ở T08 và gửi duyệt. Quản trị viên xem nội dung và phiên bản trước ở A05 trước khi chấp nhận hoặc từ chối. Mỗi sinh viên ở S05 nhận phiên bản được cấp quyền, lật thẻ, lưu đánh giá và có thể lọc đến hạn. Các màn quản trị dùng tài khoản Supabase đúng vai trò; A02 giữ hồ sơ mẫu ở chế độ chỉ xem và quản lý tài khoản đã liên kết Auth.

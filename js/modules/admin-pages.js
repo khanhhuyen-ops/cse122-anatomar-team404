@@ -802,7 +802,8 @@ async function modelLibrary(root, _user, paint) {
   try {
     const data = await snapshot();
     root.innerHTML = heading("Thư viện mô hình", "Đăng ký và kiểm tra nguồn, giấy phép, mô tả thay thế trước khi dùng học liệu.",
-      button("Thêm tài nguyên", "data-add-asset", "primary")) +
+      '<div class="actions">' + button("Thêm tài nguyên", "data-add-asset", "primary") +
+      link("admin-model-library", "Tài nguyên trên Cloud", { source: "cloud" }) + '</div>') +
       `<section class="panel"><div class="filters">
         <label>Tìm tài nguyên<input type="search" data-asset-search placeholder="Tên, đường dẫn, tác giả"></label>
         <label>Loại<select data-asset-kind><option value="">Tất cả loại</option>${Object.entries(kindNames)
