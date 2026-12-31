@@ -1,3 +1,4 @@
+import { mountCloudMock } from "./cloud-mock.js";
 import { badge, button, date, dialog, empty, esc, feedback, field, formError, heading, href, link,
   option, options, run, select, textarea } from "./role-ui.js";
 import { bodyAtlasMarkup, mountBodyAtlas } from "./body-atlas.js";
@@ -260,10 +261,13 @@ function renderBank(root, bank, anatomy, teacher, back, refresh) {
           button("Lưu trữ", 'data-archive="' + esc(entry.id) + '"' + (entry.state === "pending" ? " disabled" : ""))
         : button("Bắt đầu", 'data-study="' + esc(entry.id) + '"', "primary") + badge(entry.count + " câu")) +
       '</div></article>').join("") || empty("Chưa có bộ trắc nghiệm.")) + '</div>' +
-    (teacher ? "" : '<section class="panel"><h2>Lịch sử làm bài</h2>' +
+    (teacher ? "" : '<section class="panel stack" data-cloud-mock></section>' +
+      '<section class="panel"><h2>Lịch sử làm bài</h2>' +
       (bank.history.length ? "<ul>" + bank.history.map((entry) => '<li>' +
         link(resultPage, entry.title, { ...cloud, attempt: entry.id }) + ' · ' + esc(entry.score) + '% · ' +
         esc(date(entry.submittedAt)) + "</li>").join("") + "</ul>" : empty("Chưa có lượt đã nộp.")) + "</section>");
+  const mock = root.querySelector("[data-cloud-mock]");
+  if (mock) void mountCloudMock(mock);
   const logout = root.querySelector("[data-cloud-logout]");
   logout.onclick = () => run(logout, async () => { await classroomSignOut(); await refresh(); });
   if (teacher) {
