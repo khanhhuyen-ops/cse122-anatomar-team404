@@ -112,7 +112,7 @@ Khi sửa một lỗi giao diện, tìm mã màn hình trong bảng kiểm kê, 
 AnatomAR hỗ trợ hai chế độ dữ liệu thông qua `js/services/`. Xem [kiến trúc cơ sở dữ liệu nền](docs/database-architecture.md) để tra schema và RLS, cùng [bảng công việc Cloud](docs/cloud-migration-board.md) để theo dõi các phần đã di trú.
 
 - **Local Demo (mặc định, gồm cả trang chủ).** Tài khoản, lớp, tiến độ và học liệu mẫu lấy từ `db.json`. Thao tác ghi lưu trong `localStorage`, còn phiên đăng nhập lưu trong `sessionStorage` của từng tab. Dữ liệu phát sinh chỉ dùng được trên cùng trình duyệt và cùng địa chỉ website.
-- **Supabase Cloud.** Chọn **Bản Cloud** cạnh huy hiệu dữ liệu hoặc mở màn hình hỗ trợ với `?source=cloud`. Chọn **Bản Demo** để quay về nguồn cục bộ. Atlas, học liệu R2, lớp, bài giao và thẻ đã có đường Cloud trong repo. T03 mở ngân hàng quiz để soạn và gửi A05 duyệt. T10 giao phiên bản đã duyệt vào lớp, S04 làm quiz tự luyện và S06 đọc kết quả từ Supabase. Các RPC quiz và lô seed mới đã kiểm thử cục bộ, chờ áp dụng migration 0013–0014 lên dự án hosted. [Trạng thái và lệnh triển khai](docs/r2-supabase-setup.md#7-bàn-giao-ngân-hàng-quiz-và-seed-cloud)
+- **Supabase Cloud.** Bản phát hành trên [vtkh.cloud](https://vtkh.cloud/cse122-anatomar-team404/) và [Render](https://anatomar-cloud-demo.onrender.com/) dùng Cloud mặc định. Chọn **Bản Demo** để dùng dữ liệu mô phỏng. Khi chạy trên máy, chọn **Bản Cloud** hoặc thêm `?source=cloud` vào màn hình hỗ trợ để kết nối Supabase. Atlas và học liệu tải từ R2. Lớp, bài giao, thẻ và quiz dùng Supabase. [Cấu hình Cloud và R2](docs/r2-supabase-setup.md)
 
 | Truy cập Cloud sau khi nạp seed | Email demo | Mật khẩu |
 | --- | --- | --- |

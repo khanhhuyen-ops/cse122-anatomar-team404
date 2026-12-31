@@ -9,10 +9,16 @@
  */
 
 (function () {
+  const location = globalThis.location;
+  const projectPath = "/cse122-anatomar-team404";
+  const isVtkhDeployment = location?.hostname === "vtkh.cloud" &&
+    (location.pathname === projectPath || location.pathname.startsWith(projectPath + "/"));
+  const isRenderDeployment = location?.hostname === "anatomar-cloud-demo.onrender.com";
+
   var CLOUD_PUBLIC_CONFIG = {
     supabaseUrl: "https://zqxwkgvnrnyigdegsqsn.supabase.co",
     supabasePublishableKey: "sb_publishable_7dw4EwNLXYQPkd7XIHwwtQ_Q3H4ou_v",
-    mode: globalThis.location?.hostname === "anatomar-cloud-demo.onrender.com" ? "cloud" : "local-demo",
+    mode: isRenderDeployment || isVtkhDeployment ? "cloud" : "local-demo",
     timeoutMs: 10000,
     cacheTtlMs: 300000,
     maxGetRetries: 2,
