@@ -51,3 +51,7 @@ export const startCloudMock = (count, minutes) => rpc("cloud_start_mock_exam", {
 export const loadCloudMock = () => rpc("cloud_mock_exam");
 export const saveCloudMock = (id, index, question = null, answer = null, finish = false) =>
   rpc("cloud_mock_exam", { p_id: id, p_index: index, p_question: question, p_answer: answer, p_finish: finish });
+
+export const cloudClassMembers = (id) => rpc("cloud_class_members", { p_class: id });
+export const setCloudClassMember = (id, member, include) =>
+  rpc("cloud_set_class_member", { p_class: id, p_member: member, p_include: include });

@@ -135,6 +135,7 @@ for (const [organId, directory, name, label, source, parts, file, animationNote]
   const folder = new URL(directory + '/', models);
   const url = new URL(file, folder).href;
   const note = directory === 'heart' ? '' : [approximateParts, animationNote].filter(Boolean).join(' ');
+  if (directory === "heart") continue; // The assembled CC BY model has no licensed part bundle.
   const model = { folder, name, label, source, parts, note };
   modelsByUrl.set(url, model);
   bundledModelsByOrgan.set(organId, { ...model, url });

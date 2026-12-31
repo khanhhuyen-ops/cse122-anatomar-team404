@@ -72,17 +72,11 @@ export function initializeCloudRecovery(showStatus) {
   const resetForm = document.querySelector("[data-reset-form]");
   const requestButton = requestForm.querySelector("[type=submit]");
   const resetButton = resetForm.querySelector("[type=submit]");
-  const code = resetForm.elements.code;
   const password = resetForm.elements.password;
   const confirm = resetForm.elements.confirmPassword;
   const recovery = readAuthReturn();
 
-  document.querySelector(".auth-intro p:last-child").textContent =
-    "Nhập email tài khoản Cloud để nhận liên kết đặt lại mật khẩu.";
   requestButton.textContent = "Gửi email đặt lại mật khẩu";
-  code.disabled = true;
-  code.closest(".field").hidden = true;
-  resetForm.querySelector("[data-new-reset-code]").hidden = true;
 
   if (recovery.error) showStatus(authErrorText({ code: recovery.error }), "error");
   let token = recovery.type === "recovery" ? recovery.token : null;

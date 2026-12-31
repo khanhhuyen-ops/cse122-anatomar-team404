@@ -1,6 +1,4 @@
-import { getUserSettings, saveUserSettings } from "../api.js";
 import { getPreferences, updatePreferences } from "../services/user-service.js";
-import { cloudSource } from "./data-source.js";
 import { requireUser } from "./site-shell.js";
 
 const form = document.querySelector("[data-settings-form]");
@@ -13,11 +11,10 @@ function applyMotionPreference(enabled) {
 }
 
 const user = await requireUser();
-const cloud = cloudSource();
 if (user) {
   try {
-    const saved = await (cloud ? getPreferences(user.id) : getUserSettings(user.id));
-    reduceMotion.checked = (cloud ? saved?.reduced_motion : saved?.reduceMotion) ??
+    const saved = await getPreferences(user.id);
+    reduceMotion.checked = saved?.reduced_motion ??
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     applyMotionPreference(reduceMotion.checked);
     submitButton.disabled = false;
@@ -35,7 +32,7 @@ if (user) {
     submitButton.disabled = true;
     submitButton.textContent = "Đang lưu…";
     try {
-      const settings = await (cloud ? updatePreferences : saveUserSettings)(user.id, { reduceMotion: reduceMotion.checked });
+      const settings = await updatePreferences(user.id, { reduceMotion: reduceMotion.checked });
       applyMotionPreference(settings.reduceMotion);
       status.textContent = "Đã lưu cài đặt trải nghiệm.";
       status.dataset.kind = "success";

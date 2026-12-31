@@ -1,8 +1,8 @@
 import { getSession as getCloudProfile } from "../services/auth-service.js";
 import { mountCloudOrganStudy } from "./cloud-study.js";
-import { field, textarea, select, option, link, button, heading, badge, esc, dialog, run, feedback } from "./role-ui.js";
+import { field, textarea, select, option, link, button, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
-  resourcesConfigured, hasResourceSession, resourceSignIn, resourceSignOut, resourceManager,
+  resourceSignOut, resourceManager,
   listResources, resourceRelations, resourceUrl, saveResource, deleteResource, retryResourceCleanup, readUploadedHeartPart,
 } from "../services/resource-service.js";
 
@@ -132,23 +132,7 @@ function displayFailure(root, error, reload) {
   root.querySelector("[data-cloud-retry]").onclick = reload;
 }
 
-function renderSignIn(root, goBack, ready) {
-  root.innerHTML = '<section class="panel cloud-resource-auth">' + heading("Đăng nhập Supabase",
-    "Dùng tài khoản đã được cấp quyền để mở tài nguyên trên Cloud.") +
-    '<form class="stack">' + field("Email", "email", "", "email", 'required autocomplete="username"') +
-    field("Mật khẩu", "password", "", "password", 'required autocomplete="current-password"') +
-    '<p class="form-message" role="alert" hidden></p><div class="actions">' +
-    '<button type="submit" class="primary">Đăng nhập</button>' + goBack + '</div></form></section>';
-  const form = root.querySelector("form");
-  form.onsubmit = (event) => {
-    event.preventDefault();
-    run(event.submitter, async () => {
-      await resourceSignIn(form.elements.email.value.trim(), form.elements.password.value);
-      form.elements.password.value = "";
-      await ready();
-    }, form.querySelector(".form-message"));
-  };
-}
+
 
 async function mountMemory(control, organ) {
   try {
@@ -178,19 +162,11 @@ export async function mountCloudResources(page) {
   root.classList.add("cloud-resource-page");
   const query = new URLSearchParams(location.search);
   const reader = page === "student-organ-model";
-  const goBack = link(page, "Về bản mô phỏng", {
-    source: "demo", organ: query.get("organ"), system: query.get("system"),
-  });
+  const goBack = reader
+    ? link("student-system-view", "Về sơ đồ cơ quan", { view: "svg", organ: query.get("organ"), system: query.get("system") })
+    : page === "teacher-visual-builder" ? link("teacher-library", "Về kho học liệu") : "";
 
   async function refresh(message = "") {
-    if (!resourcesConfigured()) {
-      root.innerHTML = heading("Chưa cấu hình Supabase", "", goBack);
-      return;
-    }
-    if (!hasResourceSession()) {
-      renderSignIn(root, goBack, refresh);
-      return;
-    }
     root.innerHTML = '<p class="loading" role="status">Đang tải tài nguyên từ Supabase…</p>';
     try {
       const identity = reader ? null : await resourceManager();
@@ -210,17 +186,17 @@ export async function mountCloudResources(page) {
         entries.sort((first, second) => (order.get(first.legacy_model_id) ?? Infinity) -
           (order.get(second.legacy_model_id) ?? Infinity));
       }
-      const actions = '<div class="actions">' + goBack + button("Đăng xuất Cloud", "data-cloud-logout") +
+      const actions = '<div class="actions">' + goBack +
         (reader ? '' : button("Thêm tài nguyên", "data-cloud-add", "primary") +
           button("Thử dọn tệp chờ", "data-cloud-cleanup")) + '</div>';
-      const renderTitle = reader ? "Tài nguyên giải phẫu trên Cloud" : "Quản lý tài nguyên trên Cloud";
+      const renderTitle = reader ? "Học liệu giải phẫu" : "Quản lý tài nguyên";
       const clearScope = query.get("organ") || query.get("system")
         ? link(page, "Xem tất cả tài nguyên", { source: "cloud" }) : '';
       const memory = reader && query.get("organ")
         ? '<div class="actions"><button type="button" class="secondary" data-cloud-memory hidden></button></div>' : '';
       const uploadedHeart = reader && query.get("organ") === "organ.heart"
         ? button("Xem van động mạch chủ", "data-uploaded-heart") : "";
-      root.innerHTML = heading(renderTitle, "Supabase · Cloudflare R2", actions) + clearScope + memory + uploadedHeart +
+      root.innerHTML = heading(renderTitle, "", actions) + clearScope + memory + uploadedHeart +
         '<div class="filters">' + field("Tìm tài nguyên", "search", "", "search") +
         select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types)) +
         (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states))) +
@@ -278,7 +254,6 @@ export async function mountCloudResources(page) {
           }, "Xóa", true);
       };
       root.querySelector("[data-cloud-add]")?.addEventListener("click", () => edit(null, relations, query, refresh));
-      root.querySelector("[data-cloud-logout]").onclick = async () => { await resourceSignOut(); feedback(""); await refresh(); };
       root.querySelector("[data-cloud-cleanup]")?.addEventListener("click", (event) => run(event.currentTarget, async () => {
         const result = await retryResourceCleanup();
         feedback(result.pending ? `Đã dọn ${result.removed} tệp. Còn ${result.pending} tệp chưa dọn được.` :
@@ -289,7 +264,7 @@ export async function mountCloudResources(page) {
     } catch (error) {
       if (error.status === 401) {
         await resourceSignOut();
-        renderSignIn(root, goBack, refresh);
+        redirectToRoleLogin();
       } else if (error.status === 403) {
         root.innerHTML = heading("Bạn không có quyền quản lý tài nguyên", error.message,
           '<div class="actions">' + goBack + button("Đổi tài khoản Cloud", "data-cloud-change-account") + '</div>');

@@ -39,8 +39,7 @@ export async function mountCloudAtlas() {
   const links = '<nav class="segmented" aria-label="Chế độ xem">' +
     link(page, "Atlas 3D", { source: "cloud", view: "atlas" }, svg ? "secondary" : "primary") +
     link(page, "Sơ đồ SVG", { source: "cloud", view: "svg", system: params.get("system") }, svg ? "primary" : "secondary") +
-    link(page, "Giáo trình", { source: "cloud", view: "textbook" }, "secondary") +
-    link(page, "Bản mô phỏng", { source: "demo", view: svg ? "svg" : "atlas" }, "secondary") + '</nav>';
+    link(page, "Giáo trình", { view: "textbook" }, "secondary") + '</nav>';
   async function compare(data) {
     const { openOrganCompareDialog } = await import("./student-study-tools.js");
     const lessons = data.organs.map((organ) => ({

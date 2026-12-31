@@ -1,7 +1,6 @@
-const PUBLISHED_RAG_API_URL = 'https://zqxwkgvnrnyigdegsqsn.supabase.co/functions/v1/rag-api';
-const STORAGE_API_URL_KEY = 'anatomar.rag.apiUrl';
-const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:8000';
+import { getConfig } from "../services/config.js";
+import { getCloudAccessToken } from "../services/auth-service.js";
+
 const DEFAULT_ASK_TIMEOUT_MS = 30000;
 const DEFAULT_HEALTH_TIMEOUT_MS = 5000;
 export const MAX_QUESTION_LENGTH = 500;
@@ -17,42 +16,9 @@ export class RagApiError extends Error {
   }
 }
 
-function normalizeBaseUrl(raw) {
-  if (typeof raw !== 'string') return '';
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  return trimmed.replace(/\/+$/, '');
-}
-
 export function getRagApiBaseUrl() {
-  if (typeof window !== 'undefined' && typeof window.ANATOMAR_RAG_API_URL === 'string') {
-    const fromWindow = normalizeBaseUrl(window.ANATOMAR_RAG_API_URL);
-    if (fromWindow) return fromWindow;
-  }
-
-  if (typeof location !== 'undefined' && location.origin === 'https://vtkh.cloud') {
-    return PUBLISHED_RAG_API_URL;
-  }
-
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const fromStorage = normalizeBaseUrl(localStorage.getItem(STORAGE_API_URL_KEY));
-      if (fromStorage) return fromStorage;
-    }
-  } catch {
-    // Ignore storage access errors in restricted browsing modes.
-  }
-
-  if (typeof location !== 'undefined') {
-    if (LOCAL_DEV_HOSTS.has(location.hostname) || location.protocol === 'file:') {
-      return DEFAULT_LOCAL_API_URL;
-    }
-    if (location.protocol === 'https:') {
-      return PUBLISHED_RAG_API_URL;
-    }
-  }
-
-  return '';
+  const { supabaseUrl } = getConfig();
+  return supabaseUrl ? supabaseUrl + "/functions/v1/rag-api" : "";
 }
 
 function buildEndpoint(path) {
@@ -240,14 +206,20 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
     throw new RagApiError('invalid_request', `Câu hỏi không được vượt quá ${MAX_QUESTION_LENGTH} ký tự.`);
   }
 
+  let token;
+  try {
+    token = await getCloudAccessToken();
+  } catch (error) {
+    throw new RagApiError("offline", "Chưa kiểm tra được phiên đăng nhập. Hãy thử lại.", { cause: error });
+  }
+  if (!token) throw new RagApiError("unauthorized", "Hãy đăng nhập lại để hỏi trợ lý giải phẫu.", { status: 401 });
+
   const timer = createTimeoutSignal(timeoutMs, signal);
 
   try {
     let response;
     try {
-      const base = getRagApiBaseUrl();
-      const body = { question: trimmed };
-      if (base === PUBLISHED_RAG_API_URL) body.mode = 'demo';
+      const body = { question: trimmed, mode: 'cloud' };
       if (Array.isArray(history) && history.length) {
         const cleanHistory = history
           .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim())
@@ -260,15 +232,14 @@ export async function askAnatomyRag(question, { signal, timeoutMs = DEFAULT_ASK_
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json'
+          Accept: 'application/json',
+          Authorization: 'Bearer ' + token,
         },
+        redirect: 'error',
         body: JSON.stringify(body),
         signal: timer.signal
       };
       response = await fetch(endpoint, requestOptions);
-      if (base === PUBLISHED_RAG_API_URL && response.status === 502 && !timer.signal.aborted) {
-        response = await fetch(endpoint, requestOptions);
-      }
     } catch (error) {
       if (timer.didTimeout()) {
         throw new RagApiError('timeout', 'Yêu cầu quá thời gian chờ.', { cause: error });
