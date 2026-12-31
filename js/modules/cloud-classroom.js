@@ -1,7 +1,7 @@
 import { heading, redirectToRoleLogin, progressLine, field, textarea, select, option, button, badge, link, dialog, empty, esc, formError, run, feedback, value } from "./role-ui.js";
 import {
   classroomSignOut,
-  classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, openCloudQuiz, publishCloudQuiz, submitCloudQuiz,
+  classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, publishCloudQuiz,
 } from "../services/classroom-service.js";
 import { ApiError } from "../services/http-client.js";
 import { mountRagChatbot, unmountRagChatbot } from "./rag-chatbot.js";
@@ -16,9 +16,6 @@ import { studentAssignmentDetail, studentAssignmentRows, table } from "./assignm
 import { cloudClassMembers, cloudStudyClasses, setCloudClassMember } from "../services/cloud-study-service.js";
 
 const cloud = { source: "cloud" };
-const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
-const scoreText = ({ correct, total, score }) => correct + "/" + total + " câu đúng · " + score + "%";
-
 function classEditor(teacher, refresh) {
   const title = teacher ? "Tạo lớp học" : "Tham gia lớp học";
   const body = teacher
@@ -88,51 +85,6 @@ function quizEditor(classes, refresh) {
   }
   add.onclick = insertQuestion;
   insertQuestion();
-}
-
-function studentQuiz(quiz, refresh) {
-  const questions = quiz.questions.map((question, i) =>
-    '<fieldset class="panel cloud-quiz-question"><legend>Câu ' + (i + 1) + '. ' + esc(question.prompt) + '</legend>' +
-    question.options.map((answer, index) =>
-      '<label class="check"><input type="radio" required name="q-' + i + '" value="' + index +
-      '"> ' + esc(answer) + '</label>'
-    ).join("") + '</fieldset>'
-  ).join("");
-  dialog(quiz.title, '<div class="stack">' + questions + '</div>', async (form) => {
-    const data = new FormData(form);
-    if (quiz.questions.some((_, i) => !data.has("q-" + i))) {
-      throw new ApiError("Chọn đủ đáp án trước khi nộp bài.", { status: 422 });
-    }
-    const answers = Object.fromEntries(quiz.questions.map((question, i) => [question.id, Number(data.get("q-" + i))]));
-    const result = await submitCloudQuiz(quiz.id, answers);
-    return () => refresh("Đã nộp bài. " + scoreText(result));
-  }, "Nộp bài");
-}
-
-function renderAssignments(entries, classes, teacher) {
-  if (!entries.length) return empty(teacher ? "Chưa giao bài cho lớp." : "Chưa có bài được giao.");
-  const names = new Map(classes.map((entry) => [entry.id, entry.name]));
-  return entries.map((entry) => {
-    const status = entry.status === "closed" ? badge("Đã đóng", "warn") : badge("Đang mở", "good");
-    const results = entry.results ?? [];
-    let details;
-    if (teacher) {
-      details = '<details><summary>Kết quả đã nộp (' + results.length + ')</summary>' +
-        (results.length ? '<ul>' + results.map((result) =>
-          '<li>' + esc(result.studentName) + ' · ' + esc(scoreText(result)) + '</li>'
-        ).join("") + '</ul>' : empty("Chưa có sinh viên nộp bài.")) + '</details>';
-    } else if (entry.result) {
-      details = '<p>' + badge("Đã nộp", "good") + ' ' + esc(scoreText(entry.result)) + '</p>';
-    } else {
-      details = entry.status === "assigned"
-        ? button("Làm bài", 'data-quiz="' + esc(entry.id) + '"', "primary")
-        : '<p class="muted">Đã hết thời hạn nộp bài.</p>';
-    }
-    return '<article class="panel cloud-resource-card"><h3>' + esc(entry.title) + '</h3><p>' +
-      esc(names.get(entry.classId) || "Lớp học") + ' · ' + esc(entry.questionCount) + ' câu</p><p>' +
-      status + (entry.dueAt ? ' <time datetime="' + esc(entry.dueAt) + '">' +
-        esc(dateTime.format(new Date(entry.dueAt))) + '</time>' : '') + '</p>' + details + '</article>';
-  }).join("");
 }
 
 async function showMemoryProgress(section) {
@@ -256,7 +208,6 @@ export async function mountCloudClassroom(page) {
         if (progress) mountTeacherCloudProgress(content, owned);
         else void mountCloudTeacherTasks(content, profile, owned);
       } else {
-        const completed = assignments.filter((entry) => entry.result).length;
         const cards = page === "teacher-dashboard" ? '<div class="grid three teaching-statistics">' +
           [[classes.filter((one) => one.joinCode).length, "Lớp đang mở", "teacher-class-management"],
            [classes.reduce((total, one) => total + (one.studentCount || 0), 0), "Lượt tham gia lớp", "teacher-class-management"],
@@ -274,12 +225,11 @@ export async function mountCloudClassroom(page) {
                   button("Lưu trữ lớp", 'data-class-archive="' + esc(entry.id) + '"')
                 : ' · Đã lưu trữ') : '') +
               '</li>').join("") + '</ul>' : empty("Chưa có lớp học.")) + '</section>' +
-          '<section class="stack"><h2>Bài tập trắc nghiệm</h2>' +
-            (teacher
-              ? (classes.length ? '<div class="actions">' + button("Soạn và giao bài", "data-publish", "primary") +
-                button("Giao từ ngân hàng", "data-bank-assignment") + '</div>' : "")
-              : '<p>Đã nộp ' + completed + '/' + assignments.length + ' bài.</p>') +
-            renderAssignments(assignments, classes, teacher) + '</section>' +
+          (teacher && classes.some((entry) => entry.joinCode)
+            ? '<section class="panel stack"><h2>Bài tập của lớp</h2><div class="actions">' +
+              link("teacher-assignments", "Nhiệm vụ học tập", {}, "primary") +
+              button("Soạn và giao bài", "data-publish") +
+              button("Giao từ ngân hàng", "data-bank-assignment") + '</div></section>' : "") +
           (page === "student-dashboard"
             ? '<section class="panel"><h2>Nhiệm vụ được giao</h2><div data-student-tasks><p role="status">Đang tải…</p></div></section>' +
                 '<div class="dashboard-grid"><section class="panel" data-memory-progress>' +
@@ -318,15 +268,14 @@ export async function mountCloudClassroom(page) {
           control.onclick = () => run(control, () => archiveCloudClass(control.dataset.classArchive, refresh));
         });
         root.querySelector("[data-class]").onclick = () => classEditor(teacher, refresh);
-        root.querySelector("[data-publish]")?.addEventListener("click", () => quizEditor(classes, refresh));
+        const openClasses = classes.filter((entry) => entry.joinCode);
+        root.querySelector("[data-publish]")?.addEventListener("click", () => quizEditor(openClasses, refresh));
         const fromBank = root.querySelector("[data-bank-assignment]");
         if (fromBank) fromBank.onclick = () => run(fromBank, async () => {
           const { chooseBankAssignment } = await import("./cloud-quiz.js");
-          await chooseBankAssignment(classes, refresh);
+          await chooseBankAssignment(openClasses, refresh);
         });
-        root.querySelectorAll("[data-quiz]").forEach((control) => {
-          control.onclick = () => run(control, async () => studentQuiz(await openCloudQuiz(control.dataset.quiz), refresh));
-        });
+
       }
       if (correctRole && profile.role === "student") {
         mountRagChatbot(profile);
