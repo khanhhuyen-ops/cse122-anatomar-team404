@@ -281,7 +281,7 @@ async function mountPreview(root, catalog) {
   </section>` : ""}`;
   bindLessonVideos(root);
   if (model) {
-    mountOrganModel(root, { url: modelUrl, meshName: model.meshName }, {
+    mountOrganModel(root, { url: modelUrl, assetId: model.id, meshName: model.meshName }, {
       isCurrent: () => previewModelRequests.get(root) === modelRequest,
     });
   }

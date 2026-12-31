@@ -244,3 +244,13 @@ Ngày 31-12-2026, GitHub Pages đã phục vụ mã frontend tại `4711dd1`. Pl
 - Chạy bộ kiểm thử dịch vụ 26/26 và kiểm tra cú pháp JavaScript. Bản sao công khai PostgreSQL trước migration lưu ngoài Git, quyền truy cập tệp 600.
 
 Chưa dùng minh chứng staging để đánh dấu kiểm thử production. Kiểm thử Firefox, WebKit và AR trên thiết bị vật lý cần ghi riêng theo môi trường.
+
+## Phát hành 13 mesh minh họa Tim
+
+Nhóm xác nhận tạo bộ mesh minh họa với ChatGPT và cho phép công bố trong AnatomAR. Áp dụng migration `20261231160031_0031_curated_heart_meshes.sql` trên Supabase và phát hành manifest mới của `r2-resource-signer`. Bộ dữ liệu có 13 bản ghi `asset.heart-part.*` với `r2_key` và `r2_sha256`.
+
+| Ca | Môi trường | Kết quả |
+| --- | --- | --- |
+| 13 GLB với HTTP, định dạng, byte và SHA-256 | R2 thật, origin `vtkh.cloud` | Đạt 13/13. Tổng dung lượng 14.355.620 byte. Yêu cầu trực tiếp thiếu chữ ký bị từ chối. |
+| Chọn Van ba lá, trở về 0%, tải lại khi signer lỗi | Chromium với frontend ứng viên và Supabase/R2 thật. Mô phỏng một lỗi signer | Đạt. Tăng lại mức phân tách tải đủ 13 GLB. |
+| Hồi quy dịch vụ, seed, quyền ký và xác minh tệp | Node và Deno | Đạt 26/26 ca Node, 2/2 ca Deno, kiểm tra seed và RLS đạt. |
