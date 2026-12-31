@@ -17,8 +17,21 @@ async function rpc(name, body = {}) {
 
 export const getQuizBank = () => rpc("cloud_quiz_bank");
 export const startStudyQuiz = (quiz) => rpc("cloud_start_study_quiz", { p_quiz: quiz });
-export const submitStudyQuiz = (attempt, answers) => rpc("cloud_submit_study_quiz", { p_attempt: attempt, p_answers: answers });
+export const openStudyQuiz = (attempt) => rpc("cloud_open_study_quiz", { p_attempt: attempt });
+export const saveStudyProgress = (attempt, index, choice) => rpc("cloud_save_study_progress", {
+  p_attempt: attempt, p_index: index, p_choice: choice ?? null,
+});
+export const submitStudyQuiz = (attempt) => rpc("cloud_finish_study_quiz", { p_attempt: attempt });
 export const getStudyResult = (attempt) => rpc("cloud_study_quiz_result", { p_attempt: attempt });
+export const getMockExamMenu = () => rpc("cloud_mock_exam_menu");
+export const startMockExam = (id, systems, count, minutes) => rpc("cloud_start_mock_exam", {
+  p_request: id, p_systems: systems, p_count: count, p_minutes: minutes,
+});
+export const openMockExam = (id) => rpc("cloud_open_mock_exam", { p_exam: id });
+export const saveMockProgress = (id, index, choice) => rpc("cloud_save_mock_progress", {
+  p_exam: id, p_index: index, p_choice: choice ?? null,
+});
+export const finishMockExam = (id) => rpc("cloud_finish_mock_exam", { p_exam: id });
 export const archiveQuiz = (quiz) => rpc("cloud_archive_quiz_bank", { p_quiz: quiz.id, p_version: quiz.version });
 export const assignBankQuiz = (quiz, classId, dueAt) => rpc("cloud_assign_quiz_bank", {
   p_quiz: quiz.id, p_class: classId, p_due_at: dueAt,

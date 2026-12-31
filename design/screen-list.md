@@ -38,8 +38,8 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
-| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi. Sinh viên ở Bản Demo hoặc Bản Cloud có thể hỏi trợ lý và mở nguồn giải phẫu | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
-| S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mục lục giáo trình có lọc, mở PDF theo trang từ tệp cục bộ và xác nhận bài đọc được giao | F02, F03, F05, F07, F24 | SV1 |
+| S01 | Xem mức ghi nhớ và nhiệm vụ được giao | Bảng điều khiển · `student-dashboard.html` | R · Nhiệm vụ, hạn, tiến độ, kết quả, thẻ đến hạn, giáo trình và câu hỏi của tôi. Sinh viên đã đăng nhập có thể hỏi trợ lý và mở nguồn giải phẫu | F04, F05, F06, F07, F16, F21, F22, F24 | SV1 |
+| S02 | Quan sát cấu trúc, mở học liệu và giáo trình theo hệ | Học theo hệ · `student-system-view.html` | R/C · Atlas 3D, sơ đồ SVG, đề xuất. Mở bản PDF từ thiết bị và xác nhận bài đọc Atlas được giao | F02, F03, F05, F07, F24 | SV1 |
 | S03 | Quan sát một cấu trúc, xoay, phóng to và đánh dấu đã thuộc | Mô hình cơ quan · `student-organ-model.html` | R/U, C/D của dấu ghi nhớ · Tách, chọn và đọc vị trí, chức năng của từng bộ phận trong mô hình mẫu hoặc bộ GLB đã duyệt. Tab Video / Hoạt ảnh phát video theo cơ quan. Hỏi đáp và mở mục giáo trình liên quan | F02, F05, F06, F22, F24 | SV2 |
 | S04 | Chọn hệ, làm bài vị trí/chức năng và nộp | Trắc nghiệm ghi nhớ · `student-memory-quiz.html` | C/R, U bản nháp · Chưa làm, đang làm, nộp lỗi, hoàn thành. Nhãn nhận diện bộ có câu định vị 3D/SVG; trình xem 3D ẩn tên bộ phận, xoay/phân tách và bấm mesh đồng bộ nhóm radio dự phòng khi WebGL lỗi | F07, F20 | SV2 |
 | S05 | Xem từng thẻ, lật và tự đánh giá | Thẻ ghi nhớ · `student-flashcards.html` | R thẻ, C/U kết quả ôn · Hai mặt, đã thuộc/cần ôn lại, kết thúc lượt, ôn theo cơ quan hoặc đến hạn | F06, F21 | SV1 |
@@ -76,13 +76,8 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 
 Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn hình 3D là trạng thái của trang mở chúng. Ví dụ `student-system-view.html?system=circulatory&organ=heart` mở lại hệ và cơ quan. Trạng thái điều hướng và truy cập được quy định trong [tương tác](../.agents/skills/anatomar-design/references/interaction.md).
 
-### Đường vào bản Cloud
+### Đường vào AnatomAR v1.0
 
-- X02–X04 dùng xác minh và khôi phục qua email Supabase. X05–X07 đọc và ghi dữ liệu theo hồ sơ đã xác thực.
-- S03 lưu ghi chú và hỏi đáp lớp. S04 lưu đáp án thi thử và xem kết quả. T01, T04 và T11 quản lý lớp, đọc tiến độ và trả lời câu hỏi theo quyền.
-
-- X01 lấy danh mục hệ từ Supabase và hai mẫu Atlas từ R2. S02 có đường vào `?source=cloud` cho Atlas, sơ đồ và so sánh thông tin cơ quan.
-- S03 và T09 mở học liệu R2 được cấp quyền, có lựa chọn AR với GLB đã xuất bản. Xem 3D tiếp tục hoạt động trên trình duyệt thiếu AR.
-- S05 và T08 dùng `?source=cloud` để ôn hoặc soạn thẻ. T08 gửi phiên bản chờ duyệt vào A05. Kết quả S05 lưu theo tài khoản và phiên bản.
-- T03, S04 và S06 bổ sung đường Cloud cho soạn quiz, gửi duyệt, tự luyện và xem kết quả. T10 ghim phiên bản đã duyệt khi giao quiz, S01 mở các bài đã giao. S02 có mục sơ đồ lồng ngực từ R2 sau khi phát hành tệp đã xác nhận giấy phép. Trên vtkh.cloud, các trang đã nối Cloud dùng Supabase mặc định.
-- A01–A06 có các đường vào `?source=cloud`. Supabase Auth quyết định quyền truy cập quản trị. A04 dùng chung dịch vụ tệp R2.
+- X02–X04 dùng Supabase Auth và Resend. X05–X07 đọc và ghi theo hồ sơ đã liên kết với tài khoản.
+- X01 và S02 dùng cùng trình xem Atlas. S03 mở tài nguyên được cấp quyền, ghi chú và hỏi đáp. S04 lưu tiến độ và thi thử theo hệ. S05 ôn thẻ theo phiên bản, gồm bộ thẻ đã giao.
+- T05 và T09 mở trình biên soạn, chọn học liệu và trình chiếu. T07 quản lý thành viên lớp. T10 giao phiên bản bài đọc Atlas, quiz và thẻ. A01–A06 sử dụng quyền quản trị Supabase.

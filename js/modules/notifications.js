@@ -1,10 +1,4 @@
-import {
-  getNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from "../api.js";
 import { listCloudNotifications, markCloudNotificationsRead } from "../services/user-service.js";
-import { cloudSource } from "./data-source.js";
 import { requireUser, updateUnreadNotificationCount } from "./site-shell.js";
 
 const list = document.querySelector("[data-notification-list]");
@@ -13,7 +7,6 @@ const empty = document.querySelector("[data-notification-empty]");
 const markAllButton = document.querySelector("[data-mark-all-read]");
 let currentUser;
 let notifications = [];
-const cloud = cloudSource();
 
 function showStatus(message, kind = "info") {
   status.textContent = message;
@@ -74,7 +67,7 @@ function renderNotifications() {
       button.addEventListener("click", async () => {
         button.disabled = true;
         try {
-          await (cloud ? markCloudNotificationsRead : markNotificationRead)(currentUser.id, notification.id);
+          await markCloudNotificationsRead(currentUser.id, notification.id);
           notification.isRead = true;
           showStatus("Đã đánh dấu thông báo là đã đọc.", "success");
           renderNotifications();
@@ -94,7 +87,7 @@ function renderNotifications() {
 markAllButton.addEventListener("click", async () => {
   markAllButton.disabled = true;
   try {
-    await (cloud ? markCloudNotificationsRead : markAllNotificationsRead)(currentUser.id);
+    await markCloudNotificationsRead(currentUser.id);
     notifications.forEach((notification) => {
       notification.isRead = true;
     });
@@ -109,7 +102,7 @@ markAllButton.addEventListener("click", async () => {
 currentUser = await requireUser();
 if (currentUser) {
   try {
-    notifications = await (cloud ? listCloudNotifications : getNotifications)(currentUser.id);
+    notifications = await listCloudNotifications(currentUser.id);
     renderNotifications();
   } catch (error) {
     showStatus(error.message, "error");

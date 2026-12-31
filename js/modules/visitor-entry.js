@@ -1,19 +1,15 @@
 import {
   getPublicCatalog,
   getPublicSystemCatalog,
-  getPublicSuggestion,
-  submitPublicSuggestion,
 } from "../api.js";
 import { mountOrganModel } from "./role-viewer.js";
 import { esc, filterText, icon } from "./role-ui.js";
-import { cloudSource } from "./data-source.js";
 import { isPublicSample, lookupVisitorSuggestion, publicSampleLink, publicSampleUrl, submitVisitorSuggestion } from "../services/visitor-cloud-service.js";
 import { bodySystemIcon } from "./icons.js";
 import { bindLessonVideos, isLessonVideo, lessonVideo, resourceCredit } from "./lesson-video.js";
 import { publicOrganVideos, safeUrl } from "./role-content.js";
 
 const page = document.body.dataset.page;
-const cloud = cloudSource();
 const labels = {
   pending: "Đang chờ xử lý",
   accepted: "Đã tiếp nhận",
@@ -228,7 +224,7 @@ async function mountPreview(root, catalog) {
   const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
     .find((id) => catalog.systems.some((entry) => entry.id === id));
   const { version, asset, model, image } = previewMedia(organ, catalog);
-  const modelUrl = model && (cloud && isPublicSample(model.id)
+  const modelUrl = model && (isPublicSample(model.id)
     ? await publicSampleUrl(model.id) : localAsset(model.path));
   const mediaCredit = asset ? [
     typeof asset.author === "string" && asset.author.trim() ? esc(asset.author.trim()) : "",
@@ -238,7 +234,7 @@ async function mountPreview(root, catalog) {
   ].filter(Boolean) : [];
   const lessonSource = safeUrl(version?.sourceUrl);
   const videos = await Promise.all(publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo)
-    .map(async (video) => cloud && isPublicSample(video.id)
+    .map(async (video) => isPublicSample(video.id)
       ? { ...video, url: await publicSampleUrl(video.id) } : video));
   const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
     `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
@@ -334,7 +330,7 @@ function mountSuggestion(root, catalog) {
       <h2>Tra cứu phản hồi</h2>
       <form data-lookup-form>
         <p class="visitor-form-status" role="alert" hidden></p>
-        <label>Mã tra cứu<input name="trackingCode" autocomplete="off" maxlength="${cloud ? 32 : 8}" pattern="[A-Za-z0-9]{${cloud ? 32 : 8}}" required></label>
+        <label>Mã tra cứu<input name="trackingCode" autocomplete="off" maxlength="32" pattern="[A-Za-z0-9]{32}" required></label>
         <button class="button" type="submit">Tra cứu</button>
       </form>
       <div class="visitor-lookup-result" data-lookup-result aria-live="polite"></div>
@@ -418,7 +414,7 @@ function mountSuggestion(root, catalog) {
     submit.textContent = "Đang gửi đề xuất…";
     form.setAttribute("aria-busy", "true");
     try {
-      const result = await (cloud ? submitVisitorSuggestion(values) : submitPublicSuggestion(values));
+      const result = await submitVisitorSuggestion(values);
       form.hidden = true;
       const success = root.querySelector("[data-suggestion-success]");
       success.hidden = false;
@@ -465,7 +461,7 @@ function mountSuggestion(root, catalog) {
     form.setAttribute("aria-busy", "true");
     try {
       const code = new FormData(form).get("trackingCode");
-      const result = await (cloud ? lookupVisitorSuggestion(code) : getPublicSuggestion(code));
+      const result = await lookupVisitorSuggestion(code);
       resultRoot.innerHTML = `<article class="visitor-lookup-card">
         <span class="visitor-status-chip">${esc(statusLabel(result.status))}</span>
         <h3>${esc(result.requestedName)}</h3>
@@ -489,14 +485,12 @@ async function mount() {
   try {
     const params = new URLSearchParams(location.search);
     const detailId = page === "visitor-systems-overview" ? params.get("detail") : null;
-    const catalog = await getPublicCatalog({ cloud });
-    if (cloud) {
-      const cloudAssets = (items) => items
-        .filter((asset) => !["model", "video", "animation"].includes(asset.kind) || isPublicSample(asset.id))
-        .map((asset) => isPublicSample(asset.id) ? { ...asset, publicLink: publicSampleLink(asset.id) } : asset);
-      catalog.assets = cloudAssets(catalog.assets);
-      catalog.featuredAssets = cloudAssets(catalog.featuredAssets);
-    }
+    const catalog = await getPublicCatalog({ cloud: true });
+    const cloudAssets = (items) => items
+      .filter((asset) => !["model", "video", "animation"].includes(asset.kind) || isPublicSample(asset.id))
+      .map((asset) => isPublicSample(asset.id) ? { ...asset, publicLink: publicSampleLink(asset.id) } : asset);
+    catalog.assets = cloudAssets(catalog.assets);
+    catalog.featuredAssets = cloudAssets(catalog.featuredAssets);
     if (detailId) mountSystemDetail(root, await getPublicSystemCatalog(detailId, { catalog }));
     else if (page === "visitor-systems-overview") mountSystems(root, catalog);
     else if (page === "visitor-organ-preview") await mountPreview(root, catalog);

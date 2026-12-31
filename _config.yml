@@ -1,0 +1,21 @@
+exclude:
+  - db.json
+  - scripts
+  - supabase
+  - rag
+  - third-part
+  - qa-artifacts
+  - assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf
+  - assets/models/heart/aorta.glb
+  - assets/models/heart/aortic_valve.glb
+  - assets/models/heart/inferior_vena_cava.glb
+  - assets/models/heart/left_atrium.glb
+  - assets/models/heart/left_ventricle_region.glb
+  - assets/models/heart/mitral_valve.glb
+  - assets/models/heart/pulmonary_artery.glb
+  - assets/models/heart/pulmonary_valve.glb
+  - assets/models/heart/pulmonary_veins.glb
+  - assets/models/heart/right_atrium.glb
+  - assets/models/heart/right_ventricle_region.glb
+  - assets/models/heart/superior_vena_cava.glb
+  - assets/models/heart/tricuspid_valve.glb

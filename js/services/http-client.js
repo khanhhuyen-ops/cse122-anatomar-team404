@@ -169,7 +169,7 @@ export async function request(path, options = {}) {
   const queryString = options.query ? `?${options.query.toString()}` : "";
   const url = `${baseUrl}${path}${queryString}`;
 
-  const token = options.accessToken !== undefined ? options.accessToken : tokenProvider();
+  const token = options.accessToken !== undefined ? options.accessToken : await tokenProvider(cfg);
   const headers = {
     apikey: cfg.supabasePublishableKey,
     Accept: "application/json",
