@@ -52,12 +52,19 @@ const server = createServer(async (req, res) => {
     const type = contentTypes.get(extname(filename));
     if (!type) return res.writeHead(404).end();
 
+    const cacheControl = type.startsWith("text/") || path === "db.json" ? "no-cache" : "public, max-age=3600";
+    const etag = `W/"${info.size}-${Math.trunc(info.mtimeMs)}"`;
+    const validators = (req.headers["if-none-match"] || "").split(",").map((tag) => tag.trim());
+    if (!req.headers.range && (validators.includes(etag) || validators.includes("*"))) {
+      return res.writeHead(304, { ETag: etag, "Cache-Control": cacheControl }).end();
+    }
+
     const range = requestedRange(req.headers.range, info.size);
     if (range === false) return res.writeHead(416, { "Content-Range": "bytes */" + info.size }).end();
     const headers = {
       "Accept-Ranges": "bytes", "Content-Type": type,
       "Content-Length": range ? range.end - range.start + 1 : info.size,
-      "Cache-Control": type.startsWith("text/") || path === "db.json" ? "no-cache" : "public, max-age=3600",
+      ETag: etag, "Cache-Control": cacheControl,
       ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${info.size}` } : {}),
     };
     res.writeHead(range ? 206 : 200, headers);
