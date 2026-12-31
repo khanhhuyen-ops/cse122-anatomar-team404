@@ -4,7 +4,7 @@ import {
   classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, openCloudQuiz, publishCloudQuiz, submitCloudQuiz,
 } from "../services/classroom-service.js";
 import { ApiError } from "../services/http-client.js";
-import { getHostedRagApiBaseUrl } from "./rag-api.js";
+import { getRagApiBaseUrl } from "./rag-api.js";
 import { clearRagChatSession, mountRagChatbot, unmountRagChatbot } from "./rag-chatbot.js";
 
 const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
@@ -221,8 +221,8 @@ export async function mountCloudClassroom(page) {
           control.onclick = () => run(control, async () => studentQuiz(await openCloudQuiz(control.dataset.quiz), refresh));
         });
       }
-      if (correctRole && profile.role === "student" && getHostedRagApiBaseUrl()) {
-        mountRagChatbot(profile, { mode: "cloud" });
+      if (correctRole && profile.role === "student" && getRagApiBaseUrl().startsWith("https://")) {
+        mountRagChatbot(profile);
       } else {
         unmountRagChatbot();
       }
