@@ -4,7 +4,7 @@
  */
 
 import { getConfig, isCloudConfigured } from "./config.js";
-import { ApiError, restGet, restPatch, restPost } from "./http-client.js";
+import { ApiError, restGet, restPatch, restPost, restUpsert } from "./http-client.js";
 import { localAdapter } from "./local-adapter.js";
 import { DATA_MODES, recordUnsyncedChange, setDataMode } from "./mode-state.js";
 
@@ -65,9 +65,11 @@ export function getProfile(userId) {
 export function updateProfile(userId, input = {}) {
   const name = String(input?.name ?? "").trim();
   return withCloudWrite(
-    () => restPatch("profiles", { eq: { id: userId } }, {
-      name,
-    }),
+    async () => {
+      const [profile] = await restPatch("profiles", { eq: { id: userId } }, { name });
+      if (!profile) throw new ApiError("Chưa lưu được hồ sơ.", { status: 403 });
+      return profile;
+    },
     () => localAdapter.updateProfile(userId, { name }),
   );
 }
@@ -84,11 +86,14 @@ export function getPreferences(userId) {
 
 export function updatePreferences(userId, prefs = {}) {
   return withCloudWrite(
-    () => restPost("user_preferences", {
-      user_id: userId,
-      reduce_motion: Boolean(prefs?.reduceMotion),
-      updated_at: new Date().toISOString(),
-    }, { prefer: "resolution=merge-duplicates,return=representation" }),
+    async () => {
+      const [saved] = await restUpsert("user_preferences", {
+        user_id: userId,
+        reduced_motion: Boolean(prefs?.reduceMotion),
+      }, "user_id");
+      if (!saved) throw new ApiError("Chưa lưu được cài đặt.", { status: 403 });
+      return { reduceMotion: saved.reduced_motion };
+    },
     () => localAdapter.updatePreferences(userId, prefs),
   );
 }
@@ -128,4 +133,25 @@ export function updateManagedUser(userId, input) {
     }),
     () => localAdapter.updateManagedUser(userId, input),
   );
+}
+
+export async function listCloudNotifications(userId) {
+  const rows = await restGet("notifications", {
+    select: "id,title,message,href,is_read,created_at",
+    eq: { recipient_id: userId },
+    order: "created_at.desc",
+  }, { useCache: false });
+  return rows.map((row) => ({ ...row, isRead: row.is_read, createdAt: row.created_at }));
+}
+
+export async function markCloudNotificationsRead(userId, id) {
+  const rows = await restPatch("notifications", {
+    eq: { recipient_id: userId, is_read: false, ...(id ? { id } : {}) },
+  }, { is_read: true, read_at: new Date().toISOString() });
+  if (id && !rows.length) {
+    const current = await listCloudNotifications(userId);
+    if (!current.some((row) => row.id === id && row.isRead)) {
+      throw new ApiError("Chưa cập nhật được thông báo.", { status: 404 });
+    }
+  }
 }

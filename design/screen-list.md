@@ -11,9 +11,9 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | Mã | Mục tiêu và nhiệm vụ | Giao diện · Tệp | CRUD / Trạng thái riêng | Luồng | Phụ trách |
 | --- | --- | --- | --- | --- | --- |
 | X01 | Hiểu khóa học, khám phá cơ thể 3D toàn thân | Trang chủ · `index.html` | R · Atlas công khai dùng chung với S02, đổi mẫu, bật/tắt lớp, tổng quan khi chọn bộ phận, thử tải lại, có «Khu vực của tôi» với phiên Sinh viên hoặc Giảng viên | F01, F04 | SV1 |
-| X02 | Tiếp tục theo vai trò hoặc quay lại đích hợp lệ | Đăng nhập · `login.html` | C phiên · Sai thông tin, vô hiệu hóa, hết phiên | F04 | SV1 |
-| X03 | Bắt đầu học bằng tài khoản mẫu | Đăng ký · `register.html` | C · Email trùng, tạo thành công | F01, F04 | SV1 |
-| X04 | Lấy lại quyền vào tài khoản mẫu | Quên mật khẩu · `forgot-password.html` | C/U mô phỏng · Yêu cầu, mã hết hạn, mật khẩu đã đổi | F04 | SV1 |
+| X02 | Tiếp tục theo vai trò hoặc quay lại đích hợp lệ | Đăng nhập · `login.html` | C phiên · Sai thông tin, email chưa xác minh, gửi lại, vô hiệu hóa, hết phiên | F04 | SV1 |
+| X03 | Tạo tài khoản Sinh viên | Đăng ký · `register.html` | C · Xác minh email, gửi lại liên kết | F01, F04 | SV1 |
+| X04 | Lấy lại quyền truy cập | Quên mật khẩu · `forgot-password.html` | C/U · Gửi email, liên kết hết hạn, cập nhật mật khẩu | F04 | SV1 |
 | X05 | Đọc và sửa thông tin cá nhân | Hồ sơ · `profile.html` | R/U · Chỉ đọc vai trò và email, lưu tên | F04 | SV2 |
 | X06 | Điều chỉnh trải nghiệm | Cài đặt · `settings.html` | R/U · Ưu tiên giảm chuyển động, đã lưu | F04 | SV2 |
 | X07 | Xem phản hồi đề xuất, nhận đề xuất được phân công và đi tới bản ghi | Thông báo · `notifications.html` | R/U · Chưa đọc, đã đọc, trống, liên kết tới câu hỏi và phản hồi | F04, F10, F13, F22 | SV2 |
@@ -78,8 +78,11 @@ Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn h�
 
 ### Đường vào bản Cloud
 
+- X02–X04 dùng xác minh và khôi phục qua email Supabase. X05–X07 đọc và ghi dữ liệu theo hồ sơ đã xác thực.
+- S03 lưu ghi chú và hỏi đáp lớp. S04 lưu đáp án thi thử và xem kết quả. T01, T04 và T11 quản lý lớp, đọc tiến độ và trả lời câu hỏi theo quyền.
+
 - X01 lấy danh mục hệ từ Supabase và hai mẫu Atlas từ R2. S02 có đường vào `?source=cloud` cho Atlas, sơ đồ và so sánh thông tin cơ quan.
 - S03 và T09 mở học liệu R2 được cấp quyền, có lựa chọn AR với GLB đã xuất bản. Xem 3D tiếp tục hoạt động trên trình duyệt thiếu AR.
 - S05 và T08 dùng `?source=cloud` để ôn hoặc soạn thẻ. T08 gửi phiên bản chờ duyệt vào A05. Kết quả S05 lưu theo tài khoản và phiên bản.
-- T03, S04 và S06 bổ sung đường Cloud cho soạn quiz, gửi duyệt, tự luyện và xem kết quả. T10 ghim phiên bản đã duyệt khi giao quiz, S01 mở các bài đã giao. S02 có mục sơ đồ lồng ngực từ R2 sau khi phát hành tệp đã xác nhận giấy phép. Mặc định vẫn là Local Demo.
+- T03, S04 và S06 bổ sung đường Cloud cho soạn quiz, gửi duyệt, tự luyện và xem kết quả. T10 ghim phiên bản đã duyệt khi giao quiz, S01 mở các bài đã giao. S02 có mục sơ đồ lồng ngực từ R2 sau khi phát hành tệp đã xác nhận giấy phép. Trên vtkh.cloud, các trang đã nối Cloud dùng Supabase mặc định.
 - A01–A06 có các đường vào `?source=cloud`. Supabase Auth quyết định quyền truy cập quản trị. A04 dùng chung dịch vụ tệp R2.

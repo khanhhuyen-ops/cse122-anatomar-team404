@@ -1,3 +1,5 @@
+import { getSession as getCloudProfile } from "../services/auth-service.js";
+import { mountCloudOrganStudy } from "./cloud-study.js";
 import { field, textarea, select, option, link, button, heading, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
   resourcesConfigured, hasResourceSession, resourceSignIn, resourceSignOut, resourceManager,
@@ -222,7 +224,8 @@ export async function mountCloudResources(page) {
         '<div class="filters">' + field("Tìm tài nguyên", "search", "", "search") +
         select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types)) +
         (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states))) +
-        '</div><div class="stack" data-cloud-list></div>';
+        '</div><div class="stack" data-cloud-list></div>' +
+        (reader && query.has("organ") ? '<div class="stack" data-cloud-organ-study></div>' : '');
       root.querySelector("[data-uploaded-heart]")?.addEventListener("click", (event) => run(event.currentTarget, async () => {
         const url = await readUploadedHeartPart();
         const modal = dialog("Van động mạch chủ",
@@ -233,6 +236,12 @@ export async function mountCloudResources(page) {
       }));
       const memoryControl = root.querySelector("[data-cloud-memory]");
       if (memoryControl) void mountMemory(memoryControl, query.get("organ"));
+      const study = root.querySelector("[data-cloud-organ-study]");
+      if (study) void getCloudProfile().then((profile) => {
+        if (study.isConnected && profile?.role === "student") mountCloudOrganStudy(study, profile.id, query.get("organ"));
+      }).catch(() => {
+        if (study.isConnected) study.textContent = "Chưa tải được ghi chú và hỏi đáp.";
+      });
       const list = root.querySelector("[data-cloud-list]");
       function renderList() {
         const needle = root.querySelector("[name=search]").value.trim().toLocaleLowerCase("vi");
