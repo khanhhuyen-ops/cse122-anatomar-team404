@@ -11,9 +11,11 @@ import {
   takeRegisteredEmail,
   updatePassword,
 } from "../api.js";
+import { getSession as cloudSession, signUp as signUpCloud } from "../services/auth-service.js";
+import { authErrorText, bindCloudResend, initializeCloudRecovery, readAuthReturn } from "./cloud-auth-ui.js";
 import { routes } from "./role-ui.js";
 import { cloudSource, supportsCloudPage } from "./data-source.js";
-import { classroomConfigured, classroomSignIn, classroomSignOut, classroomState, hasClassroomSession }
+import { classroomConfigured, classroomSignIn, classroomSignOut }
   from "../services/classroom-service.js";
 
 const roleLabels = {
@@ -118,16 +120,22 @@ async function initializeLogin() {
   const emailInput = form.elements.namedItem("email");
   const cloud = cloudSource();
   if (cloud) {
-    for (const node of document.querySelectorAll('[data-demo-accounts], .auth-switch, [href="forgot-password.html"]')) {
+    for (const node of document.querySelectorAll('[data-demo-accounts]')) {
       node.hidden = true;
     }
-    form.querySelector("#email-hint").textContent = "Dùng email tài khoản Supabase do nhóm cấp.";
+    form.querySelector("#email-hint").textContent = "Dùng email của tài khoản AnatomAR Cloud.";
     if (!classroomConfigured()) {
       setStatus("Chưa cấu hình URL và khóa publishable Supabase.", "error");
       submitButton.disabled = true;
       return;
     }
-    setStatus("Đăng nhập Cloud bằng tài khoản Supabase do nhóm cấp.", "info");
+    bindCloudResend(emailInput, setStatus);
+    const callback = readAuthReturn();
+    if (callback.error) setStatus(authErrorText({ code: callback.error }), "error");
+    else if (callback.type === "signup") setStatus("Email đã được xác minh. Bạn có thể đăng nhập.", "success");
+    else if (new URLSearchParams(location.search).get("password") === "updated") {
+      setStatus("Mật khẩu đã được cập nhật. Hãy đăng nhập bằng mật khẩu mới.", "success");
+    } else setStatus("Đăng nhập bằng tài khoản AnatomAR Cloud.", "info");
   } else {
     const registeredEmail = takeRegisteredEmail();
     if (registeredEmail) {
@@ -141,7 +149,7 @@ async function initializeLogin() {
 
   try {
     const currentUser = cloud
-      ? (hasClassroomSession() ? (await classroomState()).profile : null)
+      ? await cloudSession()
       : await getCurrentSession();
     if (currentUser) showSignedIn(currentUser, cloud);
   } catch (error) {
@@ -194,15 +202,15 @@ async function initializeLogin() {
       const password = form.elements.namedItem("password").value;
       if (cloud) {
         await classroomSignIn(emailInput.value, password);
-        showSignedIn((await classroomState()).profile, true);
+        showSignedIn(await cloudSession(), true);
       } else {
         const user = await signIn(emailInput.value, password);
         saveSession(user);
         showSignedIn(user);
       }
     } catch (error) {
-      setStatus(error.message, "error");
-      if (error.message.startsWith("Email hoặc mật khẩu")) {
+      setStatus(cloud && error.status !== 403 ? authErrorText(error) : error.message, "error");
+      if (error.code === "invalid_credentials" || error.message.startsWith("Email hoặc mật khẩu")) {
         setFieldError(form, "email", "Kiểm tra lại email và mật khẩu.");
         emailInput.focus();
       }
@@ -215,10 +223,16 @@ async function initializeLogin() {
 }
 
 function initializeRegister() {
+  const cloud = cloudSource();
   const form = document.querySelector("[data-register-form]");
   const submitButton = form.querySelector("[type='submit']");
   const password = form.elements.namedItem("password");
   const confirmation = form.elements.namedItem("confirmPassword");
+  if (cloud) {
+    document.querySelector("[data-register-privacy]").textContent =
+      "Xác minh email để đăng nhập và lưu tiến độ trên AnatomAR Cloud.";
+    bindCloudResend(form.elements.email, setStatus);
+  }
 
   const validateConfirmation = () => {
     confirmation.setCustomValidity(
@@ -244,15 +258,21 @@ function initializeRegister() {
 
     setBusy(submitButton, true, "Đang tạo tài khoản…");
     try {
-      const user = await registerStudent({
+      const result = await (cloud ? signUpCloud : registerStudent)({
         name: form.elements.namedItem("name").value,
         email: form.elements.namedItem("email").value,
         password: password.value,
       });
-      saveRegisteredEmail(user.email);
-      window.location.assign("login.html");
+      if (cloud) {
+        password.value = "";
+        confirmation.value = "";
+        setStatus("Kiểm tra email để xác minh tài khoản. Sau đó quay lại đăng nhập.", "success");
+      } else {
+        saveRegisteredEmail(result.email);
+        window.location.assign("login.html?source=demo");
+      }
     } catch (error) {
-      setStatus(error.message, "error");
+      setStatus(cloud ? authErrorText(error) : error.message, "error");
       if (error.message.startsWith("Email này")) {
         setFieldError(form, "email", error.message);
         form.elements.namedItem("email").focus();
@@ -389,4 +409,7 @@ initializePasswordToggles();
 const page = document.body.dataset.page;
 if (page === "login") void initializeLogin();
 if (page === "register") initializeRegister();
-if (page === "forgot-password") initializeForgotPassword();
+if (page === "forgot-password") {
+  if (cloudSource()) initializeCloudRecovery(setStatus);
+  else initializeForgotPassword();
+}

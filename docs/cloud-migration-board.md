@@ -44,3 +44,10 @@ Migration 0013–0014 bổ sung ngân hàng quiz, chấm điểm theo phiên b�
 ## CLOUD-14 · Mở rộng dữ liệu lớp học mẫu
 
 Seed Cloud có 3 giảng viên, 5 lớp, 24 sinh viên và 35 lượt vào lớp. Các lớp có 6–8 sinh viên và 3 bài giao mỗi lớp. Dữ liệu gồm 45 lượt nộp với điểm 0, 25, 50, 75 hoặc 100, 77 lượt tự luyện, 234 dấu ghi nhớ và 21 hồ sơ ôn thẻ. Đã kiểm tra nâng cấp từ seed hai tài khoản, chạy lặp và mở giao diện theo từng vai trò trên bản xem trước cục bộ. [QA dữ liệu lớp mẫu](qa-report.md#mở-rộng-dữ-liệu-lớp-cloud-mẫu) · [Cách nạp seed](r2-supabase-setup.md#72-tạo-tài-khoản-demo-và-nạp-dữ-liệu)
+
+## Đợt xác thực email và thao tác Cloud
+
+| ID | Yêu cầu liên quan | Ưu tiên | Người thực hiện | Nhánh | Triển khai và kiểm thử | Commit, merge và deployment | Bằng chứng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CLOUD-15 | §10, §13 · Auth và vai trò | P0 | Codex | `codex/cloud-account-crud` | Đăng ký, xác minh, gửi lại, đăng nhập, quên và đặt lại mật khẩu. Kiểm thử email ngoài nhóm và phân quyền qua Supabase production. | GitHub Pages lấy frontend từ `dev`. | [QA xác thực](qa-report.md#supabase-auth-và-lưu-dữ-liệu-theo-tài-khoản) |
+| CLOUD-16 | §8, §10, §22 · Lưu thao tác theo tài khoản | P1 | Codex | `codex/cloud-account-crud` | Hồ sơ, cài đặt, thông báo, ghi chú, đề xuất, hỏi đáp, quản lý lớp và thi thử. Đọc lại trong phiên độc lập. | Supabase production đã nhận các migration `20261231151617`, `20261231152900`, `20261231154100` và `20261231155000` tương ứng tệp 0017–0020. | [QA ghi bền](qa-report.md#supabase-auth-và-lưu-dữ-liệu-theo-tài-khoản) |
