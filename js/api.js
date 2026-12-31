@@ -1,4 +1,12 @@
+/**
+ * AnatomAR — Application data gateway.
+ * The classroom demo reads `db.json`. Cloud catalog reads require an explicit configuration.
+ * Preserves 100% of existing exported function names & contracts.
+ */
+
 import { textbookPracticeQuiz } from "./modules/textbook.js";
+import { getConfig, isCloudConfigured } from "./services/config.js";
+import { loadPublicCloudDatabase } from "./services/cloud-provider.js";
 
 const DATABASE_URL = new URL("../db.json", import.meta.url);
 const USERS_STORAGE_KEY = "anatomar.users.v1";
@@ -10,7 +18,9 @@ const NOTIFICATIONS_STORAGE_KEY = "anatomar.notifications.v1";
 const ROLE_DATABASE_KEY = "anatomar.mock.v1";
 const AUTH_ROLES = new Set(["student", "teacher", "admin"]);
 const PUBLIC_SUGGESTION_KINDS = new Set(["theory", "model", "animation", "svg", "image", "pdf", "video"]);
+
 let databaseRequest;
+let databaseSourceKey = "";
 
 export class MockError extends Error {
   constructor(status, message) {
@@ -25,6 +35,11 @@ export function check(condition, status, message) {
 
 export const now = () => new Date().toISOString();
 export const record = (values) => ({ id: newId(), createdAt: now(), updatedAt: now(), ...values });
+
+function isCloudActive() {
+  const cfg = getConfig();
+  return cfg.mode !== "local-demo" && isCloudConfigured(cfg);
+}
 
 function hex(bytes) {
   return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
@@ -45,7 +60,6 @@ export function newId() {
 async function hashPassword(password) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) {
-    // Use the same digest for local mock accounts when the demo runs over HTTP.
     const { default: Sha256 } = await import("./vendor/sha256.js");
     return Sha256.hash(password);
   }
@@ -94,18 +108,32 @@ function writeUser(user) {
   writeStoredUsers(nextUsers);
 }
 
+async function getLocalSeedDatabase() {
+  const loadError = "Không tải được dữ liệu mẫu AnatomAR. Hãy thử lại.";
+  const signal = AbortSignal.timeout(getConfig().timeoutMs);
+  const response = await fetch(DATABASE_URL, { cache: "no-cache", signal }).catch(() => null);
+  check(response?.ok, 503, loadError);
+  const database = await response.json().catch(() => null);
+  check(!signal.aborted, 503, loadError);
+  check(
+    database && Array.isArray(database.users) && Array.isArray(database.notifications),
+    503,
+    "Dữ liệu db.json không hợp lệ.",
+  );
+  return database;
+}
+
 function getDatabase() {
-  if (!databaseRequest) {
-    databaseRequest = fetch(DATABASE_URL, { cache: "no-store" }).then(async (response) => {
-      check(response.ok, 503, "Không tải được dữ liệu AnatomAR. Hãy chạy ứng dụng qua máy chủ web cục bộ rồi thử lại.");
-      const database = await response.json();
-      check(database && Array.isArray(database.users) && Array.isArray(database.notifications),
-        503, "Dữ liệu db.json không hợp lệ.");
-      return database;
-    }).catch((error) => {
-      databaseRequest = undefined;
-      throw error;
-    });
+  const sourceKey = isCloudActive() ? "cloud" : "local-demo";
+  if (!databaseRequest || databaseSourceKey !== sourceKey) {
+    databaseSourceKey = sourceKey;
+    databaseRequest = (sourceKey === "cloud" ? loadPublicCloudDatabase() : getLocalSeedDatabase()).catch(
+      (error) => {
+        databaseRequest = undefined;
+        databaseSourceKey = "";
+        throw error;
+      },
+    );
   }
   return databaseRequest;
 }
@@ -169,30 +197,27 @@ function reconcileSharedKnowledge(seed, saved) {
 
 function readRoleDatabase(seed) {
   const saved = readStoredObject(ROLE_DATABASE_KEY);
-  // Include the textbook sample in profiles that already have a mock snapshot.
-  const readingQuiz = seed.quizzes.find((entry) => entry.id === textbookPracticeQuiz);
-  const readingVersion = seed.contentVersions.find((entry) => entry.id === readingQuiz?.publishedVersionId);
+  const readingQuiz = (seed.quizzes || []).find((entry) => entry.id === textbookPracticeQuiz);
+  const readingVersion = (seed.contentVersions || []).find((entry) => entry.id === readingQuiz?.publishedVersionId);
   for (const [entries, sample] of [[saved.quizzes, readingQuiz], [saved.contentVersions, readingVersion]]) {
     if (entries && sample && !entries.some((entry) => entry.id === sample.id)) entries.push(structuredClone(sample));
   }
-  // Add the new demo records once by ID without replacing changes already made in this profile.
   for (const key of ["classes", "quizzes", "flashcardGroups", "contentVersions", "assignments",
     "assignmentProgress", "quizAttempts", "flashcardReviews", "memorizedMarkers"]) {
     const records = saved[key];
     if (!Array.isArray(records)) continue;
     const knownIds = new Set(records.map(({ id }) => id));
-    for (const fixture of seed[key]) {
+    for (const fixture of (seed[key] || [])) {
       if (fixture.id.startsWith("demo.") && !knownIds.has(fixture.id)) records.push(structuredClone(fixture));
     }
   }
-  const oldDiagram = seed.organModels.find((entry) => entry.id === "asset.thorax");
+  const oldDiagram = (seed.organModels || []).find((entry) => entry.id === "asset.thorax");
   const cachedDiagram = saved.organModels?.find((entry) => entry.id === oldDiagram?.id);
   if (oldDiagram?.status === "archived" && cachedDiagram?.path === oldDiagram.path &&
       cachedDiagram.updatedAt === oldDiagram.updatedAt && !saved.contentVersions?.some((entry) =>
         entry.resources?.some((resource) => resource.assetId === oldDiagram.id))) {
     cachedDiagram.status = "archived";
   }
-  // Older mock snapshots include copies of both the library model and its seeded lesson link.
   const previousUrl = "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7b1bc56ceed668199b01ea017341928d7b/packages/open-anatomy-3d/models/anatomy-male.glb";
   const previousLocalPath = "assets/models/human-heart-cross-section-3d-model-glb-2k.glb";
   const cachedModel = (Array.isArray(saved.organModels) ? saved.organModels : [])
@@ -215,7 +240,6 @@ function readRoleDatabase(seed) {
     Object.assign(cachedLink, metadata, { url: `../${model.path}` });
   }
 
-  // Add the model links to unedited copies of the original seeded versions.
   for (const id of ["lesson.brain.v1", "lesson.lung.v1", "lesson.stomach.v1"]) {
     const cached = (Array.isArray(saved.contentVersions) ? saved.contentVersions : [])
       .find((entry) => entry?.id === id);
@@ -306,6 +330,9 @@ export async function updateManagedUser(userId, input = {}) {
 }
 
 function publicDatabase() {
+  if (isCloudActive()) {
+    return getDatabase();
+  }
   return getDatabase().then((seed) => {
     const saved = readRoleDatabase(seed);
     return reconcileSharedKnowledge(seed, saved);
@@ -324,8 +351,8 @@ export function getPublicSettings(db) {
   };
 }
 
-export async function getPublicCatalog() {
-  const db = await publicDatabase();
+export async function getPublicCatalog({ cloud = false } = {}) {
+  const db = await (cloud ? loadPublicCloudDatabase() : publicDatabase());
   const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const records = (value) => Array.isArray(value) ? value.filter(isRecord) : [];
   const bodySystems = records(db.bodySystems).filter((entry) =>
@@ -382,8 +409,8 @@ export async function getPublicCatalog() {
   };
 }
 
-export async function getPublicSystemCatalog(systemId) {
-  const catalog = await getPublicCatalog();
+export async function getPublicSystemCatalog(systemId, { catalog: supplied, cloud = false } = {}) {
+  const catalog = supplied || await getPublicCatalog({ cloud });
   const id = typeof systemId === "string" ? systemId.trim() : "";
   const system = catalog.systems.find((entry) => entry.id === id) || null;
   if (!system) return { system: null, organs: [], subdivisions: [], assets: [], publishedLessons: [], featuredOrganIds: [] };
@@ -405,6 +432,7 @@ export async function getPublicOrganModel(organId) {
   const models = catalog.assets.filter((entry) => entry.organId === id && entry.kind === "model");
   return models[0] || catalog.assets.find((entry) => entry.organId === id) || null;
 }
+
 export async function submitPublicSuggestion(input = {}) {
   check(input && typeof input === "object" && !Array.isArray(input), 422, "Dữ liệu đề xuất không hợp lệ.");
   const topicType = typeof input.topicType === "string" ? input.topicType.trim() : "";
@@ -432,6 +460,13 @@ export async function submitPublicSuggestion(input = {}) {
     422, "Tên chủ đề cần có từ 2 đến 120 ký tự.");
   check(detail.length >= 10 && detail.length <= 1200,
     422, "Lý do cần bổ sung phải có từ 10 đến 1200 ký tự.");
+
+  if (isCloudActive()) {
+    throw new MockError(
+      501,
+      "Gửi đề xuất công khai trên Supabase Cloud cần đăng nhập hoặc endpoint RPC chuyên dụng. Chưa lưu cục bộ để tránh dữ liệu giả.",
+    );
+  }
 
   const saved = readStoredObject(ROLE_DATABASE_KEY);
   check(saved.topicSuggestions === undefined || Array.isArray(saved.topicSuggestions),
@@ -478,6 +513,11 @@ export async function getPublicSuggestion(trackingCode) {
     createdAt: suggestion.createdAt,
   };
 }
+
+export {
+  submitPublicSuggestion as submitTopicSuggestion,
+  getPublicSuggestion as lookupTopicSuggestion,
+};
 
 export async function signIn(email, password) {
   check(typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),

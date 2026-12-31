@@ -1,4 +1,8 @@
 const filename = 'Giai Phau Nguoi-DH Y HN - virad.org.pdf';
+const restrictedDriveFileId = '1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE';
+const pdfUrl = new URL('../../assets/data/' + filename, import.meta.url);
+const localPdf = ['http:', 'https:'].includes(pdfUrl.protocol) &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(pdfUrl.hostname);
 export const textbookPracticeQuiz = 'quiz.textbook-heart';
 
 export const textbook = {
@@ -6,10 +10,35 @@ export const textbook = {
   versionId: 'anatomy-textbook.yhn-2006.v1',
   title: 'Giải phẫu người',
   credit: 'Bộ môn Giải phẫu, Trường Đại học Y Hà Nội · NXB Y học, 2006',
-  pdfUrl: new URL('../../assets/data/' + filename, import.meta.url).href,
-  sourceUrl: 'https://drive.google.com/file/d/1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE/view',
+  pdfUrl: localPdf ? pdfUrl.href : null,
   pages: 516
 };
+
+export async function hasLocalTextbookPdf() {
+  if (!textbook.pdfUrl) return false;
+  try {
+    const response = await fetch(textbook.pdfUrl, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    return response.ok && /^(application\/pdf|application\/octet-stream)\b/i.test(response.headers.get('content-type') || '');
+  } catch {
+    return false;
+  }
+}
+
+export function textbookPdfPageUrl(pdfPage) {
+  const page = Number(pdfPage);
+  if (!textbook.pdfUrl || !Number.isInteger(page) || page < 1 || page > textbook.pages) return null;
+  return textbook.pdfUrl + '#page=' + page;
+}
+
+export function isRestrictedTextbookUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.hostname === 'drive.google.com' &&
+      (url.pathname.split('/').includes(restrictedDriveFileId) || url.searchParams.get('id') === restrictedDriveFileId);
+  } catch {
+    return false;
+  }
+}
 
 // Every indexed start is four PDF pages after the printed number, using the second copy of the introduction.
 // Keep the printed and file ranges separate, particularly at the end of the question bank.
