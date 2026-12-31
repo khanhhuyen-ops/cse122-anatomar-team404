@@ -67,3 +67,10 @@ Baseline giao diện là `0390037` trong worktree tham chiếu. Bản này giữ
 | V1-07 | P1 | Báo cáo, Git và triển khai | Bản Cloud trước v1 đã phát hành từ `dev`. | Nhánh ứng viên `feat/anatomar-v1-cloud-unification`, người thực hiện Codex. Trạng thái kiểm thử và phát hành ghi trong [báo cáo QA](qa-report.md#anatomar-v10--nghiệm-thu-giao-diện-và-cloud). |
 
 Giáo trình PDF tiếp tục nằm trên thiết bị người dùng. Giao bài đọc Atlas lấy danh mục từ Supabase. Tài khoản mẫu dùng dấu nhận diện riêng và được cấp mật khẩu qua kênh riêng. Các mục cần thiết bị AR, quyền phân phối và minh chứng OBS/Trello được kiểm tra theo bằng chứng thực tế của nhóm.
+
+### Phát hành và trạng thái
+
+- [PR 32 vào dev](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/32) phát hành commit `a7b2f46` và [triển khai hoàn tất](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52997623494). [PR 33 đồng bộ main](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/33).
+- Supabase hosted đã áp dụng mười migration `20261231160021`–`20261231160030`, tương ứng 0021–0030. Migrations bổ sung được áp dụng trước khi GitHub Pages tự triển khai frontend. Dữ liệu public đã được sao lưu riêng và phục hồi thử vào PostgreSQL cục bộ.
+- Lô seed đã cấp 27 tài khoản giả lập liên kết Auth. Quản trị dùng tài khoản hiện có được cấp quyền riêng. Thông tin đăng nhập trình diễn nằm ngoài Git.
+- Đã chạy lại luồng xác minh, đặt lại mật khẩu, tham gia lớp, giữ ghi chú và điểm quiz qua hai phiên trên website. [Bằng chứng](qa-report.md#nghiệm-thu-production-v10).

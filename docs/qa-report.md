@@ -244,3 +244,18 @@ Ngày 31-12-2026, GitHub Pages đã phục vụ mã frontend tại `4711dd1`. Pl
 - Chạy bộ kiểm thử dịch vụ 26/26 và kiểm tra cú pháp JavaScript. Bản sao công khai PostgreSQL trước migration lưu ngoài Git, quyền truy cập tệp 600.
 
 Chưa dùng minh chứng staging để đánh dấu kiểm thử production. Kiểm thử Firefox, WebKit và AR trên thiết bị vật lý cần ghi riêng theo môi trường.
+
+### Nghiệm thu production v1.0
+
+GitHub Pages đã phục vụ commit `a7b2f46` trên vtkh.cloud. Nội dung JavaScript kiểm tra được khớp với commit. Dữ liệu seed thô và GLB bộ phận Tim ngoài phạm vi cấp phép trả HTTP 404. [Lần triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52997623494).
+
+| Ca | Môi trường | Kết quả |
+| --- | --- | --- |
+| Đăng ký và khôi phục | vtkh.cloud, Supabase Auth, Resend | Gmail ngoài nhóm nhận thư thật. Liên kết xác minh và khôi phục mở đúng hai callback. Mật khẩu mới đăng nhập thành công. Mật khẩu cũ và liên kết đã dùng bị từ chối. |
+| Sinh viên và giảng viên | vtkh.cloud, PostgreSQL hosted | Giảng viên tạo lớp và giao quiz. Sinh viên mới tham gia, lưu đáp án và ghi chú, đăng nhập lại ở context khác, nộp bài. Giảng viên đọc được tiến độ. Đã thu hồi tài khoản và lớp chỉ dùng cho kiểm thử. |
+| Quản trị | vtkh.cloud, Supabase Auth | Tài khoản được cấp riêng mở được sáu trang quản trị. Sinh viên không mở được trang quản trị. Metadata đăng ký không thay đổi vai trò mặc định. Đã dọn tài khoản quản trị thử. |
+| Đường dẫn và giao diện | Chromium, desktop và giả lập mobile | 8 đường vào khách/tài khoản, 10 trang Sinh viên, 9 trang Giảng viên và 6 trang Quản trị đã được mở. Đã kiểm tra sidebar trên desktop và menu điều hướng ở 390 px. |
+| Atlas và trợ lý | R2 và Edge Function hosted | Hai URL ký trả byte GLB và Chromium mở được điều khiển WebGL khi đổi mẫu. Trợ lý trả lời qua phiên Supabase và trả nguồn danh mục. |
+| Dữ liệu | PostgreSQL hosted và bản sao lưu đã phục hồi cục bộ | Đã kiểm tra 21 hồ sơ cũ, 12 thành viên lớp, 15 bản ghi tiến độ, 12 lượt quiz, 7 dấu ghi nhớ và 11 lượt ôn thẻ. Dữ liệu đối chiếu khớp. Đã nạp 27 tài khoản mẫu có liên kết Auth, gồm 3 giảng viên và 24 sinh viên. |
+
+Chưa kiểm tra AR trên thiết bị vật lý, Firefox hoặc WebKit. Các tệp bộ phận Tim chờ xác nhận quyền, và giáo trình được mở từ tệp trên thiết bị người dùng. Các video OBS và minh chứng phân công là phần thành viên nhóm cần tự thực hiện theo yêu cầu học phần.
