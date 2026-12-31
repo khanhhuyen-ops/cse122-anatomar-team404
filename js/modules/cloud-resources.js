@@ -51,7 +51,7 @@ function preview(entry, closeFocus) {
             '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + arControls(entry) + '</div>';
           bindCloudAr(content, entry);
           const { mountOrganModel } = await import("./role-viewer.js");
-          if (isCurrent()) await mountOrganModel(content, { url, title: entry.title }, { isCurrent });
+          if (isCurrent()) await mountOrganModel(content, { url, assetId: entry.legacy_model_id, title: entry.title }, { isCurrent });
         } else {
           content.innerHTML = entry.resource_type === "image"
             ? '<img class="lesson-image" src="' + esc(url) + '" alt="' + fixedTitle + '">'

@@ -78,5 +78,109 @@
     "size": 2082962,
     "mime": "video/mp4",
     "license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "asset.heart-part.aorta",
+    "path": "assets/models/heart/aorta.glb",
+    "sha256": "c8cbf066fd7d214bb4e97ed5bafc4140fa8eeb4ad1dd4abc92419698f116d694",
+    "size": 1495168,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.pulmonary_artery",
+    "path": "assets/models/heart/pulmonary_artery.glb",
+    "sha256": "fee24a338486af58801cbd9e45a3dc17382ffe3802be7c8509706243685f66ac",
+    "size": 1618636,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.pulmonary_veins",
+    "path": "assets/models/heart/pulmonary_veins.glb",
+    "sha256": "f6bda58e71759a6f00d8058ba8defae2bca67bc1eb7c5254fc37abf6a4ea3910",
+    "size": 877180,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.superior_vena_cava",
+    "path": "assets/models/heart/superior_vena_cava.glb",
+    "sha256": "616ea6a043542a7d1070bed66020b77bed6df490ca3e9923c66a295968162605",
+    "size": 925436,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.inferior_vena_cava",
+    "path": "assets/models/heart/inferior_vena_cava.glb",
+    "sha256": "1e6d90ba7a499947faa094817f280796180afe02fa90a1a80128a9a1a5e5a8aa",
+    "size": 622300,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.left_atrium",
+    "path": "assets/models/heart/left_atrium.glb",
+    "sha256": "1423fa4f666327b0ed2a02f4328e3a3735aa8537c63400ce9ccfe45c9b9f18ca",
+    "size": 1727232,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.right_atrium",
+    "path": "assets/models/heart/right_atrium.glb",
+    "sha256": "676679935e08f8d691f7e6fd938a0568c0d07bf8a4fde95bf86704e000fc76df",
+    "size": 1317068,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.left_ventricle_region",
+    "path": "assets/models/heart/left_ventricle_region.glb",
+    "sha256": "1534b3f5e618ae31e14589792e499054d14e94fbc01abf349c83bff135a2f5cf",
+    "size": 2140168,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.right_ventricle_region",
+    "path": "assets/models/heart/right_ventricle_region.glb",
+    "sha256": "7acf729323484e75b29b1c1b5d35dcdc25cf6fb2e1a4fc213031c3f8237913b3",
+    "size": 1843584,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.aortic_valve",
+    "path": "assets/models/heart/aortic_valve.glb",
+    "sha256": "4aaee8f817a5c23357cf84ae5686bac7ce8bc18ab4c786c04130c07e54ee2d24",
+    "size": 299888,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.pulmonary_valve",
+    "path": "assets/models/heart/pulmonary_valve.glb",
+    "sha256": "acee11bd336f1a9a0aef68f12e06ec3a0bff5b647f48586b5c01aa02e53806d7",
+    "size": 209392,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.mitral_valve",
+    "path": "assets/models/heart/mitral_valve.glb",
+    "sha256": "9322b02ecbfef38bab216205e6e64a2ed64c67aeb6d8848f5ad3d438d332e7b6",
+    "size": 647280,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
+  },
+  {
+    "id": "asset.heart-part.tricuspid_valve",
+    "path": "assets/models/heart/tricuspid_valve.glb",
+    "sha256": "93ddf4c706a5cd13823101ed9704e38eceb8b5064cc9f55f31e821ae9a7b8e70",
+    "size": 632288,
+    "mime": "model/gltf-binary",
+    "license": "Nhóm AnatomAR cho phép công bố trong dự án"
   }
 ]

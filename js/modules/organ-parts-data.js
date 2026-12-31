@@ -1,3 +1,5 @@
+import { loadCuratedMediaUrl } from '../services/cloud-atlas-service.js';
+
 const openStax = 'https://openstax.org/books/anatomy-and-physiology-2e/pages/';
 const models = new URL('../../assets/models/', import.meta.url);
 const heartSource = 'https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy';
@@ -130,13 +132,17 @@ const illustrations = [
 ];
 
 const modelsByUrl = new Map();
+const modelsByAssetId = new Map();
 export const bundledModelsByOrgan = new Map();
 for (const [organId, directory, name, label, source, parts, file, animationNote] of illustrations) {
   const folder = new URL(directory + '/', models);
   const url = new URL(file, folder).href;
-  const note = directory === 'heart' ? '' : [approximateParts, animationNote].filter(Boolean).join(' ');
-  if (directory === "heart") continue; // The assembled CC BY model has no licensed part bundle.
-  const model = { folder, name, label, source, parts, note };
+  const note = [approximateParts, animationNote].filter(Boolean).join(' ');
+  const loadPartUrl = organId === 'organ.heart'
+    ? (id) => loadCuratedMediaUrl('asset.heart-part.' + id)
+    : (id) => new URL(id + '.glb', folder).href;
+  const model = { name, label, source, parts, note, loadPartUrl };
+  if (organId === 'organ.heart') modelsByAssetId.set('asset.heart-model', model);
   modelsByUrl.set(url, model);
   bundledModelsByOrgan.set(organId, { ...model, url });
 }
@@ -151,12 +157,12 @@ const retiredModels = new Map([
   new URL(oldFile, models).href, { url: new URL(activeFile, models).href, staticPreview }
 ]));
 
-export function resolveOrganModel(url) {
+export function resolveOrganModel(url, assetId) {
   const absoluteUrl = new URL(url, document.baseURI);
   const retired = retiredModels.get(absoluteUrl.href.split(/[?#]/, 1)[0]);
   return {
     url: retired?.url || url,
     staticPreview: retired?.staticPreview,
-    parts: modelsByUrl.get(retired?.url || absoluteUrl.href)
+    parts: modelsByUrl.get(retired?.url || absoluteUrl.href) || modelsByAssetId.get(assetId)
   };
 }

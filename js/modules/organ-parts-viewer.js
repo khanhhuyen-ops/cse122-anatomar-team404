@@ -6,7 +6,7 @@ async function loadParts(viewer, modelParts) {
   const group = new T.Group();
   const height = bounds.getSize(new T.Vector3()).y;
   const results = await Promise.allSettled(modelParts.parts.map(async ([id, labelVi, offset]) => {
-    const { scene: model } = await loadModel(new URL(id + '.glb', modelParts.folder).href);
+    const { scene: model } = await loadModel(await modelParts.loadPartUrl(id));
     group.add(model);
     const meshes = [];
     model.traverse((mesh) => {

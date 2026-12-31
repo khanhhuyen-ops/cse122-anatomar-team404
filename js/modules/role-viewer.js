@@ -847,7 +847,7 @@ export async function mountOrganModel(root, entry, options = {}) {
         [file.id + ':' + mesh.nodeIndex, mesh.name || mesh.sourceName, null, mesh.modelLocation, mesh.modelFunction, entry.sourceUrl, mesh.structureId])),
       load: (T, loadModel) => loadUploadedParts(T, loadModel, entry.partFiles)
     } : undefined;
-    const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url) : null;
+    const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url, entry.assetId) : null;
     const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
     const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
     if (!load) throw new Error('Thiếu đường dẫn mô hình.');

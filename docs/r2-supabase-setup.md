@@ -179,6 +179,8 @@ node --env-file=.env scripts/db/cloud-r2-seed.mjs --apply --asset asset.cloud.th
 
 Bucket riêng tư cần CORS cho GET/HEAD từ origin website và origin localhost được chọn trong mục 2. Edge xác thực tài khoản ở luồng quản lý tệp và chỉ ký đọc công khai với tài nguyên nằm trong danh sách và trạng thái công bố. Sơ đồ lồng ngực dùng `Content-Type: image/svg+xml`; vùng thao tác của S02/S04 lấy từ Atlas SVG của repo. Khi triển khai lần đầu, kiểm tra bằng hai phiên độc lập trên S02, T03, T10, S01, S04, S06 và A05 trước khi phát hành giao diện. [CORS của R2](https://developers.cloudflare.com/r2/buckets/cors/) · [Triển khai Edge Function](https://supabase.com/docs/guides/functions/deploy)
 
+Migration `0031_curated_heart_meshes.sql` đăng ký 13 mesh Tim do nhóm xác nhận phát hành. Sau khi áp dụng migration và triển khai signer với manifest hiện tại, dùng `cloud-r2-seed.mjs --apply` với các tham số `--asset` khớp từng ID `asset.heart-part.*` trong manifest. Đọc lại `organ_models.r2_key` và `organ_models.r2_sha256` để kiểm tra phiên bản phục vụ. Trình xem dùng 13 ID này khi phân tách Tim trong P02/S03.
+
 ### 7.4 Kiểm thử lại trên môi trường dùng một lần
 
 ```powershell
