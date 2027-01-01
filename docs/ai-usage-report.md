@@ -652,3 +652,27 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần Gemini**. Gemini chỉ ra khả năng gọi API cũ, lỗi đổi đích sau khi mất phản hồi mạng, tài nguyên đã lưu trữ và kiểu của danh sách tệp. Codex xử lý các trường hợp này và kiểm tra bằng SQL và trình duyệt. Lượt review thứ hai xác nhận các điểm chặn đã được sửa và đọc bộ GLB dựa vào phiên bản. Gemini ghi lại hai prompt, kết quả và giới hạn trong cuộc hội thoại.
 - **Giới hạn kiểm chứng**. Gemini rà soát mã nguồn. Codex chạy SQL, thử phản hồi bị mất trong trình duyệt và kiểm tra bằng ứng dụng. PostgreSQL có ràng buộc metadata SQL `NOT NULL`. Mã lưu bản sao chuẩn hóa thêm trường hợp giá trị JSON khác object. Tên mesh tiếp tục chọn đúng mesh trong tệp. Mã gán cấu trúc giải phẫu được đặt lại.
 - **Điều học được**. Mỗi cơ quan đích cần mã yêu cầu riêng để thử lại an toàn. Kiểm thử truy cập tệp theo phiên bản giúp phát hiện sai phạm vi khi dùng lại cùng đối tượng R2 trong bản nháp.
+
+## 2027-01-01 · Kiểm tra mô tả mesh khi gửi duyệt T05
+
+- **Công cụ**. Codex, Playwright với Edge Chromium, PostgreSQL, PostgREST.
+- **Prompt chính**. Khôi phục đầy đủ hành vi trong bản demo chiều 31/12 và kiểm thử trước khi phát hành.
+- **Phần nhóm**. Quy tắc trong demo yêu cầu vị trí và chức năng cho từng bộ phận khi gửi bản mô hình đi duyệt.
+- **Phần Codex**. Khôi phục thông báo ở trình soạn và kiểm tra phía PostgreSQL khi bản đi vào trạng thái chờ duyệt.
+- **Cách kiểm chứng**. Tái hiện trên trình duyệt. Xác nhận thiếu mô tả hiển thị thông báo trước khi gửi yêu cầu mạng. Lưu nháp, mở lại, nhập hai mô tả và gửi duyệt. SQL xác nhận từ chối cả chuỗi chỉ có khoảng trắng.
+- **Điều học được**. Kiểm tra trước khi tải tệp giúp giảng viên sửa dữ liệu ngay. Ràng buộc dữ liệu cũng áp dụng cho các lần lưu từ phiên bản giao diện cũ.
+
+## 2027-01-01 · Review và nghiệm thu quy tắc gửi duyệt Atlas
+
+- **Công cụ**. Codex, Gemini Neon Medium, Edge Chromium và PostgreSQL/PostgREST.
+- **Prompt chính**. Tiếp tục khôi phục bản demo chiều 31/12, ưu tiên Atlas, trình đọc và nhiệm vụ đọc giáo trình. Kiểm thử trước khi phát hành.
+- **Phần nhóm**. Quy tắc và nội dung bản demo được giữ làm căn cứ đối chiếu luồng giảng viên.
+- **Prompt giao Gemini**.
+
+> Review AnatomAR PR 70 at commit 860accf in this Antigravity workspace. Read the Git changes or the corresponding files for cloud-teacher-materials.js, model-bundle-editor.js and migration 0051, and compare the original T05 rule in role-content.js if needed. Verify pending transitions, optional draft descriptions, Vietnamese validation before upload, Supabase trigger behavior, historical data, role scope and possible release blockers. Return concise findings with file and line plus a case to validate each, in Vietnamese. Write a brief AI-usage record with this prompt, findings and review limits. Read only and do not edit project files, access production or read credentials. Do not run deployment commands.
+
+> Recheck the follow-up changes in PR 70. Pending versions now reject non-array resources and require string mesh descriptions. Before uploading, the form also checks missing anatomy and missing class selection, then opens the GLB editor and focuses the first missing mesh description when applicable. Verify that historical versions and legitimate drafts stay editable and identify any remaining release blocker. Reply in Vietnamese with a short update to your AI-usage record and its limits. Read only. Do not access production or credentials and do not edit files.
+
+- **Phần Gemini**. Hai lượt rà mã nguồn xác nhận bản nháp vẫn chỉnh sửa được. Gemini đề nghị kiểm tra đúng kiểu JSON ở PostgreSQL, phát hiện sớm dữ liệu bài chưa đủ và mở phần GLB khi báo lỗi. Codex bổ sung ràng buộc và đưa focus vào ô còn thiếu, kể cả khi tệp bộ phận đang thu gọn.
+- **Cách kiểm chứng**. Codex chạy staging bằng trình duyệt và SQL. Ca gửi duyệt thử dữ liệu trống, thiếu lớp, ký tự trắng và mô tả JSON sai kiểu. Đã kiểm tra lưu bản nháp và chuyển bản đủ mô tả sang chờ duyệt. Gemini rà soát mã nguồn trong hai lượt.
+- **Điều học được**. Kiểm tra cả kiểu lẫn nội dung giúp trình soạn và PostgreSQL trả cùng thông báo, kể cả với phiên bản giao diện cũ.
