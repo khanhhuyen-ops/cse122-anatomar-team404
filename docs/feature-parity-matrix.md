@@ -89,6 +89,18 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | DEGRADED. Đã thao tác đối chiếu bản demo và staging, đang khôi phục. |
 
 [QA trên website](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên).
+
 ## Bản phát hành chi tiết hệ cơ quan A03
 
 A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn qua danh mục hoặc bài đã công bố. Đã thử trực tiếp tạo hệ, thêm đề mục, thêm và gỡ cơ quan, lưu trữ và khôi phục. Các mục còn tham chiếu bị chặn. Xem chi tiết trên desktop và mobile đạt. [QA trên website](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan).
+
+## Bản phát hành danh mục và metadata A04
+
+| Hạng mục | Trạng thái hiện tại |
+| --- | --- |
+| Danh sách hợp nhất và metadata của A04 | PASS trên website. 29 mục khớp kiểm kê Supabase, 16 mục danh mục trước đó xuất hiện trong thư viện. |
+| Lọc loại, trạng thái và quyền, mở một mục qua mã danh mục | PASS trên staging và website. Mô hình van động mạch chủ kết xuất bằng tệp R2 thật. |
+| Sửa metadata và duyệt quyền cho mục chỉ có mã danh mục | PARTIAL. Có thể xem mục, thông tin quyền và tệp được phép mở. Cần kiểm thử thao tác ghi cho các mục chỉ có mã danh mục. |
+| Minh chứng môn học | Chưa có video OBS từng màn hình gắn người thực hiện, thẻ Trello và frame Figma được duyệt. AR trên thiết bị thật chờ ca thử có thiết bị. |
+
+[QA trên website](qa-report.md#website-thực--danh-mục-và-metadata-a04).

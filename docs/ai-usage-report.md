@@ -573,3 +573,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bố cục, danh mục và quy trình của demo làm căn cứ đối chiếu.
 - **Cách kiểm chứng**. Mở Hệ tuần hoàn và mục Tim, sau đó tạo hệ, đề mục, cơ quan thử. Kiểm tra lỗi khi lưu trữ mục còn được dùng, gỡ liên kết và khôi phục. Chạy kiểm tra hồi quy PostgreSQL, 72 lượt mở trang và 26 ca dịch vụ.
 - **Điều học được**. Tài nguyên được bài cơ quan sử dụng có thể chỉ gắn qua bản học liệu đã công bố. Kết hợp quan hệ đó với dòng gắn trực tiếp để hiện đủ nội dung cho quản trị.
+
+## 2027-01-01 · Bổ sung danh mục tài nguyên quản trị
+
+- **Công cụ**. Codex, Git worktree, Supabase CLI, PostgREST và Playwright Edge Chromium.
+- **Prompt chính**. Tiếp tục khôi phục thư viện tài nguyên của demo 31/12 và xác minh chức năng trên website sau phát hành.
+- **Phần AI sinh**. Kết hợp tài nguyên đã đăng ký với các mục chỉ lưu ở danh mục mô hình, bổ sung metadata, bộ lọc quyền và đường mở mục từ A01.
+- **Phần nhóm**. Giữ nguồn và quyền công bố của danh mục giải phẫu đã sử dụng trong bản demo.
+- **Cách kiểm chứng**. Đối chiếu kiểm kê hosted, lọc SVG đã lưu trữ và mục chờ xác nhận, xem metadata và liên kết TA2, kết xuất thử GLB từ R2, chạy lại lưu trữ và khôi phục tài nguyên ở staging.
+- **Điều học được**. Một mục có thể được phân phối qua signer bằng mã danh mục dù chưa có mã trong bảng tải lên. Hiển thị cả hai qua một thư viện giúp kiểm tra học liệu và giấy phép đúng quan hệ.
