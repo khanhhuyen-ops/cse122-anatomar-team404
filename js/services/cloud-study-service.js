@@ -48,7 +48,12 @@ export const answerCloudSuggestion = (id, status, response) => rpc("cloud_answer
 export const handleCloudSuggestion = (id, action, material, response) => rpc("cloud_handle_suggestion", {
   p_id: id, p_action: action, p_material: material || null, p_response: response,
 });
-export const teacherCloudProgress = (id) => rpc("cloud_teacher_progress", { p_class: id });
+export const teacherDashboardReports = () => rpc("cloud_teacher_dashboard_reports");
+export const teacherClassReport = (id, { system, assignment } = {}) =>
+  rpc("cloud_teacher_class_report", { p_class: id, p_system: system || null, p_assignment: assignment || null });
+export const remindClassStudents = (id, students, { system, assignment } = {}, reason = "all") =>
+  rpc("cloud_remind_class_students", { p_class: id, p_students: students, p_system: system || null,
+    p_assignment: assignment || null, p_reason: reason });
 export const cloudClass = async (id) => (await cloudStudyClasses()).find((entry) => entry.id === id);
 export const updateCloudClass = (id, name, description, archive) => rpc("cloud_update_class", {
   p_class: id, p_name: name, p_description: description, p_archive: archive,

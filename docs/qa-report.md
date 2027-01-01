@@ -295,3 +295,9 @@ Staging kiểm tra T11 và A05 trên PostgreSQL qua PostgREST. Giảng viên ti�
 ### S01 · Học liệu của lớp
 
 Staging kiểm tra giảng viên tạo lớp và gửi duyệt bài theo lớp, quản trị công bố, sinh viên tham gia và mở kho của lớp. Bộ kiểm thử xác nhận bài được chọn mở đúng phiên bản, bảng nhiệm vụ lọc theo lớp, tài khoản ngoài lớp bị chặn ở cả API lẫn màn hình, lớp lưu trữ ẩn danh mục học liệu. Kho học liệu loại quiz được sinh từ bài giao để giữ bài làm của lớp trong mục nhiệm vụ.
+
+### T01, T04, T07 · Tổng quan, cảnh báo và báo cáo tiến độ
+
+Đã thao tác trực tiếp trên snapshot `0390037` và website `04c0114` trước thay đổi. Bản demo có bộ lọc lớp, sinh viên, hệ và nhiệm vụ, trang chi tiết, mục câu thường sai và CSV có cột xác nhận bài đọc. Ở bản Cloud trước thay đổi, trang chỉ còn tổng hợp theo lớp và CSV ngắn.
+
+Staging PostgreSQL/PostgREST xác nhận ba ca tích hợp. Giảng viên nhận cảnh báo khi quiz được 0 điểm hoặc nhiệm vụ tới hạn, gửi lời nhắc đúng người và lượt gửi trùng bị bỏ qua. Báo cáo và CSV áp dụng đúng bộ lọc, gồm trạng thái đã mở bài, đã xác nhận và kết quả quiz. Lớp lưu trữ giữ bản chốt. Bộ kiểm tra SQL xác nhận sinh viên và giảng viên ngoài lớp bị từ chối, đồng thời đánh dấu ghi nhớ thay đổi sau lưu trữ không làm đổi bản chốt. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Node 26/26.
