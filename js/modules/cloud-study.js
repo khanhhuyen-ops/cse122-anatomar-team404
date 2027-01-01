@@ -1,8 +1,9 @@
 import { badge, button, dialog, empty, esc, feedback, field, formError, heading, link, option, options,
   run, select, textarea, value } from "./role-ui.js";
+import { teacherMaterials } from "../services/cloud-material-service.js";
 import {
   answerCloudQuestion, answerCloudSuggestion, assignedCloudSuggestions, classLessonFaqs, cloudClass,
-  cloudNotes, deleteCloudNote, ownLessonQuestions, saveCloudNote, saveTextbookNote, sendCloudQuestion,
+  cloudNotes, deleteCloudNote, handleCloudSuggestion, ownLessonQuestions, saveCloudNote, saveTextbookNote, sendCloudQuestion,
   cloudStudyClasses, teacherCloudProgress, teacherLessonQuestions, unflagCloudNote, updateCloudClass,
 } from "../services/cloud-study-service.js";
 
@@ -181,7 +182,16 @@ export function mountCloudTeacherTasks(root, profile, classes) {
       '<article class="panel stack"><h3>' + esc(row.requested_name) + '</h3>' +
       badge(suggestionLabels[row.status] || row.status) + '<p>' + esc(row.note) + '</p>' +
       (row.response_vi ? '<p>' + esc(row.response_vi) + '</p>' : '') +
-      button("Phản hồi đề xuất", 'data-suggestion="' + esc(row.id) + '"') + '</article>').join("")
+      '<div class="actions">' + button("Phản hồi đề xuất", 'data-suggestion="' + esc(row.id) + '"') +
+      (row.source === 'student' && ['pending', 'accepted'].includes(row.status)
+        ? button('Chuyển quản trị viên', 'data-transfer-suggestion="' + esc(row.id) + '"') : '') +
+      (row.source === 'student' && row.status === 'accepted'
+        ? link('teacher-visual-builder', row.target_content_id ? 'Mở học liệu liên kết' : 'Biên soạn học liệu', {
+          edit: row.target_content_id, new: !row.target_content_id && row.topic_type !== 'system' ? '1' : '',
+          diagram: !row.target_content_id && row.topic_type === 'system' ? '1' : '',
+          system: row.system_id, organ: row.organ_id,
+        }) + button('Liên kết học liệu', 'data-link-suggestion="' + esc(row.id) + '"') : '') +
+      '</div></article>').join("")
       : empty("Chưa có đề xuất được giao.")) +
       '<h2>Câu hỏi của lớp</h2>' + (questions.length ? questions.map((row) =>
         '<article class="panel stack"><small>' + esc(classNames.get(row.class_id) || "") + '</small><h3>' +
@@ -193,13 +203,40 @@ export function mountCloudTeacherTasks(root, profile, classes) {
         const row = suggestions.find((entry) => entry.id === control.dataset.suggestion);
         const statuses = ({ pending: ["accepted", "rejected", "fulfilled"], accepted: ["accepted", "rejected", "fulfilled"] })[row.status] || [row.status];
         dialog("Phản hồi đề xuất", select("Trạng thái", "status", options(
-          statuses.map((id) => ({ id, label: suggestionLabels[id] })), statuses.includes(row.status) ? row.status : statuses[0],
+          statuses.map((id) => ({ id, label: suggestionLabels[id] })), statuses.includes(row.status) ? row.status : statuses[0], "label",
         )) + textarea("Phản hồi", "response", row.response_vi || "", 'required minlength="2" maxlength="1200"'),
         async (form) => {
           await answerCloudSuggestion(row.id, value(form, "status"), value(form, "response"));
           return () => mountCloudTeacherTasks(root, profile, classes);
         }, "Lưu phản hồi");
       };
+    });
+    root.querySelectorAll('[data-transfer-suggestion]').forEach((control) => {
+      control.onclick = () => dialog('Chuyển quản trị viên',
+        '<p>Đề xuất sẽ trở lại hàng đợi của quản trị viên.</p>' +
+        textarea('Phản hồi cho sinh viên', 'response', '', 'maxlength="1200"'), async (form) => {
+          await handleCloudSuggestion(control.dataset.transferSuggestion, 'transfer', null, value(form, 'response'));
+          return () => mountCloudTeacherTasks(root, profile, classes);
+        }, 'Chuyển đề xuất');
+    });
+    root.querySelectorAll('[data-link-suggestion]').forEach((control) => {
+      control.onclick = () => run(control, async () => {
+        const row = suggestions.find(({ id }) => id === control.dataset.linkSuggestion);
+        const { entries } = await teacherMaterials();
+        const kind = row.topic_type === 'system' ? 'visual' : 'organ';
+        const matches = entries.filter((entry) => !entry.archivedAt && entry.kind === kind &&
+          entry.version.system_id === row.system_id && (kind === 'visual' || entry.version.organ_id === row.organ_id));
+        if (!matches.length) {
+          dialog('Liên kết học liệu', empty('Hãy soạn học liệu phù hợp trước khi liên kết.'));
+          return;
+        }
+        dialog('Liên kết học liệu', select('Học liệu', 'target',
+          options(matches.map(({ id, version }) => ({ id, title: version.title })), row.target_content_id, 'title'), 'required') +
+          textarea('Phản hồi cho sinh viên', 'response', row.response_vi || '', 'maxlength="1200"'), async (form) => {
+          await handleCloudSuggestion(row.id, 'link', value(form, 'target'), value(form, 'response'));
+          return () => mountCloudTeacherTasks(root, profile, classes);
+        }, 'Lưu liên kết');
+      });
     });
     root.querySelectorAll("[data-question]").forEach((control) => {
       control.onclick = () => {

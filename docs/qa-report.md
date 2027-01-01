@@ -324,3 +324,8 @@ Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đ
 | Nội dung sẵn trên hosted | 45 mục giáo trình, 11 hệ công khai, 13 GLB bộ phận Tim, 17 nhiệm vụ, 15 bộ thẻ và 41 quiz đã công bố tại thời điểm đối chiếu. |
 
 Bản phát hành được kiểm thử qua URL công khai sau từng lượt triển khai. QA này chưa xác nhận WebKit, thao tác AR vật lý, tài liệu minh chứng Figma/Trello hay OBS sinh viên tự giải thích và làm lại. Phạm vi T11 đã chạy gồm nhận đề xuất, trả lời và sinh viên đọc lại. Còn đối chiếu thao tác chuyển quản trị và theo dõi liên kết tới bản nháp theo baseline.
+
+
+### Đề xuất học liệu · Liên kết và bàn giao
+
+Staging kiểm tra T11 và A05 trên PostgreSQL qua PostgREST. Giảng viên tiếp nhận, liên kết bản nháp, quản trị duyệt và sinh viên mở đúng bài từ yêu cầu đã hoàn thành. Kiểm tra sinh viên tự chuyển đề xuất bị từ chối, giảng viên không liên kết được học liệu người khác. Một đề xuất riêng được chuyển khỏi hàng đợi giảng viên và xuất hiện trong A05.

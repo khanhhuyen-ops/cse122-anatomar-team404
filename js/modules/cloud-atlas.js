@@ -96,8 +96,8 @@ export async function mountCloudAtlas(profile) {
     root.innerHTML = heading("Sơ đồ hệ cơ quan", system.nameVi, links + compareControl) +
       '<div class="atlas-grid"><div class="stack"><section class="panel"><h2>Sơ đồ toàn thân</h2>' +
       bodyAtlasMarkup() + '</section>' + detail +
-      diagrams.lessons.map(({ title, annotations }) => !annotations?.length ? '' :
-        '<details class="panel"><summary>' + esc(title) + '</summary><div class="organ-links">' + annotations.map(({ organId, labelVi }) =>
+      diagrams.lessons.map(({ id, title, annotations }) => !annotations?.length ? '' :
+        '<details class="panel"' + (params.get('diagram') === id ? ' open' : '') + '><summary>' + esc(title) + '</summary><div class="organ-links">' + annotations.map(({ organId, labelVi }) =>
           '<a href="' + esc(organHref(system.id, organId)) + '"' + (selected?.id === organId ? ' aria-current="true"' : '') +
           '>' + esc(labelVi) + '</a>').join('') + '</div></details>').join('') +
       (system.id === "circulatory" && !selected ? '<section class="panel stack" data-cloud-thorax><h2>Sơ đồ lồng ngực</h2>' +

@@ -1,5 +1,5 @@
 import { request, restGet } from '../services/http-client.js';
-import { badge, button, dialog, empty, esc, feedback, field, option, options, run, select, statusColor, textarea, value } from './role-ui.js';
+import { badge, button, dialog, empty, esc, feedback, field, link, option, options, run, select, statusColor, textarea, value } from './role-ui.js';
 
 const kinds = { theory: 'Lý thuyết', svg: 'Sơ đồ SVG', model: 'Mô hình 3D', image: 'Minh họa 2D',
   pdf: 'Tài liệu PDF', video: 'Video', animation: 'Hoạt ảnh' };
@@ -53,7 +53,7 @@ export async function mountStudentSuggestions(root, userId, catalog, selection =
     const [data, rows] = await Promise.all([
       typeof catalog === 'function' ? catalog() : catalog,
       restGet('topic_suggestions', {
-        select: 'requested_name,status,note,response_vi',
+        select: 'requested_name,status,note,response_vi,system_id,organ_id,kind,target_content_id',
         eq: { requester_id: userId, organ_id: selection.organId }, order: 'created_at.desc',
       }, { useCache: false }),
     ]);
@@ -63,7 +63,12 @@ export async function mountStudentSuggestions(root, userId, catalog, selection =
       (rows.length ? rows.map((row) => '<article class="record"><div><strong>' + esc(row.requested_name) +
         '</strong><p>' + esc(row.note) + '</p>' +
         (row.response_vi ? '<p>' + esc(row.response_vi) + '</p>' : '') +
-        '</div>' + badge(states[row.status] || row.status, statusColor(row.status)) + '</article>').join('') : empty('Bạn chưa gửi đề xuất.'));
+        '</div>' + badge(states[row.status] || row.status, statusColor(row.status)) +
+        (row.status !== 'fulfilled' || !row.target_content_id ? '' : row.organ_id ?
+          link('student-organ-model', 'Mở học liệu', { organ: row.organ_id, system: row.system_id,
+            lesson: row.target_content_id, tab: row.kind === 'animation' ? 'video' : row.kind === 'svg' ? 'image' : row.kind })
+          : link('student-system-view', 'Mở học liệu', { view: 'svg', system: row.system_id, diagram: row.target_content_id })) +
+        '</article>').join('') : empty('Bạn chưa gửi đề xuất.'));
     root.querySelector('[data-student-suggest]').onclick = () => studentSuggestionDialog(data, selection, refresh);
   } catch {
     if (!root.isConnected) return;
