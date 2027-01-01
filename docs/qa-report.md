@@ -571,3 +571,21 @@ Snapshot `0390037` yêu cầu vị trí và chức năng cho từng bộ phận 
 Sau hai lượt review Gemini, staging kiểm tra thêm focus khi bộ GLB và tệp con đều thu gọn, từ chối gửi thiếu nội dung giải phẫu hoặc lớp, và từ chối cấu trúc JSON sai kiểu ở PostgreSQL. Giữ được bản nháp đang soạn. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
 
 Supabase áp dụng migration `20270101010051`. GitHub Pages phát hành `b66ccee` từ [PR 70](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/70), khớp cả hai tệp JavaScript thay đổi. Edge Chromium 390 px kiểm tra GLB thật ở R2, chặn ngay khi thiếu mô tả, và xác nhận gửi trực tiếp tới Supabase trả 422. Sau khi điền đủ, Supabase ghi trạng thái chờ duyệt với đúng tệp R2. Phiên đăng nhập thứ hai kiểm tra bài trong bộ lọc «Bài cơ quan». Lượt đầu dùng bộ lọc tất cả và bộ chọn khớp hai thẻ. Lượt chạy lại dùng đúng loại học liệu. [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53145222459).
+
+### F22 · Hỏi đáp theo lớp và học liệu đính kèm
+
+Edge Chromium xác nhận snapshot `0390037` có ô «Học liệu đính kèm» trong hộp thoại trả lời T11. Bản Cloud trước thay đổi nhận văn bản và cờ FAQ. Trên staging, sinh viên mở bài đã giao, chỉ chọn được lớp nhận nhiệm vụ và Supabase ghi phiên bản ghim. Giảng viên chọn bài cơ quan đã xuất bản dành cho lớp, trả lời, ghim và bỏ ghim. Sinh viên mở đúng bài đính kèm. Khi bỏ ghim, câu trả lời riêng vẫn hiện.
+
+SQL kiểm tra giảng viên sai lớp, người học cùng lớp chỉ thấy FAQ ẩn danh, chuyển phạm vi học liệu sau khi ghim, luồng dành cho danh mục chưa có bài xuất bản và RPC của giao diện cũ. Câu hỏi cũ giữ ID và phiên bản ban đầu. Sau khi sinh viên rời lớp, giảng viên còn bỏ ghim được FAQ đang hiện. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+Hai lượt review Gemini yêu cầu giữ FAQ lịch sử, không phụ thuộc vào trạng thái xuất bản bài hiện hành. Ca SQL kiểm tra học liệu bị đổi phạm vi sau khi ghim và ca giảng viên xử lý câu hỏi của người đã rời lớp. Giữ nguyên RPC hỏi cũ và kiểm tra cách trả lời từ phiên giao diện cũ. Hai lượt chạy xác nhận có thể xem câu trả lời riêng sau khi bỏ FAQ.
+
+### Website thực · Hỏi đáp theo lớp và phiên bản
+
+Supabase áp dụng migration `20270101010052`. Bản Pages `9d5200a` từ [PR 72](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/72) khớp năm tệp JavaScript đã thay đổi. Edge Chromium kiểm tra sinh viên gửi câu hỏi khi đang mở bài Tim được giao. Supabase ghi `lesson.heart.v1` đúng lớp. Giảng viên thấy số phiên bản, trả lời và ghim câu hỏi kèm bài cơ quan. Thành viên khác của lớp thấy FAQ ẩn danh và mở được đúng học liệu. Sau khi bỏ ghim, thành viên khác không còn thấy câu hỏi. Người gửi vẫn mở lại được phản hồi riêng. Đã dọn hai lớp, nhiệm vụ, câu hỏi, phiên bản học liệu và ba tài khoản thử. [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53146944892).
+
+Hai tệp GLB thử của đợt T05 cũng đã được dọn qua signer sau khi vé tải lên hết hạn. Supabase xác nhận không còn bản ghi hàng đợi của hai tệp.
+
+### Kiểm kê tiếp theo · Dữ liệu mẫu
+
+Truy vấn hosted trước phát hành F22 ghi nhận 12 lớp, 47 thành viên lớp, 17 nhiệm vụ, 41 bộ quiz và 210 cơ quan. Các mục nhiệm vụ đã lưu gồm đọc, quiz và thẻ. Chưa có dòng ghi chú và hỏi đáp tại thời điểm kiểm kê. Nhánh `fix/anatomar-demo-study-seed` thêm một nhiệm vụ dùng bài Tim và sơ đồ lồng ngực đã xuất bản, một ghi chú và một FAQ cho lớp demo. Kiểm thử PostgreSQL trên staging xác nhận mỗi mục xuất hiện đúng một lần và chạy lại không ghi đè chỉnh sửa trong tài khoản.

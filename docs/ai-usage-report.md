@@ -676,3 +676,19 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần Gemini**. Hai lượt rà mã nguồn xác nhận bản nháp vẫn chỉnh sửa được. Gemini đề nghị kiểm tra đúng kiểu JSON ở PostgreSQL, phát hiện sớm dữ liệu bài chưa đủ và mở phần GLB khi báo lỗi. Codex bổ sung ràng buộc và đưa focus vào ô còn thiếu, kể cả khi tệp bộ phận đang thu gọn.
 - **Cách kiểm chứng**. Codex chạy staging bằng trình duyệt và SQL. Ca gửi duyệt thử dữ liệu trống, thiếu lớp, ký tự trắng và mô tả JSON sai kiểu. Đã kiểm tra lưu bản nháp và chuyển bản đủ mô tả sang chờ duyệt. Gemini rà soát mã nguồn trong hai lượt.
 - **Điều học được**. Kiểm tra cả kiểu lẫn nội dung giúp trình soạn và PostgreSQL trả cùng thông báo, kể cả với phiên bản giao diện cũ.
+
+## 2027-01-01 · Hỏi đáp bài cơ quan theo lớp và nhiệm vụ
+
+- **Công cụ**. Codex, Gemini Neon Medium, Edge Chromium, PostgreSQL, PostgREST, Supabase CLI và GitHub CLI.
+- **Prompt chính**. Tiếp tục khôi phục bản demo chiều 31/12 và kiểm thử các vai trò trước khi phát hành.
+- **Phần nhóm**. Luồng T11 và quy tắc ghim FAQ gắn bài cơ quan trong bản demo làm căn cứ đối chiếu.
+- **Prompt giao Gemini**.
+
+> Review the uncommitted AnatomAR F22 changes in this workspace. Check migration 0052 and the related Cloud frontend paths for S03, T11 and pinned assignments. Compare role and class scope for asking, replying, linking published organ lessons, rendering anonymous FAQ, pinning and unpinning. Check backward compatibility of the legacy RPCs and stored questions. Report each reproducible issue with severity, file, line and a verification case in Vietnamese. Include a short AI-usage record with the prompt and review limits. Read only. Do not edit files, access production, or read credentials.
+
+> Recheck the F22 amendments. The original ask RPC remains intact. A new catalog question can still be sent from an open enrolled class without a published lesson, and retries retain their original question ID and version. FAQ visibility is based on open class membership and the assigned class, while linked lessons are independently filtered by current access. After a learner leaves, teachers can unpin existing FAQs but cannot edit or newly pin their answers. Keep attachment choices limited to the class teacher's published lessons, as relatedMaterials in the 31 December baseline requires; legacy replies retain existing related IDs and readers still pass current-scope checks. Identify any remaining blocking issue only and append a short Vietnamese AI-usage review update. Read only, do not access production or credentials, and do not edit files.
+
+- **Phần AI sinh**. Nối hỏi đáp từ đúng lớp và phiên bản của nhiệm vụ, thêm chọn học liệu đã xuất bản, hiển thị FAQ ẩn danh và khôi phục ghim, bỏ ghim.
+- **Review chéo**. Gemini phát hiện rủi ro mất FAQ lịch sử và khác biệt với RPC cũ, cùng các quyền khi sinh viên rời lớp. Codex sửa và chạy lại điều kiện tương ứng. Phạm vi chọn bài trong phản hồi theo quy tắc bản demo, gồm bài do giảng viên của lớp phụ trách. Người học chỉ thấy liên kết còn quyền mở.
+- **Cách kiểm chứng**. So sánh hai giao diện trong Chromium. Chạy câu hỏi từ nhiệm vụ, phản hồi gắn bài, kiểm tra người học cùng lớp, ghim, bỏ ghim và lưu phiên bản. SQL kiểm tra lớp khác, quyền đã đổi, câu hỏi danh mục và RPC cũ. Gemini kiểm tra mã nguồn trong hai lượt.
+- **Điều học được**. Quyền đọc FAQ ẩn danh dựa trên thành viên lớp. Quyền đọc bài được gắn cần kiểm tra riêng theo phạm vi hiện tại.

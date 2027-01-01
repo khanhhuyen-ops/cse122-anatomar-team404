@@ -20,23 +20,20 @@ export const deleteCloudNote = (userId, id) =>
 
 export const cloudStudyClasses = () => rpc("cloud_study_classes");
 
-export const ownLessonQuestions = (studentId, organ) => restGet("lesson_questions", {
-  select: "id,class_id,question_text,answer,created_at",
-  eq: { student_id: studentId, organ_id: organ }, order: "created_at.desc",
-}, read);
-export const classLessonFaqs = (organ) => restGet("class_lesson_faqs", {
-  select: "id,class_name,question_text,answer", eq: { organ_id: organ }, order: "answered_at.desc",
-}, read);
-export const teacherLessonQuestions = (classIds) => classIds.length ? restGet("lesson_questions", {
-  select: "id,class_id,organ_id,question_text,answer,is_faq",
-  in: { class_id: classIds }, order: "created_at.desc",
-}, read) : Promise.resolve([]);
-export const sendCloudQuestion = (id, organ, classId, message) => rpc("cloud_ask_lesson_question", {
-  p_id: id, p_organ: organ, p_class: classId, p_text: message,
+const discussionContext = (organ, context = {}) => ({
+  p_organ: organ, p_lesson: context.lessonId ?? null,
+  p_assignment: context.assignmentId ?? null, p_item: context.itemId ?? null,
 });
-export const answerCloudQuestion = (id, answer, pinned) => rpc("cloud_answer_lesson_question", {
-  p_id: id, p_answer: answer, p_faq: pinned,
+export const atlasDiscussion = (organ, context) => rpc("cloud_atlas_discussion", discussionContext(organ, context));
+export const teacherLessonQuestions = () => rpc("cloud_teacher_atlas_questions");
+export const sendCloudQuestion = (id, organ, classId, message, context) => rpc("cloud_ask_atlas_question", {
+  ...discussionContext(organ, context), p_id: id, p_class: classId, p_text: message,
 });
+export const replyMaterials = (id) => rpc("cloud_atlas_reply_materials", { p_id: id });
+export const answerCloudQuestion = (id, answer, pinned, related) => rpc("cloud_reply_atlas_question", {
+  p_id: id, p_answer: answer, p_faq: pinned, p_related: related || null,
+});
+export const pinCloudQuestion = (id, pinned) => rpc("cloud_pin_atlas_question", { p_id: id, p_faq: pinned });
 
 export const assignedCloudSuggestions = (teacherId) => restGet("topic_suggestions", {
   select: "id,requested_name,note,status,response_vi,created_at,topic_type,system_id,organ_id,target_content_id,source",
