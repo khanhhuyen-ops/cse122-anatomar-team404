@@ -521,3 +521,11 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Khôi phục chuyển đề xuất cho quản trị viên, gắn đề xuất với bản nháp hoặc bản đã công bố và mở đúng học liệu theo liên kết sau khi duyệt. Hiển thị nhãn trạng thái trong biểu mẫu phản hồi.
 - **Cách kiểm chứng**. Dùng sinh viên gửi, giảng viên tiếp nhận và chọn bản nháp, quản trị duyệt, sau đó kiểm tra trạng thái hoàn thành tự cập nhật và đường dẫn vào đúng bài. Dùng đề xuất riêng kiểm tra chuyển hàng đợi và phân quyền xử lý.
 - **Điều học được**. Chỉ hoàn tất yêu cầu khi bản đã duyệt phù hợp loại, hệ, cơ quan và phạm vi truy cập của sinh viên. Trạng thái duyệt học liệu và trạng thái yêu cầu được liên kết ở máy chủ.
+
+## 2027-01-01 · Khôi phục học liệu của lớp sinh viên
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Playwright Edge Chromium và Supabase CLI.
+- **Prompt chính**. Tiếp tục đối chiếu chức năng của bản demo 31/12 và lưu mọi thay đổi nghiệp vụ ở Cloud.
+- **Phần AI sinh**. Khôi phục trang học liệu của lớp ở S01, nối đúng bài cơ quan, sơ đồ, quiz, thẻ và tệp được cấp qua lớp. Lọc nhiệm vụ theo lớp và kiểm tra thành viên trước khi trả danh mục.
+- **Cách kiểm chứng**. Tạo lớp và cho sinh viên tham gia. Giảng viên soạn bài giới hạn theo lớp, quản trị duyệt. Sinh viên thấy học liệu cùng nhiệm vụ và mở đúng bài. Sinh viên ngoài lớp bị từ chối, lớp lưu trữ ẩn phần học liệu.
+- **Điều học được**. Học liệu cấp theo quyền lớp khác với bài giao theo phiên bản. Trang lớp cần dùng hai truy vấn có quyền và điều hướng từng loại qua module hiện có.
