@@ -538,3 +538,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bản demo và tài khoản được cấp dùng làm đối chiếu. Hồ sơ minh chứng trên thiết bị thật thuộc phần nhóm kiểm tra.
 - **Cách kiểm chứng**. Chạy cùng thao tác trên snapshot và website trước sửa. Trên staging đã tạo lớp, giao bài đọc và quiz, kiểm tra CSV theo bộ lọc, lời nhắc chống trùng, tiến độ đọc và quyền phiên.
 - **Điều học được**. Kết quả lịch sử có thể chỉ lưu số câu đúng và tổng câu. Báo cáo cần đọc được cả dữ liệu đó và kết quả mới có chi tiết theo câu.
+
+## 2027-01-01 · Khôi phục chi tiết lớp cho giảng viên
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright Edge Chromium.
+- **Prompt chính**. Tiếp tục khôi phục các thao tác của bản demo 31/12 trên hạ tầng Cloud.
+- **Phần AI sinh**. Khôi phục tìm lớp, lọc trạng thái và năm tab chi tiết của T07. Tạo lớp lưu mô tả cùng giao dịch, quản lý thành viên theo email đã đăng ký, mở bản xem trước học liệu riêng và dùng bản chốt tiến độ khi lưu trữ.
+- **Phần nhóm**. Bản demo là căn cứ đối chiếu giao diện và các thao tác đã có.
+- **Cách kiểm chứng**. Mở cùng tuyến chi tiết trong bản demo và website cũ. Chạy staging với phiên giảng viên, sinh viên và quản trị để tạo, sửa, tìm lớp, thêm/gỡ thành viên, duyệt và xem học liệu, mở bài giao, xuất CSV và lưu trữ.
+- **Điều học được**. Dùng ID lớp trong URL giúp các liên kết từ báo cáo và nhiệm vụ mở đúng tab. Bản xem trước của giảng viên cần gắn với phiên bản đã duyệt cho lớp, kể cả khi giảng viên đã có bản nháp mới.
