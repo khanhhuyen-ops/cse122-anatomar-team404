@@ -448,3 +448,15 @@ Staging kiểm tra GLB van động mạch chủ đã kết xuất từ R2, metad
 A04 hiển thị 29 mục đúng theo phép kiểm kê hai bảng Supabase. Đã thao tác xem TA2 và thông tin quyền, lọc SVG lưu trữ, mở đúng mục qua mã danh mục, kết xuất mô hình van động mạch chủ từ R2 và ngăn tài khoản sinh viên mở A04. Tài khoản thử đã được dọn.
 
 Trên cùng bản triển khai đã thử lại khám phá Tim từ Atlas, ảnh 2D, mô hình phân tách, PDF Bài 20 mở ở trang 214 và chuyển trang. Sau khi giao bài và xác nhận đọc, giảng viên và phiên sinh viên mới đều thấy 1/1. Đã xóa lớp và nhiệm vụ thử.
+
+### A04 · Sửa metadata và xác nhận quyền
+
+Đối chiếu biểu mẫu của snapshot `0390037` với bản ứng viên staging bằng Playwright. Đã mở biểu mẫu ở viewport 390 px, thử xác nhận khi thiếu nguồn, cập nhật nguồn và giấy phép, lọc lại trạng thái, lưu trữ và khôi phục danh mục, rồi đối chiếu metadata sau tải lại với PostgreSQL. Quản trị viên cập nhật metadata của dòng trong bảng đăng ký tài nguyên mà vẫn giữ vị trí tệp.
+
+SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, URL có thông tin đăng nhập, thao tác sửa từ phiên bản cũ, an toàn của tệp đã ghim phiên bản và trạng thái chờ xác nhận khi thay tệp. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Chạy thử Supabase hosted chỉ liệt kê migration 0044. Đã lưu riêng ảnh đối chiếu, dữ liệu danh mục và định nghĩa ràng buộc trước migration.
+
+### Website thực · Cập nhật quyền và metadata A04
+
+[PR 55](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/55) phát hành `0cd76e9`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53105884452) cung cấp 3/3 tệp JavaScript khớp Git. Migration Supabase `20270101010044_0044_library_metadata.sql` đã áp dụng. Đối chiếu snapshot trước và sau giữ nguyên ánh xạ Atlas, mã tệp R2, phiên bản, trạng thái và quyền công khai đang sử dụng.
+
+Quản trị viên sửa metadata trong mục danh mục và tệp đăng ký thử. Ca thiếu nguồn bị từ chối. Sau khi sửa, hai phiên quản trị cùng xem được kết quả xác nhận. Lưu trữ và khôi phục danh mục hoạt động. Sinh viên bị chặn tại A04 và RPC. Đã xác nhận phần đầu GLB của Atlas nam, Atlas nữ, mẫu Tim và van động mạch chủ thực sự đọc được từ R2. Luồng học mở Tim và Bài 20 tại trang PDF 214, chuyển đến 215. Đã dọn bản ghi và tài khoản thử.
