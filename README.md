@@ -55,7 +55,7 @@ AnatomAR/
 ├── assets/
 │   ├── images/                  # Ảnh minh họa giải phẫu (ví dụ: heart-openstax.jpg)
 │   ├── icons/                   # 36 icon SVG (Health Icons CC0, Lucide ISC/MIT)
-│   ├── data/                    # Catalog Open Anatomy & giáo trình PDF cục bộ
+│   ├── data/                    # Danh mục tham chiếu Open Anatomy
 │   ├── organ-svg/               # Sơ đồ SVG toàn thân (body_atlas.svg) và thorax.svg
 │   ├── models/                  # 56 mô hình GLB (tim, não, phổi, thận, dạ dày, tụy)
 │   └── animations/              # 3 hoạt ảnh giải phẫu (MP4/WebP)
@@ -69,7 +69,7 @@ AnatomAR/
 │   ├── main.js
 │   ├── api.js
 │   ├── config.example.js        # Mẫu cấu hình runtime (sao chép sang js/config.local.js)
-│   ├── services/                # Lớp dịch vụ dữ liệu hai chế độ (Cloud Supabase / Local Demo)
+│   ├── services/                # Dịch vụ Supabase và adapter dùng trong kiểm thử
 │   │   ├── index.js, config.js, mode-state.js, http-client.js, local-adapter.js
 │   │   └── auth-service.js, atlas-service.js, learning-service.js, assessment-service.js, user-service.js
 │   └── modules/                 # 35 module ES theo nghiệp vụ
@@ -122,7 +122,7 @@ Mở [trang chủ](http://localhost:8000/) hoặc [đăng nhập](http://localho
 - **Quản trị viên**. Vai trò được cấp qua quy trình quản trị. Cấp riêng thông tin đăng nhập, sau đó quản lý tài khoản, cấu hình, tài nguyên và hàng đợi duyệt.
 - **Dữ liệu mẫu**. Dùng script seed của Supabase cho hồ sơ mẫu có liên kết Auth. `db.json` là dữ liệu đầu vào cho seed và bài kiểm thử. [Hướng dẫn seed, migration và R2](docs/r2-supabase-setup.md).
 
-PDF giáo trình được mở từ thiết bị người dùng qua mục Giáo trình trong Atlas. Mỗi yêu cầu xem tài nguyên R2 được máy chủ xác nhận theo bản ghi và quyền. [Kiến trúc dữ liệu](docs/database-architecture.md) · [Bảng công việc v1.0](docs/cloud-migration-board.md#anatomar-v10).
+Mở Giáo trình trong Atlas để đọc PDF từ R2 sau khi đăng nhập. Mục lục, ghi chú và tiến độ nhiệm vụ lưu theo tài khoản trong Supabase. Máy chủ kiểm tra bản ghi và quyền trước khi cấp URL R2. [Kiến trúc dữ liệu](docs/database-architecture.md) · [Bảng công việc v1.0](docs/cloud-migration-board.md#anatomar-v10).
 
 ### Ánh xạ schema `db.json` so với §10/§13
 
