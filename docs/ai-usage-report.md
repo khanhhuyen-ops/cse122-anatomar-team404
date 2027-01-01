@@ -653,3 +653,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần Gemini**. Gemini chỉ ra khả năng gọi API cũ, lỗi đổi đích sau khi mất phản hồi mạng, tài nguyên đã lưu trữ và kiểu của danh sách tệp. Codex xử lý các trường hợp này và kiểm tra bằng SQL và trình duyệt. Lượt review thứ hai xác nhận các điểm chặn đã được sửa và đọc bộ GLB dựa vào phiên bản. Gemini ghi lại hai prompt, kết quả và giới hạn trong cuộc hội thoại.
 - **Giới hạn kiểm chứng**. Gemini rà soát mã nguồn. Codex chạy SQL, thử phản hồi bị mất trong trình duyệt và kiểm tra bằng ứng dụng. PostgreSQL có ràng buộc metadata SQL `NOT NULL`. Mã lưu bản sao chuẩn hóa thêm trường hợp giá trị JSON khác object. Tên mesh tiếp tục chọn đúng mesh trong tệp. Mã gán cấu trúc giải phẫu được đặt lại.
 - **Điều học được**. Mỗi cơ quan đích cần mã yêu cầu riêng để thử lại an toàn. Kiểm thử truy cập tệp theo phiên bản giúp phát hiện sai phạm vi khi dùng lại cùng đối tượng R2 trong bản nháp.
+
+## 2027-01-01 · Kiểm tra mô tả mesh khi gửi duyệt T05
+
+- **Công cụ**. Codex, Playwright với Edge Chromium, PostgreSQL, PostgREST.
+- **Prompt chính**. Khôi phục đầy đủ hành vi trong bản demo chiều 31/12 và kiểm thử trước khi phát hành.
+- **Phần nhóm**. Quy tắc trong demo yêu cầu vị trí và chức năng cho từng bộ phận khi gửi bản mô hình đi duyệt.
+- **Phần Codex**. Khôi phục thông báo ở trình soạn và kiểm tra phía PostgreSQL khi bản đi vào trạng thái chờ duyệt.
+- **Cách kiểm chứng**. Tái hiện trên trình duyệt. Xác nhận thiếu mô tả hiển thị thông báo trước khi gửi yêu cầu mạng. Lưu nháp, mở lại, nhập hai mô tả và gửi duyệt. SQL xác nhận từ chối cả chuỗi chỉ có khoảng trắng.
+- **Điều học được**. Kiểm tra trước khi tải tệp giúp giảng viên sửa dữ liệu ngay. Ràng buộc dữ liệu cũng áp dụng cho các lần lưu từ phiên bản giao diện cũ.
