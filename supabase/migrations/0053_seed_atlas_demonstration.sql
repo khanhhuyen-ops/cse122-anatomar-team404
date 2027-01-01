@@ -11,6 +11,10 @@ declare
   diagram jsonb;
   assignment public.assignments%rowtype;
 begin
+  -- Check membership after locking the class so a concurrent join cannot alter the demo cohort.
+  perform 1 from public.classes where id = demo_class and teacher_id = demo_teacher and status = 'open' for update;
+  if not found then return; end if;
+
   if not exists (
     select 1 from public.classes c
     join public.profiles t on t.id = c.teacher_id and t.role = 'teacher' and t.is_active
@@ -30,9 +34,10 @@ begin
     where item->>'type' = 'visual' and item->>'contentId' = 'visual.thorax' and item->>'resourceId' is null;
 
   if lesson is not null and diagram is not null then
-    insert into public.assignments (id,class_id,title,description,status)
+    insert into public.assignments (id,class_id,title,description,due_at,status)
     values (demo_assignment,demo_class,'Mẫu · Bài cơ quan và sơ đồ Atlas',
-      'Mở bài Tim và sơ đồ lồng ngực. Xác nhận từng mục để xem cách tiến độ lớp cập nhật.','assigned')
+      'Mở bài Tim và sơ đồ lồng ngực. Xác nhận từng mục để xem cách tiến độ lớp cập nhật.',
+      now() + interval '30 days','assigned')
     on conflict (id) do nothing returning * into assignment;
     if found then
       insert into public.assignment_items (
@@ -57,10 +62,11 @@ begin
       id,organ_id,system_id,version_id,student_id,class_id,question_text,answer,related_id,
       answered_at,answered_by,is_faq,faq_pinned_at
     )
-    values ('demo.question.atlas.heart',lesson->>'organId',lesson->>'systemId',lesson->>'versionId',
+    select 'demo.question.atlas.heart',o.id,lesson->>'systemId',lesson->>'versionId',
       demo_student,demo_class,'Mẫu · Em mở hình minh họa của bài Tim ở đâu?',
       'Trong bài Tim, chọn Minh họa 2D để mở ảnh. Liên kết bên dưới dẫn tới bài cơ quan.',
-      lesson->>'contentId',now(),demo_teacher,true,now())
+      lesson->>'contentId',now(),demo_teacher,true,now()
+    from public.organs o where o.id = lesson->>'organId'
     on conflict (id) do nothing;
   end if;
 end;
