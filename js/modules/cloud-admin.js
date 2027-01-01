@@ -2,6 +2,8 @@ import { badge, button, date, dialog, empty, esc, feedback, field, filterText, f
 import { classroomSignOut } from "../services/classroom-service.js";
 import { callAdmin, createCloudAccount, readAdminRows, saveAdminRow } from "../services/cloud-admin-service.js";
 import { ApiError } from "../services/http-client.js";
+import { listResources } from "../services/resource-service.js";
+import { isPublicSample } from "../services/visitor-cloud-service.js";
 import { lessonResources, openLessonMedia, prepareModelBundle } from "./lesson-media.js";
 import { table } from "./assignment-pages.js";
 
@@ -142,25 +144,183 @@ async function taxonomy(root, refresh) {
   const [systems, subdivisions, organs] = await Promise.all([
     readAdminRows("body_systems", { select: "id,name_vi,name_en,summary,display_order,is_public,archived_at,updated_at", order: "display_order.asc,id.asc" }),
     readAdminRows("system_subdivisions", { select: "id,system_id,name_vi,archived_at,updated_at", order: "name_vi.asc,id.asc" }),
-    readAdminRows("organs", { select: "id,name_vi,description_vi,location_vi,function_vi,system_id,system_ids,updated_at", order: "name_vi.asc,id.asc" }),
+    readAdminRows("organs", { select: "id,name_vi,name_en,description_vi,location_vi,function_vi,system_id,system_ids,memberships,updated_at", order: "name_vi.asc,id.asc" }),
   ]);
   const systemName = new Map(systems.map((item) => [item.id, item.name_vi]));
   const params = new URLSearchParams(location.search);
   const selectedSystem = systems.find((item) => item.id === params.get("system")) || systems[0];
-  const systemOrgans = organs.filter((item) => item.system_id === selectedSystem?.id || item.system_ids?.includes(selectedSystem?.id));
+  const organsFor = (system) => organs.filter((item) =>
+    item.system_id === system.id || item.system_ids.includes(system.id));
+  const topicsFor = (system) => subdivisions.filter((item) => item.system_id === system.id);
+  const systemOrgans = selectedSystem ? organsFor(selectedSystem) : [];
   root.innerHTML = section("Hệ cơ quan",
     button("Thêm hệ", "data-system-new", "primary") + '<div class="stack">' +
     systems.map((item, index) => row(item.name_vi,
-      item.archived_at ? "Đã lưu trữ" : item.is_public ? "Công khai" : "Đang ẩn",
-      button("Sửa hệ", 'data-system-edit data-entry="' + index + '"') +
+      (item.archived_at ? "Đã lưu trữ" : item.is_public ? "Công khai" : "Đang ẩn") +
+      ' · ' + organsFor(item).length + ' cơ quan · ' + topicsFor(item).length + ' đề mục',
+      button("Xem chi tiết", 'data-system-detail data-entry="' + index + '"') +
+      button(item.archived_at ? "Khôi phục / sửa" : "Sửa hệ", 'data-system-edit data-entry="' + index + '"') +
+      (item.archived_at ? '' : button("Lưu trữ", 'data-system-archive data-entry="' + index + '"', "danger-outline")) +
       link("admin-body-system-config", "Xem cơ quan", { source: "cloud", system: item.id }))).join("") + '</div>') +
     section("Đề mục và cơ quan" + (selectedSystem ? " · " + selectedSystem.name_vi : ""),
-      selectedSystem ? button("Thêm đề mục", "data-subdivision-new") +
+      selectedSystem ? (selectedSystem.archived_at ? '' : '<div class="actions">' + button("Thêm đề mục", "data-subdivision-new") +
+        button("Thêm cơ quan", "data-organ-new", "primary") + '</div>') +
         '<div class="stack">' + subdivisions.map((item, index) => item.system_id !== selectedSystem.id ? "" :
-          row(item.name_vi, item.archived_at ? "Đã lưu trữ" : systemName.get(item.system_id), button("Sửa đề mục", 'data-subdivision-edit data-entry="' + index + '"'))
+          row(item.name_vi, item.archived_at ? "Đã lưu trữ" : systemName.get(item.system_id),
+            button("Sửa đề mục", 'data-subdivision-edit data-entry="' + index + '"') +
+            button(item.archived_at ? "Kích hoạt lại" : "Lưu trữ đề mục", 'data-subdivision-archive data-entry="' + index + '"',
+              item.archived_at ? "secondary" : "danger-outline"))
         ).join("") + systemOrgans.map((item, index) => row(item.name_vi, item.description_vi,
           button("Sửa thông tin cơ quan", 'data-organ-edit data-entry="' + index + '"'))).join("") + '</div>'
         : empty("Chọn một hệ cơ quan."));
+
+  async function showSystemDetails(system) {
+    const modal = dialog("Chi tiết " + system.name_vi, '<div class="admin-system-detail" data-taxonomy-detail><p role="status">Đang tải học liệu…</p></div>');
+    modal.classList.add("admin-detail-dialog", "admin-scroll-dialog");
+    const detail = modal.querySelector("[data-taxonomy-detail]");
+    try {
+      const [registered, legacy, versions] = await Promise.all([
+        listResources(),
+        readAdminRows("organ_models", { select: "id,organ_id,title,kind,author,license,status", order: "title.asc" }),
+        readAdminRows("content_versions", { select: "id,organ_id,resources,svg", content_type: "eq.organ",
+          state: "eq.published", order: "version_number.asc" }),
+      ]);
+      if (!modal.open) return;
+      const entries = organsFor(system);
+      const topics = topicsFor(system);
+      const organIds = new Set(entries.map((entry) => entry.id));
+      const legacyById = new Map(legacy.map((entry) => [entry.id, entry]));
+      const registeredById = new Map(registered.map((entry) => [entry.id, entry]));
+      const registeredByAlias = new Map(registered.filter((entry) => entry.legacy_model_id)
+        .map((entry) => [entry.legacy_model_id, entry]));
+      const groups = new Map();
+      const previews = [];
+      const addAsset = (organId, asset, preview) => {
+        if (!groups.has(organId)) groups.set(organId, new Map());
+        groups.get(organId).set(asset.id, { asset, preview });
+      };
+      for (const asset of registered) {
+        if (organIds.has(asset.organ_id)) addAsset(asset.organ_id, asset, asset);
+      }
+      for (const asset of legacy) {
+        if (!organIds.has(asset.organ_id) || registeredByAlias.has(asset.id)) continue;
+        const preview = asset.status === "ready" && isPublicSample(asset.id) ? {
+          ...asset, legacy_model_id: asset.id, resource_type: asset.kind === "svg" ? "image" : asset.kind === "model" ? "glb" : asset.kind,
+        } : null;
+        addAsset(asset.organ_id, asset, preview);
+      }
+      for (const version of versions) {
+        if (!organIds.has(version.organ_id)) continue;
+        const links = [...(version.resources || []), ...(version.svg ? [version.svg] : [])];
+        const direct = await lessonResources(null, links, false, { linkedOnly: true });
+        for (const entry of links) {
+          const resource = registeredById.get(entry.id) || registeredByAlias.get(entry.assetId);
+          const model = legacyById.get(entry.assetId);
+          const bundle = entry.partFiles?.length && prepareModelBundle(entry, version.id);
+          const preview = resource || bundle || (model?.status === "archived" ? null :
+            direct.find((item) => item.id === entry.id));
+          if (!(resource || model || preview)) continue;
+          const asset = { ...(resource || model || preview), title: entry.title || (resource || model || preview).title };
+          addAsset(version.organ_id, asset, preview);
+        }
+      }
+      if (!modal.open) return;
+      const typeNames = { glb: "Mô hình 3D", usdz: "Mô hình USDZ", model: "Mô hình 3D", svg: "Sơ đồ",
+        image: "Ảnh", pdf: "PDF", video: "Video" };
+      const statusNames = { archived: "Đã lưu trữ", draft: "Bản nháp", published: "Đã xuất bản", ready: "Sẵn sàng",
+        pending: "Chờ duyệt", rejected: "Đã từ chối" };
+      const visibility = system.archived_at ? "Đã lưu trữ" : system.is_public ? "Đang công khai" : "Ẩn công khai";
+      const metrics = [[entries.length, "Cơ quan"], [topics.filter((item) => !item.archived_at).length, "Đề mục đang dùng"],
+        [new Set(Array.from(groups.values()).flatMap((group) => Array.from(group.keys()))).size, "Tài nguyên liên quan"],
+        [system.display_order, "Thứ tự hiển thị"]];
+      const topicCards = topics.map((topic) =>
+        '<article class="admin-system-topic-card"><div><strong>' + esc(topic.name_vi) + '</strong></div><span>' +
+        entries.filter((entry) => entry.memberships.some((membership) => membership.subdivisionId === topic.id)).length +
+        ' cơ quan</span>' + (topic.archived_at ? badge("Đã lưu trữ", "muted") : '') + '</article>').join("");
+      const organCards = entries.map((entry) => {
+        const related = Array.from(groups.get(entry.id)?.values() || []);
+        const tags = topics.filter((topic) => entry.memberships.some((membership) => membership.subdivisionId === topic.id));
+        const media = related.map(({ asset, preview }) => {
+          const type = asset.resource_type || asset.kind;
+          const previewIndex = preview ? previews.push({ ...preview, title: asset.title }) - 1 : null;
+          return '<li><div><strong>' + esc(asset.title) + '</strong><small>' +
+            [typeNames[type], asset.author, asset.license].filter(Boolean).map(esc).join(" · ") + '</small>' +
+            (preview ? button("Xem tài nguyên", 'data-taxonomy-resource="' + previewIndex + '"') : '') +
+            '</div>' + badge(statusNames[asset.status] || "Đã xuất bản", asset.status === "archived" ? "muted" : "") + '</li>';
+        }).join("");
+        return '<article class="admin-system-organ-card"><header><div><h4>' + esc(entry.name_vi) + '</h4>' +
+          (entry.name_en ? '<small>' + esc(entry.name_en) + '</small>' : '') + '</div></header>' +
+          (entry.description_vi || entry.location_vi || entry.function_vi
+            ? '<p>' + esc(entry.description_vi || entry.location_vi || entry.function_vi) + '</p>' : '') +
+          (tags.length ? '<div class="admin-system-tags">' + tags.map((topic) => '<span>' + esc(topic.name_vi) + '</span>').join("") + '</div>' : '') +
+          '<section><h5>Tài nguyên liên quan <span>' + related.length + '</span></h5>' +
+          (media ? '<ul class="admin-organ-resource-list">' + media + '</ul>' : '') + '</section></article>';
+      }).join("");
+      detail.innerHTML = '<section class="admin-system-intro"><div><h3>' + esc(system.name_vi) +
+        (system.name_en ? '<small>' + esc(system.name_en) + '</small>' : '') + '</h3>' +
+        (system.summary ? '<p>' + esc(system.summary) + '</p>' : '') + '</div>' +
+        badge(visibility, system.archived_at ? "muted" : system.is_public ? "good" : "warn") + '</section>' +
+        '<div class="admin-system-metrics">' + metrics.map(([number, name]) =>
+          '<div><strong>' + esc(number) + '</strong><span>' + esc(name) + '</span></div>').join("") + '</div>' +
+        '<p class="admin-system-updated">Cập nhật gần nhất · ' + esc(date(system.updated_at)) + '</p>' +
+        '<section><h3>Đề mục và chủ đề</h3><div class="admin-system-topic-list">' + (topicCards || empty("Hệ chưa có đề mục.")) + '</div></section>' +
+        '<section><h3>Cơ quan thuộc hệ</h3><div class="admin-system-organ-grid">' + (organCards || empty("Hệ chưa có cơ quan.")) + '</div></section>' +
+        '<div class="actions">' + button("Chỉnh sửa hệ", "data-detail-edit-system") +
+        (system.archived_at ? '' : button("Thêm cơ quan", "data-detail-add-organ")) + '</div>';
+      detail.querySelector("[data-detail-edit-system]").onclick = () => { modal.close(); editSystem(system); };
+      detail.querySelector("[data-detail-add-organ]")?.addEventListener("click", () => { modal.close(); editOrgan(null, system); });
+      detail.querySelectorAll("[data-taxonomy-resource]").forEach((control) => {
+        control.onclick = () => openLessonMedia(previews[Number(control.dataset.taxonomyResource)], control);
+      });
+    } catch (error) {
+      detail.textContent = error.message || "Chưa tải được học liệu.";
+    }
+  }
+
+  function editOrgan(item, system) {
+    const editingTopic = item?.memberships.find((membership) => membership.systemId === system.id);
+    const topicOptions = option("", "Chưa phân đề mục", editingTopic?.subdivisionId) +
+      topicsFor(system).filter((topic) => !topic.archived_at || topic.id === editingTopic?.subdivisionId)
+        .map((topic) => option(topic.id, topic.name_vi, editingTopic?.subdivisionId)).join("");
+    dialog(item ? "Sửa cơ quan" : "Thêm cơ quan",
+      field("Tên cơ quan", "name", item?.name_vi, "text", 'required minlength="2" maxlength="100"') +
+      field("Tên tiếng Anh", "english", item?.name_en, "text", 'maxlength="100"') +
+      select("Đề mục", "subdivision", topicOptions) +
+      textarea("Mô tả", "description", item?.description_vi, 'maxlength="1000"') +
+      textarea("Vị trí", "location", item?.location_vi, 'maxlength="1000"') +
+      textarea("Chức năng", "function", item?.function_vi, 'maxlength="1000"') +
+      (item ? '<label class="check"><input type="checkbox" name="included" checked> Thuộc hệ ' + esc(system.name_vi) + '</label>' : ''),
+      async (form) => {
+        if (item && !form.elements.included.checked) {
+          const remaining = [...new Set([item.system_id, ...item.system_ids])].filter((id) => id && id !== system.id);
+          await saveRow("organs", item, {
+            system_id: remaining[0] || null,
+            system_ids: remaining,
+            memberships: item.memberships.filter((membership) => membership.systemId !== system.id),
+          });
+          return refresh;
+        }
+        const name = value(form, "name");
+        if (name !== item?.name_vi && organsFor(system).some((entry) => entry.id !== item?.id &&
+          entry.name_vi.toLocaleLowerCase("vi") === name.toLocaleLowerCase("vi"))) {
+          throw new ApiError("Tên cơ quan đã tồn tại trong hệ.", { status: 409 });
+        }
+        const subdivisionId = value(form, "subdivision") || null;
+        const memberships = [...(item?.memberships || [])];
+        if (subdivisionId !== (editingTopic?.subdivisionId || null) || !item) {
+          const membership = { ...(editingTopic || { systemId: system.id, role: item?.system_id && item.system_id !== system.id ? "secondary" : "primary" }),
+            subdivisionId };
+          if (editingTopic) memberships[memberships.indexOf(editingTopic)] = membership;
+          else memberships.push(membership);
+        }
+        await saveRow("organs", item, {
+          ...(item ? {} : { id: "organ." + crypto.randomUUID(), kind: "organ", system_id: system.id, system_ids: [system.id] }),
+          name_vi: name, name_en: value(form, "english") || null, description_vi: value(form, "description"),
+          location_vi: value(form, "location"), function_vi: value(form, "function"), memberships,
+        });
+        return refresh;
+      }, "Lưu cơ quan");
+  }
   function editSystem(item) {
     dialog(item ? "Sửa hệ cơ quan" : "Thêm hệ cơ quan",
       field("Tên hệ", "name", item?.name_vi, "text", 'required minlength="2" maxlength="100"') +
@@ -195,19 +355,24 @@ async function taxonomy(root, refresh) {
   }
   root.querySelector("[data-system-new]").onclick = () => editSystem(null);
   root.querySelector("[data-subdivision-new]")?.addEventListener("click", () => editSubdivision(null));
+  root.querySelector("[data-organ-new]")?.addEventListener("click", () => editOrgan(null, selectedSystem));
+  actionList(root, "[data-system-detail]", systems, showSystemDetails);
+  actionList(root, "[data-system-archive]", systems, (item) => dialog("Lưu trữ hệ cơ quan",
+    '<p>Lưu trữ «' + esc(item.name_vi) + '»?</p>', async () => {
+      await saveRow("body_systems", item, { archived_at: new Date().toISOString(), is_public: false });
+      return refresh;
+    }, "Lưu trữ", true));
   actionList(root, "[data-system-edit]", systems, editSystem);
   actionList(root, "[data-subdivision-edit]", subdivisions, editSubdivision);
-  actionList(root, "[data-organ-edit]", systemOrgans, (item) => dialog("Sửa cơ quan",
-    field("Tên cơ quan", "name", item.name_vi, "text", 'required maxlength="100"') +
-    textarea("Mô tả", "description", item.description_vi, 'maxlength="1000"') +
-    textarea("Vị trí", "location", item.location_vi, 'maxlength="1000"') +
-    textarea("Chức năng", "function", item.function_vi, 'maxlength="1000"'), async (form) => {
-      await saveRow("organs", item, {
-        name_vi: value(form, "name"), description_vi: value(form, "description"), location_vi: value(form, "location"),
-        function_vi: value(form, "function"),
-      });
+  actionList(root, "[data-subdivision-archive]", subdivisions, (item) => {
+    const archive = !item.archived_at;
+    const action = archive ? "Lưu trữ" : "Kích hoạt lại";
+    dialog(action + " đề mục", '<p>' + action + ' «' + esc(item.name_vi) + '»?</p>', async () => {
+      await saveRow("system_subdivisions", item, { archived_at: archive ? new Date().toISOString() : null });
       return refresh;
-    }, "Lưu cơ quan"));
+    }, action, archive);
+  });
+  actionList(root, "[data-organ-edit]", systemOrgans, (item) => editOrgan(item, selectedSystem));
 }
 
 function publicChoice(entries, chosen, name) {

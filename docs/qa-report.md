@@ -319,3 +319,9 @@ Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/
 Bản demo `0390037` cho phép lưu trữ và khôi phục tài nguyên, đồng thời chặn lưu trữ khi tài nguyên còn được tham chiếu. Trên bản Cloud `1e5a58c`, thẻ quản trị gọi thao tác xóa và đưa tệp vào hàng đợi dọn R2.
 
 Staging đã kiểm tra hộp thoại xác nhận, thông báo khi học liệu còn tham chiếu, bộ lọc trạng thái và khôi phục từ URL của tài nguyên. Sinh viên bị từ chối ghi và mất quyền xem bản ghi lưu trữ. Ca SQL kiểm tra quyền giảng viên, liên kết qua mã Cloud hoặc mã danh mục, bộ mô hình, cấu hình công khai, phiên bản cũ và khôi phục đúng bản nháp hoặc trạng thái đã xuất bản. Thử hai thứ tự giao dịch đồng thời giữa tạo tham chiếu và lưu trữ đều giữ nguyên ràng buộc. Tệp vẫn ở trạng thái gắn với tài nguyên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase chạy thử xác nhận chỉ có migration 0042 chờ áp dụng.
+
+### A03 · Chi tiết hệ, đề mục và cơ quan
+
+Trên baseline `0390037`, quản trị mở chi tiết hệ tuần hoàn để xem đề mục, các cơ quan và học liệu của Tim. Bản Cloud trước thay đổi chỉ có danh sách và một biểu mẫu sửa cơ quan.
+
+Staging khôi phục hộp thoại chi tiết với số liệu và bản xem tài nguyên. Ca tạo hệ riêng tư, thêm đề mục, thêm cơ quan, gắn đề mục, gỡ cơ quan khỏi hệ, lưu trữ và khôi phục đã đạt. Khi còn liên kết, hệ thống chặn lưu trữ cả hệ và đề mục. SQL xác minh không thể nối tài nguyên danh mục đang lưu trữ và lưu trữ một hệ sẽ ẩn hệ khỏi công khai. Đã chạy lại kiểm thử SQL A04 và phân quyền v1, 72/72 lượt mở trang và 26/26 ca dịch vụ.
