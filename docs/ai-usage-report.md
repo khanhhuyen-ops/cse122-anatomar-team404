@@ -502,3 +502,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Chạy baseline và bản ứng viên trong trình duyệt. Kiểm tra Atlas, trình đọc theo trang, nghiệp vụ giao bài, phân quyền và lưu qua phiên. Đối chiếu ảnh và dùng dữ liệu tách riêng để chạy ca tạo lớp, kiểm duyệt, làm bài và trình chiếu. [Ma trận kiểm thử](feature-parity-matrix.md).
 - **Điều học được**. Tách ID tài liệu, phiên bản và mục nhiệm vụ để mở đúng tài liệu. Ghi mốc mở bài và xác nhận hoàn thành độc lập. Giữ metadata mesh đi cùng phiên bản học liệu để có thể duyệt, trình chiếu và giao bài.
 - **Còn chờ kiểm chứng**. Theo dõi các ca còn lại trong ma trận, gồm kiểm thử trên bản triển khai chính thức và thiết bị vật lý nếu cần trình diễn AR.
+
+
+## 2027-01-01 · Đối chiếu đề xuất học liệu và sổ tay
+
+- **Công cụ**. Codex, Git worktree, Playwright Edge Chromium, PostgreSQL, PostgREST và Supabase CLI.
+- **Prompt chính**. Tiếp tục khôi phục bản demo chiều 31/12, dùng PDF đã tải lên và kiểm thử trước khi merge, phát hành.
+- **Phần AI sinh**. Khôi phục mục yêu cầu của sinh viên, chuyển đề xuất từ Atlas vào Supabase, định tuyến cho giảng viên phụ trách và khôi phục các thao tác trong sổ tay. Ghi kết quả kiểm thử production của bản phục hồi chính.
+- **Phần nhóm**. Nhóm xác nhận bản PDF được sử dụng trong website và cung cấp snapshot làm chuẩn so sánh.
+- **Cách kiểm chứng**. Hai phiên sinh viên và một phiên giảng viên chạy trên staging. API kiểm tra quyền, bộ lọc và chống yêu cầu trùng. Trình duyệt kiểm tra ghi chú, gắn cờ, bỏ cờ và xóa. [Kết quả](qa-report.md#kiểm-thử-bổ-sung-đề-xuất-và-sổ-tay).
+- **Điều học được**. Cơ quan được chọn trong Atlas cần đi cùng yêu cầu và tài khoản người gửi. Trạng thái đánh dấu cần được đọc lại từ cùng bản ghi Supabase sau khi đổi phiên.
+- **Còn chờ nhóm**. Minh chứng OBS sinh viên tự làm lại và kiểm thử AR trên thiết bị vật lý.
