@@ -400,3 +400,7 @@ Trên website, giảng viên gửi hai bài riêng và quản trị xử lý tr�
 ### Đối chiếu tiếp theo · A04
 
 Đã mở bản demo và Cloud staging bằng vai trò quản trị. Bản demo có nút Lưu trữ hoặc Khôi phục trên bản ghi, kèm cảnh báo tham chiếu khi lưu trữ. Cloud có trạng thái Lưu trữ trong biểu mẫu Sửa, nhưng hành động trực tiếp trên thẻ tài nguyên là Xóa. Đã mở rồi hủy hộp thoại, chưa thực hiện ghi. Cần khôi phục luồng lưu trữ/khôi phục có kiểm tra tham chiếu và xác minh tệp R2 còn nguyên. [Ảnh QA cục bộ](../qa-artifacts/parity-20270101/).
+
+### Hồi quy ưu tiên sau phát hành 1e5a58c
+
+Đã chạy lại trên Edge Chromium với hai phiên Supabase thật. SVG Tim mở ảnh và mô hình R2 phân tách, trình đọc mở Bài 20 tại trang PDF 214. Giảng viên dùng luồng T07 mới tạo lớp rồi giao bài. Sinh viên tham gia, mở PDF và xác nhận đã đọc. Giảng viên và một phiên sinh viên mới đều thấy 1/1. Đã dọn lớp và nhiệm vụ kiểm thử, còn 0 bản ghi theo ID của lượt này.
