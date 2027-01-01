@@ -637,3 +637,19 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Dùng dữ liệu, mô hình Tim đã được nhóm cho phép và trình soạn trong bản demo làm căn cứ đối chiếu.
 - **Cách kiểm chứng**. Chạy trình duyệt với WebGL và với WebGL tắt. Chọn cấu trúc trên canvas, gán từ danh sách, xem đáp án, kiểm tra hai mặt thẻ, sau đó lưu. Chạy lại các tuyến và ca dịch vụ.
 - **Điều học được**. Xem trước lấy dữ liệu đang nhập trên cùng biểu mẫu với thao tác lưu. Mô hình và danh sách cần ghi vào cùng phương án để người dùng có thể tiếp tục khi thiết bị không dựng được 3D.
+
+## 2027-01-01 · Nhân bản bài cơ quan T09
+
+- **Công cụ**. Codex, Gemini Neon Medium trong Antigravity, Edge Chromium qua Playwright, PostgreSQL, PostgREST, Supabase CLI và GitHub CLI.
+- **Prompt chính**. Tiếp tục khôi phục bản demo chiều 31/12, kiểm thử trước khi merge và deploy lên vtkh.cloud. Giữ hoạt động của Atlas, trình đọc và nhiệm vụ đọc.
+- **Phần nhóm**. Dùng luồng chọn cơ quan đích và quy tắc gán cấu trúc trong bản demo để đối chiếu.
+- **Phần Codex**. Khôi phục hộp thoại chọn cơ quan, kiểm tra quyền và giao dịch, giữ GLB theo phiên bản và cho gán lại cấu trúc của cơ quan đích.
+- **Prompt giao Gemini**.
+
+> Review the current uncommitted AnatomAR T09 organ lesson copy change in this workspace. Read only js/modules/cloud-teacher-materials.js, js/services/cloud-material-service.js, supabase/migrations/0050_organ_lesson_copy.sql, and matching prior definitions if needed. Check same-system vacant target rules, ownership and R2 reference access, duplicate requests and concurrent writes, preserving the source and clearing mesh mappings. Return severity, file, line, and a regression check for each issue. Reply in Vietnamese. Include a brief AI-usage record with this prompt, output, and verification limits. Review only. Do not edit files or run commands, use production, or read credentials.
+
+> Recheck the amended T09 patch. We now reject organ copy through the legacy RPC, retain a different copy ID per target, exclude unpublished direct attachments, validate existingResourceIds, and allow valid mesh remapping in the target organ. Metadata was already SQL NOT NULL and is now normalized to an object when copying. Verify the R2 read rule against supabase/migrations/0035_cloud_model_bundles.sql. Report only any remaining blocking issue and write the brief AI-usage record in this conversation, including both prompts, the findings, and what your source review did not verify. Reply in Vietnamese. Read only and do not use production or credentials.
+
+- **Phần Gemini**. Gemini chỉ ra khả năng gọi API cũ, lỗi đổi đích sau khi mất phản hồi mạng, tài nguyên đã lưu trữ và kiểu của danh sách tệp. Codex xử lý các trường hợp này và kiểm tra bằng SQL và trình duyệt. Lượt review thứ hai xác nhận các điểm chặn đã được sửa và đọc bộ GLB dựa vào phiên bản. Gemini ghi lại hai prompt, kết quả và giới hạn trong cuộc hội thoại.
+- **Giới hạn kiểm chứng**. Gemini rà soát mã nguồn. Codex chạy SQL, thử phản hồi bị mất trong trình duyệt và kiểm tra bằng ứng dụng. PostgreSQL có ràng buộc metadata SQL `NOT NULL`. Mã lưu bản sao chuẩn hóa thêm trường hợp giá trị JSON khác object. Tên mesh tiếp tục chọn đúng mesh trong tệp. Mã gán cấu trúc giải phẫu được đặt lại.
+- **Điều học được**. Mỗi cơ quan đích cần mã yêu cầu riêng để thử lại an toàn. Kiểm thử truy cập tệp theo phiên bản giúp phát hiện sai phạm vi khi dùng lại cùng đối tượng R2 trong bản nháp.

@@ -371,3 +371,9 @@ SQL xác nhận kho chỉ hiện bài của giảng viên đang đăng nhập v�
 Trình duyệt xác nhận hai trình soạn trong snapshot `0390037` có nút xem trước. T03 của bản demo cũng cho gán phương án trên mô hình. Bản Cloud trước thay đổi chỉ cho sửa biểu mẫu, chọn cấu trúc từ ô chọn và lưu hoặc gửi duyệt.
 
 Staging Edge Chromium đã chọn trực tiếp một cấu trúc Tim trên canvas, gán đủ bốn cấu trúc khác nhau, xem mô hình và đáp án B trong bản xem trước, sau đó mới lưu quiz. Khi tắt WebGL, danh sách cấu trúc vẫn gán được vào phương án A. T08 xem được nội dung đang nhập ở cả hai mặt thẻ và chỉ ghi khi bấm lưu. Mô hình Tim dùng tệp từ R2. Harness staging đặt header CORS cho origin loopback để kiểm thử kết xuất. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### T09 · Nhân bản bài cơ quan
+
+Snapshot `0390037` yêu cầu chọn cơ quan còn trống trong cùng hệ. Trên staging PostgreSQL/PostgREST, Edge Chromium ở 390 px hiển thị đúng các cơ quan có thể chọn, yêu cầu chọn đích và trả focus về nút mở khi hủy. Luồng nhân bản mở ngay bài mới trong trình soạn Atlas. Bản nháp giữ phạm vi lớp, ảnh đã gắn và các tệp GLB nguyên vẹn, bộ phận. Giảng viên chọn lại cấu trúc cho mesh, sửa tên bài, đăng nhập phiên độc lập để đọc lại, rồi gỡ riêng ảnh khỏi bản sao.
+
+SQL kiểm tra cơ quan khác hệ, đích đã có bài, phiên bản cũ, yêu cầu lặp lại, tài khoản sai quyền, tệp GLB không thuộc bài nguồn và từ chối mã cấu trúc thuộc cơ quan gốc khi sửa bản sao. Hai giao dịch song song chỉ tạo được một bài đang hoạt động trên cùng cơ quan. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Kiểm tra Supabase hosted trước khi áp dụng ghi nhận không có cơ quan trùng bài đang hoạt động. Lệnh chạy thử liệt kê migration 0050.

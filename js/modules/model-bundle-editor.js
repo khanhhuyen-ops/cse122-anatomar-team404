@@ -1,7 +1,7 @@
 import { ApiError } from '../services/http-client.js';
 import { modelBundleFileUrl, saveResource } from '../services/resource-service.js';
 import { modelMeshNodes, validateModelFile } from './model-uploads.js';
-import { button, esc, field, run, textarea, value } from './role-ui.js';
+import { button, esc, field, option, options, run, select, textarea, value } from './role-ui.js';
 
 export function bundleEditorMarkup() {
   return '<details class="panel stack" data-bundle-editor><summary>Bộ mô hình 3D (.glb)</summary>' +
@@ -31,7 +31,17 @@ export function bindBundleEditor(root, existing, title) {
   name.placeholder = title || 'Bộ mô hình cơ quan';
   const parts = new Map();
   let whole = existing?.wholeId ? { id: existing.wholeId, name: 'GLB nguyên vẹn đã lưu' } : null;
+  let structures = [];
   let checking = false;
+  const structureOptions = (selected) => option('', 'Dùng định danh riêng của mesh') + options(structures, selected);
+
+  function setStructures(choices) {
+    structures = choices;
+    for (const control of list.querySelectorAll('[name=meshStructure]')) {
+      control.innerHTML = structureOptions(control.value || control.dataset.current);
+      delete control.dataset.current;
+    }
+  }
 
   function reflectWhole() {
     wholeState.innerHTML = whole ? '<p>' + esc(whole.name) + ' ' +
@@ -50,6 +60,8 @@ export function bindBundleEditor(root, existing, title) {
     details.innerHTML = '<summary>' + esc(part.name) + '</summary>' +
       part.meshes.map((mesh) => '<div class="panel stack" data-bundle-mesh>' +
         field('Tên bộ phận', 'meshName', mesh.name || mesh.sourceName, 'text', 'maxlength="140"') +
+        select('Cấu trúc giải phẫu', 'meshStructure', structureOptions(mesh.structureId),
+          'data-current="' + esc(mesh.structureId) + '"') +
         textarea('Vị trí', 'meshLocation', mesh.modelLocation, 'rows="2" maxlength="600"') +
         textarea('Chức năng', 'meshFunction', mesh.modelFunction, 'rows="2" maxlength="600"') +
         '</div>').join('') + button('Gỡ tệp bộ phận', 'data-remove-part');
@@ -102,6 +114,7 @@ export function bindBundleEditor(root, existing, title) {
       part,
       meshes: [...row.querySelectorAll('[data-bundle-mesh]')].map((mesh, index) => ({
         nodeIndex: part.meshes[index].nodeIndex, name: mesh.querySelector('[name=meshName]').value.trim(),
+        structureId: mesh.querySelector('[name=meshStructure]').value,
         modelLocation: mesh.querySelector('[name=meshLocation]').value.trim(),
         modelFunction: mesh.querySelector('[name=meshFunction]').value.trim(),
       })),
@@ -157,5 +170,5 @@ export function bindBundleEditor(root, existing, title) {
     status.textContent = 'Đã lưu các tệp GLB. Đang lưu học liệu…';
     return { id: bundleId, title: bundleTitle, author, license, partFiles, wholeId };
   }
-  return { preview, save };
+  return { preview, save, setStructures };
 }
