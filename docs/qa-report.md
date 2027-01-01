@@ -377,3 +377,9 @@ Staging Edge Chromium đã chọn trực tiếp một cấu trúc Tim trên canv
 Snapshot `0390037` yêu cầu chọn cơ quan còn trống trong cùng hệ. Trên staging PostgreSQL/PostgREST, Edge Chromium ở 390 px hiển thị đúng các cơ quan có thể chọn, yêu cầu chọn đích và trả focus về nút mở khi hủy. Luồng nhân bản mở ngay bài mới trong trình soạn Atlas. Bản nháp giữ phạm vi lớp, ảnh đã gắn và các tệp GLB nguyên vẹn, bộ phận. Giảng viên chọn lại cấu trúc cho mesh, sửa tên bài, đăng nhập phiên độc lập để đọc lại, rồi gỡ riêng ảnh khỏi bản sao.
 
 SQL kiểm tra cơ quan khác hệ, đích đã có bài, phiên bản cũ, yêu cầu lặp lại, tài khoản sai quyền, tệp GLB không thuộc bài nguồn và từ chối mã cấu trúc thuộc cơ quan gốc khi sửa bản sao. Hai giao dịch song song chỉ tạo được một bài đang hoạt động trên cùng cơ quan. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Kiểm tra Supabase hosted trước khi áp dụng ghi nhận không có cơ quan trùng bài đang hoạt động. Lệnh chạy thử liệt kê migration 0050.
+
+### F22 · Hỏi đáp theo lớp và học liệu đính kèm
+
+Edge Chromium xác nhận snapshot `0390037` có ô «Học liệu đính kèm» trong hộp thoại trả lời T11. Bản Cloud trước thay đổi nhận văn bản và cờ FAQ. Trên staging, sinh viên mở bài đã giao, chỉ chọn được lớp nhận nhiệm vụ và Supabase ghi phiên bản ghim. Giảng viên chọn bài cơ quan đã xuất bản dành cho lớp, trả lời, ghim và bỏ ghim. Sinh viên mở đúng bài đính kèm. Khi bỏ ghim, câu trả lời riêng vẫn hiện.
+
+SQL kiểm tra giảng viên sai lớp, người học cùng lớp chỉ thấy FAQ ẩn danh, chuyển phạm vi học liệu sau khi ghim, luồng dành cho danh mục chưa có bài xuất bản và RPC của giao diện cũ. Câu hỏi cũ giữ ID và phiên bản ban đầu. Sau khi sinh viên rời lớp, giảng viên còn bỏ ghim được FAQ đang hiện. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.

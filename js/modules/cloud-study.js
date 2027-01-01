@@ -212,8 +212,9 @@ export function mountCloudTeacherTasks(root, profile) {
         return '<article class="panel stack" id="' + esc(row.id) + '"><small>' + esc(reference) + '</small><h3>' +
           esc(row.question_text) + '</h3><p>' + esc(row.answer || "Chưa trả lời.") + '</p>' +
           (row.is_faq ? badge("Đã ghim FAQ") : "") + (row.active ? '<div class="actions">' +
-            button(row.answer ? "Sửa câu trả lời" : "Trả lời", 'data-question="' + esc(row.id) + '"') +
-            (row.answer ? button(row.is_faq ? "Bỏ ghim FAQ" : "Ghim thành FAQ", 'data-pin-question="' + esc(row.id) + '"') : "") +
+            (row.can_reply ? button(row.answer ? "Sửa câu trả lời" : "Trả lời", 'data-question="' + esc(row.id) + '"') : "") +
+            (row.answer && (row.can_reply || row.is_faq) ?
+              button(row.is_faq ? "Bỏ ghim FAQ" : "Ghim thành FAQ", 'data-pin-question="' + esc(row.id) + '"') : "") +
             '</div>' : "") + '</article>';
       }).join("") : empty("Chưa có câu hỏi của lớp."));
     root.querySelectorAll("[data-suggestion]").forEach((control) => {

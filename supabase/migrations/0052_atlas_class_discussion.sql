@@ -62,14 +62,18 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   scope record;
   classes jsonb;
+  available boolean;
 begin
   if private.current_user_role() is distinct from 'student' then
     raise exception 'Chỉ sinh viên được mở hỏi đáp bài cơ quan.' using errcode = '42501';
   end if;
   select * into scope from private.atlas_discussion_context(p_organ, p_lesson, p_assignment, p_item);
+  available := scope.version_id is not null or (p_lesson is null and p_assignment is null and p_item is null
+    and exists (select 1 from public.organs where id = p_organ));
   select coalesce(jsonb_agg(to_jsonb(c) order by c.name, c.id),'[]'::jsonb) into classes
-    from private.atlas_discussion_classes(scope.visibility, scope.class_ids, scope.task_class) c;
-  return jsonb_build_object('available', scope.version_id is not null, 'classes',classes,
+    from private.atlas_discussion_classes(coalesce(scope.visibility, 'students'), scope.class_ids, scope.task_class) c
+    where available;
+  return jsonb_build_object('available', available, 'classes',classes,
     'questions',coalesce((select jsonb_agg(jsonb_build_object('id',q.id,'question_text',q.question_text,
       'answer',q.answer,'related',to_jsonb(related)) order by q.created_at desc)
       from public.lesson_questions q
@@ -79,9 +83,10 @@ begin
     'faqs',coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'class_name',c.name,
       'question_text',f.question_text,'answer',f.answer,'related',to_jsonb(related))
       order by f.faq_pinned_at desc nulls last,f.answered_at desc)
-      from public.class_faqs f join jsonb_to_recordset(classes) c(id text, name text) on c.id = f.class_id
+      from public.class_faqs f join public.classes c on c.id = f.class_id and c.status = 'open'
+      join public.class_members m on m.class_id = c.id and m.student_id = private.current_profile_id()
       left join lateral private.atlas_discussion_related(f.related_id) related on true
-      where f.organ_id = p_organ), '[]'::jsonb));
+      where f.organ_id = p_organ and (scope.task_class is null or c.id = scope.task_class)), '[]'::jsonb));
 end;
 $$;
 
@@ -92,11 +97,13 @@ begin
     raise exception 'Trang yêu cầu giảng viên.' using errcode = '42501';
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id',q.id,'class_id',c.id,'class_name',c.name,
-    'active',c.status = 'open','organ_id',q.organ_id,'lesson_title',v.title,'version_number',v.version_number,
+    'active',c.status = 'open','can_reply',c.status = 'open' and m.student_id is not null,
+    'organ_id',q.organ_id,'lesson_title',v.title,'version_number',v.version_number,
     'question_text',q.question_text,'answer',q.answer,'is_faq',q.is_faq,'related_id',q.related_id) order by q.created_at desc,q.id)
     from public.lesson_questions q join public.classes c on c.id = q.class_id and c.teacher_id = private.current_profile_id()
+    left join public.class_members m on m.class_id = c.id and m.student_id = q.student_id
     left join public.content_versions v on v.id = q.version_id and v.organ_id = q.organ_id and v.content_type = 'organ'
-    where q.is_faq or exists (select 1 from public.class_members m where m.class_id = c.id and m.student_id = q.student_id)),
+    where q.is_faq or m.student_id is not null),
     '[]'::jsonb);
 end;
 $$;
@@ -108,6 +115,7 @@ declare
   actor text := private.current_profile_id();
   entry_id text := 'question.' || p_id::text;
   scope record;
+  system text;
   affected int;
 begin
   if private.current_user_role() is distinct from 'student' then
@@ -119,16 +127,23 @@ begin
   select * into scope from private.atlas_discussion_context(p_organ, p_lesson, p_assignment, p_item);
   perform 1 from public.classes c join public.class_members m on m.class_id = c.id
     where c.id = p_class and c.status = 'open' and m.student_id = actor for share of c, m;
-  if not found or not exists (select 1 from private.atlas_discussion_classes(scope.visibility, scope.class_ids, scope.task_class)
+  if not found or (scope.task_class is not null and scope.task_class <> p_class) then
+    raise exception 'Chọn lớp đang học bài này.' using errcode = 'PT422';
+  end if;
+  if exists (select 1 from public.lesson_questions where id = entry_id and student_id = actor and organ_id = p_organ
+      and class_id = p_class and question_text = btrim(p_text)) then return entry_id; end if;
+  select coalesce(scope.system_id,o.system_id) into system from public.organs o where o.id = p_organ;
+  if not found or (p_lesson is not null and scope.version_id is null) or not exists (
+    select 1 from private.atlas_discussion_classes(coalesce(scope.visibility, 'students'), scope.class_ids, scope.task_class)
       where id = p_class) then
     raise exception 'Chọn lớp đang học bài này.' using errcode = 'PT422';
   end if;
   insert into public.lesson_questions (id,organ_id,system_id,version_id,student_id,class_id,question_text)
-  values (entry_id,p_organ,scope.system_id,scope.version_id,actor,p_class,btrim(p_text))
+  values (entry_id,p_organ,system,scope.version_id,actor,p_class,btrim(p_text))
   on conflict (id) do nothing;
   get diagnostics affected = row_count;
   if not exists (select 1 from public.lesson_questions where id = entry_id and student_id = actor and organ_id = p_organ
-      and class_id = p_class and (version_id is null or version_id = scope.version_id) and question_text = btrim(p_text)) then
+      and class_id = p_class and question_text = btrim(p_text)) then
     raise exception 'Câu hỏi này đã có yêu cầu khác.' using errcode = 'PT409';
   end if;
   if affected = 1 then
@@ -138,11 +153,6 @@ begin
   end if;
   return entry_id;
 end;
-$$;
-
-create or replace function public.cloud_ask_lesson_question(p_id uuid, p_organ text, p_class text, p_text text)
-returns text language sql security definer set search_path = '' as $$
-  select public.cloud_ask_atlas_question(p_id,p_organ,p_class,p_text,null,null,null);
 $$;
 
 create function private.owned_atlas_question(p_id text)
@@ -168,6 +178,9 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   item public.lesson_questions := private.owned_atlas_question(p_id);
 begin
+  if not exists (select 1 from public.class_members where class_id = item.class_id and student_id = item.student_id) then
+    raise exception 'Sinh viên không còn thuộc lớp đang mở.' using errcode = 'PT409';
+  end if;
   return coalesce((select jsonb_agg(to_jsonb(m) order by m.title,m.id)
     from private.atlas_discussion_materials(item.class_id) m),'[]'::jsonb);
 end;
@@ -187,7 +200,8 @@ begin
   if not found then
     raise exception 'Sinh viên không còn thuộc lớp đang mở.' using errcode = 'PT409';
   end if;
-  if related is not null and not exists (select 1 from private.atlas_discussion_materials(item.class_id) m
+  if related is not null and related is distinct from item.related_id and not exists (
+    select 1 from private.atlas_discussion_materials(item.class_id) m
       where m.id = related) then
     raise exception 'Học liệu không còn khả dụng cho lớp này.' using errcode = 'PT422';
   end if;
@@ -207,10 +221,8 @@ create or replace function public.cloud_answer_lesson_question(p_id text, p_answ
 returns void language plpgsql security definer set search_path = '' as $$
 declare
   item public.lesson_questions := private.owned_atlas_question(p_id);
-  related text;
 begin
-  select m.id into related from private.atlas_discussion_materials(item.class_id) m where m.id = item.related_id;
-  perform public.cloud_reply_atlas_question(p_id,p_answer,p_faq,related);
+  perform public.cloud_reply_atlas_question(p_id,p_answer,p_faq,item.related_id);
 end;
 $$;
 
@@ -221,6 +233,13 @@ declare
 begin
   if p_faq is null or item.answered_at is null then
     raise exception 'Chỉ có thể đổi trạng thái FAQ của câu hỏi đã được trả lời.' using errcode = 'PT409';
+  end if;
+  if p_faq then
+    perform 1 from public.class_members
+      where class_id = item.class_id and student_id = item.student_id for share;
+    if not found then
+      raise exception 'Sinh viên không còn thuộc lớp đang mở.' using errcode = 'PT409';
+    end if;
   end if;
   update public.lesson_questions set is_faq = p_faq,
     faq_pinned_at = case when p_faq then coalesce(item.faq_pinned_at,now()) end
