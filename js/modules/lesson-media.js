@@ -49,7 +49,7 @@ export async function lessonResources(organ, links, signedIn, { linkedOnly = fal
     const record = rows.find((row) => row.id === entry.id || entry.assetId && row.legacy_model_id === entry.assetId);
     if (record) {
       linked.push({ ...record, id: entry.id, title: entry.title || record.title, resourceId: record.id,
-        tab: tabByType[record.resource_type], alt: entry.altText });
+        tab: tabByType[record.resource_type], alt: record.alt_text || entry.altText });
       matched.add(record.id);
       continue;
     }
@@ -92,7 +92,7 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
       markup = '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage></div>' +
         '<div class="viewer-controls" data-organ-controls></div></div>';
     } else if (entry.resource_type === 'image') {
-      markup = '<img class="lesson-image" src="' + esc(target) + '" alt="' + esc(entry.alt || entry.title) + '">';
+      markup = '<img class="lesson-image" src="' + esc(target) + '" alt="' + esc(entry.alt || entry.alt_text || entry.title) + '">';
     } else if (entry.resource_type === 'video') {
       markup = '<video controls preload="metadata" class="lesson-image" src="' + esc(target) + '" aria-label="' + title + '"></video>';
     } else if (entry.resource_type === 'pdf' && !externalPdf) {
@@ -109,7 +109,7 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
     if (entry.resource_type === 'glb') {
       const { mountOrganModel } = await import('./role-viewer.js');
       if (isCurrent()) await mountOrganModel(root, {
-        url: target, assetId: entry.legacy_model_id, title: entry.title, meshName: entry.meshName,
+        url: target, assetId: entry.legacy_model_id, title: entry.title, meshName: entry.mesh_name || entry.meshName,
         sourceUrl: entry.source_url, partFiles: entry.partFiles, loadUrl: entry.loadUrl,
       }, { isCurrent });
     }

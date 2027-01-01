@@ -582,3 +582,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Giữ nguồn và quyền công bố của danh mục giải phẫu đã sử dụng trong bản demo.
 - **Cách kiểm chứng**. Đối chiếu kiểm kê hosted, lọc SVG đã lưu trữ và mục chờ xác nhận, xem metadata và liên kết TA2, kết xuất thử GLB từ R2, chạy lại lưu trữ và khôi phục tài nguyên ở staging.
 - **Điều học được**. Một mục có thể được phân phối qua signer bằng mã danh mục dù chưa có mã trong bảng tải lên. Hiển thị cả hai qua một thư viện giúp kiểm tra học liệu và giấy phép đúng quan hệ.
+
+## 2027-01-01 · Khôi phục sửa metadata và xác nhận quyền A04
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright.
+- **Prompt chính**. Tiếp tục khôi phục bản demo 31/12 với Supabase và R2, kiểm thử trước khi hợp nhất và phát hành.
+- **Phần AI sinh**. Nối biểu mẫu quyền của A04 với nguồn dữ liệu hiện tại. Quản trị viên chỉnh được metadata, xác nhận quyền, lưu trữ và khôi phục mục danh mục. Tài nguyên đã duyệt có quy tắc giữ phiên bản phân phối khi chỉ cập nhật metadata.
+- **Phần nhóm**. Bản demo, danh mục giải phẫu và các quyết định cấp quyền có sẵn là căn cứ đối chiếu.
+- **Cách kiểm chứng**. Chạy lại staging từ schema và seed. Kiểm tra biểu mẫu baseline, tình huống thiếu nguồn và sai quyền, lưu trên PostgreSQL, mở lại qua phiên mới, 72 lượt mở trang và 26 ca dịch vụ.
+- **Điều học được**. Trạng thái xác nhận metadata và xác nhận tệp đủ điều kiện phân phối có vòng đời riêng. Sửa nguồn hoặc mô tả cần giữ nguyên tệp mà Atlas đang dùng.
