@@ -6,6 +6,7 @@ import { listResources } from "../services/resource-service.js";
 import { isPublicSample } from "../services/visitor-cloud-service.js";
 import { lessonResources, openLessonMedia, prepareModelBundle } from "./lesson-media.js";
 import { table } from "./assignment-pages.js";
+import { bindReviewMedia, reviewComparison, reviewVersion } from "./admin-review-content.js";
 import { publicSettings } from "./admin-public-settings.js";
 
 const pages = {
@@ -25,9 +26,9 @@ const row = (title, detail, control = "") => '<article class="panel cloud-resour
 const reviewStatuses = { pending: "Đang chờ", accepted: "Đã tiếp nhận", published: "Đã xuất bản",
   rejected: "Đã từ chối", withdrawn: "Đã rút", fulfilled: "Đã hoàn thành" };
 const coverageTypes = { organ: "Bài cơ quan", visual: "Sơ đồ", quiz: "Trắc nghiệm", flash: "Thẻ ghi nhớ", model: "Mô hình 3D" };
-const reviewSelect = "id,content_type,version_id,compared_version_id,status,decided_at,review_reason";
+const reviewDecisions = { published: reviewStatuses.published, rejected: reviewStatuses.rejected, withdrawn: reviewStatuses.withdrawn };
+const historyPageSize = 30;
 const suggestionSelect = "id,requested_name,note,status,response_vi,decided_at";
-const versionSelect = "id,title,state,visibility,version_number,organ_id,location,function_text,anatomy,questions,cards,resources";
 
 function actionList(root, selector, records, edit) {
   root.querySelectorAll(selector).forEach((control) => {
@@ -77,13 +78,12 @@ async function dashboard(root, refresh) {
     for (const control of root.querySelectorAll("[" + attribute + "]")) {
       control.onclick = () => run(control, async () => {
         const entry = entries[Number(control.getAttribute(attribute))];
-        const suggestion = entry.kind === "suggestion";
-        const [item] = await readAdminRows(suggestion ? "topic_suggestions" : "moderation_requests", {
-          id: "eq." + entry.id, select: suggestion ? suggestionSelect : reviewSelect,
+        if (entry.kind === "content") return await openContentReview(entry.id, refresh);
+        const [item] = await readAdminRows("topic_suggestions", {
+          id: "eq." + entry.id, select: suggestionSelect,
         });
         if (!item) throw new ApiError("Không tìm thấy mục cần xem.", { status: 404 });
-        const record = reviewRecord(item, entry.kind, await loadReviewVersions([item]));
-        showReview(record, record.versions, refresh);
+        showReview({ ...item, kind: "suggestion", title: item.requested_name }, new Map(), refresh);
       });
     }
   }
@@ -377,48 +377,23 @@ async function taxonomy(root, refresh) {
   actionList(root, "[data-organ-edit]", systemOrgans, (item) => editOrgan(item, selectedSystem));
 }
 
-function reviewVersion(version) {
-  if (!version) return "";
-  const fields = [version.location, version.function_text, version.anatomy].filter(Boolean)
-    .map((value) => '<p>' + esc(value) + '</p>').join("");
-  const cards = Array.isArray(version.cards) ? version.cards.map((card) =>
-    '<li><strong>' + esc(card.front) + '</strong><p>' + esc(card.back) + '</p></li>').join("") : "";
-  const questions = Array.isArray(version.questions) ? version.questions.map((question) =>
-    '<li><strong>' + esc(question.prompt || question.promptVi || question.question) + '</strong>' +
-    (Array.isArray(question.options) ? '<ul>' + question.options.map((choice, i) => {
-      const name = typeof choice === "string" ? choice : choice.label;
-      const correct = typeof choice === "string" ? question.correctIndex === i : choice.id === question.correctOptionId;
-      return '<li>' + esc(name) + (correct ? ' · ' + badge("Đáp án đúng", "good") : "") + '</li>';
-    }).join("") + '</ul>' : "") +
-    (question.explanationVi ? '<p>' + esc(question.explanationVi) + '</p>' : "") + '</li>').join("") : "";
-  const mediaButtons = (version.resources || []).filter(({ kind, partFiles }) =>
-    partFiles?.length || ['model', 'svg', 'image', 'pdf', 'video', 'animation'].includes(kind)).map((entry) =>
-    button((entry.partFiles?.length || entry.kind === 'model' ? 'Xem mô hình 3D · ' : 'Xem tài nguyên · ') + entry.title,
-      'data-review-model="' + esc(entry.id) + '" data-review-version="' + esc(version.id) + '"')).join('');
-  return '<section class="panel"><h3>' + esc(version.title) + '</h3><p>Phiên bản ' +
-    esc(version.version_number) + '</p>' + fields + (cards || questions ? '<ol>' + cards + questions + '</ol>' : '') +
-    mediaButtons + '</section>';
+async function openContentReview(id, refresh) {
+  const { review, versions, pinned } = await callAdmin("cloud_admin_review_context", { p_request: id });
+  const byId = new Map(versions.map((version) => [version.id, version]));
+  const current = byId.get(review.version_id);
+  if (!current) throw new ApiError("Không tìm thấy phiên bản yêu cầu.", { status: 404 });
+  const previous = byId.get(review.compared_version_id);
+  showReview({ ...review, kind: "content", title: current.title }, byId, refresh,
+    reviewComparison(previous, current, pinned));
 }
 
-async function loadReviewVersions(items) {
-  const ids = [...new Set(items.flatMap((item) => [item.version_id, item.compared_version_id]).filter(Boolean))];
-  const rows = await Promise.all(ids.map((id) => readAdminRows("content_versions", {
-    id: "eq." + id, select: versionSelect,
-  })));
-  return new Map(rows.flat().map((entry) => [entry.id, entry]));
-}
-
-function reviewRecord(item, kind, versions) {
-  return { ...item, kind, versions, title: kind === "content" ? versions.get(item.version_id)?.title : item.requested_name,
-    note: kind === "content" ? item.review_reason : item.note };
-}
-
-function showReview(item, versions, refresh) {
-  const details = '<p>' + esc(item.note || reviewStatuses[item.status] || item.status) + '</p>' +
-    (item.kind === "suggestion" && item.response_vi ? '<p>' + esc(item.response_vi) + '</p>' : "") +
-    reviewVersion(versions.get(item.version_id)) +
-    (item.compared_version_id ? '<details><summary>Phiên bản trước</summary>' +
-      reviewVersion(versions.get(item.compared_version_id)) + '</details>' : '');
+function showReview(item, versions, refresh, comparison = "") {
+  const note = item.kind === "content" ? item.review_reason : item.note;
+  const details = '<p>' + esc(note || reviewStatuses[item.status] || item.status) + '</p>' +
+    (item.response_vi ? '<p>' + esc(item.response_vi) + '</p>' : "") +
+    reviewVersion(versions.get(item.version_id)) + comparison +
+    (versions.has(item.compared_version_id) ? '<details><summary>Phiên bản trước</summary>' +
+      reviewVersion(versions.get(item.compared_version_id)) + '</details>' : "");
   const decide = async (form) => {
     await callAdmin("cloud_admin_decide_review", {
       p_kind: item.kind, p_id: item.id, p_approve: value(form, "decision") === "approve", p_note: value(form, "note"),
@@ -429,50 +404,84 @@ function showReview(item, versions, refresh) {
     dialog(item.title || "Học liệu", details +
       select("Quyết định", "decision", option("approve", item.kind === "content" ? "Xuất bản" : "Tiếp nhận") + option("reject", "Từ chối")) +
       textarea("Phản hồi", "note", "", 'maxlength="1000"'), decide, "Lưu quyết định");
-  modal.querySelectorAll('[data-review-model]').forEach((control) => {
-    control.onclick = () => run(control, async () => {
-      const version = versions.get(control.dataset.reviewVersion);
-      const entry = version?.resources?.find(({ id }) => id === control.dataset.reviewModel);
-      if (!entry) return;
-      const [media] = entry.partFiles?.length ? [prepareModelBundle(entry, version.id)] :
-        await lessonResources(version.organ_id, [entry], true, { linkedOnly: true, versionId: version.id });
-      if (media) openLessonMedia(media, control);
-      else dialog('Xem tài nguyên', empty('Tài nguyên hiện chưa có bản xem trước.'));
-    });
-  });
+  bindReviewMedia(modal, versions);
 }
+
+const filterChoices = (values, selected) =>
+  Object.entries(values).map(([key, label]) => option(key, label, selected)).join("");
+const blankFilter = (name, value) =>
+  '<input type="hidden" name="' + name + '" value="' + esc(value) + '">';
 
 async function reviews(root, refresh) {
   const filter = new URLSearchParams(location.search);
-  if (filter.has("system") && filter.has("type")) {
-    const published = await callAdmin("cloud_admin_published_coverage", {
-      p_system: filter.get("system"), p_kind: filter.get("type"),
-    });
-    const items = published.map((version) => ({ id: version.id, version_id: version.id,
-      title: version.title, status: "published", kind: "content" }));
-    const versions = new Map(published.map((version) => [version.id, version]));
-    root.innerHTML = '<div class="actions">' + link("admin-dashboard", "Về độ phủ học liệu") +
-      link("admin-review-queue", "Mở hàng đợi duyệt") + '</div>' +
-      section("Học liệu đã xuất bản", items.map((item, index) => row(item.title, coverageTypes[filter.get("type")],
-        button("Xem chi tiết", 'data-entry="' + index + '"'))).join("") || empty("Hệ chưa có loại học liệu này."));
-    actionList(root, "[data-entry]", items, (item) => showReview(item, versions, refresh));
-    return;
-  }
   const status = filter.get("status");
+  const type = filter.get("type");
+  const kind = Object.hasOwn(coverageTypes, type) ? type : null;
+  const historyFilter = filter.get("history");
+  const decision = Object.hasOwn(reviewDecisions, historyFilter) ? historyFilter : null;
+  const offset = Number(filter.get("offset"));
+  const pageOffset = Number.isSafeInteger(offset) && offset > 0 && offset <= 2147483647 - historyPageSize ? offset : 0;
+  const systems = await readAdminRows("body_systems", { select: "id,name_vi", order: "display_order.asc,id.asc" });
+  const system = systems.find(({ id }) => id === filter.get("system"))?.id || null;
   const constraints = status && Object.hasOwn(reviewStatuses, status) ? { status: "eq." + status } : {};
-  const [content, suggestions] = await Promise.all([
-    readAdminRows("moderation_requests", { select: reviewSelect, order: "created_at.desc", limit: "100", ...constraints }),
-    readAdminRows("topic_suggestions", { assignee_id: "is.null", select: suggestionSelect, order: "created_at.desc",
-      limit: "100", ...constraints }),
+  const filters = { p_system: system, p_kind: kind };
+  const [content, suggestions, history, published] = await Promise.all([
+    readAdminRows("moderation_requests", { select: "id,status,version:content_versions!moderation_requests_version_id_fkey(title)",
+      order: "created_at.desc,id.asc", limit: "100", status: "eq.pending", ...constraints }),
+    readAdminRows("topic_suggestions", { assignee_id: "is.null", select: suggestionSelect,
+      order: "created_at.desc,id.asc", limit: "100", ...constraints }),
+    callAdmin("cloud_admin_review_history", { ...filters, p_decision: decision, p_offset: pageOffset }),
+    system || kind ? callAdmin("cloud_admin_published_coverage", filters) : [],
   ]);
-  const versions = await loadReviewVersions(content);
-  const items = [...content.map((item) => reviewRecord(item, "content", versions)),
-    ...suggestions.map((item) => reviewRecord(item, "suggestion", versions))];
-  root.innerHTML = '<form method="get" class="filters">' + select("Trạng thái", "status", option("", "Tất cả") +
-    Object.entries(reviewStatuses).map(([key, label]) => option(key, label, status)).join("")) + '<button>Áp dụng</button></form>' +
-    '<div class="stack">' + (items.map((item, index) => row(item.title || "Học liệu", reviewStatuses[item.status] || item.status,
-      button("Xem chi tiết", 'data-entry="' + index + '"'))).join("") || empty("Chưa có yêu cầu xét duyệt.")) + '</div>';
-  actionList(root, "[data-entry]", items, (item) => showReview(item, versions, refresh));
+  const filterLink = { system, type: kind, history: decision, status };
+  const historyActions = (pageOffset > 0 || history.length > historyPageSize) ?
+    '<nav class="actions" aria-label="Trang lịch sử duyệt">' +
+    (pageOffset > 0 ? link("admin-review-queue", "Trang trước", { ...filterLink, offset: Math.max(0, pageOffset - historyPageSize) }) : "") +
+    (history.length > historyPageSize ? link("admin-review-queue", "Trang sau", { ...filterLink, offset: pageOffset + historyPageSize }) : "") +
+    '</nav>' : "";
+  const historyTable = table(["Học liệu", "Quyết định", "Người xử lý", "Ngày", "Lý do", "Phiên bản"],
+    history.slice(0, historyPageSize).map((entry, index) => [
+      esc(entry.title) + " · Bản " + esc(entry.version_number),
+      badge(reviewDecisions[entry.status]), esc(entry.actor || "—"), esc(date(entry.decided_at)),
+      esc(entry.review_reason || "—"), button("Xem phiên bản", 'data-history-review data-entry="' + index + '"'),
+    ]));
+  const historyForm = '<form method="get" class="filters">' + blankFilter("status", status) +
+    select("Hệ cơ quan", "system", option("", "Tất cả hệ") + systems.map((item) =>
+      option(item.id, item.name_vi, system)).join("")) +
+    select("Học liệu", "type", option("", "Tất cả loại") + filterChoices(coverageTypes, kind)) +
+    select("Quyết định", "history", option("", "Tất cả quyết định") + filterChoices(reviewDecisions, decision)) +
+    '<button>Áp dụng</button></form>';
+  const coverageTable = system || kind ? section("Học liệu đã xuất bản", published.length ?
+    table(["Học liệu", "Loại", "Bản", "Chi tiết"], published.map((item, index) => [
+      esc(item.title), esc(coverageTypes[item.content_type]), esc(item.version_number),
+      button("Xem chi tiết", 'data-published-review data-entry="' + index + '"'),
+    ])) : empty("Chưa có học liệu đã duyệt theo bộ lọc.")) : "";
+  const queue = '<form method="get" class="filters">' + blankFilter("system", system) + blankFilter("type", kind) +
+    blankFilter("history", decision) + select("Trạng thái", "status", option("", "Mặc định") +
+      filterChoices(reviewStatuses, status)) + '<button>Áp dụng</button></form>';
+  const items = [
+    ...content.map((item) => ({ ...item, kind: "content", title: item.version?.title })),
+    ...suggestions.map((item) => ({ ...item, kind: "suggestion", title: item.requested_name })),
+  ];
+  root.innerHTML = section("Hàng đợi và đề xuất", queue + '<div class="stack">' +
+    (items.map((item, index) => row(item.title || "Học liệu", reviewStatuses[item.status] || item.status,
+      button("Xem chi tiết", 'data-queue-review data-entry="' + index + '"'))).join("") ||
+      empty("Chưa có yêu cầu xét duyệt.")) + '</div>') + coverageTable +
+    section("Lịch sử duyệt học liệu", historyForm + (history.length ? historyTable :
+      empty("Chưa có quyết định phù hợp.")) + historyActions);
+  for (const [selector, entries] of [["[data-queue-review]", items], ["[data-history-review]", history]]) {
+    for (const control of root.querySelectorAll(selector)) {
+      control.onclick = () => run(control, async () => {
+        const item = entries[Number(control.dataset.entry)];
+        if (item.kind === "suggestion") return showReview(item, new Map(), refresh);
+        await openContentReview(item.id, refresh);
+      });
+    }
+  }
+  actionList(root, "[data-published-review]", published, (version) => {
+    showReview({ title: version.title, version_id: version.id, status: "published" },
+      new Map([[version.id, version]]), refresh);
+  });
 }
 
 const screens = {
