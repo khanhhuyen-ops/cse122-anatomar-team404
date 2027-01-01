@@ -3,7 +3,8 @@ import { mountCloudOrganStudy } from "./cloud-study.js";
 import { field, textarea, select, option, link, button, date, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
   resourceSignOut, resourceManager,
-  listResources, listOrganModelCatalog, resourceRelations, saveResource, deleteResource, setResourceArchived,
+  listResources, listOrganModelCatalog, libraryLockedResources, resourceRelations, saveResource, deleteResource,
+  saveLibraryMetadata, setResourceArchived, setCatalogArchived,
   retryResourceCleanup, readUploadedHeartPart,
 } from "../services/resource-service.js";
 
@@ -16,6 +17,7 @@ const catalogTypes = { ...types, svg: "Sơ đồ SVG" };
 const editableStates = { draft: "Bản nháp", published: "Đã xuất bản" };
 const states = { ...editableStates, archived: "Đã lưu trữ" };
 const catalogStates = { ...states, ready: "Sẵn sàng", pending: "Chờ duyệt", rejected: "Đã từ chối" };
+const rightsStates = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận" };
 const formats = { glb: ".glb", usdz: ".usdz", pdf: ".pdf", image: ".png,.jpg,.jpeg,.webp", video: ".mp4" };
 const stateColor = { draft: "warn", published: "good", archived: "muted", ready: "good", pending: "warn", rejected: "muted" };
 const choices = (all, selected) => Object.entries(all).map(([key, label]) => option(key, label, selected)).join("");
@@ -24,7 +26,12 @@ const related = (all, selected) => option("", "Chưa liên kết", selected) +
 
 function catalogResources(entries, catalog, query, relations, scopedResource) {
   const aliases = new Map(catalog.map((entry) => [entry.id, entry]));
-  const registered = entries.map((entry) => ({ ...entry, catalog: aliases.get(entry.legacy_model_id) }));
+  const registered = entries.map((entry) => {
+    const model = aliases.get(entry.legacy_model_id);
+    return { ...entry, catalog: model, rights_status: entry.rights_status ?? model?.rights_status,
+      alt_text: entry.alt_text ?? model?.alt_text, license_url: entry.license_url ?? model?.license_url,
+      changes: entry.changes ?? model?.changes, mesh_name: entry.mesh_name ?? model?.mesh_name };
+  });
   if (scopedResource) return registered;
   const linked = new Set(entries.map((entry) => entry.legacy_model_id));
   const organId = query.get("organ");
@@ -37,6 +44,8 @@ function catalogResources(entries, catalog, query, relations, scopedResource) {
     organ_id: entry.organ_id, system_id: organSystems.get(entry.organ_id),
     resource_type: entry.kind === "model" ? (/\.usdz$/i.test(entry.path) ? "usdz" : "glb") : entry.kind,
     status: entry.status, source_url: entry.source_url, license: entry.license,
+    rights_status: entry.rights_status, alt_text: entry.alt_text, license_url: entry.license_url,
+    changes: entry.changes, mesh_name: entry.mesh_name,
     updated_at: entry.updated_at, catalog: entry, catalogOnly: true,
   })));
 }
@@ -48,9 +57,9 @@ function sourceAnchor(value, label) {
 }
 
 function needsRightsReview(entry) {
-  return entry.catalog?.rights_status !== "confirmed" ||
+  return entry.rights_status !== "confirmed" ||
     [entry.file_url || entry.catalog?.path, entry.source_url, entry.author, entry.license,
-      entry.catalog?.alt_text || entry.description].some((value) => !value?.trim());
+      entry.alt_text || entry.description].some((value) => !value?.trim());
 }
 
 function showMetadata(entry, relations) {
@@ -58,22 +67,54 @@ function showMetadata(entry, relations) {
   const rows = [
     ["Mã tài nguyên", entry.id], ["Mã danh mục", model?.id], ["Loại", catalogTypes[entry.resource_type]],
     ["Trạng thái", catalogStates[entry.status]], ["Tác giả / đơn vị", entry.author],
-    ["Giấy phép", entry.license], ["Mô tả thay thế", model?.alt_text || entry.description],
-    ["Điều chỉnh tài nguyên", model?.changes], ["Tên mesh", model?.mesh_name],
+    ["Giấy phép", entry.license], ["Mô tả thay thế", entry.alt_text || entry.description],
+    ["Điều chỉnh tài nguyên", entry.changes], ["Tên mesh", entry.mesh_name],
     ["Quyền sử dụng công khai", model ? (model.public_use_allowed ? "Được phép" : "Không được phép") : ""],
-    ["Xác nhận quyền", model?.rights_status === "confirmed" ? "Đã xác nhận" : model?.rights_status === "pending" ? "Chờ xác nhận" : ""],
+    ["Xác nhận quyền", rightsStates[entry.rights_status] || rightsStates.pending],
     ["Cơ quan", relations.organs.find((organ) => organ.id === entry.organ_id)?.name_vi],
     ["Hệ cơ quan", relations.systems.find((system) => system.id === entry.system_id)?.name_vi],
     ["Cập nhật gần nhất", entry.updated_at ? date(entry.updated_at) : ""],
   ];
   const sources = sourceAnchor(entry.source_url, "Nguồn học liệu") + ' ' +
-    sourceAnchor(model?.license_url, "Điều kiện sử dụng") + ' ' +
+    sourceAnchor(entry.license_url, "Điều kiện sử dụng") + ' ' +
     (entry.catalogOnly && !model.r2_key && model.status === "ready" ? sourceAnchor(model.path, "Mở tài liệu ở trang nguồn") : "");
   const modal = dialog("Chi tiết " + entry.title,
     '<dl class="admin-detail-list">' + rows.filter(([, value]) => value).map(([name, value]) =>
       '<div><dt>' + esc(name) + '</dt><dd>' + esc(value) + '</dd></div>').join("") + '</dl>' +
     (sources.trim() ? '<div class="actions">' + sources + '</div>' : ''));
   modal.classList.add("admin-detail-dialog");
+}
+
+function editLibraryMetadata(entry, relations, locked, refresh) {
+  const model = entry.catalog;
+  const fixedLicense = locked || (entry.catalogOnly && (model.library_public_verified || model.r2_key));
+  const visibility = model ? '<label class="check"><input type="checkbox" name="publicUseAllowed"' +
+    (model.public_use_allowed ? ' checked' : '') + (model.library_public_verified ? '' : ' disabled') +
+    '> Được phép dùng công khai</label>' : '';
+  dialog("Cập nhật tài nguyên", '<div class="stack">' +
+    field("Tên tài nguyên", "title", entry.title, "text", 'required maxlength="140"') +
+    (entry.catalogOnly ? '' : textarea("Mô tả", "description", entry.description, 'rows="2" maxlength="2000"')) +
+    '<div class="grid two">' +
+    select("Cơ quan liên kết", "organId", related(relations.organs, entry.organ_id)) +
+    (entry.catalogOnly ? '' : select("Hệ cơ quan", "systemId", related(relations.systems, entry.system_id))) +
+    field("URL nguồn HTTPS", "sourceUrl", entry.source_url, "url", 'maxlength="500"') +
+    field("Tác giả / đơn vị tạo", "author", entry.author, "text", 'maxlength="150"') +
+    field("Điều kiện giấy phép", "license", entry.license || model?.license, "text",
+      'maxlength="150"' + (fixedLicense ? ' readonly aria-describedby="library-license-note"' : '')) +
+    field("URL giấy phép HTTPS", "licenseUrl", entry.license_url, "url", 'maxlength="500"') +
+    '</div>' +
+    (fixedLicense ? '<p id="library-license-note" class="muted">Giấy phép của tệp đã duyệt được cập nhật theo quy trình phát hành.</p>' : '') +
+    textarea("Mô tả thay thế", "altText", entry.alt_text || entry.description, 'rows="2" maxlength="2000"') +
+    textarea("Ghi chú xử lý nguồn", "changes", entry.changes, 'rows="2" maxlength="1000"') +
+    (["glb", "usdz"].includes(entry.resource_type) ? field("Tên mesh", "meshName", entry.mesh_name, "text", 'maxlength="150"') : '') +
+    select("Tình trạng xác nhận nguồn và giấy phép", "rightsStatus", choices(rightsStates, entry.rights_status || "pending")) +
+    visibility + '</div>', async (form) => {
+    const fields = Object.fromEntries(new FormData(form));
+    fields.publicUseAllowed = Boolean(form.elements.publicUseAllowed?.checked);
+    fields.meshName ??= entry.mesh_name || "";
+    await saveLibraryMetadata(entry, fields);
+    return () => refresh("Đã lưu metadata tài nguyên.");
+  }, "Lưu tài nguyên");
 }
 
 async function previewCatalog(entry) {
@@ -201,11 +242,13 @@ export async function mountCloudResources(page) {
         error.status = 403;
         throw error;
       }
-      const [registered, relations, catalog] = await Promise.all([
+      const [registered, relations, catalog, lockedFiles] = await Promise.all([
         listResources({ organ: query.get("organ"), system: query.get("system"), published: reader, ids: resourceId ? [resourceId] : null }),
         reader ? null : resourceRelations(),
         adminLibrary ? listOrganModelCatalog() : [],
+        adminLibrary ? libraryLockedResources() : [],
       ]);
+      const lockedResources = new Set(lockedFiles);
       let entries = adminLibrary ? catalogResources(registered, catalog, query, relations, resourceId) : registered;
       if (catalogId) entries = entries.filter((entry) => entry.catalog?.id === catalogId);
       if (reader && !query.has("organ") && !query.has("system")) {
@@ -265,12 +308,12 @@ export async function mountCloudResources(page) {
           const archived = entry.status === "archived";
           const isR2 = entry.storage_provider === "r2" || entry.organ_models?.r2_key || entry.catalog?.r2_key;
           const preview = !entry.catalogOnly || (isR2 && entry.catalog.status === "ready" && entry.catalog.public_use_allowed);
-          const editAction = owns && (!adminLibrary || !archived)
-            ? button("Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') : "";
-          const lifecycleAction = !owns ? "" : adminLibrary
+          const editAction = owns && (!adminLibrary || (!archived && !lockedResources.has(entry.id)))
+            ? button(adminLibrary ? "Sửa tệp" : "Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') : "";
+          const lifecycleAction = adminLibrary
             ? button(archived ? "Khôi phục" : "Lưu trữ", 'data-cloud-archive="' + esc(entry.id) + '"',
               archived ? "secondary" : "danger-outline")
-            : button("Xóa", 'data-cloud-delete="' + esc(entry.id) + '"', "danger-outline");
+            : owns ? button("Xóa", 'data-cloud-delete="' + esc(entry.id) + '"', "danger-outline") : "";
           return '<article class="panel cloud-resource-card"><h2>' + esc(entry.title) + '</h2>' +
             (entry.description ? '<p>' + esc(entry.description) + '</p>' : '') + '<p>' +
             badge(catalogTypes[entry.resource_type] || entry.resource_type) + ' ' +
@@ -280,6 +323,7 @@ export async function mountCloudResources(page) {
             '</p><div class="actions">' +
             (preview ? button("Xem tài nguyên", 'data-cloud-preview="' + esc(entry.id) + '"') : '') +
             (adminLibrary ? button("Xem chi tiết", 'data-cloud-metadata="' + esc(entry.id) + '"') : '') +
+            (adminLibrary ? button("Sửa metadata", 'data-cloud-library-edit="' + esc(entry.id) + '"') : '') +
             editAction + lifecycleAction +
             '</div></article>';
         }).join("") || '<p class="empty">Không có tài nguyên phù hợp.</p>';
@@ -288,7 +332,7 @@ export async function mountCloudResources(page) {
       list.onclick = (event) => {
         const control = event.target.closest("button");
         if (!control) return;
-        const id = control.dataset.cloudPreview || control.dataset.cloudMetadata || control.dataset.cloudEdit ||
+        const id = control.dataset.cloudPreview || control.dataset.cloudMetadata || control.dataset.cloudLibraryEdit || control.dataset.cloudEdit ||
           control.dataset.cloudArchive || control.dataset.cloudDelete;
         const entry = entries.find((resource) => resource.id === id);
         if (!entry) return;
@@ -297,6 +341,7 @@ export async function mountCloudResources(page) {
           else openLessonMedia(entry, control);
         }
         if (control.dataset.cloudMetadata) showMetadata(entry, relations);
+        if (control.dataset.cloudLibraryEdit) editLibraryMetadata(entry, relations, lockedResources.has(entry.id), refresh);
         if (control.dataset.cloudEdit) edit(entry, relations, query, refresh, adminLibrary);
         if (control.dataset.cloudArchive) {
           const archive = entry.status !== "archived";
@@ -304,7 +349,8 @@ export async function mountCloudResources(page) {
           const description = archive ? " Bạn có thể khôi phục tài nguyên sau." : "";
           dialog(action + " tài nguyên", '<p>' + action + ' «' + esc(entry.title) + '»?' + description + '</p>',
             async () => {
-              await setResourceArchived(entry, archive);
+              if (entry.catalogOnly) await setCatalogArchived(entry, archive);
+              else await setResourceArchived(entry, archive);
               return () => refresh(archive ? "Đã lưu trữ tài nguyên." : "Đã khôi phục tài nguyên.");
             }, action, archive);
         }

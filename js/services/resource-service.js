@@ -47,7 +47,7 @@ export async function modelBundleFileUrl(id, bundleId, versionId, reference) {
 
 export function listResources({ organ, system, ids, published = false } = {}) {
   const query = new URLSearchParams({
-    select: "id,legacy_model_id,organ_id,system_id,title,description,source_url,author,license,resource_type,storage_provider,file_url,thumbnail_url,file_size,mime_type,status,created_by,revision,updated_at,organ_models(r2_key)",
+    select: "id,legacy_model_id,organ_id,system_id,title,description,source_url,author,license,license_url,alt_text,changes,mesh_name,rights_status,resource_type,storage_provider,file_url,thumbnail_url,file_size,mime_type,status,created_by,revision,updated_at,organ_models(r2_key)",
     order: "updated_at.desc,id.asc",
   });
   if (organ) query.set("organ_id", "eq." + organ);
@@ -67,9 +67,27 @@ export async function resourceRelations() {
 
 export function listOrganModelCatalog() {
   return api("/rest/v1/organ_models", { query: new URLSearchParams({
-    select: "id,organ_id,title,kind,path,source_url,author,license,license_url,changes,rights_status,alt_text,public_use_allowed,mesh_name,status,r2_key,updated_at",
+    select: "id,organ_id,title,kind,path,source_url,author,license,license_url,changes,rights_status,alt_text,public_use_allowed,library_public_verified,mesh_name,status,r2_key,updated_at",
     order: "title.asc,id.asc",
   }) });
+}
+
+export function libraryLockedResources() {
+  return api("/rest/v1/rpc/cloud_library_locked_resources", { method: "POST", body: {} });
+}
+
+export function saveLibraryMetadata(entry, fields) {
+  return api("/rest/v1/rpc/cloud_save_library_metadata", {
+    method: "POST",
+    body: { p_id: entry.id, p_catalog: Boolean(entry.catalogOnly), p_previous: entry.updated_at,
+      p_catalog_previous: entry.catalog?.updated_at ?? null, p_fields: fields },
+  });
+}
+
+export function setCatalogArchived(entry, archive) {
+  return api("/rest/v1/rpc/cloud_set_catalog_archived", {
+    method: "POST", body: { p_id: entry.id, p_previous: entry.updated_at, p_archive: archive },
+  });
 }
 
 const assetRoot = new URL("../../", import.meta.url);
