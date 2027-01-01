@@ -313,3 +313,9 @@ Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/
 Đối chiếu Playwright xác nhận baseline có hoạt động gần đây và độ phủ theo hệ, còn bản Cloud trước thay đổi thiếu hai vùng này. Bản ứng viên dùng dữ liệu PostgreSQL/PostgREST để hiện hàng đợi, hoạt động đã xử lý, metadata thiếu và học liệu theo hệ.
 
 Đã duyệt và từ chối hai bài ngay từ A01, mở lại phản hồi và vào độ phủ hệ tuần hoàn để mở phiên bản đã xuất bản. Đã kiểm tra mục metadata thiếu và API từ chối tài khoản sinh viên, giảng viên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Bộ dịch vụ Node và ca SQL quyền đã qua.
+
+### A04 · Lưu trữ và khôi phục tài nguyên
+
+Bản demo `0390037` cho phép lưu trữ và khôi phục tài nguyên, đồng thời chặn lưu trữ khi tài nguyên còn được tham chiếu. Trên bản Cloud `1e5a58c`, thẻ quản trị gọi thao tác xóa và đưa tệp vào hàng đợi dọn R2.
+
+Staging đã kiểm tra hộp thoại xác nhận, thông báo khi học liệu còn tham chiếu, bộ lọc trạng thái và khôi phục từ URL của tài nguyên. Sinh viên bị từ chối ghi và mất quyền xem bản ghi lưu trữ. Ca SQL kiểm tra quyền giảng viên, liên kết qua mã Cloud hoặc mã danh mục, bộ mô hình, cấu hình công khai, phiên bản cũ và khôi phục đúng bản nháp hoặc trạng thái đã xuất bản. Thử hai thứ tự giao dịch đồng thời giữa tạo tham chiếu và lưu trữ đều giữ nguyên ràng buộc. Tệp vẫn ở trạng thái gắn với tài nguyên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase chạy thử xác nhận chỉ có migration 0042 chờ áp dụng.
