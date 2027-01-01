@@ -19,6 +19,13 @@ export const changeMaterial = (entry, action, copy = null) => rpc('cloud_materia
   p_kind: entry.kind, p_id: entry.id, p_version: entry.version.id, p_previous: entry.version.updated_at,
   p_action: action, p_copy: copy,
 });
+export const organCopyTargets = (entry) => rpc('cloud_organ_copy_targets', {
+  p_id: entry.id, p_version: entry.version.id,
+});
+export const copyOrganLesson = (entry, target, copy) => rpc('cloud_copy_organ_lesson', {
+  p_id: entry.id, p_version: entry.version.id, p_previous: entry.version.updated_at,
+  p_target: target, p_copy: copy,
+});
 
 export async function teachingViewPreset(teacher, lesson) {
   const [entry] = await restGet("teaching_view_presets", {
