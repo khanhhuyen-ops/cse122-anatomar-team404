@@ -351,3 +351,10 @@ Bản `04c0114` từ [PR 41](https://github.com/khanhhuyen-ops/cse122-anatomar-t
 
 - Trên website thực qua Edge Chromium, giảng viên tạo lớp và soạn bài với phạm vi lớp. Quản trị duyệt. Sinh viên tham gia, dùng “Học liệu của lớp” trên S01 và mở đúng bài Tim. Khi giảng viên gỡ thành viên, cả API danh mục theo lớp và danh mục bài cơ quan đều không cấp bài này. Lớp, học liệu và tài khoản quản trị thử đã được dọn.
 - Hồi quy staging 72/72 lượt với 36 tuyến ở hai viewport, không có ngoại lệ JavaScript. Bộ dịch vụ Node 26/26. Quyền thực tế và ca ngoài lớp được thử bằng phiên và bài riêng.
+
+
+### T01, T04, T07 · Tổng quan, cảnh báo và báo cáo tiến độ
+
+Đã thao tác trực tiếp trên snapshot `0390037` và website `04c0114` trước thay đổi. Bản demo có bộ lọc lớp, sinh viên, hệ và nhiệm vụ, trang chi tiết, mục câu thường sai và CSV có cột xác nhận bài đọc. Ở bản Cloud trước thay đổi, trang chỉ còn tổng hợp theo lớp và CSV ngắn.
+
+Staging PostgreSQL/PostgREST xác nhận ba ca tích hợp. Giảng viên nhận cảnh báo khi quiz được 0 điểm hoặc nhiệm vụ tới hạn, gửi lời nhắc đúng người và lượt gửi trùng bị bỏ qua. Báo cáo và CSV áp dụng đúng bộ lọc, gồm trạng thái đã mở bài, đã xác nhận và kết quả quiz. Lớp lưu trữ giữ bản chốt. Bộ kiểm tra SQL xác nhận sinh viên và giảng viên ngoài lớp bị từ chối, đồng thời đánh dấu ghi nhớ thay đổi sau lưu trữ không làm đổi bản chốt. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Node 26/26.
