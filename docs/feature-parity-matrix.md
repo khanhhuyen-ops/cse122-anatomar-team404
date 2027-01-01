@@ -89,3 +89,6 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | DEGRADED. Đã thao tác đối chiếu bản demo và staging, đang khôi phục. |
 
 [QA trên website](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên).
+## Bản phát hành chi tiết hệ cơ quan A03
+
+A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn qua danh mục hoặc bài đã công bố. Đã thử trực tiếp tạo hệ, thêm đề mục, thêm và gỡ cơ quan, lưu trữ và khôi phục. Các mục còn tham chiếu bị chặn. Xem chi tiết trên desktop và mobile đạt. [QA trên website](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan).
