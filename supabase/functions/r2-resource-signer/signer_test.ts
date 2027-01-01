@@ -27,6 +27,10 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
   let objectKey = "";
   let validBytes = false;
   let putLinkExpired = false;
+  const textbookId = "0e26a8c9-51f0-4656-af33-2aea59d05032";
+  const textbookKey = "resources/pdf/2026-12/00000000-0000-4000-8000-000000000844.pdf";
+  let textbookVisible = false;
+  let textbookMatches = false;
   const diagram = curatedMedia.find(({ id }) => id === "asset.cloud.thorax");
   assert(diagram, "Missing curated thorax");
   const diagramBytes = new TextEncoder().encode((await Deno.readTextFile(
@@ -40,6 +44,11 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     if (hostname.endsWith(".r2.cloudflarestorage.com")) {
       calls.push({ pathname: `r2:${request.method}` });
       if (request.method === "HEAD") {
+        if (pathname.endsWith("/" + textbookKey)) {
+          return new Response(null, { headers: {
+            "Content-Length": textbookMatches ? "61631537" : "128", "Content-Type": "application/pdf",
+          } });
+        }
         return new Response(null, { headers: { "Content-Length": "128", "Content-Type": "model/gltf-binary" } });
       }
       if (request.method === "GET") {
@@ -80,6 +89,12 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
       return Response.json(diagramRow);
     }
     if (pathname.endsWith("/resources")) {
+      if (searchParams.get("id") === "eq." + textbookId) {
+        assert(request.headers.get("authorization") === "Bearer fixture-jwt", "Textbook read did not use caller's RLS");
+        return textbookVisible
+          ? Response.json({ storage_provider: "r2", resource_type: "pdf", object_key: textbookKey })
+          : Response.json(null);
+      }
       return Response.json({ storage_provider: "r2", object_key: objectKey });
     }
     if (pathname.endsWith("/resource_objects")) {
@@ -207,6 +222,19 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     );
 
     replyRole = "student";
+    const readBook = { action: "read-resource", id: textbookId, inline: true };
+    assert((await invoke(readBook, { signedIn: false })).status === 401, "Anonymous user could sign the textbook");
+    assert((await invoke(readBook)).status === 404, "Textbook outside caller's scope was signed");
+    textbookVisible = true;
+    assert((await invoke(readBook)).status === 404, "Wrong textbook object was signed");
+    textbookMatches = true;
+    const book = await invoke(readBook);
+    assert(book.status === 200, "Authorized textbook could not be opened");
+    const bookUrl = new URL((await book.json()).url);
+    assert(bookUrl.pathname.endsWith("/" + textbookKey), "Textbook URL targets a different object");
+    assert(bookUrl.searchParams.get("response-content-disposition") === "inline", "Textbook opens as a download");
+    assert(bookUrl.searchParams.get("X-Amz-Expires") === "1800", "Textbook reading URL expires too early");
+
     const read = await invoke({ action: "read-resource", id });
     assert(read.status === 200, "Published resource cannot be read");
     const download = new URL((await read.json()).url);

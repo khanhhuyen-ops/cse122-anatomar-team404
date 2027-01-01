@@ -4,7 +4,10 @@ import { belongs, contentLabels, stateLabels } from './role-content.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { getSession } from '../services/auth-service.js';
 import { teachingPreview } from './teaching-preview.js';
-import { listResources, resourceUrl } from '../services/resource-service.js';
+import { listResources } from '../services/resource-service.js';
+import { lessonMediaUrl, lessonResources } from './lesson-media.js';
+import { isPublicSample } from '../services/visitor-cloud-service.js';
+import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
 import { changeMaterial, saveAtlasLesson, teacherMaterials, teachingViewPreset, saveTeachingView } from '../services/cloud-material-service.js';
 
@@ -23,7 +26,11 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   const id = entry?.id || 'lesson.' + crypto.randomUUID();
   const requestedOrgan = anatomy.organs.find((organ) => organ.id === query.get('organ'));
   const initialSystem = base.system_id ?? query.get('system') ?? requestedOrgan?.systemId ?? anatomy.systems[0]?.id;
-  const selectedResources = new Set((base.resources || []).map(({ id }) => id));
+  const selectedResources = new Set((base.resources || []).map(({ id, assetId }) =>
+    resources.find((entry) => assetId && entry.legacy_model_id === assetId)?.id || id));
+  const existingReferences = (base.resources || []).filter(({ assetId }) =>
+    assetId && !resources.some(({ legacy_model_id }) => legacy_model_id === assetId));
+  let saveBundle;
   const modal = dialog(entry ? 'Sửa ' + contentLabels[kind].toLowerCase() : 'Soạn ' + contentLabels[kind].toLowerCase(),
     '<div class="stack">' + field('Tên học liệu', 'title', base.title, 'text', 'required minlength="2" maxlength="160"') +
     '<div class="grid two">' + select('Hệ cơ quan', 'system', options(anatomy.systems, initialSystem), 'required') +
@@ -39,15 +46,22 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
       '<fieldset class="stack"><legend>Chú thích trên sơ đồ</legend><div data-annotation-list class="stack"></div>' +
       button('Thêm chú thích', 'data-add-annotation') + '</fieldset>') +
     field('URL nguồn tham khảo', 'source', base.source_url, 'url', 'maxlength="500"') +
-    '<fieldset class="stack"><legend>Tài nguyên đã xuất bản</legend><div data-linked-resources></div></fieldset>' +
+    '<fieldset class="stack"><legend>Tài nguyên đã xuất bản</legend><div data-linked-resources></div>' +
+    existingReferences.map((entry) => '<label class="check"><input type="checkbox" name="existingResourceId" checked value="' +
+      esc(entry.id) + '"> ' + esc(entry.title) + '</label>').join('') + '</fieldset>' +
+    (isOrgan ? bundleEditorMarkup() : '') +
     select('Trạng thái lưu', 'state', option('draft', 'Lưu nháp') + option('pending', 'Gửi duyệt')) + '</div>',
   async (form) => {
     const scope = value(form, 'visibility');
+    const context = { systemId: value(form, 'system'), organId: form.elements.organ?.value || '',
+      sourceUrl: value(form, 'source') };
+    const modelBundle = saveBundle ? await saveBundle(context) : null;
     await saveAtlasLesson(kind, id, base.updated_at, {
-      title: value(form, 'title'), systemId: value(form, 'system'), organId: form.elements.organ?.value || '',
+      title: value(form, 'title'), ...context, modelBundle,
       visibility: scope, classIds: scope === 'class' ? new FormData(form).getAll('classId') : [],
-      sourceUrl: value(form, 'source'), location: value(form, 'location'), function: value(form, 'function'),
+      location: value(form, 'location'), function: value(form, 'function'),
       anatomy: value(form, 'anatomy'), resourceIds: new FormData(form).getAll('resourceId'),
+      existingResourceIds: new FormData(form).getAll('existingResourceId'),
       annotations: [...form.querySelectorAll('[data-annotation]')].map((row) => ({
         organId: row.querySelector('[name=annotationOrgan]').value,
         labelVi: row.querySelector('[name=annotationLabel]').value.trim(),
@@ -57,6 +71,7 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   }, 'Lưu học liệu');
 
   const form = modal.querySelector('form');
+  saveBundle = bindBundleEditor(form, (base.resources || []).find(({ partFiles }) => partFiles?.length), base.title);
   const classGroup = form.querySelector('[data-material-classes]');
   const resourceGroup = form.querySelector('[data-linked-resources]');
   const annotationList = form.querySelector('[data-annotation-list]');
@@ -124,11 +139,14 @@ export async function mountCloudTeacherMaterials(page) {
     const version = entry?.version || {};
     const key = entry?.id || "atlas.default";
     const initialPreset = await teachingViewPreset(teacher.id, key);
-    const ids = new Set((version.resources || []).map(({ id }) => id));
-    const assetsForPresentation = assets.filter((asset) => ids.has(asset.id) && asset.resource_type === "glb" &&
-      (asset.storage_provider === "r2" || asset.organ_models?.r2_key));
+    const linked = entry ? await lessonResources(version.organ_id, version.resources || [], true,
+      { linkedOnly: true, versionId: version.id }) : [];
+    const assetsForPresentation = (entry ? linked : assets.filter((asset) => isPublicSample(asset.legacy_model_id)))
+      .filter(({ resource_type }) => resource_type === 'glb');
     const modelUrls = await Promise.allSettled(assetsForPresentation.map(async (asset) => ({
-      id: asset.id, kind: "model", title: asset.title, url: await resourceUrl(asset, "file", { inline: true }),
+      id: asset.id, kind: "model", title: asset.title, assetId: asset.legacy_model_id,
+      meshName: asset.meshName, partFiles: asset.partFiles, loadUrl: asset.loadUrl,
+      url: asset.partFiles?.length ? null : await lessonMediaUrl(asset),
     })));
     teachingPreview({
       id: key, title: version.title || "Atlas giảng dạy", systemId: version.system_id || query.get("system") || anatomy.systems[0]?.id,

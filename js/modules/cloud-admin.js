@@ -2,6 +2,7 @@ import { button, dialog, empty, esc, feedback, field, filterText, formError, hea
 import { classroomSignOut } from "../services/classroom-service.js";
 import { callAdmin, createCloudAccount, readAdminRows, saveAdminRow } from "../services/cloud-admin-service.js";
 import { ApiError } from "../services/http-client.js";
+import { openLessonMedia, prepareModelBundle } from "./lesson-media.js";
 
 const pages = {
   "admin-dashboard": "Tổng quan",
@@ -205,8 +206,12 @@ function reviewVersion(version) {
     '<li><strong>' + esc(card.front) + '</strong><p>' + esc(card.back) + '</p></li>').join("") : "";
   const questions = Array.isArray(version.questions) ? version.questions.map((question) =>
     '<li>' + esc(question.prompt || question.promptVi || question.question) + '</li>').join("") : "";
+  const modelButtons = (version.resources || []).filter(({ partFiles }) => partFiles?.length).map((entry) =>
+    button('Xem mô hình 3D · ' + entry.title,
+      'data-review-model="' + esc(entry.id) + '" data-review-version="' + esc(version.id) + '"')).join('');
   return '<section class="panel"><h3>' + esc(version.title) + '</h3><p>Phiên bản ' +
-    esc(version.version_number) + '</p>' + fields + (cards || questions ? '<ol>' + cards + questions + '</ol>' : '') + '</section>';
+    esc(version.version_number) + '</p>' + fields + (cards || questions ? '<ol>' + cards + questions + '</ol>' : '') +
+    modelButtons + '</section>';
 }
 
 async function reviews(root, refresh) {
@@ -216,7 +221,7 @@ async function reviews(root, refresh) {
   ]);
   const versionIds = [...new Set(content.flatMap((item) => [item.version_id, item.compared_version_id]).filter(Boolean))];
   const values = await Promise.all(versionIds.map((id) => readAdminRows("content_versions", {
-    id: "eq." + id, select: "id,title,state,visibility,version_number,location,function_text,anatomy,questions,cards",
+    id: "eq." + id, select: "id,title,state,visibility,version_number,location,function_text,anatomy,questions,cards,resources",
   })));
   const versions = new Map(values.flat().map((entry) => [entry.id, entry]));
   const items = [...content.map((entry) => ({
@@ -237,13 +242,17 @@ async function reviews(root, refresh) {
       reviewVersion(versions.get(item.version_id)) +
       (item.compared_version_id ? '<details><summary>Phiên bản trước</summary>' +
         reviewVersion(versions.get(item.compared_version_id)) + '</details>' : '');
-    if (item.status !== "pending") {
-      dialog(item.title || "Học liệu", details);
-      return;
-    }
-    dialog(item.title || "Học liệu", details +
+    const modal = item.status !== "pending" ? dialog(item.title || "Học liệu", details) :
+      dialog(item.title || "Học liệu", details +
       select("Quyết định", "decision", option("approve", item.kind === "content" ? "Xuất bản" : "Tiếp nhận") + option("reject", "Từ chối")) +
       textarea("Phản hồi", "note", "", 'maxlength="1000"'), decide, "Lưu quyết định");
+    modal.querySelectorAll('[data-review-model]').forEach((control) => {
+      control.onclick = () => {
+        const version = versions.get(control.dataset.reviewVersion);
+        const bundle = version?.resources?.find(({ id }) => id === control.dataset.reviewModel);
+        if (bundle) openLessonMedia(prepareModelBundle(bundle, version.id), control);
+      };
+    });
   });
 }
 
