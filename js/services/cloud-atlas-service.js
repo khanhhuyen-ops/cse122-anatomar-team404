@@ -47,7 +47,7 @@ export async function publicAnatomy() {
       select: "id,name_vi,summary,display_order,is_public", is_public: "eq.true", order: "display_order.asc,id.asc",
     }),
     search("organs", {
-      select: "id,name_vi,name_en,description_vi,location_vi,function_vi,system_id,system_ids,ta2", order: "name_vi.asc,id.asc",
+      select: "id,name_vi,name_en,description_vi,location_vi,function_vi,system_id,system_ids,parent_id,ta2", order: "name_vi.asc,id.asc",
     }),
     atlasPublicSettings(),
   ]);
@@ -61,7 +61,8 @@ export async function publicAnatomy() {
     systems: systems.map((row) => ({ id: row.id, nameVi: row.name_vi, summary: row.summary })),
     organs: organs.map((row) => ({
       id: row.id, nameVi: row.name_vi, nameEn: row.name_en, descriptionVi: row.description_vi,
-      location: row.location_vi, function: row.function_vi, systemId: row.system_id, systemIds: row.system_ids, ta2: row.ta2,
+      location: row.location_vi, function: row.function_vi, systemId: row.system_id, systemIds: row.system_ids,
+      parentId: row.parent_id, ta2: row.ta2,
     })),
   };
 }

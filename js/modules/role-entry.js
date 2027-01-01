@@ -1,5 +1,6 @@
 import { getSession } from "../services/auth-service.js";
 import { getPreferences } from "../services/user-service.js";
+import { applyUserPreferences } from "./user-preferences.js";
 import { button, esc, heading, href, mountRoleShell, redirectToRoleLogin, rolePageDestination } from "./role-ui.js";
 
 const page = document.body.dataset.rolePage;
@@ -13,7 +14,7 @@ const flashcards = new Set(["student-flashcards", "teacher-flashcard-builder"]);
 const classrooms = new Set(["teacher-class-management", "teacher-dashboard",
   "teacher-student-progress", "teacher-proposals", "student-dashboard"]);
 
-async function mountPage() {
+async function mountPage(profile) {
   if (query.has("assignment") && query.has("item") &&
       ["student-system-view", "student-organ-model"].includes(page)) {
     const { mountAssignedContent } = await import("./cloud-assigned-content.js");
@@ -21,11 +22,15 @@ async function mountPage() {
   }
   if (page === "student-system-view") {
     if (query.get("view") === "textbook") {
-      const { mountPrivateTextbook } = await import("./private-textbook.js");
-      return mountPrivateTextbook(main);
+      const { renderCloudTextbook } = await import("./textbook-pages.js");
+      return renderCloudTextbook(main, { profile });
     }
     const { mountCloudAtlas } = await import("./cloud-atlas.js");
-    return mountCloudAtlas();
+    return mountCloudAtlas(profile);
+  }
+  if (page === "student-organ-model" && query.get("organ")) {
+    const { mountOrganLearning } = await import("./organ-learning.js");
+    return mountOrganLearning(main, profile);
   }
   if (page === "teacher-visual-builder" || page === "teacher-library") {
     if (!query.has("media")) {
@@ -65,23 +70,22 @@ async function render() {
   main.classList.add("cloud-resource-page");
   const publicPage = page === "student-memory-quiz" && !query.has("assignment") ||
     page === "student-system-view" && query.get("view") !== "textbook" && !query.has("assignment");
+  const sharedReader = page === "student-system-view" && query.get("view") === "textbook" && !query.has("assignment");
   try {
     const profile = await getSession();
     if (!profile && !publicPage) {
       redirectToRoleLogin();
       return;
     }
-    if (profile && profile.role !== role && !publicPage) {
+    if (profile && profile.role !== role && !publicPage && !sharedReader) {
       location.replace(href("403", { next: rolePageDestination() }));
       return;
     }
     if (profile) {
       mountRoleShell(profile, page);
-      void getPreferences(profile.id).then((prefs) => {
-        document.body.classList.toggle("reduce-motion", Boolean(prefs?.reduced_motion));
-      }).catch(() => {});
+      void getPreferences(profile.id).then(applyUserPreferences).catch(() => {});
     }
-    await mountPage();
+    await mountPage(profile);
   } catch (error) {
     if (error.status === 401) {
       redirectToRoleLogin();

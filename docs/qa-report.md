@@ -254,3 +254,22 @@ Nhóm xác nhận tạo bộ mesh minh họa với ChatGPT và cho phép công b
 | 13 GLB với HTTP, định dạng, byte và SHA-256 | R2 thật, origin `vtkh.cloud` | Đạt 13/13. Tổng dung lượng 14.355.620 byte. Yêu cầu trực tiếp thiếu chữ ký bị từ chối. |
 | Chọn Van ba lá, trở về 0%, tải lại khi signer lỗi | Chromium với frontend ứng viên và Supabase/R2 thật. Mô phỏng một lỗi signer | Đạt. Tăng lại mức phân tách tải đủ 13 GLB. |
 | Hồi quy dịch vụ, seed, quyền ký và xác minh tệp | Node và Deno | Đạt 26/26 ca Node, 2/2 ca Deno, kiểm tra seed và RLS đạt. |
+
+## Nghiệm thu khôi phục Atlas và giáo trình
+
+Tham chiếu `0390037` với snapshot đã dùng cho demo 31/12. Baseline được chạy qua Edge Chromium trên máy. Đã đối chiếu Tim trên SVG, các liên kết học liệu, Bài 20 tại PDF 214 và mục lục. Dữ liệu Supabase production được sao lưu ngoài Git trước thay đổi. [Ma trận chức năng](feature-parity-matrix.md).
+
+| Kịch bản | Kết quả trước triển khai |
+| --- | --- |
+| A · Atlas và học liệu Tim | Thao tác chọn Tim trên SVG, hiện mô tả, ảnh 2D và bộ phân tách GLB trên staging. PDF TA2 trả nội dung PDF hợp lệ và mở tại trang nguồn do nguồn chặn nhúng. |
+| B · Trình đọc | Kiểm tra bản PDF 516 trang, nhảy tới 214, chuyển trang, tìm mục lục và đọc lại ghi chú qua phiên mới. Tệp thử phục vụ qua fixture trên máy. |
+| C · Nhiệm vụ giáo trình | Tạo nhiệm vụ Bài 20, mở đúng trang PDF, ghi nhận đã mở, xác nhận đã đọc và giảng viên thấy 1/1. |
+| D · Các đích nhiệm vụ | Đã mở trực tiếp các mục Atlas, lý thuyết, ảnh, PDF, mô hình, quiz và thẻ. |
+| E · Giảng dạy | Đã tải thử hai GLB qua vé staging, lưu metadata mesh, xem trước và duyệt, tải mô hình từ R2, phát hoạt ảnh, phân tách, đố nhanh, công bố đáp án và lưu góc nhìn. |
+| F · Học tập | Quiz 3D Tim và thi thử đã chạy. Kiểm tra lưu đáp án, chấm điểm, ghi chú theo tài khoản, đánh giá thẻ và chế độ chỉ thẻ đến hạn. |
+| G · Nhiều tài khoản | Giảng viên tạo lớp, sinh viên gia nhập, giảng viên quản lý thành viên, giao phiên bản và thấy tiến độ. Hồ sơ ôn và ghi chú được đọc lại từ phiên trình duyệt khác. |
+| H · Auth | Dùng Gmail thử nghiệm nhận thư qua Resend trên vtkh.cloud, đối chiếu đúng hai callback, chặn đăng nhập trước xác minh, thử giới hạn gửi, đặt lại mật khẩu thành công. Dọn tài khoản thử sau khi xác minh. |
+| I · Quyền | Đã thử khách, sinh viên trong/ngoài lớp, giảng viên và quản trị. Ghi chú riêng, giáo trình và mesh theo lớp có bài kiểm thử quyền. |
+| J · Giao diện | 72 lượt mở trang desktop/mobile, không có lỗi JavaScript trong lượt đo. Tùy chọn tối/sáng được kiểm tra qua hai phiên đăng nhập. |
+
+Kiểm tra tự động 26/26 ca Node và 2/2 ca Deno. Hai bộ kịch bản RLS SQL qua trên PostgreSQL cô lập. Ảnh chụp nằm trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/). Lượt kiểm thử 3D dùng Edge Chromium 159 ở chế độ giả lập viewport, không dùng thiết bị AR vật lý.

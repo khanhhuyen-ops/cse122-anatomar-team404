@@ -4,6 +4,8 @@ import { bodyAtlasMarkup, mountBodyAtlas } from "./body-atlas.js";
 import { svgRegionIds } from "./atlas-regions.js";
 import { getQuiz3DModel, listOrgan3DModels, listSeparable3DOrgans } from "./role-content.js";
 import { publicAnatomy } from "../services/cloud-atlas-service.js";
+import { publishedAtlasLessons } from "../services/cloud-material-service.js";
+import { prepareModelBundle } from "./lesson-media.js";
 import { finishAssignedQuiz, getAssignedQuizResult, openAssignedQuiz, saveAssignedQuiz, startAssignedQuiz }
   from "../services/cloud-assignment-service.js";
 import { classroomSignOut, hasClassroomSession } from "../services/classroom-service.js";
@@ -41,6 +43,14 @@ function questionMedia(question) {
     '<div class="viewer-stage" data-organ-stage><p role="status">Đang tải mô hình 3D…</p></div>' +
     '<div class="viewer-controls" data-organ-controls></div></div>' +
     '<p class="notice" hidden role="status">Không mở được mô hình 3D. Bạn vẫn đọc được các phương án.</p>';
+}
+
+async function quizAnatomy() {
+  const [anatomy, { lessons }] = await Promise.all([publicAnatomy(), publishedAtlasLessons('organ', null)]);
+  return { ...anatomy, lessons: lessons.map((lesson) => ({ ...lesson,
+    resources: (lesson.resources || []).filter(({ partFiles }) => partFiles?.length)
+      .map((entry) => prepareModelBundle(entry, lesson.versionId)),
+  })) };
 }
 
 function mountQuestionMedia(root, question, anatomy, systemId, selected, correct) {
@@ -318,7 +328,9 @@ function editor(quiz, bank, anatomy, refresh) {
           question.organId = read("organ");
           question.modelId = read("model3d");
           question.structureId = choices.find(({ id }) => id === answer)?.structureId;
-          if (!getQuiz3DModel(anatomy, question)) {
+          const classId = form.elements.classId.value;
+          const scope = classId ? { visibility: 'class', classIds: [classId] } : { visibility: 'students' };
+          if (!getQuiz3DModel(anatomy, question, scope)) {
             throw new ApiError("Các mã cấu trúc phải thuộc cùng bộ GLB đang hỗ trợ.", { status: 422 });
           }
         }
@@ -366,13 +378,17 @@ function editor(quiz, bank, anatomy, refresh) {
       }
     }
     function refreshModels(modelId, picks) {
-      const models = listOrgan3DModels(anatomy, organ.value);
+      const classId = modal.querySelector('[name=classId]').value;
+      const scope = classId ? { visibility: 'class', classIds: [classId] } : { visibility: 'students' };
+      const models = listOrgan3DModels(anatomy, organ.value, scope);
       const selected = models.some(({ id }) => id === modelId) ? modelId : models[0]?.id;
       modelChoice.innerHTML = option("", "Chọn mô hình") + options(models, selected, "nameVi");
       modelChoice.onchange = () => refreshParts(models);
       refreshParts(models, picks);
     }
     organ.onchange = () => refreshModels();
+    modal.querySelector('[name=classId]').addEventListener('change', () =>
+      refreshModels(modelChoice.value, partFields.map(({ value }) => value)));
     refreshModels(question.modelId, question.options.map(({ structureId }) => structureId));
     const sync = () => {
       const mode = row.querySelector('[name="kind"]').value;
@@ -408,11 +424,15 @@ function editor(quiz, bank, anatomy, refresh) {
 }
 
 function renderBank(root, bank, anatomy, teacher, back, refresh, initialEdit) {
-  const collection = teacher ? bank.mine : bank.available;
+  const requestedQuiz = new URLSearchParams(location.search).get("quiz");
+  const selected = !teacher && requestedQuiz && bank.available.find(({ id }) => id === requestedQuiz);
+  const collection = teacher ? bank.mine : selected ? [selected] : bank.available;
   const actions = '<div class="actions">' + back +
     (teacher ? button("Tạo bộ câu hỏi", "data-create-quiz", "primary") +
-      link("teacher-assignments", "Nhiệm vụ học tập", cloud) : link("student-dashboard", "Lớp học", cloud)) + "</div>";
+      link("teacher-assignments", "Nhiệm vụ học tập", cloud) : link("student-dashboard", "Lớp học", cloud)) +
+    (selected ? link(quizPage, "Xem tất cả bộ câu hỏi") : "") + "</div>";
   root.innerHTML = heading(teacher ? "Soạn trắc nghiệm" : "Ngân hàng trắc nghiệm", "", actions) +
+    (!teacher && requestedQuiz && !selected ? '<p role="status">Bộ câu hỏi đã chọn hiện không khả dụng.</p>' : '') +
     '<div class="stack">' + (collection.map((entry) => '<article class="panel cloud-resource-card"><h2>' +
       esc(entry.title) + '</h2><div class="actions">' + (teacher
         ? badge(stateLabel[entry.state] || entry.state) +
@@ -485,7 +505,7 @@ export async function mountCloudQuiz(page) {
         const mock = query.get("mock");
         const id = query.get("attempt");
         if (mock) {
-          const [exam, anatomy] = await Promise.all([openMockExam(mock), publicAnatomy()]);
+          const [exam, anatomy] = await Promise.all([openMockExam(mock), quizAnatomy()]);
           if (!exam.submitted) location.replace(href(quizPage, { ...cloud, mock }));
           else showResult(root, { ...exam.result, title: exam.title, systemId: exam.systemId, autoSubmitted: exam.autoSubmitted }, anatomy);
           return;
@@ -495,12 +515,12 @@ export async function mountCloudQuiz(page) {
           return;
         }
         const [attempt, anatomy] = await Promise.all([
-          !id.startsWith("quiz.study.") ? getAssignedQuizResult(id) : getStudyResult(id), publicAnatomy(),
+          !id.startsWith("quiz.study.") ? getAssignedQuizResult(id) : getStudyResult(id), quizAnatomy(),
         ]);
         showResult(root, attempt, anatomy);
         return;
       }
-      const [bank, anatomy] = await Promise.all([getQuizBank(), publicAnatomy()]);
+      const [bank, anatomy] = await Promise.all([getQuizBank(), quizAnatomy()]);
       if (bank.role !== (teacher ? "teacher" : "student")) {
         root.innerHTML = heading("Tài khoản chưa đúng vai trò", "", back + button("Đổi tài khoản", "data-relogin"));
         const control = root.querySelector("[data-relogin]");

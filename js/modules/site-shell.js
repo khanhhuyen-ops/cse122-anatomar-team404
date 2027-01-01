@@ -1,5 +1,6 @@
 import { getSession as getCloudProfile, signOutCloud } from "../services/auth-service.js";
 import { getPreferences, listCloudNotifications } from "../services/user-service.js";
+import { applyUserPreferences } from "./user-preferences.js";
 import { icon } from "./role-ui.js";
 
 const page = document.body.dataset.page;
@@ -146,11 +147,9 @@ async function refreshHeader() {
       getPreferences(user.id),
       listCloudNotifications(user.id),
     ]);
-    if (settings.status === "fulfilled") {
+    if (settings.status === "fulfilled" && !document.documentElement.hasAttribute("data-theme")) {
       const saved = settings.value;
-      document.body.classList.toggle("reduce-motion", Boolean(
-        saved?.reduced_motion ?? user.reducedMotion,
-      ));
+      applyUserPreferences({ ...saved, reduced_motion: saved?.reduced_motion ?? user.reducedMotion });
     }
     if (notifications.status === "fulfilled") {
       updateUnreadNotificationCount(notifications.value.filter((item) => !item.isRead).length);

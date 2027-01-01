@@ -2,6 +2,7 @@ import { ApiError } from "../services/http-client.js";
 import { actOnCloudAssignment, confirmCloudAssignmentItem, cloudTeacherAssignments, saveCloudAssignment }
   from "../services/cloud-assignment-service.js";
 import * as ui from './role-ui.js';
+import { textbook } from './textbook.js';
 
 const { esc, heading, link, href, field, textarea, select, option, options, params, button, badge, empty, date, value,
   run, formError, dialog, filterText } = ui;
@@ -11,7 +12,7 @@ const studentPage = 'student-dashboard';
 const assignmentLabels = { draft: "Bản nháp", assigned: "Đã giao", active: "Đang hoạt động",
   closed: "Đã đóng", cancelled: "Đã hủy" };
 const assignmentKinds = { theory: "Đọc tài liệu", model: "Khám phá 3D", flash: "Ôn thẻ",
-  quiz: "Làm trắc nghiệm", visual: "Đọc sơ đồ", resource: "Đọc tài nguyên", reading: "Đọc Atlas" };
+  quiz: "Làm trắc nghiệm", visual: "Đọc sơ đồ", resource: "Đọc tài nguyên", reading: "Đọc bài" };
 const itemKey = ({ type, contentId, resourceId }) => [type, contentId, resourceId || ""].join("|");
 
 function check(condition, status, message) {
@@ -301,6 +302,9 @@ export function assignedHref(entry, assignment) {
   const common = { assignment, item: entry.id, system: entry.systemId };
   if (entry.type === 'quiz') return href('student-memory-quiz', { ...common, quiz: entry.contentId });
   if (entry.type === 'flash') return href('student-flashcards', { ...common, group: entry.contentId });
+  if (entry.type === 'reading' && entry.contentId === textbook.id) {
+    return href('student-system-view', { ...common, view: 'textbook', section: entry.resourceId });
+  }
   if (entry.type === 'visual') return href('student-system-view', { ...common, view: 'svg' });
   if (entry.type === 'reading') return href('student-system-view', { ...common, view: 'svg', system: entry.systemId || entry.resourceId });
   return href('student-organ-model', { ...common, organ: entry.organId, resource: entry.resourceId });
@@ -343,7 +347,8 @@ export function assignmentBanner(data) {
   const { assigned, assignment, progress } = data;
   const completed = progress.rows.some((row) => row.itemId === assigned.id && row.completedAt);
   const manual = !['quiz', 'flash'].includes(assigned.kind);
-  const active = assignment.status === 'assigned' && (!assignment.startsAt || Date.parse(assignment.startsAt) <= Date.now());
+  const active = assignment.status === 'assigned' && (!assignment.startsAt || Date.parse(assignment.startsAt) <= Date.now()) &&
+    (!assignment.dueAt || Date.parse(assignment.dueAt) > Date.now());
   return '<section class="panel assignment-banner"><h2>Nhiệm vụ · ' + esc(assignment.title) + '</h2>' +
     '<p>Hạn ' + esc(dateTime(assignment.dueAt)) + (completed ?
       (assigned.kind === 'reading' ? ' · Đã xác nhận đọc' : ' · Đã hoàn thành') : '') + '</p>' +

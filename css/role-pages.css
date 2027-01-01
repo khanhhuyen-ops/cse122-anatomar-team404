@@ -1393,3 +1393,20 @@ body.role-pages {
   right: .75rem;
   bottom: .75rem;
 }
+.textbook-reader iframe {
+  width: 100%;
+  height: clamp(24rem, 70vh, 54rem);
+  border: 1px solid var(--divider);
+  border-radius: 0.5rem;
+}
+
+.textbook-reader input[name="pdfPage"] {
+  max-width: 7rem;
+}
+
+.lesson-pdf {
+  width: 100%;
+  height: clamp(20rem, 60vh, 44rem);
+  border: 1px solid var(--divider);
+  border-radius: 0.5rem;
+}

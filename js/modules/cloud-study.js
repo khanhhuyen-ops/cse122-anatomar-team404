@@ -2,7 +2,7 @@ import { badge, button, dialog, empty, esc, feedback, field, formError, heading,
   run, select, textarea, value } from "./role-ui.js";
 import {
   answerCloudQuestion, answerCloudSuggestion, assignedCloudSuggestions, classLessonFaqs, cloudClass,
-  cloudNotes, deleteCloudNote, ownLessonQuestions, saveCloudNote, sendCloudQuestion,
+  cloudNotes, deleteCloudNote, ownLessonQuestions, saveCloudNote, saveTextbookNote, sendCloudQuestion,
   cloudStudyClasses, teacherCloudProgress, teacherLessonQuestions, updateCloudClass,
 } from "../services/cloud-study-service.js";
 
@@ -25,16 +25,17 @@ export function mountCloudNoteList(root, userId) {
     const notes = await cloudNotes(userId);
     if (!root.isConnected) return;
     root.innerHTML = '<h2>Ghi chú học tập</h2>' + (notes.length
-      ? '<ul>' + notes.map((note) => '<li>' + link("student-organ-model", note.title || "Mở ghi chú", {
-        ...cloud, organ: note.target_id,
-      }) + (note.flagged ? ' · Đã đánh dấu' : '') + '</li>').join("") + '</ul>'
-      : '<p>Chưa có ghi chú. Mở học liệu theo cơ quan để viết ghi chú.</p>');
+      ? '<ul>' + notes.map((note) => '<li>' + (note.kind === 'textbook'
+        ? link("student-system-view", note.title || "Mở ghi chú", { view: "textbook", section: note.target_id })
+        : link("student-organ-model", note.title || "Mở ghi chú", { organ: note.target_id })) +
+        (note.flagged ? ' · Đã đánh dấu' : '') + '</li>').join("") + '</ul>'
+      : '<p>Chưa có ghi chú. Mở học liệu hoặc giáo trình để viết ghi chú.</p>');
   });
 }
 
-function mountCloudNote(root, userId, organ) {
+export function mountCloudNote(root, userId, targetId, kind = "organ") {
   return renderSection(root, async () => {
-    const [note] = await cloudNotes(userId, organ);
+    const [note] = await cloudNotes(userId, targetId, kind);
     if (!root.isConnected) return;
     root.innerHTML = '<h2>Ghi chú học tập</h2><form class="stack">' +
       textarea("Ghi chú của tôi", "note", note?.note || "", 'maxlength="600" rows="4"') +
@@ -52,9 +53,10 @@ function mountCloudNote(root, userId, organ) {
         const controls = [form.elements.note, form.elements.flagged, form.querySelector("[data-delete-note]")].filter(Boolean);
         controls.forEach((control) => { control.disabled = true; });
         try {
-          await saveCloudNote(organ, noteText, flagged);
-          await mountCloudNote(root, userId, organ);
-          feedback("Đã lưu ghi chú vào Cloud.");
+          const save = kind === "textbook" ? saveTextbookNote : saveCloudNote;
+          await save(targetId, noteText, flagged);
+          await mountCloudNote(root, userId, targetId, kind);
+          feedback("Đã lưu ghi chú.");
         } finally {
           controls.forEach((control) => { control.disabled = false; });
         }
@@ -63,7 +65,7 @@ function mountCloudNote(root, userId, organ) {
     root.querySelector("[data-delete-note]")?.addEventListener("click", () => dialog(
       "Xóa ghi chú", "<p>Xóa ghi chú này khỏi tài khoản của bạn?</p>", async () => {
         await deleteCloudNote(userId, note.id);
-        return () => mountCloudNote(root, userId, organ);
+        return () => mountCloudNote(root, userId, targetId, kind);
       }, "Xóa ghi chú",
     ));
   });

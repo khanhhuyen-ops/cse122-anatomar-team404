@@ -1,14 +1,12 @@
 import { getPreferences, updatePreferences } from "../services/user-service.js";
 import { requireUser } from "./site-shell.js";
+import { applyUserPreferences } from "./user-preferences.js";
 
 const form = document.querySelector("[data-settings-form]");
 const status = document.querySelector("[data-settings-status]");
 const reduceMotion = form.elements.namedItem("reduceMotion");
+const theme = form.elements.namedItem("theme");
 const submitButton = form.querySelector("[type='submit']");
-
-function applyMotionPreference(enabled) {
-  document.documentElement.dataset.reducedMotion = String(enabled);
-}
 
 const user = await requireUser();
 if (user) {
@@ -16,8 +14,9 @@ if (user) {
     const saved = await getPreferences(user.id);
     reduceMotion.checked = saved?.reduced_motion ??
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    applyMotionPreference(reduceMotion.checked);
-    submitButton.disabled = false;
+    theme.value = saved?.theme || "light";
+    applyUserPreferences({ reduced_motion: reduceMotion.checked, theme: theme.value });
+    theme.disabled = reduceMotion.disabled = submitButton.disabled = false;
   } catch (error) {
     status.textContent = error.message;
     status.dataset.kind = "error";
@@ -32,8 +31,8 @@ if (user) {
     submitButton.disabled = true;
     submitButton.textContent = "Đang lưu…";
     try {
-      const settings = await updatePreferences(user.id, { reduceMotion: reduceMotion.checked });
-      applyMotionPreference(settings.reduceMotion);
+      const settings = await updatePreferences(user.id, { reduceMotion: reduceMotion.checked, theme: theme.value });
+      applyUserPreferences({ reduced_motion: settings.reduceMotion, theme: settings.theme });
       status.textContent = "Đã lưu cài đặt trải nghiệm.";
       status.dataset.kind = "success";
       status.setAttribute("role", "status");
