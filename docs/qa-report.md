@@ -480,3 +480,8 @@ Trên website, đã chọn thay đổi trong biểu mẫu mobile, hủy xác nh�
 ### Đối chiếu tiếp theo · Lịch sử duyệt A05
 
 Trình duyệt mở mục Lịch sử duyệt học liệu của snapshot `0390037`, gồm bộ lọc theo hệ, loại học liệu và quyết định. Trang Cloud hiện có bộ lọc trạng thái và chi tiết từng yêu cầu. Hai ảnh đối chiếu lưu ngoài Git. Luồng duyệt hoặc từ chối học liệu đã có bằng chứng ở các đợt trước. Cần khôi phục bộ lọc lịch sử và đối chiếu phiên bản ở A05.
+### A05 · Lịch sử duyệt và đối chiếu phiên bản
+
+Trên snapshot `0390037`, lịch sử duyệt có bộ lọc hệ, loại học liệu và quyết định. Bản Cloud trước thay đổi chỉ có lọc trạng thái. A05 lấy lịch sử, người xử lý, ngày quyết định, phản hồi và phiên bản đối chiếu từ Supabase. A01 dùng cùng dữ liệu khi mở một yêu cầu. Học liệu đang phát hành có mục xem riêng theo bộ lọc.
+
+Staging đã kiểm tra bản bị từ chối đối chiếu bản 1 trong khi bản 3 đang xuất bản, nhiệm vụ còn mở dùng bản 1, loại trừ nhiệm vụ đã đóng, bản đã rút và lưu quyết định từ A01. Phiên quản trị trên điện thoại mở được lịch sử. Giảng viên và sinh viên bị chặn ở trang A05. Trình xem câu hỏi định vị 3D đã tải mô hình thật và hiển thị đáp án. SQL kiểm tra quyền của khách, sinh viên và giảng viên, bộ lọc loại học liệu, bản phát hành đầu tiên và thao tác xuất bản. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.

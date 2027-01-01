@@ -36,7 +36,7 @@ function selectAnswer(root, value) {
   input?.click();
 }
 
-function questionMedia(question) {
+export function questionMedia(question) {
   if (question.kind === "svg") return bodyAtlasMarkup();
   if (question.kind !== "model3d") return "";
   return '<div class="viewer compact-viewer quiz-3d-viewer" data-cloud-quiz-viewer aria-busy="true">' +
@@ -45,7 +45,7 @@ function questionMedia(question) {
     '<p class="notice" hidden role="status">Không mở được mô hình 3D. Bạn vẫn đọc được các phương án.</p>';
 }
 
-async function quizAnatomy() {
+export async function quizAnatomy() {
   const [anatomy, { lessons }] = await Promise.all([publicAnatomy(), publishedAtlasLessons('organ', null)]);
   return { ...anatomy, lessons: lessons.map((lesson) => ({ ...lesson,
     resources: (lesson.resources || []).filter(({ partFiles }) => partFiles?.length)
@@ -53,7 +53,7 @@ async function quizAnatomy() {
   })) };
 }
 
-function mountQuestionMedia(root, question, anatomy, systemId, selected, correct) {
+export function mountQuestionMedia(root, question, anatomy, systemId, selected, correct) {
   const interactive = correct === undefined;
   if (question.kind === "svg") {
     const choices = new Map(question.options.map((entry) => [entry.regionId, entry]));
