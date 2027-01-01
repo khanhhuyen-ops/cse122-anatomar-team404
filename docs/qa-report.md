@@ -409,3 +409,9 @@ Trên website, giảng viên gửi hai bài riêng và quản trị xử lý tr�
 Trên baseline `0390037`, quản trị mở chi tiết hệ tuần hoàn để xem đề mục, các cơ quan và học liệu của Tim. Bản Cloud trước thay đổi chỉ có danh sách và một biểu mẫu sửa cơ quan.
 
 Staging khôi phục hộp thoại chi tiết với số liệu và bản xem tài nguyên. Ca tạo hệ riêng tư, thêm đề mục, thêm cơ quan, gắn đề mục, gỡ cơ quan khỏi hệ, lưu trữ và khôi phục đã đạt. Khi còn liên kết, hệ thống chặn lưu trữ cả hệ và đề mục. SQL xác minh không thể nối tài nguyên danh mục đang lưu trữ và lưu trữ một hệ sẽ ẩn hệ khỏi công khai. Đã chạy lại kiểm thử SQL A04 và phân quyền v1, 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Website thực · Chi tiết hệ cơ quan
+
+[PR 51](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/51) phát hành `7da0060`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53074097590) báo thành công và tệp JavaScript trên vtkh.cloud khớp Git. Supabase hosted đã áp dụng migration `20270101010043_0043_taxonomy_archive.sql`.
+
+Quản trị mở chi tiết Hệ tuần hoàn gồm các đề mục và tài nguyên Tim, sau đó tạo hệ riêng tư, đề mục và cơ quan thử. Kiểm tra gắn đề mục, chặn lưu trữ hai mục còn tham chiếu, gỡ cơ quan khỏi hệ, lưu trữ và khôi phục. Hộp thoại mở ở phiên mobile độc lập và không tràn ngang. Phiên sinh viên nhận trang 403 khi mở A03. Đã dọn danh mục và tài khoản thử. Tệp và tài khoản thử A04 cũng đã được xác minh đã dọn sau khi liên kết tải hết hạn.

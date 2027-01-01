@@ -79,3 +79,7 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | A04 | Bản demo có thao tác lưu trữ, khôi phục và cảnh báo tham chiếu riêng. Cloud có trạng thái trong biểu mẫu sửa và nút Xóa trực tiếp. | DEGRADED ở thao tác trực tiếp. Chưa thực hiện thao tác ghi trong lượt đối chiếu |
 
 [QA và bằng chứng](qa-report.md#website-thực--bảng-điều-khiển-quản-trị).
+
+## Bản phát hành chi tiết hệ cơ quan A03
+
+A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn qua danh mục hoặc bài đã công bố. Đã thử trực tiếp tạo hệ, thêm đề mục, thêm và gỡ cơ quan, lưu trữ và khôi phục. Các mục còn tham chiếu bị chặn. Xem chi tiết trên desktop và mobile đạt. [QA trên website](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan).
