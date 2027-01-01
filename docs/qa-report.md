@@ -545,3 +545,23 @@ Sau khi bản `4f8937e` phát hành từ `dev`, một tài khoản Supabase th�
 Trên snapshot `0390037`, hộp thoại nhân bản bài cơ quan có ô chọn cơ quan đích trong cùng hệ và yêu cầu đích chưa có bài đang hoạt động. Hộp thoại Cloud chỉ có nút xác nhận. RPC hiện sao chép ID cơ quan nguồn. Khi khôi phục, cần kiểm tra thêm cách giữ tệp đính kèm và đặt lại mã cấu trúc theo cơ quan đích. Đã lưu ảnh hai hộp thoại sau khi mở trên trình duyệt. Bản ghi thử ở staging đã được dọn.
 
 Truy vấn chỉ đọc trên Supabase hosted ghi nhận 5 bài cơ quan đang hoạt động, mỗi bài thuộc một cơ quan khác nhau. Quy tắc kiểm tra cơ quan đích cần giữ dữ liệu đã có và kiểm tra giao dịch đồng thời. Bộ kiểm tra GLB hiện ràng buộc tệp với cơ quan gốc và tài khoản tải lên. Các tệp được kế thừa cần được kiểm tra theo bài nguồn trước khi cho lưu lại bản sao.
+
+### T09 · Nhân bản bài cơ quan
+
+Snapshot `0390037` yêu cầu chọn cơ quan còn trống trong cùng hệ. Trên staging PostgreSQL/PostgREST, Edge Chromium ở 390 px hiển thị đúng các cơ quan có thể chọn, yêu cầu chọn đích và trả focus về nút mở khi hủy. Luồng nhân bản mở ngay bài mới trong trình soạn Atlas. Bản nháp giữ phạm vi lớp, ảnh đã gắn và các tệp GLB nguyên vẹn, bộ phận. Giảng viên chọn lại cấu trúc cho mesh, sửa tên bài, đăng nhập phiên độc lập để đọc lại, rồi gỡ riêng ảnh khỏi bản sao.
+
+SQL kiểm tra cơ quan khác hệ, đích đã có bài, phiên bản cũ, yêu cầu lặp lại, tài khoản sai quyền, tệp GLB không thuộc bài nguồn và từ chối mã cấu trúc thuộc cơ quan gốc khi sửa bản sao. Hai giao dịch song song chỉ tạo được một bài đang hoạt động trên cùng cơ quan. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Kiểm tra Supabase hosted trước khi áp dụng ghi nhận không có cơ quan trùng bài đang hoạt động. Lệnh chạy thử liệt kê migration 0050.
+
+Sau review Gemini, staging giả lập một lượt ghi thành công nhưng mất phản hồi. Gửi lại tới cùng cơ quan trả đúng ID đã tạo. Đổi sang cơ quan thứ hai trong hộp thoại dùng mã mới. SQL kiểm tra từ chối lệnh nhân bản cơ quan qua API cũ, kiểu JSON sai, tệp đính kèm trực tiếp chưa xuất bản và giữ dữ liệu nguồn. Đã dọn dữ liệu thử trên staging.
+
+### Website thực · Nhân bản bài cơ quan
+
+Sau migration `20270101010050`, bản Pages `072ffd9` từ [PR 68](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/68) phục vụ đúng ba tệp JavaScript đã thay đổi. Giảng viên dùng Edge Chromium 390 px tải một GLB thử lên R2, lập bản nháp, chọn cơ quan đích từ Kho học liệu rồi mở bản sao trong trình soạn Atlas. Trình duyệt đọc đúng nội dung nhị phân GLB qua URL ký cho phiên bản mới. Cấu trúc nguồn bị xóa trên bản sao. Sau khi gán cấu trúc đích và lưu, phiên đăng nhập độc lập đọc lại đúng tên, cơ quan đích và cấu trúc mới. Supabase xác nhận bản gốc giữ nguyên tệp và mã cấu trúc ban đầu. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53143393220).
+
+Đã xóa các bản nháp, bản ghi đăng ký tài nguyên và tài khoản thử. Signer giữ yêu cầu dọn tệp đến khi URL tải lên hết hiệu lực. Quản trị viên chạy lại dọn dẹp, R2 trả thành công và Supabase xác nhận hàng đợi của tệp đã rỗng.
+
+Ca Atlas ban đầu dừng sau 5 giây khi danh mục vẫn đang tải. Lượt chạy lại chờ danh mục hiển thị rồi mở Bài 20 tại trang 214, nhận HTTP 206 với dữ liệu PDF thật từ R2 và chuyển sang trang 215. Giảng viên giao Bài 20 trong lớp thử. Sinh viên mở đúng trình đọc và xác nhận hoàn thành. Phiên sinh viên độc lập và trang tiến độ giảng viên cùng hiển thị 1/1. Đã dọn lớp, nhiệm vụ và tài khoản thử của ca đọc.
+
+### Đối chiếu tiếp theo · Mô tả mesh khi gửi duyệt
+
+Snapshot `0390037` yêu cầu vị trí và chức năng cho từng bộ phận khi gửi duyệt. Edge Chromium xác nhận bản Cloud của T05 trước sửa có thể đưa bản nháp thiếu cả hai mô tả vào hàng đợi duyệt. Bản ứng viên `fix/anatomar-atlas-model-authoring` đã qua ca staging 390 px. Bản nháp lưu và mở lại trong trạng thái đang soạn. Khi gửi, biểu mẫu chỉ rõ tên bộ phận cần bổ sung trước khi ghi. Bản có đủ hai mô tả vào hàng đợi duyệt. SQL kiểm tra thao tác gửi trực tiếp với trường trống. Bản này đang chờ phát hành riêng.
