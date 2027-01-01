@@ -357,3 +357,11 @@ So sánh snapshot `0390037` và bản Cloud trong trình duyệt. Khôi phục b
 Trên staging, trình duyệt sử dụng Edge Function chạy bằng Deno với dữ liệu Auth thử và PostgreSQL. Đã tạo giảng viên, đăng nhập vào không gian giảng viên, kiểm tra lớp phụ trách, từ chối khóa giảng viên đang quản lý lớp mở, từ chối đăng nhập sau khi vô hiệu hóa, mở lại và đăng nhập lần nữa. Đã kiểm tra bộ lọc, chi tiết trên điện thoại, chặn sinh viên gọi API quản trị, từ chối tạo quản trị viên và email trùng. SQL kiểm tra trigger tạo hồ sơ cùng giao dịch, quyền từ metadata do người dùng gửi và việc tách hồ sơ mẫu khỏi tài khoản tự đăng ký. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
 
 Lượt chạy đầu trên vtkh.cloud trả trạng thái tạo thành công, nhưng hồ sơ mới vẫn mang vai trò sinh viên. Supabase Auth ghi metadata quản trị sau lệnh tạo người dùng trong cùng giao dịch. Staging ban đầu ghi cả hai trong một lệnh. Migration 0048 xử lý lần cập nhật metadata trong giao dịch khởi tạo. Edge Function đọc lại vai trò hồ sơ trước khi báo thành công. Staging đã chạy lại toàn bộ luồng với thứ tự hai lệnh như Auth thật. Test SQL bổ sung xác nhận cập nhật metadata ở giao dịch sau giữ quyền đang có. [Mã Supabase Auth](https://github.com/supabase/auth/blob/master/internal/api/admin.go).
+
+### T05, T09 · Xem trước bản nháp và giao từng tài nguyên
+
+Trình duyệt xác nhận snapshot `0390037` có xem trước trước khi lưu và bộ lọc mô hình/tài nguyên bổ trợ trong kho. Bản Cloud trước thay đổi mở được trình chiếu của bản đã lưu và chỉ liệt kê bài, sơ đồ, quiz hoặc thẻ trong kho.
+
+Staging PostgreSQL/PostgREST và Edge Chromium đã kiểm tra nhãn SVG chưa lưu, mở tệp GLB đang chọn, hiển thị mô tả mới của mesh và trả focus về nút xem trước. Yêu cầu xem trước không ghi bản nháp hoặc tải tệp lên R2. Kho lọc và mở từng tài nguyên, phân biệt tệp chỉ có trên bản nháp với tệp có thể giao. Khi chọn giao ảnh từ bản đã duyệt, biểu mẫu tự chọn lớp đủ quyền. Đổi sang lớp ngoài phạm vi bỏ lựa chọn này. Sinh viên mở đúng ảnh được giao.
+
+SQL xác nhận kho chỉ hiện bài của giảng viên đang đăng nhập và từ chối sinh viên. Danh sách tài nguyên có thể giao dựa trên lựa chọn nhiệm vụ của bản đã xuất bản và lớp đang mở. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase hosted chạy thử chỉ liệt kê migration 0049. Định nghĩa trước thay đổi đã được sao lưu riêng.

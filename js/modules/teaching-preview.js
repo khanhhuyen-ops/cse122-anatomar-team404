@@ -98,7 +98,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
     : '';
 
   const modal = dialog(version.title, '<div class="actions teaching-controls">' +
-    select('Nội dung trình chiếu', 'viewer', option('svg', 'Sơ đồ SVG') + option('atlas', 'Atlas 3D toàn thân') +
+    select(presentation ? 'Nội dung trình chiếu' : 'Nội dung xem trước', 'viewer', option('svg', 'Sơ đồ SVG') + option('atlas', 'Atlas 3D toàn thân') +
       models.map((model, index) => option(String(index), model.title)).join('')) +
     button('Ẩn tên cấu trúc', 'data-teach-names aria-pressed="false"') +
     button('Ẩn mô tả', 'data-teach-descriptions aria-pressed="false"') +
