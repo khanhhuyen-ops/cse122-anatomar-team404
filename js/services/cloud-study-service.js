@@ -39,11 +39,14 @@ export const answerCloudQuestion = (id, answer, pinned) => rpc("cloud_answer_les
 });
 
 export const assignedCloudSuggestions = (teacherId) => restGet("topic_suggestions", {
-  select: "id,requested_name,note,status,response_vi,created_at",
+  select: "id,requested_name,note,status,response_vi,created_at,topic_type,system_id,organ_id,target_content_id,source",
   eq: { assignee_id: teacherId }, order: "created_at.desc",
 }, read);
 export const answerCloudSuggestion = (id, status, response) => rpc("cloud_answer_assigned_suggestion", {
   p_id: id, p_status: status, p_response: response,
+});
+export const handleCloudSuggestion = (id, action, material, response) => rpc("cloud_handle_suggestion", {
+  p_id: id, p_action: action, p_material: material || null, p_response: response,
 });
 export const teacherCloudProgress = (id) => rpc("cloud_teacher_progress", { p_class: id });
 export const cloudClass = async (id) => (await cloudStudyClasses()).find((entry) => entry.id === id);

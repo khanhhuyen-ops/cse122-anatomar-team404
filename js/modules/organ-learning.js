@@ -28,11 +28,13 @@ export function organFacts(organ, lesson) {
     (source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Nguồn lý thuyết ↗</a>' : '');
 }
 
-export async function loadOrganLearning(organ, signedIn) {
+export async function loadOrganLearning(organ, signedIn, lessonId) {
   const published = await publishedAtlasLessons('organ', null, organ.id);
-  const lesson = published.lessons[0];
+  const lesson = lessonId ? published.lessons.find(({ id }) => id === lessonId) : published.lessons[0];
+  if (lessonId && !lesson) return { media: [], unavailable: published.unavailable };
   try {
-    const media = await lessonResources(organ.id, lesson?.resources || [], signedIn, { versionId: lesson?.versionId });
+    const media = await lessonResources(organ.id, lesson?.resources || [], signedIn,
+      { versionId: lesson?.versionId, linkedOnly: Boolean(lessonId) });
     return { lesson, media, unavailable: published.unavailable };
   } catch (error) {
     if (error.status === 401) throw error;
@@ -60,7 +62,8 @@ export async function mountOrganLearning(root, profile) {
   if (!organ) throw new ApiError('Không tìm thấy cơ quan.', { status: 404 });
   const system = data.systems.find(({ id }) => id === query.get('system') &&
     (id === organ.systemId || organ.systemIds?.includes(id))) || data.systems.find(({ id }) => id === organ.systemId);
-  const { lesson, media, unavailable } = await loadOrganLearning(organ, Boolean(profile));
+  const lessonId = query.get('lesson');
+  const { lesson, media, unavailable } = await loadOrganLearning(organ, Boolean(profile), lessonId);
   const resourceId = query.get('resource');
   const current = resourceId && media.find((entry) => entry.id === resourceId || entry.resourceId === resourceId);
   const selected = current?.tab || query.get('tab');
@@ -78,7 +81,10 @@ export async function mountOrganLearning(root, profile) {
     ? (active === 'requests' ? '' : button('Gửi đề xuất học liệu', 'data-organ-suggestion'))
     : link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system?.id, organ: organ.id });
   let content;
-  if (resourceId && !current) {
+  if (lessonId && !lesson) {
+    content = '<section class="panel">' + empty('Học liệu liên kết hiện không khả dụng.') +
+      link(page, 'Xem học liệu của cơ quan', route) + '</section>';
+  } else if (resourceId && !current) {
     content = '<section class="panel">' + empty('Tài nguyên hiện không khả dụng.') +
       link(page, 'Về bài học', route) + '</section>';
   } else if (active === 'theory') {
@@ -106,7 +112,7 @@ export async function mountOrganLearning(root, profile) {
     heading(lesson?.title || organ.nameVi, [system?.nameVi, organ.ta2?.latin || organ.nameEn].filter(Boolean).join(' · ')) +
     '<nav class="segmented" aria-label="Loại học liệu">' + Object.entries(availableTabs).map(([id, label]) =>
       '<a class="button ' + (id === active ? 'selected' : 'secondary') + '" href="' +
-      esc(href(page, { ...route, tab: id })) + '"' + (id === active ? ' aria-current="page"' : '') +
+      esc(href(page, { ...route, lesson: lesson?.id && lessonId, tab: id })) + '"' + (id === active ? ' aria-current="page"' : '') +
       '>' + esc(label) + '</a>').join('') + '</nav>' +
     (unavailable ? '<p role="status">Chưa tải được bài học đã xuất bản.</p>' : '') + content +
     '<div class="actions">' + (active !== 'pdf' ? book : '') + propose +
