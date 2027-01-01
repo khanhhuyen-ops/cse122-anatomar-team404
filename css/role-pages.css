@@ -902,7 +902,8 @@ body.role-pages {
   .role-pages .admin-organ-edit-fields .admin-organ-description, .role-pages .admin-organ-edit-fields .admin-organ-topics { grid-column: auto; }
   .role-pages .admin-organ-editor .section-heading { align-items: flex-start; }
   .role-pages .admin-setting-card { grid-template-columns: minmax(0, 1fr) 6rem; }
-  .role-pages .admin-setting-card > .badge, .role-pages .admin-setting-card > .actions { grid-column: 1 / -1; }
+  .role-pages .admin-setting-card > .badge, .role-pages .admin-setting-card > .actions,
+  .role-pages .admin-setting-card > [data-setting-state] { grid-column: 1 / -1; }
   .role-pages .admin-settings-actions { position: static; align-items: start; }
   .role-pages .admin-settings-actions .actions { width: 100%; }
   .role-pages .heading .join-summary { width: 100%; justify-content: space-between; }
