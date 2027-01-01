@@ -1,24 +1,93 @@
 import { getSession as getCloudProfile } from "../services/auth-service.js";
 import { mountCloudOrganStudy } from "./cloud-study.js";
-import { field, textarea, select, option, link, button, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
+import { field, textarea, select, option, link, button, date, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
   resourceSignOut, resourceManager,
-  listResources, resourceRelations, saveResource, deleteResource, setResourceArchived,
+  listResources, listOrganModelCatalog, resourceRelations, saveResource, deleteResource, setResourceArchived,
   retryResourceCleanup, readUploadedHeartPart,
 } from "../services/resource-service.js";
 
-import { openLessonMedia } from "./lesson-media.js";
-import { atlasPublicSettings } from "../services/cloud-atlas-service.js";
+import { openLessonMedia, renderLessonMedia } from "./lesson-media.js";
+import { atlasPublicSettings, loadCuratedMediaUrl } from "../services/cloud-atlas-service.js";
 import { cloudOrganMemory } from "../services/classroom-service.js";
 
 const types = { glb: "Mô hình GLB", usdz: "Mô hình USDZ", pdf: "Tài liệu PDF", image: "Ảnh", video: "Video MP4" };
+const catalogTypes = { ...types, svg: "Sơ đồ SVG" };
 const editableStates = { draft: "Bản nháp", published: "Đã xuất bản" };
 const states = { ...editableStates, archived: "Đã lưu trữ" };
+const catalogStates = { ...states, ready: "Sẵn sàng", pending: "Chờ duyệt", rejected: "Đã từ chối" };
 const formats = { glb: ".glb", usdz: ".usdz", pdf: ".pdf", image: ".png,.jpg,.jpeg,.webp", video: ".mp4" };
-const stateColor = { draft: "warn", published: "good", archived: "muted" };
+const stateColor = { draft: "warn", published: "good", archived: "muted", ready: "good", pending: "warn", rejected: "muted" };
 const choices = (all, selected) => Object.entries(all).map(([key, label]) => option(key, label, selected)).join("");
 const related = (all, selected) => option("", "Chưa liên kết", selected) +
   all.map((row) => option(row.id, row.name_vi, selected)).join("");
+
+function catalogResources(entries, catalog, query, relations, scopedResource) {
+  const aliases = new Map(catalog.map((entry) => [entry.id, entry]));
+  const registered = entries.map((entry) => ({ ...entry, catalog: aliases.get(entry.legacy_model_id) }));
+  if (scopedResource) return registered;
+  const linked = new Set(entries.map((entry) => entry.legacy_model_id));
+  const organId = query.get("organ");
+  const systemId = query.get("system");
+  const organSystems = new Map(relations.organs.map((organ) => [organ.id, organ.system_id]));
+  const additional = catalog.filter((entry) => !linked.has(entry.id) &&
+    (organId ? entry.organ_id === organId : !systemId || organSystems.get(entry.organ_id) === systemId));
+  return registered.concat(additional.map((entry) => ({
+    id: entry.id, title: entry.title, description: entry.alt_text, author: entry.author,
+    organ_id: entry.organ_id, system_id: organSystems.get(entry.organ_id),
+    resource_type: entry.kind === "model" ? (/\.usdz$/i.test(entry.path) ? "usdz" : "glb") : entry.kind,
+    status: entry.status, source_url: entry.source_url, license: entry.license,
+    updated_at: entry.updated_at, catalog: entry, catalogOnly: true,
+  })));
+}
+
+function sourceAnchor(value, label) {
+  const url = value ? URL.parse(value) : null;
+  return url?.protocol === "https:" && !url.username && !url.password
+    ? '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>' : "";
+}
+
+function needsRightsReview(entry) {
+  return entry.catalog?.rights_status !== "confirmed" ||
+    [entry.file_url || entry.catalog?.path, entry.source_url, entry.author, entry.license,
+      entry.catalog?.alt_text || entry.description].some((value) => !value?.trim());
+}
+
+function showMetadata(entry, relations) {
+  const model = entry.catalog;
+  const rows = [
+    ["Mã tài nguyên", entry.id], ["Mã danh mục", model?.id], ["Loại", catalogTypes[entry.resource_type]],
+    ["Trạng thái", catalogStates[entry.status]], ["Tác giả / đơn vị", entry.author],
+    ["Giấy phép", entry.license], ["Mô tả thay thế", model?.alt_text || entry.description],
+    ["Điều chỉnh tài nguyên", model?.changes], ["Tên mesh", model?.mesh_name],
+    ["Quyền sử dụng công khai", model ? (model.public_use_allowed ? "Được phép" : "Không được phép") : ""],
+    ["Xác nhận quyền", model?.rights_status === "confirmed" ? "Đã xác nhận" : model?.rights_status === "pending" ? "Chờ xác nhận" : ""],
+    ["Cơ quan", relations.organs.find((organ) => organ.id === entry.organ_id)?.name_vi],
+    ["Hệ cơ quan", relations.systems.find((system) => system.id === entry.system_id)?.name_vi],
+    ["Cập nhật gần nhất", entry.updated_at ? date(entry.updated_at) : ""],
+  ];
+  const sources = sourceAnchor(entry.source_url, "Nguồn học liệu") + ' ' +
+    sourceAnchor(model?.license_url, "Điều kiện sử dụng") + ' ' +
+    (entry.catalogOnly && !model.r2_key && model.status === "ready" ? sourceAnchor(model.path, "Mở tài liệu ở trang nguồn") : "");
+  const modal = dialog("Chi tiết " + entry.title,
+    '<dl class="admin-detail-list">' + rows.filter(([, value]) => value).map(([name, value]) =>
+      '<div><dt>' + esc(name) + '</dt><dd>' + esc(value) + '</dd></div>').join("") + '</dl>' +
+    (sources.trim() ? '<div class="actions">' + sources + '</div>' : ''));
+  modal.classList.add("admin-detail-dialog");
+}
+
+async function previewCatalog(entry) {
+  const modal = dialog("Xem tài nguyên", '<div data-catalog-preview><p role="status">Đang tải tài nguyên…</p></div>');
+  const region = modal.querySelector("[data-catalog-preview]");
+  try {
+    const direct = await loadCuratedMediaUrl(entry.catalog.id);
+    if (!modal.open) return;
+    await renderLessonMedia(region, { ...entry, direct, meshName: entry.catalog.mesh_name,
+      resource_type: entry.resource_type === "svg" ? "image" : entry.resource_type }, () => modal.open);
+  } catch (error) {
+    if (modal.open) region.textContent = error.message || "Tệp chưa khả dụng.";
+  }
+}
 
 function edit(entry, relations, query, refresh, adminLibrary) {
   const defaultOrgan = query.get("organ") ?? "";
@@ -112,6 +181,7 @@ export async function mountCloudResources(page) {
   const adminLibrary = page === "admin-model-library";
   const resourceId = adminLibrary && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested || "")
     ? requested : null;
+  const catalogId = adminLibrary && /^asset\.[a-z0-9._-]+$/i.test(query.get("catalog") || "") ? query.get("catalog") : null;
   const reader = page === "student-organ-model";
   const goBack = reader
     ? link("student-system-view", "Về sơ đồ cơ quan", { view: "svg", organ: query.get("organ"), system: query.get("system") })
@@ -119,7 +189,8 @@ export async function mountCloudResources(page) {
 
   async function refresh(message = "") {
     const filters = Object.fromEntries(
-      Array.from(root.querySelectorAll(".filters [name]"), (field) => [field.name, field.value]),
+      Array.from(root.querySelectorAll(".filters [name]"), (field) =>
+        [field.name, field.type === "checkbox" ? field.checked : field.value]),
     );
     root.innerHTML = '<p class="loading" role="status">Đang tải tài nguyên từ Supabase…</p>';
     try {
@@ -130,10 +201,13 @@ export async function mountCloudResources(page) {
         error.status = 403;
         throw error;
       }
-      const [entries, relations] = await Promise.all([
+      const [registered, relations, catalog] = await Promise.all([
         listResources({ organ: query.get("organ"), system: query.get("system"), published: reader, ids: resourceId ? [resourceId] : null }),
         reader ? null : resourceRelations(),
+        adminLibrary ? listOrganModelCatalog() : [],
       ]);
+      let entries = adminLibrary ? catalogResources(registered, catalog, query, relations, resourceId) : registered;
+      if (catalogId) entries = entries.filter((entry) => entry.catalog?.id === catalogId);
       if (reader && !query.has("organ") && !query.has("system")) {
         const settings = await atlasPublicSettings();
         const order = new Map((settings.featured_asset_ids || []).map((id, index) => [id, index]));
@@ -144,7 +218,7 @@ export async function mountCloudResources(page) {
         (reader ? '' : button("Thêm tài nguyên", "data-cloud-add", "primary") +
           button("Thử dọn tệp chờ", "data-cloud-cleanup")) + '</div>';
       const renderTitle = reader ? "Học liệu giải phẫu" : adminLibrary ? "Thư viện mô hình" : "Quản lý tài nguyên";
-      const clearScope = resourceId || query.get("organ") || query.get("system")
+      const clearScope = resourceId || catalogId || query.get("organ") || query.get("system")
         ? link(page, "Xem tất cả tài nguyên", { source: "cloud" }) : '';
       const memory = reader && query.get("organ")
         ? '<div class="actions"><button type="button" class="secondary" data-cloud-memory hidden></button></div>' : '';
@@ -152,8 +226,12 @@ export async function mountCloudResources(page) {
         ? button("Xem van động mạch chủ", "data-uploaded-heart") : "";
       root.innerHTML = heading(renderTitle, "", actions) + clearScope + memory + uploadedHeart +
         '<div class="filters">' + field("Tìm tài nguyên", "search", filters.search || "", "search") +
-        select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types, filters.kind)) +
-        (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states, filters.filterStatus))) +
+        select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(adminLibrary ? catalogTypes : types, filters.kind)) +
+        (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") +
+          choices(adminLibrary ? catalogStates : states, filters.filterStatus))) +
+        (adminLibrary ? '<label class="check"><input type="checkbox" name="pendingRights"' +
+          ((filters.pendingRights ?? query.get("rights") === "pending") ? ' checked' : '') +
+          '> Chờ xác nhận nguồn hoặc giấy phép</label>' : '') +
         '</div><div class="stack" data-cloud-list></div>' +
         (reader && query.has("organ") ? '<div class="stack" data-cloud-organ-study></div>' : '');
       root.querySelector("[data-uploaded-heart]")?.addEventListener("click", (event) => run(event.currentTarget, async () => {
@@ -177,11 +255,16 @@ export async function mountCloudResources(page) {
         const needle = root.querySelector("[name=search]").value.trim().toLocaleLowerCase("vi");
         const type = root.querySelector("[name=kind]").value;
         const state = root.querySelector("[name=filterStatus]")?.value;
+        const pendingRights = root.querySelector("[name=pendingRights]")?.checked;
         const shown = entries.filter((entry) => (!type || entry.resource_type === type) &&
-          (!state || entry.status === state) && `${entry.title} ${entry.description}`.toLocaleLowerCase("vi").includes(needle));
+          (!state || entry.status === state) &&
+          (!pendingRights || needsRightsReview(entry)) &&
+          `${entry.title} ${entry.description || ""} ${entry.author || ""} ${entry.catalog?.path || ""}`.toLocaleLowerCase("vi").includes(needle));
         list.innerHTML = shown.map((entry) => {
-          const owns = identity && (isAdmin || entry.created_by === identity.userId);
+          const owns = identity && !entry.catalogOnly && (isAdmin || entry.created_by === identity.userId);
           const archived = entry.status === "archived";
+          const isR2 = entry.storage_provider === "r2" || entry.organ_models?.r2_key || entry.catalog?.r2_key;
+          const preview = !entry.catalogOnly || (isR2 && entry.catalog.status === "ready" && entry.catalog.public_use_allowed);
           const editAction = owns && (!adminLibrary || !archived)
             ? button("Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') : "";
           const lifecycleAction = !owns ? "" : adminLibrary
@@ -190,10 +273,13 @@ export async function mountCloudResources(page) {
             : button("Xóa", 'data-cloud-delete="' + esc(entry.id) + '"', "danger-outline");
           return '<article class="panel cloud-resource-card"><h2>' + esc(entry.title) + '</h2>' +
             (entry.description ? '<p>' + esc(entry.description) + '</p>' : '') + '<p>' +
-            badge(types[entry.resource_type] || entry.resource_type) + ' ' +
-            badge(entry.storage_provider === "r2" || entry.organ_models?.r2_key ? "R2" : "Tệp mẫu") + ' ' +
-            badge(states[entry.status], stateColor[entry.status]) + '</p><div class="actions">' +
-            button("Xem tài nguyên", 'data-cloud-preview="' + esc(entry.id) + '"') +
+            badge(catalogTypes[entry.resource_type] || entry.resource_type) + ' ' +
+            badge(isR2 ? "R2" : entry.catalogOnly ? "Danh mục" : "Tệp mẫu") + ' ' +
+            badge(catalogStates[entry.status], stateColor[entry.status]) +
+            (adminLibrary && needsRightsReview(entry) ? ' ' + badge("Chờ xác nhận nguồn hoặc giấy phép", "warn") : '') +
+            '</p><div class="actions">' +
+            (preview ? button("Xem tài nguyên", 'data-cloud-preview="' + esc(entry.id) + '"') : '') +
+            (adminLibrary ? button("Xem chi tiết", 'data-cloud-metadata="' + esc(entry.id) + '"') : '') +
             editAction + lifecycleAction +
             '</div></article>';
         }).join("") || '<p class="empty">Không có tài nguyên phù hợp.</p>';
@@ -202,11 +288,15 @@ export async function mountCloudResources(page) {
       list.onclick = (event) => {
         const control = event.target.closest("button");
         if (!control) return;
-        const id = control.dataset.cloudPreview || control.dataset.cloudEdit ||
+        const id = control.dataset.cloudPreview || control.dataset.cloudMetadata || control.dataset.cloudEdit ||
           control.dataset.cloudArchive || control.dataset.cloudDelete;
         const entry = entries.find((resource) => resource.id === id);
         if (!entry) return;
-        if (control.dataset.cloudPreview) openLessonMedia(entry, control);
+        if (control.dataset.cloudPreview) {
+          if (entry.catalogOnly) void previewCatalog(entry);
+          else openLessonMedia(entry, control);
+        }
+        if (control.dataset.cloudMetadata) showMetadata(entry, relations);
         if (control.dataset.cloudEdit) edit(entry, relations, query, refresh, adminLibrary);
         if (control.dataset.cloudArchive) {
           const archive = entry.status !== "archived";

@@ -93,7 +93,8 @@ async function dashboard(root, refresh) {
         ["Mô tả", asset.description], ["Tệp", asset.available ? "Đã có vị trí lưu" : "Chưa có vị trí lưu"]];
       dialog(asset.title, '<dl class="admin-detail-list">' + entries.map(([label, value]) =>
         '<div><dt>' + esc(label) + '</dt><dd>' + esc(value || "Chưa có thông tin") + '</dd></div>'
-      ).join("") + '</dl>' + (asset.editable ? link("admin-model-library", "Mở tài nguyên", { resource: asset.id }) : ""));
+      ).join("") + '</dl>' + link("admin-model-library", "Mở tài nguyên",
+        asset.editable ? { resource: asset.id } : { catalog: asset.id }));
     };
   }
 }
