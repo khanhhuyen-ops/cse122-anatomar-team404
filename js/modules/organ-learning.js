@@ -131,6 +131,6 @@ export async function mountOrganLearning(root, profile) {
     root.querySelector('[data-organ-suggestion]')?.addEventListener('click', () => studentSuggestionDialog(data, selection));
     void mountStudentSuggestions(root.querySelector('[data-student-suggestions]'), profile.id, data, selection);
     void mountMemory(root.querySelector('[data-cloud-memory]'), organ.id);
-    mountCloudOrganStudy(root.querySelector('[data-organ-study]'), profile.id, organ.id);
+    mountCloudOrganStudy(root.querySelector('[data-organ-study]'), profile.id, organ.id, { lessonId: lessonId || lesson?.id });
   }
 }
