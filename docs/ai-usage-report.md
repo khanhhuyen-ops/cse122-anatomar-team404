@@ -556,3 +556,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bản demo là tham chiếu cho bố cục và nghiệp vụ quản trị.
 - **Cách kiểm chứng**. Đối chiếu snapshot với trang Cloud trong trình duyệt. Trên staging duyệt một bài và từ chối một bài khác, mở lại hoạt động, kiểm tra metadata thiếu và học liệu đã công bố theo hệ. Kiểm thử quyền bởi sinh viên và giảng viên.
 - **Điều học được**. Số độ phủ cần đếm bản xuất bản hiện hành, kể cả nội dung cấp theo lớp. Mục còn thiếu nguồn hoặc giấy phép được xác định trực tiếp từ metadata Supabase.
+
+## 2027-01-01 · Khôi phục lưu trữ tài nguyên quản trị
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright Edge Chromium.
+- **Prompt chính**. Tiếp tục khôi phục đầy đủ demo chiều 31/12, kiểm thử các luồng rồi tích hợp và phát hành lên vtkh.cloud.
+- **Phần AI sinh**. Thêm thao tác lưu trữ và khôi phục cho A04. Supabase giữ phiên bản, trạng thái trước lưu trữ và kiểm tra tham chiếu. Khôi phục dùng lại bản ghi và tệp R2 hiện có.
+- **Phần nhóm**. Bản demo chiều 31/12 cung cấp hành vi của danh mục và điều kiện bảo toàn học liệu đang sử dụng.
+- **Cách kiểm chứng**. Đối chiếu hai phiên bản qua Playwright. Chạy kiểm thử SQL cho phân quyền, trạng thái, hàng đợi tệp và hai thứ tự giao dịch đồng thời. Kiểm thử staging đạt 72 lượt mở trang và 26 ca dịch vụ.
+- **Điều học được**. Tham chiếu học liệu có thể dùng mã Supabase, mã danh mục hoặc mã tệp thành phần. Cả thao tác tạo tham chiếu lẫn lưu trữ cần khóa cùng bản ghi để tránh xung đột.

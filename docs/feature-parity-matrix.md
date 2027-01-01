@@ -79,3 +79,13 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | A04 | Bản demo có thao tác lưu trữ, khôi phục và cảnh báo tham chiếu riêng. Cloud có trạng thái trong biểu mẫu sửa và nút Xóa trực tiếp. | DEGRADED ở thao tác trực tiếp. Chưa thực hiện thao tác ghi trong lượt đối chiếu |
 
 [QA và bằng chứng](qa-report.md#website-thực--bảng-điều-khiển-quản-trị).
+
+## Bản phát hành lưu trữ tài nguyên A04
+
+| Màn hình | Hành vi đối chiếu | Trạng thái |
+| --- | --- | --- |
+| A04 | Lưu trữ và khôi phục tài nguyên, chặn liên kết còn được sử dụng, giữ tệp, nạp lại qua phiên độc lập | PASS các thao tác đã xác minh trực tiếp trên website |
+| A04 | Xem metadata các mục còn lưu riêng trong danh mục cơ quan | MISSING trong danh sách A04. Kiểm kê hosted có 16 mục `organ_models` chưa có dòng tương ứng trong `resources`. |
+| A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | DEGRADED. Đã thao tác đối chiếu bản demo và staging, đang khôi phục. |
+
+[QA trên website](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên).
