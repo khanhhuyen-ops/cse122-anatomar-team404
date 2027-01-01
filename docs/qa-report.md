@@ -365,3 +365,9 @@ Trình duyệt xác nhận snapshot `0390037` có xem trước trước khi lưu
 Staging PostgreSQL/PostgREST và Edge Chromium đã kiểm tra nhãn SVG chưa lưu, mở tệp GLB đang chọn, hiển thị mô tả mới của mesh và trả focus về nút xem trước. Yêu cầu xem trước không ghi bản nháp hoặc tải tệp lên R2. Kho lọc và mở từng tài nguyên, phân biệt tệp chỉ có trên bản nháp với tệp có thể giao. Khi chọn giao ảnh từ bản đã duyệt, biểu mẫu tự chọn lớp đủ quyền. Đổi sang lớp ngoài phạm vi bỏ lựa chọn này. Sinh viên mở đúng ảnh được giao.
 
 SQL xác nhận kho chỉ hiện bài của giảng viên đang đăng nhập và từ chối sinh viên. Danh sách tài nguyên có thể giao dựa trên lựa chọn nhiệm vụ của bản đã xuất bản và lớp đang mở. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase hosted chạy thử chỉ liệt kê migration 0049. Định nghĩa trước thay đổi đã được sao lưu riêng.
+
+### T03, T08 · Gán cấu trúc và xem trước quiz, thẻ
+
+Trình duyệt xác nhận hai trình soạn trong snapshot `0390037` có nút xem trước. T03 của bản demo cũng cho gán phương án trên mô hình. Bản Cloud trước thay đổi chỉ cho sửa biểu mẫu, chọn cấu trúc từ ô chọn và lưu hoặc gửi duyệt.
+
+Staging Edge Chromium đã chọn trực tiếp một cấu trúc Tim trên canvas, gán đủ bốn cấu trúc khác nhau, xem mô hình và đáp án B trong bản xem trước, sau đó mới lưu quiz. Khi tắt WebGL, danh sách cấu trúc vẫn gán được vào phương án A. T08 xem được nội dung đang nhập ở cả hai mặt thẻ và chỉ ghi khi bấm lưu. Mô hình Tim dùng tệp từ R2. Harness staging đặt header CORS cho origin loopback để kiểm thử kết xuất. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
