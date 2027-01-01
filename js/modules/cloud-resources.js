@@ -3,7 +3,8 @@ import { mountCloudOrganStudy } from "./cloud-study.js";
 import { field, textarea, select, option, link, button, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
   resourceSignOut, resourceManager,
-  listResources, resourceRelations, saveResource, deleteResource, retryResourceCleanup, readUploadedHeartPart,
+  listResources, resourceRelations, saveResource, deleteResource, setResourceArchived,
+  retryResourceCleanup, readUploadedHeartPart,
 } from "../services/resource-service.js";
 
 import { openLessonMedia } from "./lesson-media.js";
@@ -11,14 +12,15 @@ import { atlasPublicSettings } from "../services/cloud-atlas-service.js";
 import { cloudOrganMemory } from "../services/classroom-service.js";
 
 const types = { glb: "Mô hình GLB", usdz: "Mô hình USDZ", pdf: "Tài liệu PDF", image: "Ảnh", video: "Video MP4" };
-const states = { draft: "Bản nháp", published: "Đã xuất bản", archived: "Đã lưu trữ" };
+const editableStates = { draft: "Bản nháp", published: "Đã xuất bản" };
+const states = { ...editableStates, archived: "Đã lưu trữ" };
 const formats = { glb: ".glb", usdz: ".usdz", pdf: ".pdf", image: ".png,.jpg,.jpeg,.webp", video: ".mp4" };
 const stateColor = { draft: "warn", published: "good", archived: "muted" };
 const choices = (all, selected) => Object.entries(all).map(([key, label]) => option(key, label, selected)).join("");
 const related = (all, selected) => option("", "Chưa liên kết", selected) +
   all.map((row) => option(row.id, row.name_vi, selected)).join("");
 
-function edit(entry, relations, query, refresh) {
+function edit(entry, relations, query, refresh, adminLibrary) {
   const defaultOrgan = query.get("organ") ?? "";
   const defaultSystem = query.get("system") ?? "";
   const initialType = entry?.resource_type || "glb";
@@ -30,7 +32,7 @@ function edit(entry, relations, query, refresh) {
     field("Điều kiện sử dụng", "license", entry?.license, "text", 'maxlength="150"') + '</div>' +
     '<div class="grid two">' +
     select("Loại tệp", "resourceType", choices(types, initialType)) +
-    select("Trạng thái", "status", choices(states, entry?.status || "draft")) +
+    select("Trạng thái", "status", choices(adminLibrary ? editableStates : states, entry?.status || "draft")) +
     select("Hệ cơ quan", "systemId", related(relations.systems, entry?.system_id ?? defaultSystem)) +
     select("Cơ quan", "organId", related(relations.organs, entry?.organ_id ?? defaultOrgan)) + '</div>' +
     '<label>' + (entry ? "Tệp thay thế" : "Tệp tài nguyên") + '<input type="file" name="file"' +
@@ -107,7 +109,8 @@ export async function mountCloudResources(page) {
   root.classList.add("cloud-resource-page");
   const query = new URLSearchParams(location.search);
   const requested = query.get("resource");
-  const resourceId = page === "admin-model-library" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested || "")
+  const adminLibrary = page === "admin-model-library";
+  const resourceId = adminLibrary && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested || "")
     ? requested : null;
   const reader = page === "student-organ-model";
   const goBack = reader
@@ -115,11 +118,14 @@ export async function mountCloudResources(page) {
     : page === "teacher-visual-builder" ? link("teacher-library", "Về kho học liệu") : "";
 
   async function refresh(message = "") {
+    const filters = Object.fromEntries(
+      Array.from(root.querySelectorAll(".filters [name]"), (field) => [field.name, field.value]),
+    );
     root.innerHTML = '<p class="loading" role="status">Đang tải tài nguyên từ Supabase…</p>';
     try {
       const identity = reader ? null : await resourceManager();
       const isAdmin = identity?.role === "admin";
-      if (page === "admin-model-library" && !isAdmin) {
+      if (adminLibrary && !isAdmin) {
         const error = new Error("Trang Quản trị yêu cầu tài khoản quản trị viên.");
         error.status = 403;
         throw error;
@@ -137,7 +143,7 @@ export async function mountCloudResources(page) {
       const actions = '<div class="actions">' + goBack +
         (reader ? '' : button("Thêm tài nguyên", "data-cloud-add", "primary") +
           button("Thử dọn tệp chờ", "data-cloud-cleanup")) + '</div>';
-      const renderTitle = reader ? "Học liệu giải phẫu" : "Quản lý tài nguyên";
+      const renderTitle = reader ? "Học liệu giải phẫu" : adminLibrary ? "Thư viện mô hình" : "Quản lý tài nguyên";
       const clearScope = resourceId || query.get("organ") || query.get("system")
         ? link(page, "Xem tất cả tài nguyên", { source: "cloud" }) : '';
       const memory = reader && query.get("organ")
@@ -145,9 +151,9 @@ export async function mountCloudResources(page) {
       const uploadedHeart = reader && query.get("organ") === "organ.heart"
         ? button("Xem van động mạch chủ", "data-uploaded-heart") : "";
       root.innerHTML = heading(renderTitle, "", actions) + clearScope + memory + uploadedHeart +
-        '<div class="filters">' + field("Tìm tài nguyên", "search", "", "search") +
-        select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types)) +
-        (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states))) +
+        '<div class="filters">' + field("Tìm tài nguyên", "search", filters.search || "", "search") +
+        select("Loại tài nguyên", "kind", option("", "Tất cả các loại") + choices(types, filters.kind)) +
+        (reader ? '' : select("Trạng thái", "filterStatus", option("", "Tất cả trạng thái") + choices(states, filters.filterStatus))) +
         '</div><div class="stack" data-cloud-list></div>' +
         (reader && query.has("organ") ? '<div class="stack" data-cloud-organ-study></div>' : '');
       root.querySelector("[data-uploaded-heart]")?.addEventListener("click", (event) => run(event.currentTarget, async () => {
@@ -175,14 +181,20 @@ export async function mountCloudResources(page) {
           (!state || entry.status === state) && `${entry.title} ${entry.description}`.toLocaleLowerCase("vi").includes(needle));
         list.innerHTML = shown.map((entry) => {
           const owns = identity && (isAdmin || entry.created_by === identity.userId);
+          const archived = entry.status === "archived";
+          const editAction = owns && (!adminLibrary || !archived)
+            ? button("Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') : "";
+          const lifecycleAction = !owns ? "" : adminLibrary
+            ? button(archived ? "Khôi phục" : "Lưu trữ", 'data-cloud-archive="' + esc(entry.id) + '"',
+              archived ? "secondary" : "danger-outline")
+            : button("Xóa", 'data-cloud-delete="' + esc(entry.id) + '"', "danger-outline");
           return '<article class="panel cloud-resource-card"><h2>' + esc(entry.title) + '</h2>' +
             (entry.description ? '<p>' + esc(entry.description) + '</p>' : '') + '<p>' +
             badge(types[entry.resource_type] || entry.resource_type) + ' ' +
             badge(entry.storage_provider === "r2" || entry.organ_models?.r2_key ? "R2" : "Tệp mẫu") + ' ' +
             badge(states[entry.status], stateColor[entry.status]) + '</p><div class="actions">' +
             button("Xem tài nguyên", 'data-cloud-preview="' + esc(entry.id) + '"') +
-            (owns ? button("Sửa", 'data-cloud-edit="' + esc(entry.id) + '"') +
-              button("Xóa", 'data-cloud-delete="' + esc(entry.id) + '"', "danger-outline") : '') +
+            editAction + lifecycleAction +
             '</div></article>';
         }).join("") || '<p class="empty">Không có tài nguyên phù hợp.</p>';
       }
@@ -190,18 +202,29 @@ export async function mountCloudResources(page) {
       list.onclick = (event) => {
         const control = event.target.closest("button");
         if (!control) return;
-        const id = control.dataset.cloudPreview || control.dataset.cloudEdit || control.dataset.cloudDelete;
+        const id = control.dataset.cloudPreview || control.dataset.cloudEdit ||
+          control.dataset.cloudArchive || control.dataset.cloudDelete;
         const entry = entries.find((resource) => resource.id === id);
         if (!entry) return;
         if (control.dataset.cloudPreview) openLessonMedia(entry, control);
-        if (control.dataset.cloudEdit) edit(entry, relations, query, refresh);
+        if (control.dataset.cloudEdit) edit(entry, relations, query, refresh, adminLibrary);
+        if (control.dataset.cloudArchive) {
+          const archive = entry.status !== "archived";
+          const action = archive ? "Lưu trữ" : "Khôi phục";
+          const description = archive ? " Bạn có thể khôi phục tài nguyên sau." : "";
+          dialog(action + " tài nguyên", '<p>' + action + ' «' + esc(entry.title) + '»?' + description + '</p>',
+            async () => {
+              await setResourceArchived(entry, archive);
+              return () => refresh(archive ? "Đã lưu trữ tài nguyên." : "Đã khôi phục tài nguyên.");
+            }, action, archive);
+        }
         if (control.dataset.cloudDelete) dialog("Xóa tài nguyên", '<p>Xóa «' + esc(entry.title) + '» khỏi thư viện tài nguyên?</p>',
           async () => {
             const result = await deleteResource(entry);
             return () => refresh(result.cleanup.pending ? "Đã xóa bản ghi. Tệp R2 đang chờ dọn." : "Đã xóa tài nguyên.");
           }, "Xóa", true);
       };
-      root.querySelector("[data-cloud-add]")?.addEventListener("click", () => edit(null, relations, query, refresh));
+      root.querySelector("[data-cloud-add]")?.addEventListener("click", () => edit(null, relations, query, refresh, adminLibrary));
       root.querySelector("[data-cloud-cleanup]")?.addEventListener("click", (event) => run(event.currentTarget, async () => {
         const result = await retryResourceCleanup();
         feedback(result.pending ? `Đã dọn ${result.removed} tệp. Còn ${result.pending} tệp chưa dọn được.` :

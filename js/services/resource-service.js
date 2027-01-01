@@ -148,3 +148,10 @@ export async function saveResource(entry, { file, thumbnail, ...fields }, onProg
 export function deleteResource(entry) {
   return call("delete-resource", { id: entry.id, revision: entry.revision });
 }
+
+export function setResourceArchived(entry, archive) {
+  return api("/rest/v1/rpc/cloud_set_resource_archived", {
+    method: "POST",
+    body: { p_id: entry.id, p_revision: entry.revision, p_archive: archive },
+  });
+}
