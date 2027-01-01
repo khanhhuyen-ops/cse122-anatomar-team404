@@ -287,3 +287,7 @@ Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đ
 
 - Staging PostgreSQL/PostgREST kiểm tra gửi yêu cầu từ S03, mở lại ở S01, điền trước cơ quan từ SVG, người khác không đọc được yêu cầu, giảng viên phụ trách gửi phản hồi và sinh viên thấy phản hồi qua phiên mới. API từ chối hệ và cơ quan sai, chặn người khác vai trò và trả yêu cầu đang xử lý khi gửi trùng. Luồng đề xuất của khách vẫn chạy.
 - Sổ tay mở từ trình đọc PDF ở đúng mục. Ghi chú có cờ xuất hiện trong bộ lọc cần ôn và nhóm giáo trình. Bỏ cờ rồi mở phiên mới vẫn thấy ghi chú. Xóa có xác nhận, tải lại thấy bản ghi đã được xóa.
+
+### Đề xuất học liệu · Liên kết và bàn giao
+
+Staging kiểm tra T11 và A05 trên PostgreSQL qua PostgREST. Giảng viên tiếp nhận, liên kết bản nháp, quản trị duyệt và sinh viên mở đúng bài từ yêu cầu đã hoàn thành. Kiểm tra sinh viên tự chuyển đề xuất bị từ chối, giảng viên không liên kết được học liệu người khác. Một đề xuất riêng được chuyển khỏi hàng đợi giảng viên và xuất hiện trong A05.
