@@ -156,13 +156,12 @@ export async function mountCloudClassroom(page) {
         root.innerHTML = heading("Không có quyền vào trang này", "Trang yêu cầu tài khoản đúng vai trò.", actions) +
           (alternate ? link(alternate, "Về lớp học của tôi", { source: "cloud" }) : "");
       } else if (["teacher-student-progress", "teacher-proposals"].includes(page)) {
-        const owned = await cloudStudyClasses();
         const progress = page === "teacher-student-progress";
         root.innerHTML = heading(progress ? "Tiến độ sinh viên" : "Đề xuất và hỏi đáp", profile.name, actions) +
           '<section class="stack panel" data-teaching-content></section>';
         const content = root.querySelector("[data-teaching-content]");
-        if (progress) await mountTeacherCloudProgress(content, owned, query);
-        else void mountCloudTeacherTasks(content, profile, owned);
+        if (progress) await mountTeacherCloudProgress(content, await cloudStudyClasses(), query);
+        else void mountCloudTeacherTasks(content, profile);
       } else {
         root.innerHTML = heading("Bảng điều khiển", profile.name, actions) +
           '<section class="panel stack" id="my-classes"><h2>Lớp của tôi</h2>' +

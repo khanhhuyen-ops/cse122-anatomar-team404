@@ -180,7 +180,7 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 
 ## F22 · Hỏi đáp theo bài cơ quan
 
-**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Lưu bài, cơ quan và phiên bản đang xem, gồm bản ghim nếu đến từ nhiệm vụ. Giảng viên của lớp trả lời, có thể chọn bài mà sinh viên có quyền đọc và đánh dấu «Ghim thành Hỏi đáp chung (FAQ) cho lớp này» (cũng như bật/tắt ghim đối với câu đã trả lời trong lớp đang mở). Sinh viên nhận thông báo và đọc lại lịch sử. Trên S03, mục «Câu hỏi thường gặp của lớp» hiển thị các câu đã ghim của lớp đang học, ẩn tên người hỏi để bảo vệ riêng tư và lọc học liệu đính kèm theo quyền hiện tại; sinh viên ngoài lớp không thấy FAQ của lớp khác.
+**S03 → T11 → X07 → S01/S03.** Sinh viên chọn lớp đang mở khi gửi câu hỏi. Hỏi đáp trong nhiệm vụ dùng lớp và phiên bản bài cơ quan đã giao. Supabase lưu cơ quan và phiên bản vào câu hỏi. Giảng viên nhận thông báo dẫn tới câu hỏi ở T11, thấy tên bài và phiên bản, rồi trả lời. Có thể gắn bài cơ quan đã xuất bản dành cho lớp, ghim câu hỏi thành FAQ và bỏ ghim sau đó. Sinh viên nhận thông báo dẫn tới câu trả lời và đọc lại lịch sử. «Câu hỏi thường gặp của lớp» chỉ hiện cho thành viên lớp đang mở với nội dung đã ẩn danh. Liên kết học liệu xuất hiện khi người xem có quyền đọc phiên bản đang xuất bản.
 
 **Trợ lý giải phẫu · S01 Bản Demo và Bản Cloud.** Sinh viên đăng nhập theo chế độ đã chọn và mở «Hỏi đáp giải phẫu». Trợ lý hiển thị câu trả lời và liên kết tới nguồn trong danh mục giải phẫu. Khi API gặp lỗi, sinh viên có thể thử lại hoặc tiếp tục các hoạt động học.
 
