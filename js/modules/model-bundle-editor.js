@@ -4,12 +4,18 @@ import { safeUrl } from './role-content.js';
 import { modelMeshNodes, validateModelFile } from './model-uploads.js';
 import { button, esc, field, option, options, run, select, textarea, value } from './role-ui.js';
 
-export function bundleEditorMarkup() {
+export function bundleEditorMarkup(classes, existing) {
   return '<details class="panel stack" data-bundle-editor><summary>Bộ mô hình 3D (.glb)</summary>' +
     field('Tên bộ mô hình', 'bundleTitle', '', 'text', 'maxlength="140"') +
     field('Tác giả mô hình', 'bundleAuthor', '', 'text', 'maxlength="150"') +
     field('Điều kiện sử dụng', 'bundleLicense', '', 'text', 'maxlength="150"') +
     field('URL nguồn mô hình (HTTPS, nếu có)', 'bundleSource', '', 'url', 'maxlength="500"') +
+    select('Phạm vi của mô hình', 'bundleVisibility', option('inherit', 'Theo phạm vi bài học', existing?.visibility || 'inherit') +
+      option('students', 'Người dùng đã đăng nhập', existing?.visibility) + option('class', 'Chỉ các lớp được chọn', existing?.visibility)) +
+    '<fieldset data-bundle-class-scope hidden><legend>Lớp được xem mô hình</legend>' +
+    (classes.map((group) => '<label class="check"><input type="checkbox" name="bundleClassId" value="' +
+      esc(group.id) + '"' + (existing?.classIds?.includes(group.id) ? ' checked' : '') + '> ' + esc(group.name) + '</label>').join('') ||
+      '<small>Bạn chưa có lớp đang mở.</small>') + '</fieldset>' +
     '<label class="field">GLB bộ phận<input type="file" data-bundle-files multiple accept=".glb,model/gltf-binary"></label>' +
     '<label class="field">GLB nguyên vẹn có hoạt ảnh<input type="file" data-bundle-whole accept=".glb,model/gltf-binary"></label>' +
     '<div data-bundle-whole-state></div><p data-bundle-error role="alert" hidden></p>' +
@@ -32,6 +38,18 @@ export function bindBundleEditor(root, existing, title) {
   root.querySelector('[name=bundleLicense]').value = existing?.license || '';
   const source = root.querySelector('[name=bundleSource]');
   source.value = existing?.sourceUrl || '';
+  const visibility = root.querySelector('[name=bundleVisibility]');
+  const classGroup = panel.querySelector('[data-bundle-class-scope]');
+  const lessonVisibility = root.elements.visibility;
+  const sharedOption = visibility.querySelector('option[value=students]');
+  function reflectScope() {
+    sharedOption.disabled = lessonVisibility.value === 'class';
+    if (sharedOption.disabled && visibility.value === 'students') visibility.value = 'inherit';
+    classGroup.hidden = visibility.value !== 'class';
+  }
+  visibility.addEventListener('change', reflectScope);
+  lessonVisibility.addEventListener('change', reflectScope);
+  reflectScope();
   name.placeholder = title || 'Bộ mô hình cơ quan';
   const parts = new Map();
   let whole = existing?.wholeId ? { id: existing.wholeId, name: 'GLB nguyên vẹn đã lưu' } : null;
@@ -163,6 +181,14 @@ export function bindBundleEditor(root, existing, title) {
     const author = value(root, 'bundleAuthor');
     const license = value(root, 'bundleLicense');
     const sourceUrl = modelSource();
+    const classIds = visibility.value === 'class'
+      ? [...classGroup.querySelectorAll('[name=bundleClassId]:checked')].map((control) => control.value) : [];
+    if (visibility.value === 'class' && (!classIds.length ||
+      (scope.visibility === 'class' && classIds.some((id) => !scope.classIds.includes(id))))) {
+      panel.open = true;
+      (classGroup.querySelector('input') || visibility).focus();
+      throw new ApiError('Chọn lớp được xem mô hình trong phạm vi của bài học.', { status: 422 });
+    }
     if (!author || !license) throw new ApiError('Nhập tác giả và điều kiện sử dụng của bộ mô hình.', { status: 422 });
     const pending = selectedParts();
     if (pending.some(({ meshes }) => meshes.some(({ name }) => !name))) {
@@ -195,7 +221,7 @@ export function bindBundleEditor(root, existing, title) {
     for (const { part, meshes } of pending) partFiles.push({ id: await upload(part), name: part.name.slice(0, 160), meshes });
     const wholeId = whole ? await upload(whole) : null;
     status.textContent = 'Đã lưu các tệp GLB. Đang lưu học liệu…';
-    return { id: bundleId, title: bundleTitle, author, license, sourceUrl, partFiles, wholeId };
+    return { id: bundleId, title: bundleTitle, author, license, sourceUrl, visibility: visibility.value, classIds, partFiles, wholeId };
   }
   return { preview, save, setStructures };
 }
