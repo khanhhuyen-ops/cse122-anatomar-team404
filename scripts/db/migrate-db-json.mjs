@@ -6,7 +6,7 @@
  * - Preserves all stable IDs from db.json (organ.heart, circulatory, teacher.ma, ...).
  * - Never emits plaintext passwords or passwordHash values.
  * - Never emits destructive DELETE statements.
- * - Uses INSERT ... ON CONFLICT (...) DO UPDATE for safe repeated runs.
+ * - Skips existing rows without overwriting edits or study progress.
  * - Validates duplicate IDs, required fields, and foreign key integrity.
  */
 
@@ -90,23 +90,18 @@ function checkUniqueIds(label, rows, idFn = (r) => r?.id) {
   return seen;
 }
 
-function emitInsert(table, columns, rows, conflictCols, updateCols) {
+function emitInsert(table, columns, rows, trackInsertedOrgans = false) {
   counts[table] = rows.length;
   if (rows.length === 0) {
     return `-- ${table}: 0 rows\n`;
   }
   const lines = [`-- ${table} (${rows.length} rows)`];
   const colList = columns.join(', ');
-  const conflictTarget = conflictCols.join(', ');
-  const updateClause = updateCols.length > 0
-    ? `DO UPDATE SET ${updateCols.map((c) => `${c} = EXCLUDED.${c}`).join(', ')}`
-    : 'DO NOTHING';
-
   for (const row of rows) {
-    lines.push(
-      `INSERT INTO public.${table} (${colList}) VALUES (${row.join(', ')}) ` +
-      `ON CONFLICT (${conflictTarget}) ${updateClause};`
-    );
+    const insert = `INSERT INTO public.${table} (${colList}) VALUES (${row.join(', ')}) ON CONFLICT DO NOTHING`;
+    lines.push(trackInsertedOrgans ?
+      `WITH inserted_organ AS (\n${insert} RETURNING id\n)\nINSERT INTO pg_temp.anatomar_seed_organs SELECT id FROM inserted_organ;` :
+      `${insert};`);
   }
   lines.push('');
   return lines.join('\n');
@@ -198,7 +193,7 @@ const sections = [
     sqlTimestamptz(u.createdAt),
     sqlTimestamptz(u.updatedAt),
   ]);
-  sections.push(emitInsert('profiles', cols, rows, ['id'], ['name', 'email', 'role', 'is_active', 'updated_at']));
+  sections.push(emitInsert('profiles', cols, rows));
 }
 
 // 2. anatomy_sources
@@ -215,7 +210,7 @@ const sections = [
       sqlJsonb(rest || {}, '{}'),
     ];
   });
-  sections.push(emitInsert('anatomy_sources', cols, rows, ['id'], ['title', 'url', 'license', 'parts', 'metadata']));
+  sections.push(emitInsert('anatomy_sources', cols, rows));
 }
 
 // 3. body_systems
@@ -232,7 +227,7 @@ const sections = [
     sqlTimestamptz(s.createdAt),
     sqlTimestamptz(s.updatedAt),
   ]);
-  sections.push(emitInsert('body_systems', cols, rows, ['id'], ['name_vi', 'name_en', 'summary', 'display_order', 'source_ids', 'teacher_id', 'updated_at']));
+  sections.push(emitInsert('body_systems', cols, rows));
 }
 
 // 4. system_subdivisions (two-pass safe: parent_id null first if needed, here topological sort)
@@ -259,10 +254,10 @@ const sections = [
     sqlText(fkOrNull(subdivisionIds, s.parentId, `system_subdivisions.${s.id}.parentId`)),
     s.ta2 ? sqlJsonb(s.ta2, '{}') : 'NULL',
   ]);
-  sections.push(emitInsert('system_subdivisions', cols, rows, ['id'], ['system_id', 'name_vi', 'parent_id', 'ta2']));
+  sections.push(emitInsert('system_subdivisions', cols, rows));
 }
 
-// 5. organs (insert with parent_id/variant_of_id deferred if needed via topological order)
+// 5. organs (link parent and variant IDs after inserting the new rows)
 {
   const cols = [
     'id', 'kind', 'name_vi', 'name_en', 'description_vi', 'location_vi',
@@ -290,11 +285,8 @@ const sections = [
     sqlTimestamptz(o.createdAt),
     sqlTimestamptz(o.updatedAt),
   ]);
-  sections.push(emitInsert('organs', cols, rows, ['id'], [
-    'kind', 'name_vi', 'name_en', 'description_vi', 'location_vi',
-    'function_vi', 'classification_note_vi', 'laterality', 'ta2',
-    'system_id', 'system_ids', 'memberships', 'updated_at'
-  ]));
+  sections.push('CREATE TEMP TABLE anatomar_seed_organs (id text PRIMARY KEY) ON COMMIT DROP;');
+  sections.push(emitInsert('organs', cols, rows, true));
 
   // Safe second-pass update for self-referencing parent_id / variant_of_id
   const selfRefs = allOrgans.filter((o) => o.parentId || o.variantOfId);
@@ -306,7 +298,7 @@ const sections = [
       if (parentId || variantOfId) {
         sections.push(
           `UPDATE public.organs SET parent_id = ${sqlText(parentId)}, variant_of_id = ${sqlText(variantOfId)} ` +
-          `WHERE id = ${sqlText(o.id)};`
+          `WHERE id = ${sqlText(o.id)} AND id IN (SELECT id FROM pg_temp.anatomar_seed_organs);`
         );
       }
     }
@@ -332,14 +324,14 @@ const sections = [
       sqlText(fkOrNull(sourceIds, r.sourceId, `anatomical_relationships.${id}.sourceId`)),
     ]);
   }
-  sections.push(emitInsert('anatomical_relationships', cols, rows, ['id'], ['from_id', 'relation_type', 'to_id', 'source_id']));
+  sections.push(emitInsert('anatomical_relationships', cols, rows));
 }
 
 // 7. visual_layers
 {
   const cols = ['id', 'name_vi'];
   const rows = (db.visualLayers || []).map((l) => [sqlText(l.id), sqlText(l.nameVi)]);
-  sections.push(emitInsert('visual_layers', cols, rows, ['id'], ['name_vi']));
+  sections.push(emitInsert('visual_layers', cols, rows));
 }
 
 // 8. anatomy_reference_assets
@@ -352,7 +344,7 @@ const sections = [
     sqlInt(a.meshNodes ?? 0),
     sqlText(fkOrNull(layerIds, a.visualLayerId, `anatomy_reference_assets.${a.id}.visualLayerId`)),
   ]);
-  sections.push(emitInsert('anatomy_reference_assets', cols, rows, ['id'], ['path', 'sha256', 'mesh_nodes', 'visual_layer_id']));
+  sections.push(emitInsert('anatomy_reference_assets', cols, rows));
 }
 
 // 9. anatomy_prototype_bindings
@@ -361,7 +353,7 @@ const sections = [
   const rows = (db.anatomyPrototypeBindings || [])
     .filter((b) => organIds.has(b.organId))
     .map((b) => [sqlText(b.organId), sqlTextArray(b.surfaces || []), sqlText(b.status || 'prototype')]);
-  sections.push(emitInsert('anatomy_prototype_bindings', cols, rows, ['organ_id'], ['surfaces', 'status']));
+  sections.push(emitInsert('anatomy_prototype_bindings', cols, rows));
 }
 
 // 10. organ_models
@@ -391,11 +383,7 @@ const sections = [
     sqlTimestamptz(m.createdAt),
     sqlTimestamptz(m.updatedAt),
   ]);
-  sections.push(emitInsert('organ_models', cols, rows, ['id'], [
-    'organ_id', 'kind', 'title', 'path', 'poster', 'source_url',
-    'author', 'license', 'license_url', 'changes', 'rights_status',
-    'alt_text', 'public_use_allowed', 'mesh_name', 'status', 'updated_at'
-  ]));
+  sections.push(emitInsert('organ_models', cols, rows));
 }
 
 // 11. organ_lessons, visual_lessons, quizzes, flashcard_groups
@@ -408,9 +396,6 @@ for (const [jsonKey, table, hasOrgan] of [
   const cols = hasOrgan
     ? ['id', 'owner_id', 'organ_id', 'published_version_id', 'archived_at', 'created_at', 'updated_at']
     : ['id', 'owner_id', 'published_version_id', 'archived_at', 'created_at', 'updated_at'];
-  const updateCols = hasOrgan
-    ? ['owner_id', 'organ_id', 'published_version_id', 'archived_at', 'updated_at']
-    : ['owner_id', 'published_version_id', 'archived_at', 'updated_at'];
   const rows = (db[jsonKey] || []).map((item) => {
     const base = [sqlText(item.id), sqlText(item.ownerId)];
     if (hasOrgan) base.push(sqlText(fkOrNull(organIds, item.organId, `${table}.${item.id}.organId`)));
@@ -422,7 +407,7 @@ for (const [jsonKey, table, hasOrgan] of [
     );
     return base;
   });
-  sections.push(emitInsert(table, cols, rows, ['id'], updateCols));
+  sections.push(emitInsert(table, cols, rows));
 }
 
 // 12. content_versions
@@ -469,11 +454,7 @@ for (const [jsonKey, table, hasOrgan] of [
       sqlTimestamptz(cv.updatedAt),
     ];
   });
-  sections.push(emitInsert('content_versions', cols, rows, ['id'], [
-    'state', 'visibility', 'class_ids', 'title', 'system_id', 'organ_id',
-    'location', 'function_text', 'anatomy', 'source_url', 'resources',
-    'svg', 'annotations', 'questions', 'cards', 'metadata', 'updated_at'
-  ]));
+  sections.push(emitInsert('content_versions', cols, rows));
 }
 
 // 13. classes
@@ -489,7 +470,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(c.createdAt),
     sqlTimestamptz(c.updatedAt),
   ]);
-  sections.push(emitInsert('classes', cols, rows, ['id'], ['name', 'description', 'teacher_id', 'join_code', 'status', 'updated_at']));
+  sections.push(emitInsert('classes', cols, rows));
 }
 
 // 14. class_members (normalized from classes[].studentIds)
@@ -505,7 +486,7 @@ for (const [jsonKey, table, hasOrgan] of [
       rows.push([sqlText(c.id), sqlText(sid), sqlTimestamptz(c.createdAt)]);
     }
   }
-  sections.push(emitInsert('class_members', cols, rows, ['class_id', 'student_id'], []));
+  sections.push(emitInsert('class_members', cols, rows));
 }
 
 // 15. assignments
@@ -523,7 +504,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(a.createdAt),
     sqlTimestamptz(a.updatedAt),
   ]);
-  sections.push(emitInsert('assignments', cols, rows, ['id'], ['class_id', 'title', 'description', 'starts_at', 'assigned_at', 'due_at', 'status', 'updated_at']));
+  sections.push(emitInsert('assignments', cols, rows));
 }
 
 // 16. assignment_items
@@ -556,11 +537,7 @@ for (const [jsonKey, table, hasOrgan] of [
       ]);
     });
   }
-  sections.push(emitInsert('assignment_items', cols, rows, ['id'], [
-    'assignment_id', 'item_order', 'item_type', 'kind', 'content_id',
-    'version_id', 'version_number', 'resource_id', 'system_id', 'system_ids',
-    'title', 'pages', 'minimum_score', 'updated_at'
-  ]));
+  sections.push(emitInsert('assignment_items', cols, rows));
 }
 
 // 17. assignment_progress
@@ -575,7 +552,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(p.createdAt),
     sqlTimestamptz(p.updatedAt),
   ]);
-  sections.push(emitInsert('assignment_progress', cols, rows, ['id'], ['completed_at', 'updated_at']));
+  sections.push(emitInsert('assignment_progress', cols, rows));
 }
 
 // 18. topic_suggestions
@@ -605,10 +582,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(t.createdAt),
     sqlTimestamptz(t.updatedAt),
   ]);
-  sections.push(emitInsert('topic_suggestions', cols, rows, ['id'], [
-    'status', 'note', 'response_vi', 'assignee_id', 'target_content_id',
-    'reviewed_by', 'decided_at', 'fulfilled_at', 'updated_at'
-  ]));
+  sections.push(emitInsert('topic_suggestions', cols, rows));
 }
 
 // 19. memorized_markers
@@ -623,7 +597,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(m.createdAt),
     sqlTimestamptz(m.updatedAt),
   ]);
-  sections.push(emitInsert('memorized_markers', cols, rows, ['id'], ['active', 'marked_at', 'updated_at']));
+  sections.push(emitInsert('memorized_markers', cols, rows));
 }
 
 // 20. quiz_attempts
@@ -652,10 +626,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(q.createdAt),
     sqlTimestamptz(q.updatedAt),
   ]);
-  sections.push(emitInsert('quiz_attempts', cols, rows, ['id'], [
-    'status', 'submitted_at', 'current_index', 'question_order', 'option_orders',
-    'answers', 'result', 'updated_at'
-  ]));
+  sections.push(emitInsert('quiz_attempts', cols, rows));
 }
 
 // 21. flashcard_reviews
@@ -683,9 +654,7 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTimestamptz(f.createdAt),
     sqlTimestamptz(f.updatedAt),
   ]);
-  sections.push(emitInsert('flashcard_reviews', cols, rows, ['id'], [
-    'status', 'current_index', 'card_ids', 'ratings', 'rated_at', 'focus', 'updated_at'
-  ]));
+  sections.push(emitInsert('flashcard_reviews', cols, rows));
 }
 
 // 22. notifications (supports both userId and recipientId shapes in db.json)
@@ -714,9 +683,7 @@ for (const [jsonKey, table, hasOrgan] of [
       sqlTimestamptz(n.updatedAt),
     ]);
   }
-  sections.push(emitInsert('notifications', cols, rows, ['id'], [
-    'title', 'message', 'href', 'is_read', 'read_at', 'updated_at'
-  ]));
+  sections.push(emitInsert('notifications', cols, rows));
 }
 
 // 23. public_settings
@@ -729,11 +696,17 @@ for (const [jsonKey, table, hasOrgan] of [
     sqlTextArray(ps.featuredOrganIds || []),
     sqlTextArray(ps.featuredAssetIds || []),
   ]];
-  sections.push(emitInsert('public_settings', cols, rows, ['id'], [
-    'featured_system_ids', 'featured_organ_ids', 'featured_asset_ids'
-  ]));
+  sections.push(emitInsert('public_settings', cols, rows));
 }
 
+sections.push(`DO $demo_seed$
+BEGIN
+  IF to_regprocedure('private.seed_atlas_demonstration()') IS NOT NULL THEN
+    PERFORM private.seed_atlas_demonstration();
+  END IF;
+END;
+$demo_seed$;
+`);
 sections.push('COMMIT;\n');
 
 // Write outputs
@@ -752,7 +725,7 @@ const report = {
   securityChecks: {
     passwordsStripped: strippedPasswordCount,
     destructiveDeletes: false,
-    idempotentUpserts: true,
+    preservesExistingRows: true,
   },
 };
 fs.writeFileSync(REPORT_JSON_PATH, JSON.stringify(report, null, 2) + '\n', 'utf8');

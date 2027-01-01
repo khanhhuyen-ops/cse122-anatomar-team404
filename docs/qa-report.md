@@ -383,3 +383,11 @@ SQL kiểm tra cơ quan khác hệ, đích đã có bài, phiên bản cũ, yêu
 Edge Chromium xác nhận snapshot `0390037` có ô «Học liệu đính kèm» trong hộp thoại trả lời T11. Bản Cloud trước thay đổi nhận văn bản và cờ FAQ. Trên staging, sinh viên mở bài đã giao, chỉ chọn được lớp nhận nhiệm vụ và Supabase ghi phiên bản ghim. Giảng viên chọn bài cơ quan đã xuất bản dành cho lớp, trả lời, ghim và bỏ ghim. Sinh viên mở đúng bài đính kèm. Khi bỏ ghim, câu trả lời riêng vẫn hiện.
 
 SQL kiểm tra giảng viên sai lớp, người học cùng lớp chỉ thấy FAQ ẩn danh, chuyển phạm vi học liệu sau khi ghim, luồng dành cho danh mục chưa có bài xuất bản và RPC của giao diện cũ. Câu hỏi cũ giữ ID và phiên bản ban đầu. Sau khi sinh viên rời lớp, giảng viên còn bỏ ghim được FAQ đang hiện. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Dữ liệu trình diễn Atlas trong lớp mẫu
+
+Kiểm kê hosted trước khi bổ sung dữ liệu ghi nhận bốn thành viên giả lập trong `demo.class.d1`. Bản seed dùng bài Tim và sơ đồ lồng ngực đã xuất bản. Chỉ thêm nhiệm vụ, ghi chú riêng của tài khoản mẫu và FAQ có đánh dấu «Mẫu».
+
+PostgreSQL staging xác nhận hai mục nhiệm vụ, một ghi chú và một FAQ. Khi chạy lại, ghi chú và tiêu đề đã chỉnh sửa được giữ, số bản ghi không tăng. Ca kiểm thử có thành viên ngoài nhóm giả lập xác nhận seed bỏ qua lớp. Trình duyệt Edge Chromium với phiên học viên thử mở đúng hai đích, lưu tiến độ 1/2 qua tải lại và thấy ghi chú cùng FAQ. Đã phục hồi liên kết Auth của fixture và dọn lượt hoàn thành thử trên staging.
+
+Sau review Gemini, bộ sinh seed đổi sang chèn bổ sung và giữ nguyên dòng có xung đột. Thử trên PostgreSQL rỗng xác nhận tạo đủ hai mục nhiệm vụ, một ghi chú và một FAQ. Khi chạy lại toàn bộ seed, tiến độ đã hoàn thành, nội dung ghi chú đã sửa, bài cơ quan lưu trữ và liên kết cha đã bỏ đều giữ nguyên. Đã thử chạy seed ở schema chưa có hàm bổ sung. Bộ kiểm tra xác nhận 552 dòng dữ liệu nguồn và quy tắc giữ dòng hiện có. Nhiệm vụ mẫu dùng hạn 30 ngày kể từ lần tạo đầu.

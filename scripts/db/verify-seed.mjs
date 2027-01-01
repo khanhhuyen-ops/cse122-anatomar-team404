@@ -6,7 +6,7 @@
  * - Balanced parentheses and single quotes (ignoring SQL comments).
  * - Every table created in 0001_initial_schema.sql has RLS enabled in 0002_rls_policies.sql.
  * - Zero plaintext password / passwordHash columns or values.
- * - Zero service_role keys or destructive DELETE statements in seed.sql.
+ * - Zero service_role keys, destructive DELETE statements or conflict updates in seed.sql.
  * - Row counts in seed.sql match seed-report.json and db.json source collections.
  */
 
@@ -126,6 +126,11 @@ if (/^\s*DELETE\s+FROM\b/im.test(seedSql)) {
   fail('seed.sql contains destructive DELETE statement');
 } else {
   ok('seed.sql contains zero DELETE statements');
+}
+if (/\bON\s+CONFLICT(?:\s*\([^)]*\))?\s+DO\s+UPDATE\b/i.test(stripSqlCommentsAndStrings(seedSql).stripped)) {
+  fail('seed.sql overwrites existing rows on conflict');
+} else {
+  ok('seed.sql preserves existing rows on conflict');
 }
 
 // 5. Verify INSERT counts vs seed-report.json and db.json
