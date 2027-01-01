@@ -601,3 +601,9 @@ Sau review Gemini, bộ sinh seed đổi sang chèn bổ sung và giữ nguyên 
 ### Website thực · Dữ liệu trình diễn Atlas
 
 Supabase áp dụng migration `20270101010053`. Edge Chromium đăng nhập bằng tài khoản sinh viên thử trên vtkh.cloud, mở đúng bài Tim và sơ đồ lồng ngực từ nhiệm vụ của lớp mẫu, đọc FAQ ẩn danh và thấy tiến độ 1/2 sau khi tải lại. Thành viên thử không đọc được ghi chú riêng của tài khoản mẫu. Ca kiểm tra ghi chú của chính chủ đạt trên staging. Đã dọn tiến độ, thành viên và tài khoản thử. Nhiệm vụ, ghi chú và FAQ mẫu còn trên Supabase. [PR 74](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/74) · [Pages `2c09aeb`](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53148433374).
+
+### T05 · Nguồn mô hình độc lập với nguồn lý thuyết
+
+Đối chiếu Edge Chromium cho thấy snapshot `0390037` có hai trường nguồn. Trình soạn Cloud trước thay đổi có trường nguồn lý thuyết, tên tác giả và giấy phép mô hình. Trên staging, trình soạn chặn HTTP, đưa focus tới trường nguồn, hiển thị hai liên kết khác nhau trong Xem trước và giữ nguồn mô hình khi ẩn mô tả. Phiên giảng viên thứ hai đọc lại hai trường đã lưu.
+
+PostgreSQL kiểm tra URL sai kiểu, thiếu HTTPS, có thông tin đăng nhập, có cổng sai, có dấu gạch chéo ngược và dạng địa chỉ IP sai. URL IPv6 hợp lệ qua ca kiểm tra. Giao diện cũ bỏ trường nguồn vẫn giữ nguồn đã lưu cho cùng bộ mô hình. Giá trị rỗng xóa nguồn trong bản đang soạn. Bản sao giữ ghi công, màn duyệt trả về nguồn của từng phiên bản. Khi duyệt nguồn mới, nhiệm vụ cũ vẫn mở nguồn của phiên bản đã ghim. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.

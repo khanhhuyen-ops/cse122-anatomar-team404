@@ -1,5 +1,6 @@
 import { ApiError } from '../services/http-client.js';
 import { modelBundleFileUrl, saveResource } from '../services/resource-service.js';
+import { safeUrl } from './role-content.js';
 import { modelMeshNodes, validateModelFile } from './model-uploads.js';
 import { button, esc, field, option, options, run, select, textarea, value } from './role-ui.js';
 
@@ -8,6 +9,7 @@ export function bundleEditorMarkup() {
     field('Tên bộ mô hình', 'bundleTitle', '', 'text', 'maxlength="140"') +
     field('Tác giả mô hình', 'bundleAuthor', '', 'text', 'maxlength="150"') +
     field('Điều kiện sử dụng', 'bundleLicense', '', 'text', 'maxlength="150"') +
+    field('URL nguồn mô hình (HTTPS, nếu có)', 'bundleSource', '', 'url', 'maxlength="500"') +
     '<label class="field">GLB bộ phận<input type="file" data-bundle-files multiple accept=".glb,model/gltf-binary"></label>' +
     '<label class="field">GLB nguyên vẹn có hoạt ảnh<input type="file" data-bundle-whole accept=".glb,model/gltf-binary"></label>' +
     '<div data-bundle-whole-state></div><p data-bundle-error role="alert" hidden></p>' +
@@ -28,6 +30,8 @@ export function bindBundleEditor(root, existing, title) {
   name.value = existing?.title || '';
   root.querySelector('[name=bundleAuthor]').value = existing?.author || '';
   root.querySelector('[name=bundleLicense]').value = existing?.license || '';
+  const source = root.querySelector('[name=bundleSource]');
+  source.value = existing?.sourceUrl || '';
   name.placeholder = title || 'Bộ mô hình cơ quan';
   const parts = new Map();
   let whole = existing?.wholeId ? { id: existing.wholeId, name: 'GLB nguyên vẹn đã lưu' } : null;
@@ -121,6 +125,17 @@ export function bindBundleEditor(root, existing, title) {
     }));
   }
 
+  function modelSource() {
+    const input = source.value.trim();
+    const url = /^https:\/\//i.test(input) ? safeUrl(input) : '';
+    if (input && (!url || url.length > 500 || /[\s\\]/.test(input))) {
+      panel.open = true;
+      source.focus();
+      throw new ApiError('Nhập URL nguồn mô hình HTTPS hợp lệ, tối đa 500 ký tự.', { status: 422 });
+    }
+    return url;
+  }
+
   function preview(versionId, scope) {
     if (checking) throw new ApiError('Chờ kiểm tra tệp GLB xong rồi xem trước.', { status: 409 });
     if (!parts.size && !whole) return null;
@@ -129,7 +144,7 @@ export function bindBundleEditor(root, existing, title) {
     return {
       id: bundleId, kind: 'model', title: value(root, 'bundleTitle') || scope.title || title || 'Bộ mô hình cơ quan',
       author: value(root, 'bundleAuthor'), license: value(root, 'bundleLicense'),
-      sourceUrl: scope.sourceUrl,
+      sourceUrl: modelSource(),
       partFiles: selectedParts().map(({ part, meshes }, index) => ({
         id: part.id || 'preview-' + index, name: part.name, ...load(part),
         meshes: meshes.map((mesh, meshIndex) => ({ ...mesh, name: mesh.name || part.meshes[meshIndex].sourceName })),
@@ -147,6 +162,7 @@ export function bindBundleEditor(root, existing, title) {
     const bundleTitle = value(root, 'bundleTitle') || scope.title || title || 'Bộ mô hình cơ quan';
     const author = value(root, 'bundleAuthor');
     const license = value(root, 'bundleLicense');
+    const sourceUrl = modelSource();
     if (!author || !license) throw new ApiError('Nhập tác giả và điều kiện sử dụng của bộ mô hình.', { status: 422 });
     const pending = selectedParts();
     if (pending.some(({ meshes }) => meshes.some(({ name }) => !name))) {
@@ -168,7 +184,7 @@ export function bindBundleEditor(root, existing, title) {
       const result = await saveResource(null, {
         file: entry.file, title: entry.name.slice(0, 140),
         resourceType: 'glb', status: 'draft', organId: scope.organId, systemId: scope.systemId,
-        sourceUrl: scope.sourceUrl, author, license,
+        sourceUrl, author, license,
       }, (loaded, total) => {
         status.textContent = entry.name + ' · ' + Math.floor(100 * loaded / total) + '%';
       });
@@ -179,7 +195,7 @@ export function bindBundleEditor(root, existing, title) {
     for (const { part, meshes } of pending) partFiles.push({ id: await upload(part), name: part.name.slice(0, 160), meshes });
     const wholeId = whole ? await upload(whole) : null;
     status.textContent = 'Đã lưu các tệp GLB. Đang lưu học liệu…';
-    return { id: bundleId, title: bundleTitle, author, license, partFiles, wholeId };
+    return { id: bundleId, title: bundleTitle, author, license, sourceUrl, partFiles, wholeId };
   }
   return { preview, save, setStructures };
 }
