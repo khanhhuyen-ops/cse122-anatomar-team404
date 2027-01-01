@@ -29,7 +29,7 @@ Nhánh `fix/anatomar-full-feature-parity` bắt đầu tại `24bd7d8`. Producti
 | T07, T08, T11 | Soạn thẻ, quiz và phản hồi học liệu | Soạn quiz/thẻ, chọn bộ phận Tim trong trình soạn câu hỏi và duyệt phiên bản đã chạy. Các trang đề xuất và tiến độ mở được. | P1 | PASS ca nghiệp vụ và smoke đã chạy |
 | A01–A06 | Quản trị tài khoản, danh mục, tài nguyên, duyệt và cấu hình | Quản trị duyệt bài, quiz, thẻ và mở giao diện xem mô hình. RLS chặn sinh viên ngoài lớp đọc bộ GLB, nhiệm vụ, ghi chú. Các tuyến quản trị mở được. | P1 | PASS ca nghiệp vụ và smoke đã chạy |
 | A05 | Lọc lịch sử và xem phiên bản đã duyệt, nhiệm vụ ghim bản trước | Đã duyệt từ A01, kiểm tra lịch sử A05 qua hai phiên, lọc theo hệ/loại/quyết định, mở bộ câu hỏi 3D và kiểm tra chặn sai vai trò. | P1 | PASS trên vtkh.cloud |
-| A02 | Chi tiết tài khoản, lớp phụ trách, lọc và tạo giảng viên | Xác nhận thiếu các thao tác trên bản Cloud khi đối chiếu bằng trình duyệt. | P1 | Đang khôi phục |
+| A02 | Chi tiết tài khoản, lớp phụ trách, lọc và tạo giảng viên | Đã mở chi tiết, lọc, xem lớp đang phụ trách, tạo giảng viên và kiểm tra quyền Auth thật. Đã kiểm tra vô hiệu hóa, từ chối đăng nhập và kích hoạt lại. | P1 | PASS trên vtkh.cloud |
 | RAG và AR | Trợ lý và liên kết trang giáo trình, xem qua thiết bị hỗ trợ AR | Chatbot trả HTTP 200 và hiển thị phản hồi trên vtkh.cloud. Liên kết trang PDF trỏ vào trình đọc. AR trên thiết bị vật lý chưa thuộc lượt kiểm thử. | P2 | PASS chatbot |
 
 ## Trạng thái bàn giao
