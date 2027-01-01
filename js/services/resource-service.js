@@ -65,6 +65,13 @@ export async function resourceRelations() {
   return { systems, organs };
 }
 
+export function listOrganModelCatalog() {
+  return api("/rest/v1/organ_models", { query: new URLSearchParams({
+    select: "id,organ_id,title,kind,path,source_url,author,license,license_url,changes,rights_status,alt_text,public_use_allowed,mesh_name,status,r2_key,updated_at",
+    order: "title.asc,id.asc",
+  }) });
+}
+
 const assetRoot = new URL("../../", import.meta.url);
 
 export async function resourceUrl(entry, slot = "file", { inline = false } = {}) {
