@@ -295,3 +295,17 @@ Tham chiếu `0390037` với snapshot đã dùng cho demo 31/12. Baseline đư�
 | J · Giao diện | 72 lượt mở trang desktop/mobile, không có lỗi JavaScript trong lượt đo. Tùy chọn tối/sáng được kiểm tra qua hai phiên đăng nhập. |
 
 Kiểm tra tự động 26/26 ca Node và 2/2 ca Deno. Hai bộ kịch bản RLS SQL qua trên PostgreSQL cô lập. Ảnh chụp nằm trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/). Lượt kiểm thử 3D dùng Edge Chromium 159 ở chế độ giả lập viewport, không dùng thiết bị AR vật lý.
+
+
+### Website thực · Bản khôi phục chính
+
+Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đường dẫn tĩnh cũ của giáo trình trả 404. Trình đọc sau đăng nhập nhận bản PDF R2 đúng 516 trang, byte khớp bản nhóm xác nhận. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53066222844).
+
+- Dùng Edge Chromium điều hướng SVG hệ tuần hoàn, chọn Tim, mở ảnh 2D, tách bộ phận mô hình R2 và chọn Van động mạch chủ. Đọc Bài 20 từ trang 214, chuyển 215 và thấy liên kết quiz của bài.
+- Giảng viên tạo lớp và giao Bài 20. Sinh viên tham gia, mở PDF và xác nhận. Giảng viên và phiên sinh viên mới đều thấy 1/1. Lớp và nhiệm vụ kiểm thử đã được dọn, đối chiếu còn 0 bản ghi theo ID dùng riêng cho ca này.
+- Đăng ký và đặt lại mật khẩu nhận email ở hộp thư ngoài nhóm. Đã kiểm tra hạn mức, vai trò sinh viên, mật khẩu cũ và mới. Tài khoản kiểm thử đã được dọn. Chatbot trên website nhận phản hồi HTTP 200.
+
+### Kiểm thử bổ sung đề xuất và sổ tay
+
+- Staging PostgreSQL/PostgREST kiểm tra gửi yêu cầu từ S03, mở lại ở S01, điền trước cơ quan từ SVG, người khác không đọc được yêu cầu, giảng viên phụ trách gửi phản hồi và sinh viên thấy phản hồi qua phiên mới. API từ chối hệ và cơ quan sai, chặn người khác vai trò và trả yêu cầu đang xử lý khi gửi trùng. Luồng đề xuất của khách vẫn chạy.
+- Sổ tay mở từ trình đọc PDF ở đúng mục. Ghi chú có cờ xuất hiện trong bộ lọc cần ôn và nhóm giáo trình. Bỏ cờ rồi mở phiên mới vẫn thấy ghi chú. Xóa có xác nhận, tải lại thấy bản ghi đã được xóa.

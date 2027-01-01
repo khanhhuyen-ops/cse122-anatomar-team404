@@ -6,6 +6,7 @@ import { publishedAtlasLessons } from "../services/cloud-material-service.js";
 import { bindOrganMediaCards, loadOrganLearning, organFacts, organMediaCards } from "./organ-learning.js";
 import { mountAtlas } from "./role-viewer.js";
 import { textbookLink } from "./textbook-pages.js";
+import { studentSuggestionDialog } from "./student-suggestions.js";
 
 const page = "student-system-view";
 const route = (params) => href(page, { source: "cloud", ...params });
@@ -88,7 +89,8 @@ export async function mountCloudAtlas(profile) {
         system: system.id, organ: selected.id, tab: 'model',
       }) : '') + textbookLink(system.id, selected, data.organs) +
       button('So sánh cơ quan này', 'data-cloud-compare-organ') +
-      (!details.lesson ? link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system.id, organ: selected.id }) : '') +
+      (profile?.role === 'student' ? button('Gửi đề xuất học liệu', 'data-atlas-suggestion') :
+        !details.lesson ? link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system.id, organ: selected.id }) : '') +
       '</div>' + (media.length ? '<div class="grid two">' + organMediaCards(media) + '</div>' : '') + '</section>'
       : '<section class="panel"><h2>Thông tin cấu trúc</h2>' + empty('Chọn một cơ quan trên sơ đồ hoặc trong danh mục.') + '</section>';
     root.innerHTML = heading("Sơ đồ hệ cơ quan", system.nameVi, links + compareControl) +
@@ -110,6 +112,8 @@ export async function mountCloudAtlas(profile) {
     root.querySelector("[data-cloud-compare]").onclick = (event) => run(event.currentTarget, () => compare(data));
     root.querySelector('[data-cloud-compare-organ]')?.addEventListener('click', (event) =>
       run(event.currentTarget, () => compare(data)));
+    root.querySelector('[data-atlas-suggestion]')?.addEventListener('click', () =>
+      studentSuggestionDialog(data, { systemId: system.id, organId: selected.id }));
     bindOrganMediaCards(root, media);
     const list = root.querySelector("[data-organ-list]");
     const search = root.querySelector("[name=search]");

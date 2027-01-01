@@ -7,6 +7,7 @@ import { lessonResources, openLessonMedia, renderLessonMedia } from './lesson-me
 import { button, empty, esc, heading, href, link, run } from './role-ui.js';
 import { safeUrl } from './role-content.js';
 import { textbookLink } from './textbook-pages.js';
+import { mountStudentSuggestions, studentSuggestionDialog } from './student-suggestions.js';
 
 const page = 'student-organ-model';
 const tabs = {
@@ -63,14 +64,19 @@ export async function mountOrganLearning(root, profile) {
   const resourceId = query.get('resource');
   const current = resourceId && media.find((entry) => entry.id === resourceId || entry.resourceId === resourceId);
   const selected = current?.tab || query.get('tab');
-  const active = Object.hasOwn(tabs, selected) ? selected : 'theory';
+  const student = profile?.role === 'student';
+  const availableTabs = student ? { ...tabs, requests: 'Yêu cầu của tôi' } : tabs;
+  const active = Object.hasOwn(availableTabs, selected) ? selected : 'theory';
   const goBack = query.get('view') === 'atlas' ? 'atlas' : 'svg';
   const route = { system: system?.id, organ: organ.id, view: goBack };
   const related = data.organs.filter(({ parentId }) => parentId === organ.id);
   const entries = current ? [current] : media.filter(({ tab }) => tab === active);
   const image = media.find(({ tab }) => tab === 'image');
   const book = textbookLink(system?.id, organ, data.organs);
-  const propose = link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system?.id, organ: organ.id });
+  const selection = { systemId: system?.id, organId: organ.id };
+  const propose = student
+    ? (active === 'requests' ? '' : button('Gửi đề xuất học liệu', 'data-organ-suggestion'))
+    : link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system?.id, organ: organ.id });
   let content;
   if (resourceId && !current) {
     content = '<section class="panel">' + empty('Tài nguyên hiện không khả dụng.') +
@@ -84,6 +90,8 @@ export async function mountOrganLearning(root, profile) {
   } else if (active === 'study') {
     content = '<section class="panel"><h2>Ôn tập theo hệ</h2><div class="actions">' +
       link('student-flashcards', 'Ôn thẻ ghi nhớ', route) + link('student-memory-quiz', 'Làm trắc nghiệm', route) + '</div></section>';
+  } else if (active === 'requests') {
+    content = '<section class="panel" data-student-suggestions></section>';
   } else if (active === 'questions') {
     content = '';
   } else {
@@ -96,7 +104,7 @@ export async function mountOrganLearning(root, profile) {
   }
   root.innerHTML = link('student-system-view', goBack === 'atlas' ? 'Về Atlas 3D' : 'Về hệ cơ quan', route) +
     heading(lesson?.title || organ.nameVi, [system?.nameVi, organ.ta2?.latin || organ.nameEn].filter(Boolean).join(' · ')) +
-    '<nav class="segmented" aria-label="Loại học liệu">' + Object.entries(tabs).map(([id, label]) =>
+    '<nav class="segmented" aria-label="Loại học liệu">' + Object.entries(availableTabs).map(([id, label]) =>
       '<a class="button ' + (id === active ? 'selected' : 'secondary') + '" href="' +
       esc(href(page, { ...route, tab: id })) + '"' + (id === active ? ' aria-current="page"' : '') +
       '>' + esc(label) + '</a>').join('') + '</nav>' +
@@ -113,7 +121,9 @@ export async function mountOrganLearning(root, profile) {
       resource_type: 'glb', title: 'Van động mạch chủ', direct: await loadCuratedMediaUrl('asset.heart-part.aortic_valve'),
     }, control));
   });
-  if (profile?.role === 'student') {
+  if (student) {
+    root.querySelector('[data-organ-suggestion]')?.addEventListener('click', () => studentSuggestionDialog(data, selection));
+    void mountStudentSuggestions(root.querySelector('[data-student-suggestions]'), profile.id, data, selection);
     void mountMemory(root.querySelector('[data-cloud-memory]'), organ.id);
     mountCloudOrganStudy(root.querySelector('[data-organ-study]'), profile.id, organ.id);
   }

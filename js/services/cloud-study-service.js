@@ -1,5 +1,5 @@
 import { getConfig } from "./config.js";
-import { request, restDelete, restGet } from "./http-client.js";
+import { request, restDelete, restGet, restPatch } from "./http-client.js";
 
 const read = { useCache: false };
 const rpc = (name, body = {}) => request("/rest/v1/rpc/" + name, {
@@ -13,6 +13,8 @@ export const saveCloudNote = (organ, note, flagged) =>
   rpc("cloud_save_organ_note", { p_organ: organ, p_note: note, p_flagged: flagged });
 export const saveTextbookNote = (section, note, flagged) =>
   rpc("cloud_save_textbook_note", { p_section: section, p_note: note, p_flagged: flagged });
+export const unflagCloudNote = (userId, id) =>
+  restPatch("study_notes", { eq: { id, user_id: userId } }, { flagged: false });
 export const deleteCloudNote = (userId, id) =>
   restDelete("study_notes", { eq: { id, user_id: userId } });
 

@@ -201,7 +201,7 @@ export async function renderCloudTextbook(root, { assignment, profile, repaint }
     '<span data-textbook-practice>' + (practice
       ? '<a class="button secondary" href="' + esc(assignedHref(practice, assignment.assignment.id)) + '">Làm trắc nghiệm Bài 20</a>'
       : '') + '</span>' +
-    (profile?.role === 'student' ? link('student-dashboard', 'Sổ tay ôn thi', {}, 'secondary') : '') + '</div>' +
+    (profile?.role === 'student' ? '<a class="button secondary" href="student-dashboard.html#exam-notebook">Sổ tay ôn thi</a>' : '') + '</div>' +
     '<p role="status"></p><form class="actions" data-textbook-pages hidden>' +
     button('Trang trước', 'data-textbook-prev', 'secondary') +
     field('Trang PDF', 'pdfPage', '', 'number', 'step="1" required') +
