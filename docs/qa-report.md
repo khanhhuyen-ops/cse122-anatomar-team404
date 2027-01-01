@@ -343,3 +343,9 @@ SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, U
 Đối chiếu trên trình duyệt với snapshot `0390037`. Bản demo có thứ tự, tóm tắt, đặt lại và xem chi tiết mẫu. Bản Cloud trước đợt này hiển thị danh sách chọn và nút lưu.
 
 Staging đã xác minh thứ tự hai hệ mới trên trang chủ và trang Khách, trạng thái chưa lưu, đặt lại, xác nhận trước khi ghi và tài nguyên mẫu. Đã kiểm tra bỏ một hệ khỏi danh sách Khách trong khi danh mục học vẫn mở được hệ đó. SQL kiểm tra quyền quản trị, mục lưu trữ, phiên bản cũ, thứ tự lưu và dữ liệu công khai sau thay đổi. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### A05 · Lịch sử duyệt và đối chiếu phiên bản
+
+Trên snapshot `0390037`, lịch sử duyệt có bộ lọc hệ, loại học liệu và quyết định. Bản Cloud trước thay đổi chỉ có lọc trạng thái. A05 lấy lịch sử, người xử lý, ngày quyết định, phản hồi và phiên bản đối chiếu từ Supabase. A01 dùng cùng dữ liệu khi mở một yêu cầu. Học liệu đang phát hành có mục xem riêng theo bộ lọc.
+
+Staging đã kiểm tra bản bị từ chối đối chiếu bản 1 trong khi bản 3 đang xuất bản, nhiệm vụ còn mở dùng bản 1, loại trừ nhiệm vụ đã đóng, bản đã rút và lưu quyết định từ A01. Phiên quản trị trên điện thoại mở được lịch sử. Giảng viên và sinh viên bị chặn ở trang A05. Trình xem câu hỏi định vị 3D đã tải mô hình thật và hiển thị đáp án. SQL kiểm tra quyền của khách, sinh viên và giảng viên, bộ lọc loại học liệu, bản phát hành đầu tiên và thao tác xuất bản. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
