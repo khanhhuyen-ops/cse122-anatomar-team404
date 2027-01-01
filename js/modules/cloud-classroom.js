@@ -1,4 +1,4 @@
-import { heading, redirectToRoleLogin, progressLine, field, textarea, select, option, button, badge, link, dialog, empty, esc, formError, run, feedback, value } from "./role-ui.js";
+import { heading, redirectToRoleLogin, progressLine, field, textarea, select, option, button, badge, link, dialog, empty, esc, formError, run, feedback, href, value } from "./role-ui.js";
 import {
   classroomSignOut,
   classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, publishCloudQuiz, studentClassLibrary,
@@ -6,8 +6,8 @@ import {
 import { ApiError } from "../services/http-client.js";
 import { mountRagChatbot, unmountRagChatbot } from "./rag-chatbot.js";
 
-import { archiveCloudClass, editCloudClass, mountCloudNoteList, mountCloudTeacherTasks,
-  mountTeacherCloudProgress } from "./cloud-study.js";
+import { archiveCloudClass, editCloudClass, mountCloudNoteList, mountCloudTeacherTasks } from "./cloud-study.js";
+import { exportTeacherClassProgress, mountTeacherCloudProgress, mountTeacherDashboard } from "./teacher-progress.js";
 import { getCloudFlashcards } from "../services/cloud-flashcards-service.js";
 import { getQuizBank } from "../services/cloud-quiz-service.js";
 import { bodySystemIcon } from "./icons.js";
@@ -209,7 +209,7 @@ export async function mountCloudClassroom(page) {
     feedback(message);
     root.innerHTML = '<p class="loading" role="status">Đang tải lớp học…</p>';
     try {
-      const { profile, classes, assignments } = await classroomState();
+      const { profile, classes } = await classroomState();
       const teacher = profile.role === "teacher";
       const correctRole = profile.role === (page.startsWith("teacher-") ? "teacher" : "student");
       const studyLinks = profile.role === "student"
@@ -219,13 +219,17 @@ export async function mountCloudClassroom(page) {
           link("student-memory-quiz", "Tự luyện", { source: "cloud" }) +
           (page === "student-dashboard" ? '<a class="button secondary" href="#exam-notebook">Sổ tay ôn thi</a>' : '')
         : profile.role === "teacher"
-          ? link("teacher-flashcard-builder", "Soạn thẻ Cloud", { source: "cloud" }) +
-            link("teacher-quiz-builder", "Ngân hàng quiz Cloud", cloud) +
+          ? link("teacher-flashcard-builder", "Soạn thẻ", { source: "cloud" }) +
+            link("teacher-quiz-builder", "Ngân hàng trắc nghiệm", cloud) +
             link("teacher-class-management", "Quản lý lớp", cloud) +
             link("teacher-student-progress", "Tiến độ sinh viên", cloud) +
             link("teacher-proposals", "Đề xuất và hỏi đáp", cloud) : "";
       const actions = '<div class="actions">' + studyLinks + '</div>';
       const query = new URLSearchParams(location.search);
+      if (page === "teacher-dashboard" && correctRole) {
+        await mountTeacherDashboard(root, profile.id);
+        return;
+      }
       const selectedTask = page === "student-dashboard" && query.get("assignment");
       const selectedClass = page === "student-dashboard" && query.get("class");
       if (selectedTask && correctRole) {
@@ -249,21 +253,18 @@ export async function mountCloudClassroom(page) {
         root.innerHTML = heading(progress ? "Tiến độ sinh viên" : "Đề xuất và hỏi đáp", profile.name, actions) +
           '<section class="stack panel" data-teaching-content></section>';
         const content = root.querySelector("[data-teaching-content]");
-        if (progress) mountTeacherCloudProgress(content, owned);
+        if (progress) await mountTeacherCloudProgress(content, owned, query);
         else void mountCloudTeacherTasks(content, profile, owned);
       } else {
-        const cards = page === "teacher-dashboard" ? '<div class="grid three teaching-statistics">' +
-          [[classes.filter((one) => one.joinCode).length, "Lớp đang mở", "teacher-class-management"],
-           [classes.reduce((total, one) => total + (one.studentCount || 0), 0), "Lượt tham gia lớp", "teacher-class-management"],
-           [assignments.filter((one) => one.status === "assigned").length, "Bài đang giao", "teacher-assignments"]]
-            .map(([count, label, route]) => '<a class="panel statistic" href="' + route + '.html"><strong>' +
-              esc(count) + '</strong><span>' + esc(label) + '</span></a>').join("") + '</div>' : "";
-        root.innerHTML = heading(page === "teacher-dashboard" ? "Tổng quan giảng dạy" : page === "student-dashboard" ? "Bảng điều khiển" : page === "teacher-assignments" ? "Nhiệm vụ học tập" : "Quản lý lớp", profile.name, actions) + cards +
+        root.innerHTML = heading(page === "student-dashboard" ? "Bảng điều khiển" : "Quản lý lớp", profile.name, actions) +
           '<section class="panel stack" id="my-classes"><h2>Lớp của tôi</h2>' +
             '<div class="actions">' + button(teacher ? "Tạo lớp" : "Tham gia lớp", "data-class", "primary") + '</div>' +
             (classes.length ? '<ul>' + classes.map((entry) => '<li><strong>' + esc(entry.name) + '</strong>' +
               (teacher ? ' · ' + esc(entry.studentCount) + ' sinh viên ' +
-              button('Thành viên', 'data-class-members="' + esc(entry.id) + '"') + (entry.joinCode
+              button('Thành viên', 'data-class-members="' + esc(entry.id) + '"') +
+              link('teacher-student-progress', 'Tiến độ', { class: entry.id }) +
+              (page === 'teacher-class-management' ? button('Xuất báo cáo (.csv)', 'data-class-export="' + esc(entry.id) + '"') : '') +
+              (entry.joinCode
                 ? ' · Mã <code>' + esc(entry.joinCode) + '</code> ' +
                   button("Chỉnh sửa lớp", 'data-class-edit="' + esc(entry.id) + '"') +
                   button("Lưu trữ lớp", 'data-class-archive="' + esc(entry.id) + '"')
@@ -296,6 +297,9 @@ export async function mountCloudClassroom(page) {
           }
           void loadTasks();
         }
+        for (const control of root.querySelectorAll("[data-class-export]")) {
+          control.onclick = () => run(control, () => exportTeacherClassProgress(control.dataset.classExport));
+        }
         for (const control of root.querySelectorAll("[data-class-members]")) {
           control.onclick = () => run(control, () => classMembers(
             classes.find((group) => group.id === control.dataset.classMembers), refresh));
@@ -320,7 +324,13 @@ export async function mountCloudClassroom(page) {
         root.querySelectorAll("[data-class-archive]").forEach((control) => {
           control.onclick = () => run(control, () => archiveCloudClass(control.dataset.classArchive, refresh));
         });
-        root.querySelector("[data-class]").onclick = () => classEditor(teacher, refresh);
+        const classButton = root.querySelector("[data-class]");
+        classButton.onclick = () => classEditor(teacher, refresh);
+        if (page === "teacher-class-management" && query.has("new")) {
+          query.delete("new");
+          history.replaceState(null, "", href("teacher-class-management", Object.fromEntries(query)));
+          classButton.click();
+        }
         const openClasses = classes.filter((entry) => entry.joinCode);
         root.querySelector("[data-publish]")?.addEventListener("click", () => quizEditor(openClasses, refresh));
         const fromBank = root.querySelector("[data-bank-assignment]");

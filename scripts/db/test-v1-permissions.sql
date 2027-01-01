@@ -31,6 +31,11 @@ begin
   if has_table_privilege(current_user, 'public.quiz_attempts', 'INSERT,UPDATE,DELETE') then
     raise exception 'Student can write directly to quiz attempts';
   end if;
+  begin
+    perform public.cloud_teacher_class_report('classroom.v1-qa-permissions');
+    raise exception 'Student could read the teacher report';
+  exception when insufficient_privilege then null;
+  end;
 end
 $$;
 
@@ -56,6 +61,11 @@ begin
   exception when insufficient_privilege then
     null;
   end;
+  begin
+    perform public.cloud_teacher_class_report('classroom.v1-qa-permissions');
+    raise exception 'Teacher outside the class could read its learning report';
+  exception when sqlstate 'PT404' then null;
+  end;
 end
 $$;
 
@@ -66,6 +76,28 @@ begin
   if (select count(*) from public.cloud_class_members('classroom.v1-qa-permissions')) <> 1 then
     raise exception 'Class owner could not read the expected roster';
   end if;
+end
+$$;
+
+set local "request.jwt.claim.sub" = '00000000-0000-4000-8000-00000000a111';
+set local "request.jwt.claims" = '{"role":"authenticated","sub":"00000000-0000-4000-8000-00000000a111"}';
+select public.cloud_organ_memory('organ.heart', true);
+set local "request.jwt.claim.sub" = '00000000-0000-4000-8000-00000000a222';
+set local "request.jwt.claims" = '{"role":"authenticated","sub":"00000000-0000-4000-8000-00000000a222"}';
+select public.cloud_update_class('classroom.v1-qa-permissions', 'Lớp QA kiểm tra quyền', '', true);
+
+set local "request.jwt.claim.sub" = '00000000-0000-4000-8000-00000000a111';
+set local "request.jwt.claims" = '{"role":"authenticated","sub":"00000000-0000-4000-8000-00000000a111"}';
+select public.cloud_organ_memory('organ.heart', false);
+set local "request.jwt.claim.sub" = '00000000-0000-4000-8000-00000000a222';
+set local "request.jwt.claims" = '{"role":"authenticated","sub":"00000000-0000-4000-8000-00000000a222"}';
+do $$
+declare snap jsonb := public.cloud_teacher_class_report('classroom.v1-qa-permissions');
+begin
+  if snap->>'frozenAt' is null or (snap->'rows'->0->'memory'->>'known')::int is distinct from 1 then
+    raise exception 'Archived report did not retain the earlier memory marker';
+  end if;
+  if snap->'risks' <> '[]'::jsonb then raise exception 'Archived class produced new reminders'; end if;
 end
 $$;
 reset role;
