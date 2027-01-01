@@ -41,7 +41,7 @@ export async function atlasPublicSettings() {
   return rows[0] || {};
 }
 
-export async function publicAnatomy() {
+export async function publicAnatomy({ featuredOnly = false } = {}) {
   const [systems, organs, settings] = await Promise.all([
     search("body_systems", {
       select: "id,name_vi,summary,display_order,is_public", is_public: "eq.true", order: "display_order.asc,id.asc",
@@ -54,11 +54,12 @@ export async function publicAnatomy() {
   const featured = settings.featured_system_ids || [];
   const order = new Map(featured.map((id, index) => [id, index]));
   systems.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) || a.display_order - b.display_order);
+  const visibleSystems = featuredOnly ? systems.filter(({ id }) => order.has(id)) : systems;
   const organOrder = new Map((settings.featured_organ_ids || []).map((id, index) => [id, index]));
   organs.sort((a, b) => (organOrder.get(a.id) ?? Infinity) - (organOrder.get(b.id) ?? Infinity));
   markCloudVerified();
   return {
-    systems: systems.map((row) => ({ id: row.id, nameVi: row.name_vi, summary: row.summary })),
+    systems: visibleSystems.map((row) => ({ id: row.id, nameVi: row.name_vi, summary: row.summary })),
     organs: organs.map((row) => ({
       id: row.id, nameVi: row.name_vi, nameEn: row.name_en, descriptionVi: row.description_vi,
       location: row.location_vi, function: row.function_vi, systemId: row.system_id, systemIds: row.system_ids,

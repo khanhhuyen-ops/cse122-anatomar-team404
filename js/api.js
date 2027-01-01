@@ -383,9 +383,9 @@ export async function getPublicCatalog({ cloud = false } = {}) {
   const featuredAssetIds = (Array.isArray(settings.featuredAssetIds) ? settings.featuredAssetIds : [])
     .filter((id) => typeof id === "string");
   const organModels = records(db.organModels).filter((entry) => typeof entry.id === "string");
-  const featuredAssets = organModels.filter((entry) => featuredAssetIds.includes(entry.id) &&
-    entry.status === "ready" && entry.publicUseAllowed);
   const publicAssets = organModels.filter((entry) => entry.status === "ready" && entry.publicUseAllowed);
+  const publicById = new Map(publicAssets.map((entry) => [entry.id, entry]));
+  const featuredAssets = [...new Set(featuredAssetIds)].map((id) => publicById.get(id)).filter(Boolean);
   const versions = records(db.contentVersions).filter((entry) => typeof entry.id === "string");
   const publishedLessons = records(db.organLessons)
     .filter((entry) => entry.publishedVersionId && !entry.archivedAt)

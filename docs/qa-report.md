@@ -460,3 +460,9 @@ SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, U
 [PR 55](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/55) phát hành `0cd76e9`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53105884452) cung cấp 3/3 tệp JavaScript khớp Git. Migration Supabase `20270101010044_0044_library_metadata.sql` đã áp dụng. Đối chiếu snapshot trước và sau giữ nguyên ánh xạ Atlas, mã tệp R2, phiên bản, trạng thái và quyền công khai đang sử dụng.
 
 Quản trị viên sửa metadata trong mục danh mục và tệp đăng ký thử. Ca thiếu nguồn bị từ chối. Sau khi sửa, hai phiên quản trị cùng xem được kết quả xác nhận. Lưu trữ và khôi phục danh mục hoạt động. Sinh viên bị chặn tại A04 và RPC. Đã xác nhận phần đầu GLB của Atlas nam, Atlas nữ, mẫu Tim và van động mạch chủ thực sự đọc được từ R2. Luồng học mở Tim và Bài 20 tại trang PDF 214, chuyển đến 215. Đã dọn bản ghi và tài khoản thử.
+
+### A06 · Thứ tự và trạng thái cấu hình công khai
+
+Đối chiếu trên trình duyệt với snapshot `0390037`. Bản demo có thứ tự, tóm tắt, đặt lại và xem chi tiết mẫu. Bản Cloud trước đợt này hiển thị danh sách chọn và nút lưu.
+
+Staging đã xác minh thứ tự hai hệ mới trên trang chủ và trang Khách, trạng thái chưa lưu, đặt lại, xác nhận trước khi ghi và tài nguyên mẫu. Đã kiểm tra bỏ một hệ khỏi danh sách Khách trong khi danh mục học vẫn mở được hệ đó. SQL kiểm tra quyền quản trị, mục lưu trữ, phiên bản cũ, thứ tự lưu và dữ liệu công khai sau thay đổi. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
