@@ -190,7 +190,9 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 
 ## F24 · Đọc giáo trình theo bài
 
-**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm bài trong mục lục hoặc mở mục đã gắn với cơ quan. Hiển thị số trang in và số trang PDF của bản sách đang dùng. Bản cục bộ đọc tệp của nhóm. Bản Cloud hiện trích dẫn và khoảng trang để tra trong bản sách cá nhân.
+**S01/S02/S03 → Giáo trình trong S02.** Sinh viên tìm theo tên bài hoặc hệ cơ quan và có thể mở bài trực tiếp từ Atlas. Trình đọc hiện trang in và trang PDF, mở bản được cấp quyền từ R2 tại đúng bài, hỗ trợ chuyển trang và lưu ghi chú trong Supabase. Người học có thể mở PDF cá nhân trong cùng trình đọc.
+
+**T10/S01 → Giáo trình trong S02.** Nhiệm vụ theo bài mở ngay tại trang đã giao. Hệ thống ghi nhận đã mở sau khi cấp quyền vào tệp. «Xác nhận đã đọc» ghi trạng thái hoàn thành của sinh viên và cập nhật báo cáo của giảng viên.
 
 **T10 → S01 → S02/S04 → T04/T10.** Giảng viên chọn bài đọc, quiz và hạn trong cùng nhiệm vụ. Khi sinh viên mở PDF từ nhiệm vụ, ghi nhận đã mở. Hoàn thành mục đọc bằng nút xác nhận, còn quiz được chấm riêng. Giảng viên xem số bài đã xác nhận theo từng sinh viên. Hiệu lực nhiệm vụ theo lớp và phiên bản tài liệu đã giao.
 

@@ -16,7 +16,7 @@ if (user) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     theme.value = saved?.theme || "light";
     applyUserPreferences({ reduced_motion: reduceMotion.checked, theme: theme.value });
-    submitButton.disabled = false;
+    theme.disabled = reduceMotion.disabled = submitButton.disabled = false;
   } catch (error) {
     status.textContent = error.message;
     status.dataset.kind = "error";

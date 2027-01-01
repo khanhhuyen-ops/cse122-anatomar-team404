@@ -31,6 +31,7 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
   const textbookKey = "resources/pdf/2026-12/00000000-0000-4000-8000-000000000844.pdf";
   let textbookVisible = false;
   let textbookMatches = false;
+  let bundleVisible = false;
   const diagram = curatedMedia.find(({ id }) => id === "asset.cloud.thorax");
   assert(diagram, "Missing curated thorax");
   const diagramBytes = new TextEncoder().encode((await Deno.readTextFile(
@@ -96,6 +97,10 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
           : Response.json(null);
       }
       return Response.json({ storage_provider: "r2", object_key: objectKey });
+    }
+    if (pathname.endsWith("/rpc/cloud_can_read_model_bundle_file")) {
+      assert(request.headers.get("authorization") === "Bearer fixture-jwt", "Bundle access did not use the caller JWT");
+      return Response.json(bundleVisible);
     }
     if (pathname.endsWith("/resource_objects")) {
       if (request.method === "DELETE") return new Response(null, { status: 204 });
@@ -234,6 +239,14 @@ Deno.test("Edge auth, signed transfers, upload verification and R2 cleanup", asy
     assert(bookUrl.pathname.endsWith("/" + textbookKey), "Textbook URL targets a different object");
     assert(bookUrl.searchParams.get("response-content-disposition") === "inline", "Textbook opens as a download");
     assert(bookUrl.searchParams.get("X-Amz-Expires") === "1800", "Textbook reading URL expires too early");
+
+    const modelBundle = { action: "read-model-bundle", id, bundleId: "bundle-fixture", versionId: "version-fixture" };
+    assert((await invoke(modelBundle, { signedIn: false })).status === 401, "Anonymous bundle request succeeded");
+    assert((await invoke(modelBundle)).status === 404, "Bundle was signed outside the caller's scope");
+    bundleVisible = true;
+    const bundle = await invoke(modelBundle);
+    assert(bundle.status === 200 && new URL((await bundle.json()).url).pathname.endsWith("/" + objectKey),
+      "Approved bundle did not receive its signed R2 object");
 
     const read = await invoke({ action: "read-resource", id });
     assert(read.status === 200, "Published resource cannot be read");

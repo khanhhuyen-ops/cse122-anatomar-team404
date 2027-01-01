@@ -81,8 +81,10 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
     if (!isCurrent()) return;
     if (!target && !entry.partFiles?.length) throw new Error('Chưa có tệp để mở.');
     const title = esc(entry.title);
-    const open = target ? '<a class="button secondary" href="' + esc(target) +
-      '" target="_blank" rel="noopener noreferrer">Mở tệp ở tab mới ↗</a>' : '';
+    const externalPdf = entry.resource_type === 'pdf' && !entry.storage_provider &&
+      new URL(target).origin !== location.origin;
+    const open = target ? '<a class="button ' + (externalPdf ? 'primary' : 'secondary') + '" href="' + esc(target) +
+      '" target="_blank" rel="noopener noreferrer">' + (externalPdf ? 'Đọc PDF ở trang nguồn ↗' : 'Mở tệp ở tab mới ↗') + '</a>' : '';
     const credit = [entry.author, entry.license].filter(Boolean).map(esc).join(' · ');
     const source = directUrl(entry.source_url);
     let markup = '';
@@ -93,7 +95,7 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
       markup = '<img class="lesson-image" src="' + esc(target) + '" alt="' + esc(entry.alt || entry.title) + '">';
     } else if (entry.resource_type === 'video') {
       markup = '<video controls preload="metadata" class="lesson-image" src="' + esc(target) + '" aria-label="' + title + '"></video>';
-    } else if (entry.resource_type === 'pdf') {
+    } else if (entry.resource_type === 'pdf' && !externalPdf) {
       markup = '<iframe class="lesson-pdf" src="' + esc(target) + '" title="' + title +
         '" referrerpolicy="no-referrer"></iframe>';
     }
