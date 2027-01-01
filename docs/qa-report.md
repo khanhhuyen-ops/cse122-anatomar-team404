@@ -307,3 +307,9 @@ Staging PostgreSQL/PostgREST xác nhận ba ca tích hợp. Giảng viên nhận
 Trên snapshot `0390037`, đã mở bộ lọc lớp và năm tab Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ. Trên website trước thay đổi, URL `?class=…&tab=materials` quay lại danh sách và thiếu các tab.
 
 Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/gỡ thành viên, theo dõi quyền ngoài lớp, mở bản xem trước học liệu được quản trị duyệt, hiển thị nhiệm vụ của đúng lớp, tải CSV và xem trạng thái lưu trữ ở phiên mobile độc lập. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. SQL xác nhận giảng viên ngoài lớp không đọc được metadata hoặc học liệu của lớp.
+
+### A01/A05 · Hoạt động quản trị, metadata và độ phủ
+
+Đối chiếu Playwright xác nhận baseline có hoạt động gần đây và độ phủ theo hệ, còn bản Cloud trước thay đổi thiếu hai vùng này. Bản ứng viên dùng dữ liệu PostgreSQL/PostgREST để hiện hàng đợi, hoạt động đã xử lý, metadata thiếu và học liệu theo hệ.
+
+Đã duyệt và từ chối hai bài ngay từ A01, mở lại phản hồi và vào độ phủ hệ tuần hoàn để mở phiên bản đã xuất bản. Đã kiểm tra mục metadata thiếu và API từ chối tài khoản sinh viên, giảng viên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Bộ dịch vụ Node và ca SQL quyền đã qua.
