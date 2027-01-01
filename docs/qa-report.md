@@ -531,3 +531,17 @@ T09 lọc được ảnh đính kèm và mở ảnh cụ thể. Tệp chỉ có 
 Trình duyệt xác nhận hai trình soạn trong snapshot `0390037` có nút xem trước. T03 của bản demo cũng cho gán phương án trên mô hình. Bản Cloud trước thay đổi chỉ cho sửa biểu mẫu, chọn cấu trúc từ ô chọn và lưu hoặc gửi duyệt.
 
 Staging Edge Chromium đã chọn trực tiếp một cấu trúc Tim trên canvas, gán đủ bốn cấu trúc khác nhau, xem mô hình và đáp án B trong bản xem trước, sau đó mới lưu quiz. Khi tắt WebGL, danh sách cấu trúc vẫn gán được vào phương án A. T08 xem được nội dung đang nhập ở cả hai mặt thẻ và chỉ ghi khi bấm lưu. Mô hình Tim dùng tệp từ R2. Harness staging đặt header CORS cho origin loopback để kiểm thử kết xuất. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Website thực · Hồi quy quiz và thi thử của sinh viên
+
+Sau khi bản `4f8937e` phát hành từ `dev`, một tài khoản Supabase thử đã làm lại quiz Tim 3D, tải lại giữ đáp án, nộp đủ câu và mở điểm. Thi thử khôi phục đáp án và đồng hồ qua một phiên mobile khác rồi nộp thành công. Các lượt làm và tài khoản thử đã được dọn. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53111535867).
+
+### Website thực · Soạn quiz và thẻ
+
+Ở lần chạy hai lượt kiểm thử Tim 3D song song, phiên Chromium của giảng viên bị sập trong lúc tải mô hình. Đã chạy lại tuần tự. Trên website chính thức, giảng viên bấm vào mô hình Tim, gán đủ bốn cấu trúc khác nhau, xem bộ câu hỏi cùng đáp án B và xem hai mặt thẻ trước khi lưu. Truy vấn Supabase xác nhận đúng bốn mã cấu trúc, đáp án B và nội dung cả hai mặt thẻ. Đã dọn bộ câu hỏi, bộ thẻ và tài khoản thử.
+
+### Đối chiếu tiếp theo · Nhân bản bài cơ quan
+
+Trên snapshot `0390037`, hộp thoại nhân bản bài cơ quan có ô chọn cơ quan đích trong cùng hệ và yêu cầu đích chưa có bài đang hoạt động. Hộp thoại Cloud chỉ có nút xác nhận. RPC hiện sao chép ID cơ quan nguồn. Khi khôi phục, cần kiểm tra thêm cách giữ tệp đính kèm và đặt lại mã cấu trúc theo cơ quan đích. Đã lưu ảnh hai hộp thoại sau khi mở trên trình duyệt. Bản ghi thử ở staging đã được dọn.
+
+Truy vấn chỉ đọc trên Supabase hosted ghi nhận 5 bài cơ quan đang hoạt động, mỗi bài thuộc một cơ quan khác nhau. Quy tắc kiểm tra cơ quan đích cần giữ dữ liệu đã có và kiểm tra giao dịch đồng thời. Bộ kiểm tra GLB hiện ràng buộc tệp với cơ quan gốc và tài khoản tải lên. Các tệp được kế thừa cần được kiểm tra theo bài nguồn trước khi cho lưu lại bản sao.
