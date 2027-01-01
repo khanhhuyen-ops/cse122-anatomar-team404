@@ -142,7 +142,7 @@ for (const [organId, directory, name, label, source, parts, file, animationNote]
     ? (id) => loadCuratedMediaUrl('asset.heart-part.' + id)
     : (id) => new URL(id + '.glb', folder).href;
   const model = { name, label, source, parts, note, loadPartUrl };
-  if (organId === 'organ.heart') modelsByAssetId.set('asset.heart-model', model);
+  modelsByAssetId.set('asset.' + directory + '-model', model);
   modelsByUrl.set(url, model);
   bundledModelsByOrgan.set(organId, { ...model, url });
 }

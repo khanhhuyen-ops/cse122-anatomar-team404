@@ -14,6 +14,8 @@ import { bodySystemIcon } from "./icons.js";
 import { cloudStudentAssignments } from "../services/cloud-assignment-service.js";
 import { studentAssignmentDetail, studentAssignmentRows, table } from "./assignment-pages.js";
 import { cloudClassMembers, cloudStudyClasses, setCloudClassMember } from "../services/cloud-study-service.js";
+import { publicAnatomy } from "../services/cloud-atlas-service.js";
+import { mountStudentSuggestions } from "./student-suggestions.js";
 
 const cloud = { source: "cloud" };
 function classEditor(teacher, refresh) {
@@ -179,7 +181,8 @@ export async function mountCloudClassroom(page) {
         ? link("student-system-view", "Atlas 3D", { source: "cloud" }) +
           link("student-system-view", "Giáo trình", { source: "cloud", view: "textbook" }) +
           link("student-flashcards", "Ôn thẻ", { source: "cloud" }) +
-          link("student-memory-quiz", "Tự luyện", { source: "cloud" })
+          link("student-memory-quiz", "Tự luyện", { source: "cloud" }) +
+          (page === "student-dashboard" ? '<a class="button secondary" href="#exam-notebook">Sổ tay ôn thi</a>' : '')
         : profile.role === "teacher"
           ? link("teacher-flashcard-builder", "Soạn thẻ Cloud", { source: "cloud" }) +
             link("teacher-quiz-builder", "Ngân hàng quiz Cloud", cloud) +
@@ -238,7 +241,8 @@ export async function mountCloudClassroom(page) {
                 '<section><div class="section-heading"><h2>Học liệu theo hệ</h2>' +
                 link("student-system-view", "Xem tất cả", { view: "svg" }) +
                 '</div><div class="grid three" data-system-cards></div></section>' +
-                '<section class="panel" id="exam-notebook" data-cloud-notes></section>' : '');
+                '<section class="panel" id="exam-notebook" data-cloud-notes></section>' +
+                '<section class="panel" id="requests" data-student-suggestions></section>' : '');
         const tasks = root.querySelector("[data-student-tasks]");
         if (tasks) {
           async function loadTasks() {
@@ -260,7 +264,15 @@ export async function mountCloudClassroom(page) {
           void showMemoryProgress(progress);
           void showStudyOverview(root);
         }
-        void mountCloudNoteList(root.querySelector("[data-cloud-notes]"), profile.id);
+        const notebook = root.querySelector("[data-cloud-notes]");
+        const suggestions = root.querySelector("[data-student-suggestions]");
+        if (notebook && suggestions) {
+          void mountCloudNoteList(notebook, profile.id, publicAnatomy);
+          void mountStudentSuggestions(suggestions, profile.id, publicAnatomy);
+          if (location.hash === "#exam-notebook" || location.hash === "#requests") {
+            document.getElementById(location.hash.slice(1)).scrollIntoView();
+          }
+        }
         root.querySelectorAll("[data-class-edit]").forEach((control) => {
           control.onclick = () => run(control, () => editCloudClass(control.dataset.classEdit, refresh));
         });

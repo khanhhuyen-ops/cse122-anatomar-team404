@@ -1,16 +1,20 @@
 import { getConfig } from "./config.js";
-import { request, restDelete, restGet } from "./http-client.js";
+import { request, restDelete, restGet, restPatch } from "./http-client.js";
 
 const read = { useCache: false };
 const rpc = (name, body = {}) => request("/rest/v1/rpc/" + name, {
   method: "POST", body, config: { ...getConfig(), mode: "cloud" }, useCache: false,
 });
 
-export const cloudNotes = (userId, organId) => restGet("study_notes", {
-  eq: { user_id: userId, kind: "organ", target_id: organId }, order: "updated_at.desc",
+export const cloudNotes = (userId, targetId, kind) => restGet("study_notes", {
+  eq: { user_id: userId, kind, target_id: targetId }, order: "updated_at.desc",
 }, read);
 export const saveCloudNote = (organ, note, flagged) =>
   rpc("cloud_save_organ_note", { p_organ: organ, p_note: note, p_flagged: flagged });
+export const saveTextbookNote = (section, note, flagged) =>
+  rpc("cloud_save_textbook_note", { p_section: section, p_note: note, p_flagged: flagged });
+export const unflagCloudNote = (userId, id) =>
+  restPatch("study_notes", { eq: { id, user_id: userId } }, { flagged: false });
 export const deleteCloudNote = (userId, id) =>
   restDelete("study_notes", { eq: { id, user_id: userId } });
 

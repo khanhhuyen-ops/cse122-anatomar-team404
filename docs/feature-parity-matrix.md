@@ -1,0 +1,44 @@
+# Khôi phục bản demo 31/12/2026
+
+## Baseline và phạm vi
+
+Checkout gốc trên ổ New Volume ở `0390037`, commit lúc 22:50 ngày 30/12 theo giờ Việt Nam. Reflog thu được khi gắn ổ ở chế độ chỉ đọc chưa có commit mới của checkout gốc vào chiều 31/12. Thư mục tham chiếu `anatomar-v1-baseline` được giữ từ lần đối chiếu trước, dùng cùng HEAD. Đối chiếu 41 tệp JavaScript, 35 trang, 6 tệp CSS, trang chủ và dữ liệu mẫu giữa checkout gốc và snapshot sau khi chuẩn hóa xuống dòng. Các tệp này khớp. Cả hai bản đều có trình mở PDF theo chương, mục lục và luồng nhiệm vụ đọc. Đã thao tác trên snapshot tham chiếu bằng Edge Chromium với SVG Tim, liên kết mô hình, Bài 20 ở trang PDF 214 và tìm mục lục. Đây là tham chiếu cho các luồng đã đối chiếu. Các hành vi chỉ có trong checkout gốc cần so sánh riêng.
+
+Nhánh `fix/anatomar-full-feature-parity` bắt đầu tại `24bd7d8`. Production dùng GitHub Pages từ `dev`. Hai bản ghi nhiệm vụ đọc hiện có trên Supabase dùng ID giáo trình và phiên bản như demo, gồm Bài 20 và Bài 23. Bản PDF đã tải lên có 61.631.537 byte theo metadata hosted và đang thuộc đối tượng R2 đã gắn với tài nguyên. Nhóm xác nhận có quyền sử dụng bản PDF trong AnatomAR.
+
+## Kiểm kê
+
+| Màn hình | Hành vi baseline | Regression hoặc kiểm tra hiện tại | Mức | Trạng thái |
+| --- | --- | --- | --- | --- |
+| X01, X02, X06, X08 | Trang giới thiệu, chuyển hướng, lỗi quyền và không tìm thấy | Smoke test desktop và mobile các tuyến giới thiệu, Auth và lỗi. | P2 | PASS cho các tuyến đã mở |
+| X03–X05 | Đăng nhập, đăng ký, xác nhận email, khôi phục mật khẩu | Đăng ký và đặt lại mật khẩu dùng hộp Gmail kiểm thử qua Resend. Đăng nhập trước xác minh bị từ chối, callback đúng trang, mật khẩu mới hoạt động và mật khẩu cũ bị từ chối. Tài khoản thử đã được dọn. | P1 | PASS trên website thực |
+| X07 | Thông báo và đọc lại | Trang danh sách mở được trên desktop và mobile. Điều hướng từ nhiệm vụ được kiểm chứng trong luồng giao bài. | P2 | PASS smoke |
+| X09, X10 | Hồ sơ, tùy chọn giao diện | Các trang hồ sơ và cài đặt mở được. Tùy chọn Tối lưu Supabase, đọc được sau đăng nhập phiên mới, chuyển lại Sáng. | P1 | PASS staging |
+| P01–P03 | Khám phá hệ, xem mẫu, đề xuất và tra cứu đề xuất | Mở danh mục, xem mẫu và trang đề xuất trên desktop và mobile. | P1 | PASS smoke |
+| S01 | Lớp, tiến độ, nhiệm vụ, ôn và lịch sử | Bài giao và ghi chú từng dùng hai nguồn. Luồng lớp, thành viên và bài giao đã chạy trên staging PostgreSQL qua PostgREST | P1 | PASS cho luồng đã chạy |
+| S01, S02, S03 · Đề xuất | Sinh viên gửi và xem yêu cầu, giảng viên phụ trách phản hồi | Đã kiểm thử gửi từ bài cơ quan, theo dõi trên dashboard, lọc theo cơ quan, phản hồi và đọc qua phiên khác. RPC xử lý gửi trùng và quyền riêng của người gửi. | P1 | PASS website cho gửi/lưu qua phiên, PASS staging cho phản hồi và RLS |
+| S01 · Sổ tay | Lọc theo hệ, xem mục cần ôn, bỏ cờ, xóa mục và đi tới giáo trình | Đã kiểm thử liên kết từ trình đọc, ghi chú theo tài khoản, lọc, bỏ cờ, kiểm tra lại bằng phiên mới và xóa trên Supabase. | P1 | PASS trên vtkh.cloud |
+| S02, S03 | Chọn cấu trúc trên SVG, xem mô tả, mở lý thuyết, ảnh 2D, PDF, 3D hoặc giáo trình | Production cũ mở thư viện chung qua một bước trung gian. Đã thao tác chọn Tim từ SVG, mở ảnh 2D, mô hình và kéo phân tách. TA2 mở PDF bằng trình duyệt trên trang nguồn vì máy chủ nguồn chặn iframe. | P0 | PASS trên vtkh.cloud (SVG, 2D, 3D) và staging (PDF ngoài) |
+| S02 · Giáo trình | Mục lục và bộ lọc theo hệ, mở trang PDF, ghi chú và đánh dấu ôn | Production cũ chỉ còn chọn tệp. Đã mở Bài 20 tại trang 214, chuyển trang, tải lại, tìm tên không dấu và đọc ghi chú từ phiên đăng nhập mới. | P0 | PASS staging, trang 214 và điều khiển trang đã qua trên vtkh.cloud |
+| S01, S02 · Nhiệm vụ đọc | Mở đúng phiên bản, tới trang đã giao và xác nhận đã đọc | Giảng viên giao Bài 20. Sinh viên mở đúng trình đọc, xác nhận sau khi mở tệp. Phiên khác và giảng viên cùng thấy hoàn thành 1/1. | P0 | PASS trên vtkh.cloud |
+| S04, S06 | Quiz, định vị, từng đáp án lưu, kết quả và thi thử | Quiz được giao lưu qua phiên. Quiz Tim 3D hiện mô hình và chấm điểm sau nộp. Thi thử chọn hệ và tải lại giữ đáp án. | P1 | PASS staging |
+| S05 | Ôn thẻ thường, theo nhiệm vụ, cách quãng | Đã kiểm thử bộ thẻ được giao, tiến độ của lớp và liên kết vào bộ lọc thẻ đến hạn. | P1 | PASS các ca đã chạy |
+| T01–T03 | Tổng quan lớp, thành viên và báo cáo | Tạo lớp, vào lớp, thêm/gỡ thành viên, theo dõi số mục hoàn thành qua hai phiên | P1 | PASS trên staging |
+| T04, T05, T09 | Kho học liệu, soạn bài Atlas và trình chiếu | Đã nạp hai GLB bằng vé fixture, lưu metadata vào PostgreSQL, duyệt và phân tách bằng asset R2 thật. Kiểm tra mặt cắt, hoạt ảnh, đố ngẫu nhiên, công bố đáp án và lưu góc nhìn. | P1 | PASS staging |
+| T10 | Giao nhiệm vụ đúng loại, phiên bản và theo dõi kết quả | Atlas, quiz, thẻ, giáo trình, GLB, ảnh, PDF và bài lý thuyết đều mở đúng đích trên staging. | P0 | PASS staging |
+| T07, T08, T11 | Soạn thẻ, quiz và phản hồi học liệu | Soạn quiz/thẻ, chọn bộ phận Tim trong trình soạn câu hỏi và duyệt phiên bản đã chạy. Các trang đề xuất và tiến độ mở được. | P1 | PASS ca nghiệp vụ và smoke đã chạy |
+| A01–A06 | Quản trị tài khoản, danh mục, tài nguyên, duyệt và cấu hình | Quản trị duyệt bài, quiz, thẻ và mở giao diện xem mô hình. RLS chặn sinh viên ngoài lớp đọc bộ GLB, nhiệm vụ, ghi chú. Các tuyến quản trị mở được. | P1 | PASS ca nghiệp vụ và smoke đã chạy |
+| RAG và AR | Trợ lý và liên kết trang giáo trình, xem qua thiết bị hỗ trợ AR | Chatbot trả HTTP 200 và hiển thị phản hồi trên vtkh.cloud. Liên kết trang PDF trỏ vào trình đọc. AR trên thiết bị vật lý chưa thuộc lượt kiểm thử. | P2 | PASS chatbot |
+
+## Trạng thái bàn giao
+
+Staging chạy frontend nhánh tích hợp trên loopback, PostgreSQL 18 và PostgREST 13. Phiên Auth được cấp bởi fixture của staging. Điều khiển mô hình được kiểm tra với asset R2 thật, đồng thời điều chỉnh CORS trong harness so với origin loopback. Bản phát hành `e22f1f1` đã tải SVG, ảnh, GLB và PDF từ origin `vtkh.cloud` trong Playwright, sau khi xác minh 8 tệp frontend khớp Git. Các SQL mới được áp dụng trên database cô lập trước. Bộ dịch vụ chạy đạt 26/26 ca và signer Deno đạt 2/2, gồm kiểm tra phiên, quyền đọc bản PDF, định dạng và thời hạn URL ký. Bản sao dữ liệu public Supabase trước thay đổi được ghi ngoài Git.
+
+Bản khôi phục chính đã vào `dev` và phát hành từ [PR 36](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/36). Nhánh bổ sung cho đề xuất và sổ tay chạy qua quy trình kiểm thử riêng. Vai trò, ca kiểm thử chưa chạy và trạng thái triển khai được ghi trong [báo cáo QA](qa-report.md).
+
+
+## Bản phát hành thứ hai
+
+PR 38 đã phát hành `3bc6389` trên `vtkh.cloud`. Đối chiếu 7/7 tệp cập nhật với Git. Đề xuất tạo từ bài Tim xuất hiện trong bảng `topic_suggestions` và ở dashboard qua phiên đăng nhập độc lập. Ghi chú PDF đã qua thao tác lọc, bỏ cờ, mở lại bằng phiên độc lập và xóa trực tiếp trên website. Kiểm thử tăng cường Firefox đạt đăng nhập, SVG, ảnh 2D, trang PDF 214–215 và lối mở sổ tay. [Lượt phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53067261882).
+
+Scope được thực thi gồm 36 tuyến giao diện ở hai viewport, các luồng A–J được ghi trong QA và bộ test sau cập nhật. WebKit, AR trên thiết bị vật lý và minh chứng của sinh viên theo hồ sơ CSE122 chờ xác minh riêng. Phần chuyển đề xuất sang quản trị và nối đề xuất với bản nháp để tự đóng khi học liệu được duyệt vẫn cần đối chiếu luồng riêng của T11.

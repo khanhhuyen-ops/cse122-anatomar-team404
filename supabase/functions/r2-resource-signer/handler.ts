@@ -446,8 +446,23 @@ export async function handle(request: Request) {
       return json({ url: await getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: key }),
         { expiresIn: uploadLifetime }) });
     }
+    if (body.action === "read-model-bundle") {
+      requireValue(isUuid(body.id) && typeof body.versionId === "string" && typeof body.bundleId === "string",
+        "Mã bộ mô hình không hợp lệ.");
+      const { data: allowed, error: permissionError } = await caller.rpc("cloud_can_read_model_bundle_file", {
+        p_version: body.versionId, p_bundle: body.bundleId, p_file: body.id,
+        p_assignment: body.assignmentId || null, p_item: body.itemId || null,
+      });
+      dbError(permissionError);
+      requireValue(allowed === true, "Bộ mô hình hiện không khả dụng.", 404);
+      const { data: file, error: fileError } = await admin.from("resources").select("object_key")
+        .eq("id", body.id).eq("resource_type", "glb").eq("storage_provider", "r2").neq("status", "archived").maybeSingle();
+      dbError(fileError);
+      requireValue(isObjectKey(file?.object_key), "Tệp bộ phận chưa khả dụng.", 404);
+      return json({ url: await getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: file.object_key }),
+        { expiresIn: uploadLifetime }) });
+    }
     if (body.action === "read-resource") {
-      requireValue(body.id !== "0e26a8c9-51f0-4656-af33-2aea59d05032", "Giáo trình chỉ dùng cục bộ.", 404);
       requireValue(isUuid(body.id), "Mã tài nguyên không hợp lệ.");
       const { data: resource, error } = await caller.from("resources")
         .select("resource_type,storage_provider,object_key,thumbnail_object_key,file_url,thumbnail_url").eq("id", body.id)
@@ -459,16 +474,20 @@ export async function handle(request: Request) {
       let url = thumbnail ? resource.thumbnail_url : resource.file_url;
       if (key) {
         requireValue(isObjectKey(key), "Địa chỉ kho tệp không hợp lệ.", 502);
+        const inlinePdf = body.inline === true && !thumbnail && resource.resource_type === "pdf";
+        if (inlinePdf && body.id === "0e26a8c9-51f0-4656-af33-2aea59d05032") {
+          const book = await r2().send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }));
+          requireValue(book.ContentLength === 61631537 && book.ContentType === "application/pdf",
+            "Bản PDF trong kho chưa khớp giáo trình.", 404);
+        }
         url = await getSignedUrl(
           r2(),
           new GetObjectCommand({
             Bucket: BUCKET,
             Key: key,
-            ResponseContentDisposition: body.inline === true && !thumbnail && resource.resource_type === "pdf"
-              ? "inline"
-              : "attachment",
+            ResponseContentDisposition: inlinePdf ? "inline" : "attachment",
           }),
-          { expiresIn: uploadLifetime },
+          { expiresIn: inlinePdf ? 1800 : uploadLifetime },
         );
       }
       requireValue(url, "Tài nguyên chưa có tệp.", 404);

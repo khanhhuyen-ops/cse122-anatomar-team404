@@ -276,3 +276,51 @@ GitHub Pages đã phát hành `24bd7d8` từ `dev`. Sáu mô-đun JavaScript ph�
 - S03, Edge Chromium 412 × 915 trên vtkh.cloud. Sinh viên đăng nhập Supabase, mở «Mặt cắt tim có hoạt ảnh», tải đủ 13 GLB khi phân tách, chọn Van ba lá rồi trở về 0%.
 - T08, Edge Chromium trên vtkh.cloud. Giảng viên mở trình soạn câu hỏi, chọn dạng Định vị 3D, chọn Tim và thấy đủ 13 bộ phận. Chọn Van động mạch chủ điền đúng nhãn đáp án. Đóng biểu mẫu sau khi thử.
 - Lượt đầu sau phát hành chưa hiện canvas trong thời hạn kiểm thử 45 giây. Lượt chạy lại trên website dùng tài nguyên thật và đạt đủ ba ca trên. AR và trình duyệt trên thiết bị vật lý nằm ngoài lượt kiểm thử này.
+
+## Nghiệm thu khôi phục Atlas và giáo trình
+
+Tham chiếu `0390037` với snapshot đã dùng cho demo 31/12. Baseline được chạy qua Edge Chromium trên máy. Đã đối chiếu Tim trên SVG, các liên kết học liệu, Bài 20 tại PDF 214 và mục lục. Dữ liệu Supabase production được sao lưu ngoài Git trước thay đổi. [Ma trận chức năng](feature-parity-matrix.md).
+
+| Kịch bản | Kết quả trước triển khai |
+| --- | --- |
+| A · Atlas và học liệu Tim | Thao tác chọn Tim trên SVG, hiện mô tả, ảnh 2D và bộ phân tách GLB trên staging. PDF TA2 trả nội dung PDF hợp lệ và mở tại trang nguồn do nguồn chặn nhúng. |
+| B · Trình đọc | Kiểm tra bản PDF 516 trang, nhảy tới 214, chuyển trang, tìm mục lục và đọc lại ghi chú qua phiên mới. Tệp thử phục vụ qua fixture trên máy. |
+| C · Nhiệm vụ giáo trình | Tạo nhiệm vụ Bài 20, mở đúng trang PDF, ghi nhận đã mở, xác nhận đã đọc và giảng viên thấy 1/1. |
+| D · Các đích nhiệm vụ | Đã mở trực tiếp các mục Atlas, lý thuyết, ảnh, PDF, mô hình, quiz và thẻ. |
+| E · Giảng dạy | Đã tải thử hai GLB qua vé staging, lưu metadata mesh, xem trước và duyệt, tải mô hình từ R2, phát hoạt ảnh, phân tách, đố nhanh, công bố đáp án và lưu góc nhìn. |
+| F · Học tập | Quiz 3D Tim và thi thử đã chạy. Kiểm tra lưu đáp án, chấm điểm, ghi chú theo tài khoản, đánh giá thẻ và chế độ chỉ thẻ đến hạn. |
+| G · Nhiều tài khoản | Giảng viên tạo lớp, sinh viên gia nhập, giảng viên quản lý thành viên, giao phiên bản và thấy tiến độ. Hồ sơ ôn và ghi chú được đọc lại từ phiên trình duyệt khác. |
+| H · Auth | Dùng Gmail thử nghiệm nhận thư qua Resend trên vtkh.cloud, đối chiếu đúng hai callback, chặn đăng nhập trước xác minh, thử giới hạn gửi, đặt lại mật khẩu thành công. Dọn tài khoản thử sau khi xác minh. |
+| I · Quyền | Đã thử khách, sinh viên trong/ngoài lớp, giảng viên và quản trị. Ghi chú riêng, giáo trình và mesh theo lớp có bài kiểm thử quyền. |
+| J · Giao diện | 72 lượt mở trang desktop/mobile, không có lỗi JavaScript trong lượt đo. Tùy chọn tối/sáng được kiểm tra qua hai phiên đăng nhập. |
+
+Kiểm tra tự động 26/26 ca Node và 2/2 ca Deno. Hai bộ kịch bản RLS SQL qua trên PostgreSQL cô lập. Ảnh chụp nằm trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/). Lượt kiểm thử 3D dùng Edge Chromium 159 ở chế độ giả lập viewport, không dùng thiết bị AR vật lý.
+
+
+### Website thực · Bản khôi phục chính
+
+Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đường dẫn tĩnh cũ của giáo trình trả 404. Trình đọc sau đăng nhập nhận bản PDF R2 đúng 516 trang, byte khớp bản nhóm xác nhận. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53066222844).
+
+- Dùng Edge Chromium điều hướng SVG hệ tuần hoàn, chọn Tim, mở ảnh 2D, tách bộ phận mô hình R2 và chọn Van động mạch chủ. Đọc Bài 20 từ trang 214, chuyển 215 và thấy liên kết quiz của bài.
+- Giảng viên tạo lớp và giao Bài 20. Sinh viên tham gia, mở PDF và xác nhận. Giảng viên và phiên sinh viên mới đều thấy 1/1. Lớp và nhiệm vụ kiểm thử đã được dọn, đối chiếu còn 0 bản ghi theo ID dùng riêng cho ca này.
+- Đăng ký và đặt lại mật khẩu nhận email ở hộp thư ngoài nhóm. Đã kiểm tra hạn mức, vai trò sinh viên, mật khẩu cũ và mới. Tài khoản kiểm thử đã được dọn. Chatbot trên website nhận phản hồi HTTP 200.
+
+### Kiểm thử bổ sung đề xuất và sổ tay
+
+- Staging PostgreSQL/PostgREST kiểm tra gửi yêu cầu từ S03, mở lại ở S01, điền trước cơ quan từ SVG, người khác không đọc được yêu cầu, giảng viên phụ trách gửi phản hồi và sinh viên thấy phản hồi qua phiên mới. API từ chối hệ và cơ quan sai, chặn người khác vai trò và trả yêu cầu đang xử lý khi gửi trùng. Luồng đề xuất của khách vẫn chạy.
+- Sổ tay mở từ trình đọc PDF ở đúng mục. Ghi chú có cờ xuất hiện trong bộ lọc cần ôn và nhóm giáo trình. Bỏ cờ rồi mở phiên mới vẫn thấy ghi chú. Xóa có xác nhận, tải lại thấy bản ghi đã được xóa.
+
+
+### Website thực · Đề xuất và sổ tay
+
+[GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53067261882) đã phát hành `3bc6389` từ [PR 38](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/38). Xác minh 7/7 tệp JavaScript đúng bản phát hành. Migration hosted `20270101010036_0036_student_topic_suggestions.sql` đã áp dụng.
+
+| Phạm vi | Kết quả |
+| --- | --- |
+| Đề xuất Atlas · Edge Chromium | Tạo từ bài Tim. Bảng `topic_suggestions` có đúng dòng, đúng cơ quan và trạng thái chờ. Phiên sinh viên mới mở dashboard và thấy đề xuất. Đã dọn đề xuất và thông báo kiểm thử, còn 0 dòng theo ID thử. |
+| Sổ tay · Edge Chromium | Ghi chú từ PDF, lọc mục cần ôn, bỏ cờ, mở lại ở phiên khác và xóa. Truy vấn bằng phiên sinh viên xác nhận bản ghi thử đã được xóa. |
+| Firefox | Đăng nhập, chọn Tim trên SVG, tải ảnh Tim, điều khiển trang PDF 214–215 và mở sổ tay đạt. |
+| Hồi quy sau cập nhật · Staging | 72/72 lượt mở 36 tuyến ở desktop/mobile, 0 lỗi JavaScript. Hai kịch bản SQL RLS/giáo trình qua. Node 26/26. |
+| Nội dung sẵn trên hosted | 45 mục giáo trình, 11 hệ công khai, 13 GLB bộ phận Tim, 17 nhiệm vụ, 15 bộ thẻ và 41 quiz đã công bố tại thời điểm đối chiếu. |
+
+Bản phát hành được kiểm thử qua URL công khai sau từng lượt triển khai. QA này chưa xác nhận WebKit, thao tác AR vật lý, tài liệu minh chứng Figma/Trello hay OBS sinh viên tự giải thích và làm lại. Phạm vi T11 đã chạy gồm nhận đề xuất, trả lời và sinh viên đọc lại. Còn đối chiếu thao tác chuyển quản trị và theo dõi liên kết tới bản nháp theo baseline.

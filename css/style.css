@@ -48,6 +48,26 @@
   box-sizing: border-box;
 }
 
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="system"] { color-scheme: light dark; }
+:root:is([data-theme="dark"], [data-theme="system"]) {
+  --page: light-dark(#f3f8fa, #101c24);
+  --surface: light-dark(#ffffff, #192935);
+  --surface-muted: light-dark(#e8f1f4, #213745);
+  --ink: light-dark(#18313d, #eef7f8);
+  --ink-muted: light-dark(#455d6a, #bdd2da);
+  --divider: light-dark(#cfdfe6, #3e5765);
+  --control-border: light-dark(#718896, #85a3af);
+  --primary: light-dark(#086458, #84e2ca);
+  --primary-hover: light-dark(#074d44, #b5f5e4);
+  --on-primary: light-dark(#ffffff, #10332b);
+  --link: light-dark(#005bb2, #9fcaff);
+  --focus: light-dark(#005fcc, #a6d9ff);
+  --danger: light-dark(#a12d3b, #ffabb7);
+  --selected: light-dark(#d9f1e8, #213e38);
+  --selected-hover: light-dark(#c9eadd, #2b5349);
+}
+
 html {
   min-width: 320px;
   background: var(--page);

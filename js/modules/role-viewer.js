@@ -772,6 +772,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
 }
 
 async function loadUploadedFile(entry, loadModel) {
+  if (entry.loadUrl) return loadModel(await entry.loadUrl());
   const file = entry.file || await getModelFile(entry.upload.id);
   check(file, 404, 'Tệp GLB không còn trong trình duyệt này. Bạn vẫn có thể đọc phần mô tả.');
   if (entry.file) await validateModelFile(file);
@@ -839,7 +840,7 @@ export async function mountOrganModel(root, entry, options = {}) {
   clearOrganPartControls(controls);
   let viewer;
   try {
-    const hasWhole = Boolean(entry.file || entry.upload?.id);
+    const hasWhole = Boolean(entry.file || entry.upload?.id || entry.loadUrl);
     const uploadedParts = entry.partFiles?.length ? {
       name: entry.title || 'Cơ quan', label: 'Bộ phận',
       source: entry.sourceUrl,

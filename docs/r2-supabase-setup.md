@@ -163,9 +163,11 @@ psql -X -v ON_ERROR_STOP=1 -f $seedFile
 
 Ba email giảng viên là `cloud.teacher@anatomar.test`, `cloud.teacher.02@anatomar.test` và `cloud.teacher.03@anatomar.test`. Các email sinh viên trình diễn là `cloud.student@anatomar.test`, `cloud.student.02@anatomar.test` và `cloud.student.03@anatomar.test`. Mỗi nhóm dùng mật khẩu vai trò đã cấu hình. 21 hồ sơ sinh viên bổ sung dùng mật khẩu sinh ngẫu nhiên. Tài khoản quản trị được cấp riêng cho luồng duyệt. [Thông tin Auth Admin](https://supabase.com/docs/reference/javascript/auth-admin-createuser)
 
-### Giáo trình Cloud
+### Giáo trình
 
-S02 dùng bản nhóm cung cấp của Bộ môn Giải phẫu, Trường Đại học Y Hà Nội, NXB Y học 2006, gồm 516 trang. Bản cục bộ đọc tệp PDF được Git bỏ qua. Bản Cloud dùng tài nguyên `0e26a8c9-51f0-4656-af33-2aea59d05032` trong `resources`. Edge cấp URL có thời hạn sau khi kiểm tra phiên Supabase và quyền đọc bản ghi. Nút mở gắn số trang đầu của bài vào URL.
+S02 dùng PDF 516 trang của Bộ môn Giải phẫu, Trường Đại học Y Hà Nội, NXB Y học 2006. Nhóm xác nhận quyền sử dụng trong AnatomAR. Trình đọc dùng tài nguyên `0e26a8c9-51f0-4656-af33-2aea59d05032` đã lưu trên R2. Edge kiểm tra phiên, quyền đọc, kích thước và MIME rồi cấp URL có thời hạn. Mục lục dùng `textbook_sections`. Nhiệm vụ lưu chương và phiên bản. Ghi chú dùng `study_notes`. PDF được Git bỏ qua.
+
+Giảng viên có thể đăng ký bộ GLB trong bài cơ quan và lưu tên, vị trí, chức năng từng mesh. Tệp bộ phận là tài nguyên R2 dạng nháp do giảng viên sở hữu. Edge kiểm tra quyền trên phiên bản học liệu hoặc bài đã giao trước khi ký tải tệp. Những tệp đang được tham chiếu được giữ để bảo toàn phiên bản đã xuất bản và đã giao.
 
 ### 7.3 Phát hành SVG và kiểm tra nguồn Cloud
 

@@ -1,9 +1,9 @@
-import { badge, button, dialog, empty, esc, feedback, field, formError, heading, link, options,
+import { badge, button, dialog, empty, esc, feedback, field, formError, heading, link, option, options,
   run, select, textarea, value } from "./role-ui.js";
 import {
   answerCloudQuestion, answerCloudSuggestion, assignedCloudSuggestions, classLessonFaqs, cloudClass,
-  cloudNotes, deleteCloudNote, ownLessonQuestions, saveCloudNote, sendCloudQuestion,
-  cloudStudyClasses, teacherCloudProgress, teacherLessonQuestions, updateCloudClass,
+  cloudNotes, deleteCloudNote, ownLessonQuestions, saveCloudNote, saveTextbookNote, sendCloudQuestion,
+  cloudStudyClasses, teacherCloudProgress, teacherLessonQuestions, unflagCloudNote, updateCloudClass,
 } from "../services/cloud-study-service.js";
 
 const cloud = { source: "cloud" };
@@ -19,22 +19,79 @@ async function renderSection(root, renderer) {
   }
 }
 
-export function mountCloudNoteList(root, userId) {
+export function mountCloudNoteList(root, userId, loadCatalog) {
   if (!root) return;
-  return renderSection(root, async () => {
-    const notes = await cloudNotes(userId);
+  let filter = 'all';
+  let system = '';
+  return renderSection(root, async function renderNotebook() {
+    const [notes, { systems }] = await Promise.all([cloudNotes(userId), loadCatalog()]);
     if (!root.isConnected) return;
-    root.innerHTML = '<h2>Ghi chú học tập</h2>' + (notes.length
-      ? '<ul>' + notes.map((note) => '<li>' + link("student-organ-model", note.title || "Mở ghi chú", {
-        ...cloud, organ: note.target_id,
-      }) + (note.flagged ? ' · Đã đánh dấu' : '') + '</li>').join("") + '</ul>'
-      : '<p>Chưa có ghi chú. Mở học liệu theo cơ quan để viết ghi chú.</p>');
+    const filters = { all: 'Tất cả', flagged: 'Hay nhầm / Cần xem trước thi', noted: 'Có ghi chú' };
+    root.innerHTML = '<div class="section-heading"><h2>Sổ tay ôn thi</h2>' +
+      link('student-system-view', 'Mở giáo trình', { view: 'textbook' }) + '</div>' +
+      '<div class="exam-notebook-controls">' +
+      select('Lọc theo hệ cơ quan', 'notebookSystem', option('', 'Tất cả hệ', system) +
+        options(systems, system) + option('general', 'Chung / Giáo trình', system)) +
+      '<div class="segmented" role="group" aria-label="Lọc sổ tay ôn thi">' +
+      Object.entries(filters).map(([id, label]) => button(label, 'data-note-filter="' + id + '"')).join('') +
+      '</div></div><div class="exam-notebook-list" data-note-list></div>';
+    const list = root.querySelector('[data-note-list]');
+    const controls = root.querySelectorAll('[data-note-filter]');
+    const paint = () => {
+      controls.forEach((control) => {
+        const selected = control.dataset.noteFilter === filter;
+        control.setAttribute('aria-pressed', String(selected));
+        control.classList.toggle('selected', selected);
+      });
+      const entries = notes.filter((note) => {
+        if (filter === 'flagged' && !note.flagged) return false;
+        if (filter === 'noted' && !note.note) return false;
+        if (!system) return true;
+        if (system === 'general') return note.kind === 'textbook' || (!note.system_id && !note.system_ids?.length);
+        return note.system_id === system || note.system_ids?.includes(system);
+      });
+      list.innerHTML = entries.map((note) => {
+        const textbook = note.kind === 'textbook';
+        return '<article class="preview-item exam-notebook-item"><h3>' + esc(note.title || 'Ghi chú') + '</h3>' +
+          (note.flagged ? badge('Cần xem trước thi', 'warn') : '') +
+          (note.note ? '<p class="body-copy">' + esc(note.note) + '</p>' : '') + '<div class="actions">' +
+          (textbook ? link('student-system-view', 'Mở trang giáo trình', { view: 'textbook', section: note.target_id })
+            : link('student-organ-model', 'Mở bài cơ quan', { organ: note.target_id })) +
+          (note.flagged ? button('Bỏ gắn cờ', 'data-note-unflag="' + esc(note.id) + '"') : '') +
+          button('Xóa mục', 'data-note-delete="' + esc(note.id) + '"', 'danger-outline') + '</div></article>';
+      }).join('') || empty(notes.length ? 'Không có mục phù hợp với bộ lọc.' :
+        'Mở bài cơ quan hoặc giáo trình để thêm ghi chú hoặc gắn cờ ôn thi.');
+      list.querySelectorAll('[data-note-unflag]').forEach((control) => {
+        control.onclick = () => run(control, async () => {
+          await unflagCloudNote(userId, control.dataset.noteUnflag);
+          await renderSection(root, renderNotebook);
+          feedback('Đã bỏ gắn cờ.');
+        });
+      });
+      list.querySelectorAll('[data-note-delete]').forEach((control) => {
+        control.onclick = () => dialog('Xóa ghi chú', '<p>Xóa ghi chú này khỏi tài khoản của bạn?</p>', async () => {
+          await deleteCloudNote(userId, control.dataset.noteDelete);
+          return () => renderSection(root, renderNotebook);
+        }, 'Xóa ghi chú', true);
+      });
+    };
+    root.querySelector('[name=notebookSystem]').onchange = (event) => {
+      system = event.currentTarget.value;
+      paint();
+    };
+    controls.forEach((control) => {
+      control.onclick = () => {
+        filter = control.dataset.noteFilter;
+        paint();
+      };
+    });
+    paint();
   });
 }
 
-function mountCloudNote(root, userId, organ) {
+export function mountCloudNote(root, userId, targetId, kind = "organ") {
   return renderSection(root, async () => {
-    const [note] = await cloudNotes(userId, organ);
+    const [note] = await cloudNotes(userId, targetId, kind);
     if (!root.isConnected) return;
     root.innerHTML = '<h2>Ghi chú học tập</h2><form class="stack">' +
       textarea("Ghi chú của tôi", "note", note?.note || "", 'maxlength="600" rows="4"') +
@@ -52,9 +109,10 @@ function mountCloudNote(root, userId, organ) {
         const controls = [form.elements.note, form.elements.flagged, form.querySelector("[data-delete-note]")].filter(Boolean);
         controls.forEach((control) => { control.disabled = true; });
         try {
-          await saveCloudNote(organ, noteText, flagged);
-          await mountCloudNote(root, userId, organ);
-          feedback("Đã lưu ghi chú vào Cloud.");
+          const save = kind === "textbook" ? saveTextbookNote : saveCloudNote;
+          await save(targetId, noteText, flagged);
+          await mountCloudNote(root, userId, targetId, kind);
+          feedback("Đã lưu ghi chú.");
         } finally {
           controls.forEach((control) => { control.disabled = false; });
         }
@@ -63,7 +121,7 @@ function mountCloudNote(root, userId, organ) {
     root.querySelector("[data-delete-note]")?.addEventListener("click", () => dialog(
       "Xóa ghi chú", "<p>Xóa ghi chú này khỏi tài khoản của bạn?</p>", async () => {
         await deleteCloudNote(userId, note.id);
-        return () => mountCloudNote(root, userId, organ);
+        return () => mountCloudNote(root, userId, targetId, kind);
       }, "Xóa ghi chú",
     ));
   });

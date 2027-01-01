@@ -80,3 +80,13 @@ Giáo trình PDF tiếp tục nằm trên thiết bị người dùng. Giao bài
 | ID | Yêu cầu | Ưu tiên | Người thực hiện | Nhánh | Triển khai | Kiểm thử | Commit, merge và deployment | Minh chứng |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CLOUD-17 | §11, §20, §22 · Mô hình 3D, quyền công bố và lưu trữ | P1 | Codex | `feat/anatomar-heart-mesh-r2` | Đăng ký 13 mesh nhóm xác nhận, tích hợp tải từ URL ký khi phân tách, lưu SHA-256 trong Supabase | 13/13 tệp R2 đọc lại khớp bản gốc. P02, S03 và T08 qua kiểm thử website. Tải lại thành công sau lỗi signer mô phỏng. | Migration hosted `20261231160031_0031_curated_heart_meshes.sql`, commit `74a8196`, hợp nhất [PR 34](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/34) vào `dev` và triển khai `24bd7d8`. [PR 35 vào main](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/35). | [Kết quả QA](qa-report.md#phát-hành-13-mesh-minh-họa-tim) |
+
+
+## Đợt khôi phục bản demo chiều 31/12
+
+| ID | Yêu cầu · Ưu tiên | Người thực hiện · Nhánh | Triển khai và kiểm thử | Git và phát hành | Bằng chứng |
+| --- | --- | --- | --- | --- | --- |
+| PARITY-01 | Atlas, giáo trình, nhiệm vụ đọc · P0 | Codex · `fix/anatomar-full-feature-parity` | Đạt staging và kiểm tra trực tiếp Tim, PDF Bài 20, tạo lớp, giao bài, xác nhận và tiến độ 1/1 | `db33ae7`, `ad66627`; [PR 36](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/36) vào `dev`, Pages `e22f1f1`; Supabase 0032–0035 và signer đã chạy | [QA website](qa-report.md#website-thực--bản-khôi-phục-chính) |
+| PARITY-02 | Yêu cầu của tôi, phản hồi và sổ tay · P1 | Codex · `fix/anatomar-suggestion-parity` | Đạt staging, gửi đề xuất và thao tác sổ tay đã kiểm tra qua nhiều phiên trên website | `3bad7c4`; [PR 38](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/38) vào `dev`, Pages `3bc6389`; Supabase 0036 đã áp dụng | [QA đề xuất và sổ tay](qa-report.md#kiểm-thử-bổ-sung-đề-xuất-và-sổ-tay) |
+| PARITY-03 | Minh chứng triển khai và bài tập lớn · P2 | Codex · `fix/anatomar-full-parity-main` | Đối chiếu baseline, 72 lượt trình duyệt và bộ kiểm thử dịch vụ. OBS sinh viên và AR vật lý chờ nhóm cung cấp thiết bị hoặc video | [PR 37](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/37) | [Ma trận](feature-parity-matrix.md) |
+| PARITY-04 | Chi tiết chuyển và nối đề xuất với học liệu tại T11 · P2 | Codex · chưa mở nhánh | Ba vai trò hiện đã có luồng tiếp nhận và phản hồi. Đối chiếu thêm các bước chuyển hàng đợi và liên kết bản nháp | Chờ kiểm tra | [Ma trận](feature-parity-matrix.md) |

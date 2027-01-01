@@ -3,10 +3,10 @@ import { mountCloudOrganStudy } from "./cloud-study.js";
 import { field, textarea, select, option, link, button, heading, redirectToRoleLogin, badge, esc, dialog, run, feedback } from "./role-ui.js";
 import {
   resourceSignOut, resourceManager,
-  listResources, resourceRelations, resourceUrl, saveResource, deleteResource, retryResourceCleanup, readUploadedHeartPart,
+  listResources, resourceRelations, saveResource, deleteResource, retryResourceCleanup, readUploadedHeartPart,
 } from "../services/resource-service.js";
 
-import { arControls, bindCloudAr } from "./cloud-ar.js";
+import { openLessonMedia } from "./lesson-media.js";
 import { atlasPublicSettings } from "../services/cloud-atlas-service.js";
 import { cloudOrganMemory } from "../services/classroom-service.js";
 
@@ -17,61 +17,6 @@ const stateColor = { draft: "warn", published: "good", archived: "muted" };
 const choices = (all, selected) => Object.entries(all).map(([key, label]) => option(key, label, selected)).join("");
 const related = (all, selected) => option("", "Chưa liên kết", selected) +
   all.map((row) => option(row.id, row.name_vi, selected)).join("");
-
-function preview(entry, closeFocus) {
-  const fixedTitle = esc(entry.title);
-  const canPlay = ["glb", "video", "image"].includes(entry.resource_type);
-  const modal = dialog("Xem tài nguyên", '<section data-resource-preview aria-busy="true"><h3>' + fixedTitle +
-    '</h3><p>' + esc(entry.description) + '</p>' +
-    [entry.author, entry.license, entry.source_url].filter(Boolean).map((line) => '<p class="muted">' + esc(line) + '</p>').join('') +
-    '<img class="lesson-image" data-cloud-thumbnail alt="" hidden><div data-cloud-preview-content></div>' +
-    '<p role="status" data-cloud-preview-status>Đang kiểm tra quyền truy cập…</p></section>');
-  const body = modal.querySelector("[data-resource-preview]");
-  const content = modal.querySelector("[data-cloud-preview-content]");
-  const status = modal.querySelector("[data-cloud-preview-status]");
-  const isCurrent = () => modal.open && modal.isConnected;
-  modal.addEventListener("close", () => closeFocus?.focus(), { once: true });
-  (async () => {
-    try {
-      if (entry.thumbnail_url && entry.resource_type !== "image") {
-        const thumbnail = modal.querySelector("[data-cloud-thumbnail]");
-        resourceUrl(entry, "thumbnail").then((url) => {
-          if (!isCurrent()) return;
-          thumbnail.addEventListener("load", () => { thumbnail.hidden = false; }, { once: true });
-          thumbnail.src = url;
-        }).catch(() => {});
-      }
-      const url = await resourceUrl(entry);
-      if (!isCurrent()) return;
-      const open = '<a class="button secondary" href="' + esc(url) +
-        '" target="_blank" rel="noopener noreferrer">Mở hoặc tải tệp</a>';
-      if (canPlay) {
-        if (entry.resource_type === "glb") {
-          content.innerHTML = '<div class="viewer compact-viewer"><div class="viewer-stage" data-organ-stage></div>' +
-            '<div class="viewer-controls" data-organ-controls></div></div><div class="actions">' + open + arControls(entry) + '</div>';
-          bindCloudAr(content, entry);
-          const { mountOrganModel } = await import("./role-viewer.js");
-          if (isCurrent()) await mountOrganModel(content, { url, assetId: entry.legacy_model_id, title: entry.title }, { isCurrent });
-        } else {
-          content.innerHTML = entry.resource_type === "image"
-            ? '<img class="lesson-image" src="' + esc(url) + '" alt="' + fixedTitle + '">'
-            : '<video controls preload="metadata" class="lesson-image" src="' + esc(url) + '" aria-label="' + fixedTitle + '"></video>';
-          content.insertAdjacentHTML("beforeend", '<div class="actions">' + open + '</div>');
-          const media = content.querySelector("img, video");
-          media.addEventListener("error", () => {
-            status.hidden = false;
-            status.textContent = "Không mở được bản xem trước. Hãy tải tệp hoặc mở lại tài nguyên.";
-          }, { once: true });
-        }
-      } else content.innerHTML = open;
-      if (isCurrent() && status.textContent.startsWith("Đang")) status.hidden = true;
-    } catch (error) {
-      if (isCurrent()) status.textContent = error.message || "Không xem được tài nguyên.";
-    } finally {
-      if (isCurrent()) body.removeAttribute("aria-busy");
-    }
-  })();
-}
 
 function edit(entry, relations, query, refresh) {
   const defaultOrgan = query.get("organ") ?? "";
@@ -134,7 +79,7 @@ function displayFailure(root, error, reload) {
 
 
 
-async function mountMemory(control, organ) {
+export async function mountMemory(control, organ) {
   try {
     let active = await cloudOrganMemory(organ);
     if (!control.isConnected) return;
@@ -245,7 +190,7 @@ export async function mountCloudResources(page) {
         const id = control.dataset.cloudPreview || control.dataset.cloudEdit || control.dataset.cloudDelete;
         const entry = entries.find((resource) => resource.id === id);
         if (!entry) return;
-        if (control.dataset.cloudPreview) preview(entry, control);
+        if (control.dataset.cloudPreview) openLessonMedia(entry, control);
         if (control.dataset.cloudEdit) edit(entry, relations, query, refresh);
         if (control.dataset.cloudDelete) dialog("Xóa tài nguyên", '<p>Xóa «' + esc(entry.title) + '» khỏi thư viện Cloud?</p>',
           async () => {

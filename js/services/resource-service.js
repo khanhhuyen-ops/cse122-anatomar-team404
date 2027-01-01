@@ -35,13 +35,24 @@ export async function readUploadedHeartPart() {
   return file.href;
 }
 
-export function listResources({ organ, system, published = false } = {}) {
+export async function modelBundleFileUrl(id, bundleId, versionId, reference) {
+  const { url } = await call("read-model-bundle", {
+    id, bundleId, versionId, assignmentId: reference?.assignmentId, itemId: reference?.itemId,
+  });
+  const file = URL.parse(url);
+  if (file?.protocol !== "https:" || !file.hostname.endsWith(".r2.cloudflarestorage.com") ||
+      file.username || file.password) throw new ApiError("Địa chỉ mô hình R2 không hợp lệ.", { status: 422 });
+  return file.href;
+}
+
+export function listResources({ organ, system, ids, published = false } = {}) {
   const query = new URLSearchParams({
     select: "id,legacy_model_id,organ_id,system_id,title,description,source_url,author,license,resource_type,storage_provider,file_url,thumbnail_url,file_size,mime_type,status,created_by,revision,updated_at,organ_models(r2_key)",
     order: "updated_at.desc,id.asc",
   });
   if (organ) query.set("organ_id", "eq." + organ);
   if (system && !organ) query.set("system_id", "eq." + system);
+  if (ids?.length) query.set("id", "in.(" + ids.join(",") + ")");
   if (published) query.set("status", "eq.published");
   return api("/rest/v1/resources", { query });
 }
