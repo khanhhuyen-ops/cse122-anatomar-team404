@@ -6,6 +6,9 @@ declare
   missing_mesh text;
 begin
   if new.content_type <> 'organ' or new.state <> 'pending' then return new; end if;
+  if jsonb_typeof(new.resources) is distinct from 'array' then
+    raise exception 'Danh sách tài nguyên phải là một mảng.' using errcode = 'PT422';
+  end if;
 
   select coalesce(nullif(btrim(mesh->>'name'), ''), 'bộ phận')
   into missing_mesh
@@ -14,7 +17,9 @@ begin
     then resource->'partFiles' else '[]'::jsonb end) part
   cross join lateral jsonb_array_elements(case when jsonb_typeof(part->'meshes') = 'array'
     then part->'meshes' else '[]'::jsonb end) mesh
-  where coalesce(mesh->>'modelLocation', '') !~ '[^[:space:]]'
+  where jsonb_typeof(mesh->'modelLocation') is distinct from 'string'
+     or jsonb_typeof(mesh->'modelFunction') is distinct from 'string'
+     or coalesce(mesh->>'modelLocation', '') !~ '[^[:space:]]'
      or coalesce(mesh->>'modelFunction', '') !~ '[^[:space:]]'
   limit 1;
 

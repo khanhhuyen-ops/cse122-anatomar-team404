@@ -155,6 +155,11 @@ export function bindBundleEditor(root, existing, title) {
     if (sending) {
       const missing = pending.flatMap(({ meshes }) => meshes).find(({ modelLocation, modelFunction }) => !modelLocation || !modelFunction);
       if (missing) {
+        panel.open = true;
+        const description = [...list.querySelectorAll('[name=meshLocation], [name=meshFunction]')]
+          .find((control) => !control.value.trim());
+        description?.closest('.model-part-file')?.setAttribute('open', '');
+        description?.focus();
         throw new ApiError('Bổ sung vị trí và chức năng cho «' + missing.name + '».', { status: 422 });
       }
     }
