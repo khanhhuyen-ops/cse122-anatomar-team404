@@ -186,7 +186,7 @@ Sinh viên ở S04 chọn cấu trúc trên mô hình hoặc bằng radio và ti
 
 ## F23 · Đối chiếu phiên bản và theo dõi độ phủ
 
-**A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 lưu và lọc trạng thái xác nhận nguồn, giấy phép của tài nguyên thư viện.
+**A01/A03 → A05/A04.** Độ phủ đếm học liệu đang xuất bản theo hệ, gồm bài cơ quan có gắn 3D. Mở ô để xem danh sách theo hệ và loại. A05 đối chiếu nội dung, nguồn và phạm vi với bản xuất bản tại thời điểm ra quyết định. Hộp thoại liệt kê nhiệm vụ đang dùng bản trước. Lịch sử lọc được theo hệ, loại và quyết định. A04 mở Sửa metadata từ thẻ tài nguyên hoặc danh mục và lưu nguồn, tác giả, giấy phép, mô tả thay thế cùng trạng thái xác nhận. Quản trị viên cần điền đủ thông tin trước khi xác nhận. Thao tác xác nhận giữ nguyên tệp và phiên bản phân phối của các mẫu đã duyệt. Trạng thái công khai tuân theo phê duyệt phát hành. Tài nguyên danh mục có thể được lưu trữ và khôi phục khi đáp ứng điều kiện tham chiếu.
 
 ## F24 · Đọc giáo trình theo bài
 

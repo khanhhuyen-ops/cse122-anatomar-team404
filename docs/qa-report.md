@@ -331,3 +331,9 @@ Staging khôi phục hộp thoại chi tiết với số liệu và bản xem t�
 A04 ghép các dòng tài nguyên và danh mục từ Supabase theo mã liên kết. Kiểm kê trước thay đổi có 16 mục danh mục chưa xuất hiện trong thư viện. Tệp R2 tiếp tục mở qua signer, SVG đã lưu trữ vẫn hiện metadata, PDF TA2 hiện liên kết đến nguồn gốc và thông tin quyền. Bộ lọc quyền và liên kết trực tiếp từ A01 giữ đúng mục đang xem.
 
 Staging kiểm tra GLB van động mạch chủ đã kết xuất từ R2, metadata tác giả và liên kết nguồn TA2, mã SVG đã lưu trữ, bộ lọc quyền và đường dẫn mở thư viện theo mã. Đã chạy lại luồng lưu trữ, từ chối khi còn tham chiếu và khôi phục tài nguyên đã đăng ký. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ. Các mục chỉ có mã danh mục hiện có chế độ xem. Các thao tác ghi tiếp tục áp dụng cho tài nguyên đã đăng ký riêng trong bảng `resources`.
+
+### A04 · Sửa metadata và xác nhận quyền
+
+Đối chiếu biểu mẫu của snapshot `0390037` với bản ứng viên staging bằng Playwright. Đã mở biểu mẫu ở viewport 390 px, thử xác nhận khi thiếu nguồn, cập nhật nguồn và giấy phép, lọc lại trạng thái, lưu trữ và khôi phục danh mục, rồi đối chiếu metadata sau tải lại với PostgreSQL. Quản trị viên cập nhật metadata của dòng trong bảng đăng ký tài nguyên mà vẫn giữ vị trí tệp.
+
+SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, URL có thông tin đăng nhập, thao tác sửa từ phiên bản cũ, an toàn của tệp đã ghim phiên bản và trạng thái chờ xác nhận khi thay tệp. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Chạy thử Supabase hosted chỉ liệt kê migration 0044. Đã lưu riêng ảnh đối chiếu, dữ liệu danh mục và định nghĩa ràng buộc trước migration.
