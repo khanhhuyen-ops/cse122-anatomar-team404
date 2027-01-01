@@ -686,4 +686,6 @@ INSERT INTO public.notifications (id, recipient_id, event, entity_id, assignment
 -- public_settings (1 rows)
 INSERT INTO public.public_settings (id, featured_system_ids, featured_organ_ids, featured_asset_ids) VALUES ('default', ARRAY['circulatory', 'skeletal', 'respiratory', 'nervous', 'digestive', 'urinary']::text[], ARRAY['organ.heart', 'bone.cranium', 'organ.lungs', 'organ.brain', 'organ.stomach', 'organ.kidney', 'organ.pancreas']::text[], ARRAY['asset.heart-model', 'asset.heart-image', 'asset.lung-model', 'asset.brain-model', 'asset.stomach-model', 'asset.kidney-model', 'asset.pancreas-model']::text[]) ON CONFLICT (id) DO UPDATE SET featured_system_ids = EXCLUDED.featured_system_ids, featured_organ_ids = EXCLUDED.featured_organ_ids, featured_asset_ids = EXCLUDED.featured_asset_ids;
 
+SELECT private.seed_atlas_demonstration();
+
 COMMIT;

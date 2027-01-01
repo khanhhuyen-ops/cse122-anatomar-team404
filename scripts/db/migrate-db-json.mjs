@@ -734,6 +734,7 @@ for (const [jsonKey, table, hasOrgan] of [
   ]));
 }
 
+sections.push('SELECT private.seed_atlas_demonstration();\n');
 sections.push('COMMIT;\n');
 
 // Write outputs
