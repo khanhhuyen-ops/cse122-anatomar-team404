@@ -71,7 +71,7 @@ async function loadHomeSystems() {
   if (!systems) return;
   systems.setAttribute('aria-busy', 'true');
   try {
-    renderHomeSystems(await publicAnatomy());
+    renderHomeSystems(await publicAnatomy({ featuredOnly: true }));
   } catch {
     systems.replaceChildren();
     const message = document.createElement('p');

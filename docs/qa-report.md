@@ -337,3 +337,9 @@ Staging kiểm tra GLB van động mạch chủ đã kết xuất từ R2, metad
 Đối chiếu biểu mẫu của snapshot `0390037` với bản ứng viên staging bằng Playwright. Đã mở biểu mẫu ở viewport 390 px, thử xác nhận khi thiếu nguồn, cập nhật nguồn và giấy phép, lọc lại trạng thái, lưu trữ và khôi phục danh mục, rồi đối chiếu metadata sau tải lại với PostgreSQL. Quản trị viên cập nhật metadata của dòng trong bảng đăng ký tài nguyên mà vẫn giữ vị trí tệp.
 
 SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, URL có thông tin đăng nhập, thao tác sửa từ phiên bản cũ, an toàn của tệp đã ghim phiên bản và trạng thái chờ xác nhận khi thay tệp. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Chạy thử Supabase hosted chỉ liệt kê migration 0044. Đã lưu riêng ảnh đối chiếu, dữ liệu danh mục và định nghĩa ràng buộc trước migration.
+
+### A06 · Thứ tự và trạng thái cấu hình công khai
+
+Đối chiếu trên trình duyệt với snapshot `0390037`. Bản demo có thứ tự, tóm tắt, đặt lại và xem chi tiết mẫu. Bản Cloud trước đợt này hiển thị danh sách chọn và nút lưu.
+
+Staging đã xác minh thứ tự hai hệ mới trên trang chủ và trang Khách, trạng thái chưa lưu, đặt lại, xác nhận trước khi ghi và tài nguyên mẫu. Đã kiểm tra bỏ một hệ khỏi danh sách Khách trong khi danh mục học vẫn mở được hệ đó. SQL kiểm tra quyền quản trị, mục lưu trữ, phiên bản cũ, thứ tự lưu và dữ liệu công khai sau thay đổi. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.

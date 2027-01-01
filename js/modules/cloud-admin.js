@@ -1,4 +1,4 @@
-import { badge, button, date, dialog, empty, esc, feedback, field, filterText, formError, heading, redirectToRoleLogin, link, option, run, select, textarea, value } from "./role-ui.js";
+import { badge, button, date, dialog, empty, esc, feedback, field, filterText, heading, redirectToRoleLogin, link, option, run, select, textarea, value } from "./role-ui.js";
 import { classroomSignOut } from "../services/classroom-service.js";
 import { callAdmin, createCloudAccount, readAdminRows, saveAdminRow } from "../services/cloud-admin-service.js";
 import { ApiError } from "../services/http-client.js";
@@ -6,6 +6,7 @@ import { listResources } from "../services/resource-service.js";
 import { isPublicSample } from "../services/visitor-cloud-service.js";
 import { lessonResources, openLessonMedia, prepareModelBundle } from "./lesson-media.js";
 import { table } from "./assignment-pages.js";
+import { publicSettings } from "./admin-public-settings.js";
 
 const pages = {
   "admin-dashboard": "Tổng quan",
@@ -376,46 +377,6 @@ async function taxonomy(root, refresh) {
   actionList(root, "[data-organ-edit]", systemOrgans, (item) => editOrgan(item, selectedSystem));
 }
 
-function publicChoice(entries, chosen, name) {
-  const order = new Map(chosen.map((id, index) => [id, index]));
-  return [...entries].sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) || a.label.localeCompare(b.label, "vi"))
-    .map((entry) => '<label class="check"><input type="checkbox" name="' + name + '" value="' + esc(entry.id) + '"' +
-      (order.has(entry.id) ? ' checked' : '') + '> ' + esc(entry.label) + '</label>').join("");
-}
-
-async function settings(root, refresh) {
-  const [settings, systems, organs, assets] = await Promise.all([
-    readAdminRows("public_settings", { id: "eq.default", select: "*" }),
-    readAdminRows("body_systems", { is_public: "eq.true", archived_at: "is.null", select: "id,name_vi" }),
-    readAdminRows("organs", { select: "id,name_vi" }),
-    readAdminRows("organ_models", { status: "eq.ready", public_use_allowed: "eq.true", select: "id,title" }),
-  ]);
-  const current = settings[0];
-  if (!current) throw new Error("Thiếu cấu hình công khai mặc định.");
-  const groups = [
-    ["Hệ nổi bật", "systems", systems.map((item) => ({ id: item.id, label: item.name_vi })), current.featured_system_ids],
-    ["Cơ quan nổi bật", "organs", organs.map((item) => ({ id: item.id, label: item.name_vi })), current.featured_organ_ids],
-    ["Tài nguyên mẫu", "assets", assets.map((item) => ({ id: item.id, label: item.title })), current.featured_asset_ids],
-  ];
-  root.innerHTML = '<form class="panel stack">' + groups.map(([label, name, entries, selected]) =>
-    '<details><summary>' + esc(label) + '</summary><fieldset><legend>' + esc(label) + '</legend>' +
-    publicChoice(entries, selected, name) + '</fieldset></details>').join("") +
-    formError + '<button type="submit" class="primary">Lưu cấu hình</button></form>';
-  const form = root.querySelector("form");
-  form.onsubmit = (event) => {
-    event.preventDefault();
-    run(event.submitter, async () => {
-      const values = new FormData(form);
-      await callAdmin("cloud_admin_site_settings", {
-        p_systems: values.getAll("systems"), p_organs: values.getAll("organs"),
-        p_assets: values.getAll("assets"), p_previous_update: current.updated_at,
-      });
-      await refresh();
-      feedback("Đã lưu cấu hình công khai.");
-    }, form.querySelector(".form-message"));
-  };
-}
-
 function reviewVersion(version) {
   if (!version) return "";
   const fields = [version.location, version.function_text, version.anatomy].filter(Boolean)
@@ -516,7 +477,7 @@ async function reviews(root, refresh) {
 
 const screens = {
   "admin-dashboard": dashboard, "admin-user-management": accounts,
-  "admin-body-system-config": taxonomy, "admin-review-queue": reviews, "admin-system-settings": settings,
+  "admin-body-system-config": taxonomy, "admin-review-queue": reviews, "admin-system-settings": publicSettings,
 };
 
 export async function mountCloudAdmin(page) {
