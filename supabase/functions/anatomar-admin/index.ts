@@ -30,10 +30,12 @@ Deno.serve(async (request) => {
 
     const raw = await request.text();
     if (raw.length > 4096) return respond(413, "Yêu cầu quá lớn.");
-    const body = JSON.parse(raw) as { name?: unknown; email?: unknown; password?: unknown } | null;
+    const body = JSON.parse(raw) as { name?: unknown; email?: unknown; password?: unknown; role?: unknown } | null;
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
+    const role = body?.role === undefined ? "student" : body.role;
+    if (role !== "student" && role !== "teacher") return respond(422, "Chọn vai trò sinh viên hoặc giảng viên.");
     if (name.length < 2 || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       || password.length < 12 || new TextEncoder().encode(password).length > 72) {
       return respond(422, "Kiểm tra họ tên, email và mật khẩu từ 12 ký tự đến 72 byte.");
@@ -43,18 +45,22 @@ Deno.serve(async (request) => {
     if (existing.data) return respond(409, "Email đã có tài khoản hoặc hồ sơ mẫu.");
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { name },
+      ...(role === "teacher" ? { app_metadata: { anatomar_initial_role: "teacher" } } : {}),
     });
     if (createError?.code === "email_exists" || createError?.code === "user_already_exists") {
       return respond(409, "Email đã có tài khoản.");
     }
     if (createError) return respond(422, "Supabase chưa tạo được tài khoản. Kiểm tra email và mật khẩu.");
     if (!created.user) return respond(502, "Chưa xác nhận được tài khoản.");
-    const link = await admin.from("profiles").select("id").eq("auth_user_id", created.user.id).maybeSingle();
-    if (link.error || !link.data) {
-      await admin.auth.admin.deleteUser(created.user.id);
+    const link = await admin.from("profiles").select("role").eq("auth_user_id", created.user.id).maybeSingle();
+    if (link.error || link.data?.role !== role) {
+      const removed = await admin.auth.admin.deleteUser(created.user.id);
+      if (!removed.error) {
+        await admin.from("profiles").delete().eq("id", "auth." + created.user.id).is("auth_user_id", null);
+      }
       return respond(502, "Chưa liên kết được hồ sơ tài khoản.");
     }
-    return respond(201, "Đã tạo tài khoản sinh viên.");
+    return respond(201, role === "teacher" ? "Đã tạo tài khoản giảng viên." : "Đã tạo tài khoản sinh viên.");
   } catch (error) {
     return error instanceof SyntaxError ? respond(400, "Dữ liệu gửi không hợp lệ.")
       : respond(502, "Chưa xác nhận được thao tác. Hãy tải lại danh sách tài khoản.");

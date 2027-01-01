@@ -100,46 +100,110 @@ async function dashboard(root, refresh) {
   }
 }
 
-async function accounts(root, refresh) {
-  const profiles = await readAdminRows("profiles", {
-    select: "id,auth_user_id,name,email,role,is_active,updated_at", order: "name.asc,id.asc",
-  });
+async function accounts(root) {
+  const statuses = { active: "Đang hoạt động", inactive: "Đã vô hiệu hóa", unlinked: "Chưa liên kết Auth" };
+  const access = {
+    student: "Đọc học liệu được phép và quản lý dữ liệu học tập của mình.",
+    teacher: "Quản lý lớp và học liệu do tài khoản phụ trách.",
+    admin: "Quản lý tài khoản, danh mục, tài nguyên, xét duyệt và cấu hình công khai.",
+  };
+  const profileStatus = ({ auth_user_id, is_active }) => !auth_user_id ? "unlinked" : is_active ? "active" : "inactive";
+  const canManage = (profile) => profile.auth_user_id && profile.role !== "admin";
+  let profiles = [];
+  let byTeacher = new Map();
   root.innerHTML = '<div class="actions">' + button("Thêm tài khoản", "data-create", "primary") + '</div>' +
-    field("Tìm tài khoản", "search", "", "search") + '<div class="stack" data-rows></div>';
+    '<div class="filters">' + field("Tìm tài khoản", "search", "", "search") +
+    select("Vai trò", "account-role", option("", "Tất cả vai trò") + filterChoices(roles)) +
+    select("Trạng thái", "account-status", option("", "Tất cả trạng thái") + filterChoices(statuses)) +
+    '</div><div class="stack" data-rows></div>';
   const list = root.querySelector("[data-rows]");
   const search = root.querySelector("[name=search]");
+  const role = root.querySelector("[name=account-role]");
+  const status = root.querySelector("[name=account-status]");
+
+  async function reload() {
+    const [rows, classes] = await Promise.all([
+      readAdminRows("profiles", { select: "id,auth_user_id,name,email,role,is_active,created_at,updated_at",
+        order: "name.asc,id.asc" }),
+      readAdminRows("classes", { select: "teacher_id,name", status: "eq.open", order: "name.asc,id.asc" }),
+    ]);
+    profiles = rows;
+    byTeacher = new Map();
+    for (const group of classes) {
+      if (!byTeacher.has(group.teacher_id)) byTeacher.set(group.teacher_id, []);
+      byTeacher.get(group.teacher_id).push(group.name);
+    }
+    renderList();
+  }
+
+  async function updateProfile(profile, name, nextRole, active) {
+    await callAdmin("cloud_admin_update_profile", {
+      p_id: profile.id, p_name: name, p_role: nextRole, p_active: active, p_previous_update: profile.updated_at,
+    });
+    return reload;
+  }
+
+  function editProfile(profile) {
+    dialog("Sửa tài khoản", field("Tên hiển thị", "name", profile.name, "text", 'required minlength="2" maxlength="100"') +
+      field("Email", "email", profile.email, "email", "readonly") + choice("role", profile.role) +
+      '<label class="check"><input type="checkbox" name="active"' + (profile.is_active ? ' checked' : '') + '> Đang hoạt động</label>',
+    (form) => updateProfile(profile, value(form, "name"), value(form, "role"), form.elements.active.checked), "Lưu tài khoản");
+  }
+
+  function toggleProfile(profile) {
+    const enable = !profile.is_active;
+    const label = enable ? "Kích hoạt lại" : "Vô hiệu hóa";
+    dialog(label + " tài khoản", '<p>' + (enable ? "Cho phép " : "Ngăn ") + '<strong>' + esc(profile.email) +
+      '</strong> đăng nhập.</p>', () => updateProfile(profile, profile.name, profile.role, enable), label, !enable);
+  }
+
+  function showProfile(profile) {
+    const entries = [
+      ["Tên hiển thị", profile.name], ["Email", profile.email], ["Vai trò", roles[profile.role]],
+      ["Trạng thái", statuses[profileStatus(profile)]], ["Quyền truy cập", access[profile.role]],
+      ["Lớp đang phụ trách", byTeacher.get(profile.id)?.join(", ") || "Không có"],
+      ["Ngày tạo", date(profile.created_at)], ["Cập nhật gần nhất", date(profile.updated_at)],
+    ];
+    dialog("Chi tiết tài khoản", '<dl class="admin-detail-list">' + entries.map(([label, text]) =>
+      '<div><dt>' + esc(label) + '</dt><dd>' + esc(text || "—") + '</dd></div>').join("") + '</dl>' +
+      (canManage(profile) ? "" : '<p>' + badge("Chỉ đọc") + '</p>'));
+  }
+
   function renderList() {
     const query = filterText(search.value);
-    list.innerHTML = profiles.map((profile, index) => {
-      if (!filterText(profile.name + " " + profile.email).includes(query)) return "";
-      const label = roles[profile.role] + " · " + (profile.auth_user_id
-        ? profile.is_active ? "Đang hoạt động" : "Vô hiệu hóa" : "Hồ sơ mẫu");
-      return row(profile.name, profile.email + " · " + label, profile.auth_user_id && profile.role !== "admin"
-        ? button("Sửa tài khoản", 'data-entry="' + index + '"') : "");
+    const matches = profiles.filter((profile) => (!role.value || role.value === profile.role) &&
+      (!status.value || status.value === profileStatus(profile)) &&
+      filterText(profile.name + " " + profile.email).includes(query));
+    list.innerHTML = matches.map((profile, index) => {
+      const count = byTeacher.get(profile.id)?.length || 0;
+      const detail = [profile.email, roles[profile.role], statuses[profileStatus(profile)],
+        count ? count + " lớp đang phụ trách" : ""].filter(Boolean).join(" · ");
+      const show = button("Xem chi tiết", 'data-account-detail data-entry="' + index + '"');
+      const edit = canManage(profile) ? button("Sửa tài khoản", 'data-account-edit data-entry="' + index + '"') +
+        button(profile.is_active ? "Vô hiệu hóa" : "Kích hoạt lại", 'data-account-toggle data-entry="' + index + '"',
+          profile.is_active ? "danger-outline" : "secondary") : badge("Chỉ đọc");
+      return row(profile.name, detail, show + edit);
     }).join("") || empty("Không tìm thấy tài khoản.");
-    actionList(list, "[data-entry]", profiles, (profile) =>
-      dialog("Sửa tài khoản", field("Tên hiển thị", "name", profile.name, "text", 'required minlength="2" maxlength="100"') +
-        choice("role", profile.role) +
-        '<label class="check"><input type="checkbox" name="active"' + (profile.is_active ? ' checked' : '') + '> Đang hoạt động</label>',
-      async (form) => {
-        await callAdmin("cloud_admin_update_profile", {
-          p_id: profile.id, p_name: value(form, "name"), p_role: value(form, "role"),
-          p_active: form.elements.active.checked, p_previous_update: profile.updated_at,
-        });
-        return refresh;
-      }, "Lưu tài khoản"));
+    actionList(list, "[data-account-detail]", matches, showProfile);
+    actionList(list, "[data-account-edit]", matches, editProfile);
+    actionList(list, "[data-account-toggle]", matches, toggleProfile);
   }
-  root.querySelector("[data-create]").onclick = () => dialog("Thêm tài khoản sinh viên",
+
+  root.querySelector("[data-create]").onclick = () => dialog("Thêm tài khoản",
     field("Tên hiển thị", "name", "", "text", 'required minlength="2" maxlength="100"') +
     field("Email", "email", "", "email", 'required maxlength="254" autocomplete="off"') +
+    choice("role", "student") +
     field("Mật khẩu ban đầu", "password", "", "password", 'required minlength="12" maxlength="72" autocomplete="new-password"'),
   async (form) => {
-    await createCloudAccount({ name: value(form, "name"), email: value(form, "email"), password: form.elements.password.value });
+    await createCloudAccount({ name: value(form, "name"), email: value(form, "email"),
+      role: value(form, "role"), password: form.elements.password.value });
     form.elements.password.value = "";
-    return refresh;
+    return reload;
   }, "Tạo tài khoản");
   search.oninput = renderList;
-  renderList();
+  role.onchange = renderList;
+  status.onchange = renderList;
+  await reload();
 }
 
 async function taxonomy(root, refresh) {

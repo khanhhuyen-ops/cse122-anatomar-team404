@@ -95,6 +95,17 @@ Tổng 51 dòng gồm 33 PASS, 10 PARTIAL, 0 FAIL và 8 UNVERIFIED. Không có d
 
 Các minh chứng nhóm cần cung cấp ở REQ-06, REQ-08, REQ-09, REQ-10 và REQ-13 tiếp tục theo ma trận ngày 28-12. [Bảng di trú Cloud](cloud-migration-board.md) · [Kết quả QA](qa-report.md) · [Phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52445022412)
 
+## Đối chiếu minh chứng ngày 01-01-2027
+
+| Yêu cầu | Bằng chứng đã xem | Còn cần để nghiệm thu |
+| --- | --- | --- |
+| REQ-08 · Phân công và theo dõi | Bảng công việc chính thức trong LMS hiển thị 27/27 thẻ hoàn thành. Đã thấy người phụ trách, hạn và liên kết GitHub trên các thẻ chức năng của nhóm. | Gắn từng thẻ với video hoặc minh chứng phù hợp sau khi nhóm quay. |
+| REQ-09 · Minh chứng cá nhân | LMS hiển thị hai thành viên chưa khai báo video cá nhân. Mốc 4 đang ở trạng thái chưa nộp. Hạn hiển thị là 23:59 ngày 03-01-2027. | Từng thành viên quay và khai báo video theo hướng dẫn của giảng viên. |
+| REQ-10 · Thiết kế | Đã mở Figma và xác minh trang tổng quan, trang Desktop và trang Mobile. Đã thấy khung Atlas/SVG, câu hỏi, kết quả duyệt, chi tiết tài khoản, khóa và kích hoạt tài khoản. | Dùng danh sách màn hình đã được giảng viên duyệt để đối chiếu đầy đủ mã màn hình, khung và video. |
+| AR trên thiết bị | Kiểm thử web đã chạy qua trình xem 3D và đường dẫn tài nguyên cho AR. | Kiểm tra camera và đặt mô hình bằng thiết bị hỗ trợ AR. |
+
+[LMS bài tập lớn](https://vietcodedi.id.vn/student/projects/44) · [Thiết kế Figma](https://www.figma.com/design/jzAM858NL0lg4GnAU2SP64/AnatomAR?node-id=0-1) · [Danh sách màn hình](../design/screen-list.md)
+
 ### Đợt Cloud cho Atlas, AR, thẻ và quản trị
 
 | Mã | Bằng chứng mới trên HTTPS | Còn mở |
