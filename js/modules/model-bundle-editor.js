@@ -1,5 +1,5 @@
 import { ApiError } from '../services/http-client.js';
-import { saveResource } from '../services/resource-service.js';
+import { modelBundleFileUrl, saveResource } from '../services/resource-service.js';
 import { modelMeshNodes, validateModelFile } from './model-uploads.js';
 import { button, esc, field, run, textarea, value } from './role-ui.js';
 
@@ -97,17 +97,8 @@ export function bindBundleEditor(root, existing, title) {
     files.disabled = wholeInput.disabled = checking = false;
   };
 
-  return async (scope) => {
-    if (checking) throw new ApiError('Chờ kiểm tra tệp GLB xong rồi lưu.', { status: 409 });
-    if (!parts.size) {
-      if (whole) throw new ApiError('Thêm GLB bộ phận cho mô hình nguyên vẹn hoặc chọn gỡ tệp.', { status: 422 });
-      return null;
-    }
-    const bundleTitle = value(root, 'bundleTitle') || title || 'Bộ mô hình cơ quan';
-    const author = value(root, 'bundleAuthor');
-    const license = value(root, 'bundleLicense');
-    if (!author || !license) throw new ApiError('Nhập tác giả và điều kiện sử dụng của bộ mô hình.', { status: 422 });
-    const pending = [...parts].map(([row, part]) => ({
+  function selectedParts() {
+    return [...parts].map(([row, part]) => ({
       part,
       meshes: [...row.querySelectorAll('[data-bundle-mesh]')].map((mesh, index) => ({
         nodeIndex: part.meshes[index].nodeIndex, name: mesh.querySelector('[name=meshName]').value.trim(),
@@ -115,6 +106,36 @@ export function bindBundleEditor(root, existing, title) {
         modelFunction: mesh.querySelector('[name=meshFunction]').value.trim(),
       })),
     }));
+  }
+
+  function preview(versionId, scope) {
+    if (checking) throw new ApiError('Chờ kiểm tra tệp GLB xong rồi xem trước.', { status: 409 });
+    if (!parts.size && !whole) return null;
+    const load = (entry) => entry.file ? { file: entry.file } :
+      { loadUrl: () => modelBundleFileUrl(entry.id, bundleId, versionId) };
+    return {
+      id: bundleId, kind: 'model', title: value(root, 'bundleTitle') || scope.title || title || 'Bộ mô hình cơ quan',
+      author: value(root, 'bundleAuthor'), license: value(root, 'bundleLicense'),
+      sourceUrl: scope.sourceUrl,
+      partFiles: selectedParts().map(({ part, meshes }, index) => ({
+        id: part.id || 'preview-' + index, name: part.name, ...load(part),
+        meshes: meshes.map((mesh, meshIndex) => ({ ...mesh, name: mesh.name || part.meshes[meshIndex].sourceName })),
+      })),
+      ...(whole ? load(whole) : {}),
+    };
+  }
+
+  async function save(scope) {
+    if (checking) throw new ApiError('Chờ kiểm tra tệp GLB xong rồi lưu.', { status: 409 });
+    if (!parts.size) {
+      if (whole) throw new ApiError('Thêm GLB bộ phận cho mô hình nguyên vẹn hoặc chọn gỡ tệp.', { status: 422 });
+      return null;
+    }
+    const bundleTitle = value(root, 'bundleTitle') || scope.title || title || 'Bộ mô hình cơ quan';
+    const author = value(root, 'bundleAuthor');
+    const license = value(root, 'bundleLicense');
+    if (!author || !license) throw new ApiError('Nhập tác giả và điều kiện sử dụng của bộ mô hình.', { status: 422 });
+    const pending = selectedParts();
     if (pending.some(({ meshes }) => meshes.some(({ name }) => !name))) {
       throw new ApiError('Nhập tên cho từng bộ phận trước khi lưu.', { status: 422 });
     }
@@ -135,5 +156,6 @@ export function bindBundleEditor(root, existing, title) {
     const wholeId = whole ? await upload(whole) : null;
     status.textContent = 'Đã lưu các tệp GLB. Đang lưu học liệu…';
     return { id: bundleId, title: bundleTitle, author, license, partFiles, wholeId };
-  };
+  }
+  return { preview, save };
 }

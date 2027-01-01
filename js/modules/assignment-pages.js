@@ -133,9 +133,11 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
       empty('Tạo một lớp đang mở để giao nhiệm vụ.') + link('teacher-class-management', 'Quản lý lớp', { new: '1' }) + '</section>';
     return;
   }
-  const classId = entry?.classId || classes.find((group) => group.id === (selectedClass || source?.classId))?.id || classes[0].id;
-  const preferred = data.choices[classId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
+  const preferredFor = (groupId) => data.choices[groupId]?.find((row) => row.contentId === params.get('material') && row.type === params.get('type') &&
     (row.resourceId || '') === (params.get('resource') || ''));
+  const classId = entry?.classId || classes.find((group) => group.id === (selectedClass || source?.classId))?.id ||
+    classes.find((group) => preferredFor(group.id))?.id || classes[0].id;
+  const preferred = preferredFor(classId);
   const initialChoices = (groupId) => {
     if (source) {
       const available = new Map(data.choices[groupId].map((row) => [itemKey(row), row]));
@@ -151,7 +153,8 @@ function editAssignment(root, data, classes, entry, selectedClass, source) {
         }] : [];
       });
     }
-    return preferred && groupId === classId ? [preferred] : [];
+    const requested = preferredFor(groupId);
+    return requested ? [requested] : [];
   };
   const selected = new Map((entry?.items || initialChoices(classId)).map((row) => [itemKey(row), row]));
   const id = entry?.id || crypto.randomUUID();
