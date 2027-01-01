@@ -8,6 +8,7 @@ export const textbookPracticeQuiz = 'quiz.textbook-heart';
 export const textbook = {
   id: 'anatomy-textbook',
   versionId: 'anatomy-textbook.yhn-2006.v1',
+  resourceId: '0e26a8c9-51f0-4656-af33-2aea59d05032',
   title: 'Giải phẫu người',
   credit: 'Bộ môn Giải phẫu, Trường Đại học Y Hà Nội · NXB Y học, 2006',
   pdfUrl: localPdf ? pdfUrl.href : null,

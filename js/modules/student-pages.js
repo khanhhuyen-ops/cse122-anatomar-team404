@@ -8,7 +8,7 @@ import { belongs, getOrgan3DPartLabel, getQuiz3DModel, mediaTypes, proposalLabel
 import { joinClass, markOrgan, openQuiz, openReview, quizResult, rateCard, studentDashboard, studentQuestionPool, submitQuiz, updateQuiz } from './role-learning.js';
 import { check } from '../api.js';
 import { askLessonQuestion, studentLessonQuestions } from './lesson-questions.js';
-import { renderTextbook, textbookLink } from './textbook-pages.js';
+import { renderCloudTextbook, textbookLink } from './textbook-pages.js';
 import { isRestrictedTextbookUrl } from './textbook.js';
 import { assignmentMaterial, studentAssignments } from './role-assignments.js';
 import { assignmentBanner, assignmentReference, bindAssignmentConfirmation, studentAssignmentDetail,
@@ -308,8 +308,7 @@ async function systems(root, user, paint) {
   const system = params.get('system') || 'circulatory';
   const selectedId = params.get('organ');
   if (task?.assigned.type === 'reading' || !task && params.get('view') === 'textbook') {
-    const data = await studentCatalog();
-    return renderTextbook(root, data, { task, reference, paint, user });
+    return renderCloudTextbook(root, { assignment: task, repaint: paint, profile: user });
   }
   const mode = task ? 'svg' : params.get('view') || (params.has('system') ? 'svg' : 'atlas');
   if (mode === 'atlas') {

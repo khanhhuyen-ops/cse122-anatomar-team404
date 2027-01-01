@@ -143,7 +143,7 @@ PDF giáo trình được mở từ thiết bị người dùng qua mục Giáo 
 - `assets/icons/` (36 SVG từ Health Icons CC0 1.0 & Lucide ISC/MIT) và `assets/animations/` (3 tệp MP4/WebP) đã được ghi nhận đầy đủ giấy phép trong [docs/icon-animation-sources.md](docs/icon-animation-sources.md).
 - `assets/images/heart-openstax.jpg` và `assets/organ-svg/thorax.svg`: tài liệu tham chiếu giải phẫu nguồn [OpenStax Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body) (CC BY 4.0; giữ yêu cầu ghi công nguồn).
 - `assets/data/open-anatomy-catalog.json`: danh mục tham chiếu thuật ngữ/cấu trúc giải phẫu nguồn Open Anatomy Project / Terminologia Anatomica 2 (xem thêm [docs/anatomy-audit.md](docs/anatomy-audit.md)).
-- `assets/data/Giai Phau Nguoi-DH Y HN - virad.org.pdf` (61.6 MB) là bản giáo trình nhóm cung cấp. Bản cục bộ đọc từ tệp được Git bỏ qua. Bản Cloud hiện thông tin trích dẫn và số trang.
+- Giáo trình Giải phẫu người, Trường Đại học Y Hà Nội, NXB Y học 2006 có 516 trang PDF. Nhóm xác nhận quyền sử dụng trong AnatomAR. Trình đọc dùng tệp đã lưu trên R2 và cấp URL ký cho người dùng đăng nhập. Mục lục và ghi chú theo tài khoản lưu trong Supabase.
 
 ## Điểm ghép với các màn hình khác
 

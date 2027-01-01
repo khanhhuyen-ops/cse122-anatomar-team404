@@ -1,5 +1,5 @@
 import { interfaceIcon } from './icons.js';
-import { textbook } from './textbook.js';
+import { textbook, textbookSections } from './textbook.js';
 import { askAnatomyRag, MAX_QUESTION_LENGTH, ragSourceUrl } from './rag-api.js';
 
 const STORAGE_PREFIX = 'anatomar.rag.chat.v1:';
@@ -75,7 +75,10 @@ export function buildTextbookPdfUrl(pdfPage) {
   if (!Number.isInteger(page) || page < 1 || page > textbook.pages) {
     return null;
   }
-  return `${textbook.pdfUrl}#page=${page}`;
+  const chapter = textbookSections.find(({ pdfFrom, pdfTo }) => page >= pdfFrom && page <= pdfTo);
+  const url = new URL('../../pages/student-system-view.html', import.meta.url);
+  url.search = new URLSearchParams({ view: 'textbook', ...(chapter ? { section: chapter.id } : {}), pdfPage: String(page) });
+  return url.href;
 }
 
 function formatInlineMarkdown(escapedText, messageId, validCitationIds) {
