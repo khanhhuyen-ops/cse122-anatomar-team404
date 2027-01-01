@@ -24,7 +24,7 @@ function directUrl(value) {
 export function prepareModelBundle(entry, versionId, reference) {
   const read = (id) => () => modelBundleFileUrl(id, entry.id, versionId, reference);
   return {
-    ...entry, tab: 'model', resource_type: 'glb',
+    ...entry, tab: 'model', resource_type: 'glb', source_url: entry.sourceUrl,
     ...(entry.wholeId ? { loadUrl: read(entry.wholeId) } : {}),
     partFiles: entry.partFiles.map((file) => ({ ...file, loadUrl: read(file.id) })),
   };
@@ -101,7 +101,8 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
     }
     root.innerHTML = markup + '<div class="actions">' + open + arControls(entry) + '</div>' +
       (credit || source ? '<p class="media-credit">' + credit + (source
-        ? ' <a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Nguồn ↗</a>' : '') + '</p>' : '');
+        ? ' <a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">' +
+          (entry.partFiles?.length ? 'Nguồn mô hình ↗' : 'Nguồn ↗') + '</a>' : '') + '</p>' : '');
     bindCloudAr(root, entry.resourceId ? { ...entry, id: entry.resourceId } : entry);
     root.querySelector('img, video')?.addEventListener('error', () => {
       if (isCurrent()) root.insertAdjacentHTML('beforeend', '<p role="alert">Chưa mở được bản xem trước.</p>');

@@ -710,3 +710,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Bổ sung nhiệm vụ Atlas, ghi chú và FAQ cho lớp demo. Bộ sinh seed giữ các dòng đã tồn tại và chỉ thiết lập liên kết cha hoặc biến thể cho cơ quan vừa thêm.
 - **Review chéo và kiểm chứng**. Gemini chỉ ra việc seed cũ ghi đè dữ liệu, cách xử lý hạn mặc định và lượt cập nhật liên kết cơ quan. Codex sửa, dựng PostgreSQL từ schema rỗng và nạp lại seed sau khi đổi liên kết, tiến độ, nội dung ghi chú và tiêu đề. Các chỉnh sửa được giữ. Edge Chromium xác nhận lớp demo mở hai loại bài và học liệu cập nhật tiến độ. Gemini rà soát tĩnh và chạy bộ kiểm tra seed.
 - **Điều học được**. Tách trường hợp bổ sung dữ liệu mẫu khỏi việc cập nhật dữ liệu người dùng. Khóa bản ghi lớp và kiểm tra thành viên trước khi thêm nhiệm vụ mẫu.
+
+## 01/01/2027 · T05 · Nguồn mô hình Atlas theo phiên bản
+
+- **Công cụ**. Codex, Gemini trong Antigravity, PostgreSQL và Edge Chromium.
+- **Yêu cầu tính năng**. Tiếp tục khôi phục bản demo 31/12, ưu tiên Atlas, trình đọc và nhiệm vụ đọc giáo trình. Dùng PDF đã được cấp phép và kiểm thử trước khi phát hành.
+
+> Review T05 Atlas model provenance for AnatomyAR. Baseline 0390037 has a model source URL distinct from the organ theory source. Please inspect js/modules/model-bundle-editor.js, lesson-media.js, teaching-preview.js and supabase/migrations/0050_organ_lesson_copy.sql in this workspace. Return concise findings for a patch that stores an optional HTTPS model source in versioned resources JSON, uses it on newly uploaded GLBs and shows credits in preview and student view. Review how to preserve a previously saved model source when an old client omits the new key, and how copy, moderation and assigned versions keep their original provenance. Also identify the separate per-model visibility enforcement surfaces for a later task. Please review only, with no files changed, no live requests and no secrets read.
+
+> Please review the final T05 provenance delta for 0054, lesson-media.js and teaching-preview.js. I kept model credit visible while hiding descriptions, aligned the bundle source link labels, and added SQL IPv6/port validation. The SQL test verified omitted/cleared model source, forged inputs, copy, moderation and an assignment retaining the superseded version's source. Compare actual published reads with 0034 (which already filters per-resource catalog output). Call out any concrete source/version regression before release. Please review only, with no files changed, no live requests and no secrets read.
+
+- **Phần AI sinh**. Codex khôi phục trường nguồn mô hình độc lập trong T05. Ghi nguồn vào phiên bản học liệu và các GLB mới. Hiển thị tác giả, giấy phép và liên kết ngay trong trình xem.
+- **Review chéo và kiểm chứng**. Gemini rà soát lần lưu từ giao diện cũ, bản sao, điều hướng qua nhiệm vụ và kiểm tra URL. Sau review, Codex giữ thông tin nguồn khi ẩn mô tả, dùng cùng nhãn cho liên kết mô hình và bổ sung ca IPv6, cổng sai và IPv4 đặt trong ngoặc. Codex xác nhận migration 0034 đã lọc tài nguyên trả về ở danh mục. Đã kiểm tra qua trình duyệt, qua hai phiên giảng viên và qua các vai trò ở PostgreSQL.
+- **Điều học được**. Lưu nguồn trong phiên bản bài để nhiệm vụ ghim và phiên bản đã duyệt giữ đúng ghi công khi giảng viên cập nhật mô hình.
