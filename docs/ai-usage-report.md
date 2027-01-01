@@ -722,3 +722,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex khôi phục trường nguồn mô hình độc lập trong T05. Ghi nguồn vào phiên bản học liệu và các GLB mới. Hiển thị tác giả, giấy phép và liên kết ngay trong trình xem.
 - **Review chéo và kiểm chứng**. Gemini rà soát lần lưu từ giao diện cũ, bản sao, điều hướng qua nhiệm vụ và kiểm tra URL. Sau review, Codex giữ thông tin nguồn khi ẩn mô tả, dùng cùng nhãn cho liên kết mô hình và bổ sung ca IPv6, cổng sai và IPv4 đặt trong ngoặc. Codex xác nhận migration 0034 đã lọc tài nguyên trả về ở danh mục. Đã kiểm tra qua trình duyệt, qua hai phiên giảng viên và qua các vai trò ở PostgreSQL.
 - **Điều học được**. Lưu nguồn trong phiên bản bài để nhiệm vụ ghim và phiên bản đã duyệt giữ đúng ghi công khi giảng viên cập nhật mô hình.
+
+## 01/01/2027 · T05 · Phạm vi xem mô hình Atlas theo lớp
+
+- **Công cụ**. Codex, Gemini trong Antigravity, PostgreSQL và Edge Chromium.
+- **Yêu cầu tính năng**. Tiếp tục khôi phục chức năng Atlas của bản trình diễn 31/12 và xác nhận quyền mở học liệu trên Supabase/R2.
+
+> Audit T05 per-model visibility restoration against baseline 0390037 in AnatomyAR. The parent organ lesson and its GLB bundle can have separate class restrictions. Review current migrations 0006, 0022, 0023, 0034, 0035, 0038 and 0054 together with the signer read-resource and read-model-bundle handlers. Identify each permitted read path for a published lesson, its JSON, a pinned assignment or a raw part file, and review a least-privilege implementation that preserves older versions. Please propose regression cases for two classes, a class member, a nonmember, the owner and an administrator. Read only. Do not change files, use production or read credentials.
+
+> Please review the actual staged 0055 migration and T05 editor delta. PostgreSQL tests check a broad theory lesson with a class-only bundle, the catalog plus direct table RLS, the raw registry and version-aware signing, and a learner in two classes receiving the model only in the allowed assignment. The hosted schema check showed no direct browser write grant on content_versions. We keep this task limited to GLB bundles and preserve metadata for authorized direct readers. Please identify any release-blocking regression or permissions error in the actual patch. Read only. Do not change files, use production or read credentials.
+
+- **Phần AI sinh**. Codex khôi phục phạm vi riêng cho bộ GLB và kiểm tra quyền trên truy vấn nội dung, tài nguyên trực tiếp, lớp học và nhiệm vụ ghim phiên bản.
+- **Review chéo và kiểm chứng**. Gemini xác định các đường đọc cần kiểm tra và chỉ ra lỗi nhãn trong kho giảng viên, trạng thái trả về của liên kết nhiệm vụ và trường hợp thay đổi phạm vi toàn bài. Codex sửa các điểm này. PostgreSQL kiểm tra hai lớp, sinh viên tham gia cả hai lớp, giảng viên sở hữu bài, giảng viên khác và quản trị viên. Edge Chromium xác nhận giao diện, duyệt bài và đọc lại qua hai phiên.
+- **Điều học được**. Khi mô hình có phạm vi riêng, cả nội dung bài lẫn quyền ký tệp cần kiểm tra đúng lớp và phiên bản. Kiểm tra trực tiếp quyền theo lớp của nhiệm vụ khi một sinh viên tham gia nhiều lớp.

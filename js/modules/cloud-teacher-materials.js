@@ -39,6 +39,7 @@ async function previewResources(entries) {
 function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   const isOrgan = kind === 'organ';
   const base = entry?.version || {};
+  const existingBundle = (base.resources || []).find(({ partFiles }) => partFiles?.length);
   const id = entry?.id || 'lesson.' + crypto.randomUUID();
   const requestedOrgan = anatomy.organs.find((organ) => organ.id === query.get('organ'));
   const initialSystem = base.system_id ?? query.get('system') ?? requestedOrgan?.systemId ?? anatomy.systems[0]?.id;
@@ -83,7 +84,7 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
     '<fieldset class="stack"><legend>Tài nguyên đã xuất bản</legend><div data-linked-resources></div>' +
     existingReferences.map((entry) => '<label class="check"><input type="checkbox" name="existingResourceId" checked value="' +
       esc(entry.id) + '"> ' + esc(entry.title) + '</label>').join('') + '</fieldset>' +
-    (isOrgan ? bundleEditorMarkup() : '') +
+    (isOrgan ? bundleEditorMarkup(classes, existingBundle) : '') +
     '<div class="actions">' + button('Xem trước', 'data-preview-lesson') + '</div>' +
     select('Trạng thái lưu', 'state', option('draft', 'Lưu nháp') + option('pending', 'Gửi duyệt')) + '</div>',
   async (form) => {
@@ -101,7 +102,7 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   }, 'Lưu học liệu');
 
   const form = modal.querySelector('form');
-  bundle = bindBundleEditor(form, (base.resources || []).find(({ partFiles }) => partFiles?.length), base.title);
+  bundle = bindBundleEditor(form, existingBundle, base.title);
   const previewControl = form.querySelector('[data-preview-lesson]');
   previewControl.onclick = () => run(previewControl, async () => {
     const draft = readDraft(form);
@@ -260,7 +261,7 @@ export async function mountCloudTeacherMaterials(page) {
       return rows.concat((version.resources || []).filter(({ id, title }) => id && title).map((resource) => ({
         entry, resource, title: resource.title,
         kind: isModelResource(resource) ? 'model' : 'resource',
-        scope: version.visibility === 'class' || resource.visibility === 'class' ? 'class' : version.visibility,
+        scope: version.visibility === 'class' || resource.visibility === 'class' ? 'class' : (resource.visibility || version.visibility),
       })));
     });
     function renderList() {
