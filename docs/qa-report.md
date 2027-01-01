@@ -383,3 +383,24 @@ Edge Chromium đã kiểm tra tạo và sửa mô tả lớp, mã tham gia, gỡ
 ### Đối chiếu tiếp theo · A01
 
 Mở bảng điều khiển quản trị trên snapshot `0390037` và staging Cloud. Đã xác nhận hai vùng “Hoạt động gần đây” và “Độ phủ học liệu theo hệ” có trên baseline và thiếu ở bản Cloud trước thay đổi. Ảnh kiểm chứng lưu trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/).
+
+
+### A01/A05 · Hoạt động quản trị, metadata và độ phủ
+
+Đối chiếu Playwright xác nhận baseline có hoạt động gần đây và độ phủ theo hệ, còn bản Cloud trước thay đổi thiếu hai vùng này. Bản ứng viên dùng dữ liệu PostgreSQL/PostgREST để hiện hàng đợi, hoạt động đã xử lý, metadata thiếu và học liệu theo hệ.
+
+Đã duyệt và từ chối hai bài ngay từ A01, mở lại phản hồi và vào độ phủ hệ tuần hoàn để mở phiên bản đã xuất bản. Đã kiểm tra mục metadata thiếu và API từ chối tài khoản sinh viên, giảng viên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Bộ dịch vụ Node và ca SQL quyền đã qua.
+
+### Website thực · Bảng điều khiển quản trị
+
+Bản `1e5a58c` từ [PR 47](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/47) phục vụ hai tệp JavaScript đối chiếu. Migration `20270101010041_0041_admin_dashboard_overview.sql` đã áp dụng. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53071908534).
+
+Trên website, giảng viên gửi hai bài riêng và quản trị xử lý trực tiếp từ A01. Một bài được công bố, một bài bị từ chối. Cả hai xuất hiện ở Hoạt động gần đây. Bảng độ phủ hệ tuần hoàn mở được bản đã công bố và không liệt kê bản bị từ chối. Phiên sinh viên và giảng viên bị chặn ở các API quản trị. Đã xác nhận còn 0 tài khoản, bài, phiên bản và bản ghi duyệt theo ID kiểm thử.
+
+### Đối chiếu tiếp theo · A04
+
+Đã mở bản demo và Cloud staging bằng vai trò quản trị. Bản demo có nút Lưu trữ hoặc Khôi phục trên bản ghi, kèm cảnh báo tham chiếu khi lưu trữ. Cloud có trạng thái Lưu trữ trong biểu mẫu Sửa, nhưng hành động trực tiếp trên thẻ tài nguyên là Xóa. Đã mở rồi hủy hộp thoại, chưa thực hiện ghi. Cần khôi phục luồng lưu trữ/khôi phục có kiểm tra tham chiếu và xác minh tệp R2 còn nguyên. [Ảnh QA cục bộ](../qa-artifacts/parity-20270101/).
+
+### Hồi quy ưu tiên sau phát hành 1e5a58c
+
+Đã chạy lại trên Edge Chromium với hai phiên Supabase thật. SVG Tim mở ảnh và mô hình R2 phân tách, trình đọc mở Bài 20 tại trang PDF 214. Giảng viên dùng luồng T07 mới tạo lớp rồi giao bài. Sinh viên tham gia, mở PDF và xác nhận đã đọc. Giảng viên và một phiên sinh viên mới đều thấy 1/1. Đã dọn lớp và nhiệm vụ kiểm thử, còn 0 bản ghi theo ID của lượt này.

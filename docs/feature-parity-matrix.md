@@ -70,3 +70,12 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | Màn hình | Hành vi baseline | Kết quả kiểm tra | Trạng thái |
 | --- | --- | --- | --- |
 | A01 | Hoạt động gần đây và độ phủ học liệu theo hệ | Bản demo có hai vùng và bản Cloud trước thay đổi thiếu chúng. Kiểm tra bằng trình duyệt với vai trò quản trị, ảnh lưu ngoài Git. | DEGRADED trong bản đang nghiệm thu T07 |
+
+## Bản phát hành bảng điều khiển quản trị
+
+| Màn hình | Hành vi baseline và đối chiếu | Trạng thái |
+| --- | --- | --- |
+| A01/A05 | Tác vụ, hoạt động gần đây, metadata và độ phủ. Hai bài thử được duyệt/từ chối, danh mục theo hệ chỉ mở bản đã công bố. | PASS ca nghiệp vụ trên website |
+| A04 | Bản demo có thao tác lưu trữ, khôi phục và cảnh báo tham chiếu riêng. Cloud có trạng thái trong biểu mẫu sửa và nút Xóa trực tiếp. | DEGRADED ở thao tác trực tiếp. Chưa thực hiện thao tác ghi trong lượt đối chiếu |
+
+[QA và bằng chứng](qa-report.md#website-thực--bảng-điều-khiển-quản-trị).

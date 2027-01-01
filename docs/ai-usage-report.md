@@ -547,3 +547,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bản demo là căn cứ đối chiếu giao diện và các thao tác đã có.
 - **Cách kiểm chứng**. Mở cùng tuyến chi tiết trong bản demo và website cũ. Chạy staging với phiên giảng viên, sinh viên và quản trị để tạo, sửa, tìm lớp, thêm/gỡ thành viên, duyệt và xem học liệu, mở bài giao, xuất CSV và lưu trữ.
 - **Điều học được**. Dùng ID lớp trong URL giúp các liên kết từ báo cáo và nhiệm vụ mở đúng tab. Bản xem trước của giảng viên cần gắn với phiên bản đã duyệt cho lớp, kể cả khi giảng viên đã có bản nháp mới.
+
+## 2027-01-01 · Khôi phục bảng điều khiển quản trị
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Playwright Edge Chromium và Supabase CLI.
+- **Prompt chính**. Đối chiếu các màn hình còn thiếu của bản demo 31/12 và khôi phục với dữ liệu Cloud đang dùng.
+- **Phần AI sinh**. Khôi phục tác vụ cần chú ý, hoạt động gần đây, metadata tài nguyên và độ phủ theo hệ ở A01. Dùng chung hộp thoại quyết định với A05, thêm cách mở học liệu đã xuất bản từ bảng độ phủ.
+- **Phần nhóm**. Bản demo là tham chiếu cho bố cục và nghiệp vụ quản trị.
+- **Cách kiểm chứng**. Đối chiếu snapshot với trang Cloud trong trình duyệt. Trên staging duyệt một bài và từ chối một bài khác, mở lại hoạt động, kiểm tra metadata thiếu và học liệu đã công bố theo hệ. Kiểm thử quyền bởi sinh viên và giảng viên.
+- **Điều học được**. Số độ phủ cần đếm bản xuất bản hiện hành, kể cả nội dung cấp theo lớp. Mục còn thiếu nguồn hoặc giấy phép được xác định trực tiếp từ metadata Supabase.

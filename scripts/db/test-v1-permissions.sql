@@ -36,6 +36,11 @@ begin
     raise exception 'Student could read the teacher report';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.cloud_admin_dashboard();
+    raise exception 'Student could read the administrator dashboard';
+  exception when insufficient_privilege then null;
+  end;
 end
 $$;
 
@@ -73,6 +78,11 @@ begin
     perform public.cloud_teacher_class_materials('classroom.v1-qa-permissions');
     raise exception 'Teacher outside the class could read its library';
   exception when sqlstate 'PT404' then null;
+  end;
+  begin
+    perform public.cloud_admin_published_coverage('circulatory', 'organ');
+    raise exception 'Teacher could read administrator coverage details';
+  exception when insufficient_privilege then null;
   end;
 end
 $$;
