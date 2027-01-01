@@ -618,3 +618,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Giao diện bản demo, quy tắc quản trị của nhóm và các tài khoản lớp mẫu làm căn cứ đối chiếu.
 - **Cách kiểm chứng**. SQL kiểm tra vai trò ban đầu. Trình duyệt chạy Edge Function thật với Auth thử trên staging, kiểm tra đăng nhập sau khi tạo, vô hiệu hóa và mở lại, xử lý lớp đang phụ trách và lỗi trùng email.
 - **Điều học được**. Quyền của tài khoản đăng ký công khai và tài khoản được quản trị viên tạo cần nguồn dữ liệu cấp quyền riêng. Hồ sơ dùng chung tiếp tục là nguồn phân quyền sau khi tài khoản đổi vai trò.
+
+## 2027-01-01 · Xem trước Atlas và tài nguyên trong kho giảng viên
+
+- **Công cụ**. Codex, Playwright, PostgreSQL, PostgREST, Supabase CLI và GitHub CLI.
+- **Prompt chính**. Tiếp tục khôi phục đầy đủ bản demo chiều 31/12. Giữ các chức năng đã có của giảng viên và kiểm thử trước khi hợp nhất, phát hành.
+- **Phần AI sinh**. Nối xem trước bài cơ quan, chú thích SVG và tệp GLB đang soạn. Khôi phục các dòng tài nguyên trong kho, bộ lọc loại và mở biểu mẫu giao đúng tài nguyên theo lớp có quyền.
+- **Phần nhóm**. Trình bày bản demo, danh mục mô hình và quy tắc giao học liệu theo lớp của AnatomAR làm căn cứ đối chiếu.
+- **Cách kiểm chứng**. Mở snapshot và bản Cloud trong trình duyệt. Kiểm tra trực tiếp chú thích, mô hình, focus, bản nháp, bộ lọc, giao ảnh theo phiên bản đã duyệt và sinh viên mở ảnh. Dùng SQL để đối chứng quyền giảng viên, sinh viên và lớp, rồi chạy hồi quy các tuyến.
+- **Điều học được**. Tệp trong bản đang sửa có thể xem trước, còn thao tác giao phải dựa vào phiên bản xuất bản và phạm vi mà nghiệp vụ nhiệm vụ cho phép.

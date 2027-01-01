@@ -511,3 +511,11 @@ Lượt chạy đầu trên vtkh.cloud trả trạng thái tạo thành công, n
 ### Website thực · Đọc giáo trình theo nhiệm vụ
 
 Đã chạy lại trọn luồng trên vtkh.cloud bằng hai tài khoản Supabase riêng. Giảng viên tạo lớp, sinh viên vào lớp bằng mã, giảng viên giao Bài 20. Nhiệm vụ mở trình đọc giáo trình ở trang PDF 214. Yêu cầu từng phần đến R2 trả HTTP 206 và dữ liệu PDF đúng định dạng. Sau khi sinh viên xác nhận đã đọc, phiên đăng nhập sinh viên thứ hai và trang giảng viên cùng hiển thị hoàn thành 1/1. Đã dọn lớp, nhiệm vụ và hai tài khoản thử.
+
+### T05, T09 · Xem trước bản nháp và giao từng tài nguyên
+
+Trình duyệt xác nhận snapshot `0390037` có xem trước trước khi lưu và bộ lọc mô hình/tài nguyên bổ trợ trong kho. Bản Cloud trước thay đổi mở được trình chiếu của bản đã lưu và chỉ liệt kê bài, sơ đồ, quiz hoặc thẻ trong kho.
+
+Staging PostgreSQL/PostgREST và Edge Chromium đã kiểm tra nhãn SVG chưa lưu, mở tệp GLB đang chọn, hiển thị mô tả mới của mesh và trả focus về nút xem trước. Yêu cầu xem trước không ghi bản nháp hoặc tải tệp lên R2. Kho lọc và mở từng tài nguyên, phân biệt tệp chỉ có trên bản nháp với tệp có thể giao. Khi chọn giao ảnh từ bản đã duyệt, biểu mẫu tự chọn lớp đủ quyền. Đổi sang lớp ngoài phạm vi bỏ lựa chọn này. Sinh viên mở đúng ảnh được giao.
+
+SQL xác nhận kho chỉ hiện bài của giảng viên đang đăng nhập và từ chối sinh viên. Danh sách tài nguyên có thể giao dựa trên lựa chọn nhiệm vụ của bản đã xuất bản và lớp đang mở. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase hosted chạy thử chỉ liệt kê migration 0049. Định nghĩa trước thay đổi đã được sao lưu riêng.
