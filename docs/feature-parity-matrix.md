@@ -47,3 +47,8 @@ Phạm vi kiểm thử gồm 36 tuyến giao diện ở hai viewport, các luồ
 ## Bản phát hành đề xuất và bàn giao
 
 [PR 39](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/39) phát hành `c235578` trên Pages, xác minh 5/5 tệp JavaScript khớp Git. T11 và A05 đã qua hai luồng trực tiếp trên website. Giảng viên tiếp nhận và nối bản nháp, quản trị duyệt, sinh viên mở đúng học liệu, sau đó giảng viên chuyển một yêu cầu khác vào hàng đợi quản trị. Cả ba vai trò dùng tài khoản Supabase thực. [Lượt triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068125756).
+
+
+## Bản phát hành học liệu theo lớp
+
+S01 khôi phục đường dẫn từ danh sách lớp vào học liệu được cấp và nhiệm vụ của lớp. Trên `vtkh.cloud`, giảng viên tạo lớp, quản trị duyệt bài dành riêng cho lớp, sinh viên mở đúng bài. Khi gỡ thành viên, quyền đọc bài và danh mục của lớp bị thu hồi. Staging cũng chạy trường hợp lớp lưu trữ và lọc nhiệm vụ cùng lớp. [Lượt phát hành 04c0114](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068882186).
