@@ -32,6 +32,7 @@ function versionFields(v) {
     "Thẻ ghi nhớ": collection(v.cards, (c) => parts([c.organId, c.front, c.back])),
     "Tài nguyên": collection(v.resources, (r) => lines([
       parts([r.title, r.kind, r.url || r.upload?.name || r.resourceId, r.author, r.sourceUrl, r.license, scope[r.visibility]]),
+      array(r.classIds).length ? parts(["Lớp được xem tài nguyên", ...array(r.classIds).map((id) => v.resource_class_names?.[id] || id)]) : "",
       parts([r.altText, r.modelLocation, r.modelFunction]),
       ...array(r.partFiles).flatMap((p) => [p.upload?.name || p.resourceId,
         ...array(p.meshes).map((m) => parts([m.name, m.modelLocation, m.modelFunction, m.structureId]))]),
