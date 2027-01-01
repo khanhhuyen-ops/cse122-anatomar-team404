@@ -130,3 +130,12 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | Chạy lại dữ liệu khởi tạo | PASS trên PostgreSQL khởi tạo mới và có dữ liệu. Chỉnh sửa, tiến độ và liên kết đã thay đổi được giữ khi chạy lại. |
 
 [QA website](qa-report.md#website-thực--dữ-liệu-trình-diễn-atlas).
+
+## Biên soạn Atlas T05
+
+| Hạng mục | Trạng thái hiện tại |
+| --- | --- |
+| URL nguồn mô hình riêng và ghi công theo phiên bản | PASS trên staging và website. URL mô hình và lý thuyết lưu riêng, hiện đúng nguồn trong Atlas và trong nhiệm vụ ghim phiên bản cũ. |
+| Phạm vi xem riêng của bộ mô hình | MISSING trong giao diện đang phát hành. Edge Chromium xác nhận baseline có lựa chọn theo lớp riêng cho bộ GLB. Đang kiểm thử phạm vi lưu, danh mục, nhiệm vụ và trình ký URL R2. |
+
+[QA website](qa-report.md#website-thực--nguồn-mô-hình-atlas-theo-phiên-bản).
