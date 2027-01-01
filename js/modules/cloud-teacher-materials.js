@@ -11,6 +11,7 @@ import { bindReviewMedia, reviewVersion } from './admin-review-content.js';
 import { isModelResource } from './organ-model-media.js';
 import { isPublicSample } from '../services/visitor-cloud-service.js';
 import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
+import { atlasAttachmentEditorMarkup, bindAtlasAttachmentEditor, isExternalAtlasAttachment } from './atlas-attachment-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
 import { changeMaterial, copyOrganLesson, organCopyTargets, saveAtlasLesson, teacherMaterials, teachingViewPreset,
   saveTeachingView } from '../services/cloud-material-service.js';
@@ -45,13 +46,15 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   const initialSystem = base.system_id ?? query.get('system') ?? requestedOrgan?.systemId ?? anatomy.systems[0]?.id;
   const selectedResources = new Set((base.resources || []).map(({ id, assetId }) =>
     resources.find((entry) => assetId && entry.legacy_model_id === assetId)?.id || id));
-  const existingReferences = (base.resources || []).filter(({ id, assetId, partFiles }) => {
-    if (partFiles?.length) return false;
+  const existingReferences = (base.resources || []).filter((reference) => {
+    const { id, assetId, partFiles } = reference;
+    if (partFiles?.length || isExternalAtlasAttachment(reference)) return false;
     const record = resources.find((row) => row.id === id || (assetId && row.legacy_model_id === assetId));
     if (!record) return Boolean(assetId);
     return isOrgan && Boolean(base.metadata?.copyOfVersion) && Boolean(record.organ_id) && record.organ_id !== base.organ_id;
   });
   let bundle;
+  let attachments;
   function readDraft(form) {
     const fields = new FormData(form);
     const scope = value(form, 'visibility');
@@ -84,7 +87,7 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
     '<fieldset class="stack"><legend>Tài nguyên đã xuất bản</legend><div data-linked-resources></div>' +
     existingReferences.map((entry) => '<label class="check"><input type="checkbox" name="existingResourceId" checked value="' +
       esc(entry.id) + '"> ' + esc(entry.title) + '</label>').join('') + '</fieldset>' +
-    (isOrgan ? bundleEditorMarkup(classes, existingBundle) : '') +
+    (isOrgan ? bundleEditorMarkup(classes, existingBundle) + atlasAttachmentEditorMarkup() : '') +
     '<div class="actions">' + button('Xem trước', 'data-preview-lesson') + '</div>' +
     select('Trạng thái lưu', 'state', option('draft', 'Lưu nháp') + option('pending', 'Gửi duyệt')) + '</div>',
   async (form) => {
@@ -96,19 +99,21 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
     if (draft.visibility === 'class' && !draft.classIds.length) {
       throw new ApiError('Chọn các lớp đang mở do bạn phụ trách.', { status: 422 });
     }
+    const externalAttachments = attachments?.read(draft, true);
     const modelBundle = await bundle?.save(draft, send);
-    await saveAtlasLesson(kind, id, base.updated_at, { ...draft, modelBundle }, send);
+    await saveAtlasLesson(kind, id, base.updated_at, { ...draft, modelBundle, externalAttachments }, send);
     return refresh;
   }, 'Lưu học liệu');
 
   const form = modal.querySelector('form');
   bundle = bindBundleEditor(form, existingBundle, base.title);
+  if (isOrgan) attachments = bindAtlasAttachmentEditor(form, classes, base.resources || []);
   const previewControl = form.querySelector('[data-preview-lesson]');
   previewControl.onclick = () => run(previewControl, async () => {
     const draft = readDraft(form);
     const model = bundle?.preview(base.id, draft);
     const links = resources.filter((asset) => draft.resourceIds.includes(asset.id)).map(({ id, title }) => ({ id, title }))
-      .concat(existingReferences.filter(({ id }) => draft.existingResourceIds.includes(id)));
+      .concat(existingReferences.filter(({ id }) => draft.existingResourceIds.includes(id)), attachments?.read(draft, false) || []);
     const attached = await lessonResources(draft.organId, links, true, { linkedOnly: true });
     const media = await previewResources(attached);
     if (!modal.open) return;
