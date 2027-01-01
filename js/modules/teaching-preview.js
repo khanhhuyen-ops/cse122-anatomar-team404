@@ -344,7 +344,11 @@ export function teachingPreview(version, data, { presentation = true, structureL
         });
       } else {
         const entry = models[Number(selected)];
-        panel.innerHTML = modelViewer('data-teach-load') + '<div data-teach-text>' + modelOverview(entry) + '</div>';
+        const source = safeUrl(entry.sourceUrl);
+        const credit = [entry.author, entry.license].filter(Boolean).map(esc).join(' · ');
+        panel.innerHTML = modelViewer('data-teach-load') + '<div data-teach-text>' + modelOverview(entry) + '</div>' +
+          (credit || source ? '<p class="media-credit">' + credit + (source
+            ? ' <a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Nguồn mô hình ↗</a>' : '') + '</p>' : '');
         const organOptions = {
           presentation,
           onSelect: (part) => {
