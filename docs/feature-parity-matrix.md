@@ -62,3 +62,11 @@ S01 khôi phục đường dẫn từ danh sách lớp vào học liệu đượ
 | T04/T07 | Xuất theo lớp và bản chốt sau lưu trữ | PASS CSV toàn lớp trên staging, PASS bản chốt sau lưu trữ trên website. Lớp lưu trữ trước thời điểm triển khai có thể xem dữ liệu còn lưu. |
 
 [QA và lượt phát hành](qa-report.md#website-thực--báo-cáo-giảng-viên).
+
+## Bản phát hành quản lý lớp T07
+
+T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết đúng vào Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ. Tạo/sửa mô tả, sinh viên tham gia bằng mã, gỡ thành viên, xem học liệu đã duyệt, xuất CSV và lưu trữ đã kiểm thử trên website. [QA](qa-report.md#website-thực--quản-lý-lớp-t07).
+
+| Màn hình | Hành vi baseline | Kết quả kiểm tra | Trạng thái |
+| --- | --- | --- | --- |
+| A01 | Hoạt động gần đây và độ phủ học liệu theo hệ | Bản demo có hai vùng và bản Cloud trước thay đổi thiếu chúng. Kiểm tra bằng trình duyệt với vai trò quản trị, ảnh lưu ngoài Git. | DEGRADED trong bản đang nghiệm thu T07 |

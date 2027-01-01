@@ -373,3 +373,13 @@ Bản chốt được lưu từ thời điểm tính năng triển khai. Các l�
 Trên snapshot `0390037`, đã mở bộ lọc lớp và năm tab Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ. Trên website trước thay đổi, URL `?class=…&tab=materials` quay lại danh sách và thiếu các tab.
 
 Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/gỡ thành viên, theo dõi quyền ngoài lớp, mở bản xem trước học liệu được quản trị duyệt, hiển thị nhiệm vụ của đúng lớp, tải CSV và xem trạng thái lưu trữ ở phiên mobile độc lập. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. SQL xác nhận giảng viên ngoài lớp không đọc được metadata hoặc học liệu của lớp.
+
+### Website thực · Quản lý lớp T07
+
+Bản `d89fab4` từ [PR 45](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/45) phục vụ 5/5 tệp đối chiếu. Supabase đã áp dụng migration `20270101010040_0040_teacher_class_management.sql`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53071230152).
+
+Edge Chromium đã kiểm tra tạo và sửa mô tả lớp, mã tham gia, gỡ quyền sinh viên, mở đủ năm tab, xem trước học liệu được duyệt, xuất CSV và lọc lớp đã lưu trữ. Sau lưu trữ, sinh viên không còn nhận bài dành riêng cho lớp từ danh mục. Đã dọn lớp, học liệu, bản chốt và tài khoản quản trị kiểm thử. Kiểm tra staging ở 390 px qua phiên riêng, không tràn ngang ở chi tiết lớp.
+
+### Đối chiếu tiếp theo · A01
+
+Mở bảng điều khiển quản trị trên snapshot `0390037` và staging Cloud. Đã xác nhận hai vùng “Hoạt động gần đây” và “Độ phủ học liệu theo hệ” có trên baseline và thiếu ở bản Cloud trước thay đổi. Ảnh kiểm chứng lưu trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/).
