@@ -2,6 +2,7 @@ import { ApiError } from '../services/http-client.js';
 import { safeUrl } from './role-content.js';
 import { button, esc, field, option, select } from './role-ui.js';
 import { isRestrictedTextbookUrl } from './textbook.js';
+import { isExternalAtlasAttachment } from './lesson-media.js';
 
 const formats = { pdf: 'PDF', image: 'Ảnh', svg: 'Sơ đồ SVG', animation: 'Video hoặc hoạt ảnh' };
 const visibilityLabels = {
@@ -9,8 +10,6 @@ const visibilityLabels = {
   students: 'Người dùng đã đăng nhập',
   class: 'Chỉ các lớp được chọn',
 };
-
-export const isExternalAtlasAttachment = (entry) => /^attachment[.][a-f0-9-]{36}$/.test(entry?.id || '');
 
 export function atlasAttachmentEditorMarkup() {
   return '<fieldset class="stack"><legend>Tài liệu đính kèm qua HTTPS</legend>' +
@@ -83,15 +82,17 @@ export function bindAtlasAttachmentEditor(form, classes, existing) {
       const rawSource = fieldValue('attachmentSource');
       const url = /^https:\/\//i.test(rawFile) ? safeUrl(rawFile) : '';
       const sourceUrl = /^https:\/\//i.test(rawSource) ? safeUrl(rawSource) : '';
+      const kind = fieldValue('attachmentKind');
       const visibility = fieldValue('attachmentVisibility');
       const classIds = visibility === 'class'
         ? [...row.querySelectorAll('[name=attachmentClassId]:checked')].map((control) => control.value) : [];
       const fields = {
         attachmentTitle: title,
-        attachmentUrl: url.length <= 500 && !/[\s\\]/.test(rawFile) && !isRestrictedTextbookUrl(url) && url,
+        attachmentUrl: url.length <= 500 && !/[\s\\]/.test(rawFile) && !isRestrictedTextbookUrl(url) &&
+          !(kind === 'animation' && /[.](glb|gltf)([?#]|$)/i.test(url)) && url,
         attachmentAuthor: author,
         attachmentLicense: license,
-        attachmentSource: sourceUrl.length <= 500 && !/[\s\\]/.test(rawSource) && sourceUrl,
+        attachmentSource: sourceUrl.length <= 500 && !/[\s\\]/.test(rawSource) && !isRestrictedTextbookUrl(sourceUrl) && sourceUrl,
         attachmentAlt: altText,
       };
       const missing = Object.keys(fields).find((key) => !fields[key]);
@@ -105,7 +106,7 @@ export function bindAtlasAttachmentEditor(form, classes, existing) {
         (row.querySelector('[name=attachmentClassId]') || row.querySelector('[name=attachmentVisibility]')).focus();
         throw new ApiError('Chọn lớp được xem tài liệu trong phạm vi của bài học.', { status: 422 });
       }
-      entries.push({ id: row.dataset.id, kind: fieldValue('attachmentKind'), title, url, sourceUrl,
+      entries.push({ id: row.dataset.id, kind, title, url, sourceUrl,
         author, license, altText, visibility, classIds });
     }
     return entries;

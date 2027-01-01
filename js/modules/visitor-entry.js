@@ -55,7 +55,8 @@ function previewMedia(organ, catalog) {
   const model = resourceAssets.find(isModel) || featuredAssets.find(isModel);
   const asset = model || resourceAssets.find((entry) => entry.kind !== "model") ||
     featuredAssets.find((entry) => entry.kind !== "model");
-  const image = asset?.kind === "image" ? asset : resources.find((resource) => resource.kind === "image");
+  const isImage = (entry) => entry?.kind === "image" || entry?.kind === "svg";
+  const image = isImage(asset) ? asset : resources.find(isImage);
   return { version, asset, model, image };
 }
 
@@ -226,11 +227,13 @@ async function mountPreview(root, catalog) {
   const { version, asset, model, image } = previewMedia(organ, catalog);
   const modelUrl = model && (isPublicSample(model.id)
     ? await publicSampleUrl(model.id) : localAsset(model.path));
-  const mediaCredit = asset ? [
-    typeof asset.author === "string" && asset.author.trim() ? esc(asset.author.trim()) : "",
-    typeof asset.license === "string" && asset.license.trim() ? esc(asset.license.trim()) : "",
-    safeUrl(asset.sourceUrl)
-      ? `<a href="${esc(safeUrl(asset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
+  const imageUrl = safeUrl(image?.path || image?.url, true);
+  const creditAsset = model || (imageUrl ? image : asset);
+  const mediaCredit = creditAsset ? [
+    typeof creditAsset.author === "string" && creditAsset.author.trim() ? esc(creditAsset.author.trim()) : "",
+    typeof creditAsset.license === "string" && creditAsset.license.trim() ? esc(creditAsset.license.trim()) : "",
+    safeUrl(creditAsset.sourceUrl)
+      ? `<a href="${esc(safeUrl(creditAsset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
   ].filter(Boolean) : [];
   const lessonSource = safeUrl(version?.sourceUrl);
   const videos = await Promise.all(publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo)
@@ -255,7 +258,7 @@ async function mountPreview(root, catalog) {
       ${model ? `<div class="viewer compact-viewer">
         <div class="viewer-stage" data-organ-stage><p role="status">Đang chuẩn bị mô hình 3D…</p></div>
         <div class="viewer-controls" data-organ-controls></div>
-      </div>` : image ? `<img class="visitor-organ-image" src="${esc(localAsset(image.path || image.url))}" alt="${esc(image.altText || organ.nameVi)}">`
+      </div>` : imageUrl ? `<img class="visitor-organ-image" src="${esc(imageUrl)}" alt="${esc(image.altText || organ.nameVi)}" referrerpolicy="no-referrer">`
       : `<div class="visitor-text-preview"><span aria-hidden="true">✦</span><strong>Mẫu xem trước dạng văn bản</strong>
         <p>${esc(organ.nameVi)} thuộc ${esc(systemName(catalog.systems, primarySystemId))}. Chưa có mô hình được cấp phép và xác minh cho mục này.</p>
       </div>`}

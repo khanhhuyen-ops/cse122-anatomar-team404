@@ -4,6 +4,8 @@ import { arControls, bindCloudAr } from './cloud-ar.js';
 import { dialog, esc } from './role-ui.js';
 import { isRestrictedTextbookUrl, textbook } from './textbook.js';
 
+export const isExternalAtlasAttachment = (entry) => /^attachment[.][a-f0-9-]{36}$/.test(entry?.id || '');
+
 const staticAssets = new URL('../../assets/', import.meta.url);
 const tabByType = { glb: 'model', usdz: 'model', image: 'image', video: 'video', pdf: 'pdf' };
 const typeByKind = { model: 'glb', image: 'image', svg: 'image', animation: 'video', video: 'video', pdf: 'pdf' };
@@ -82,7 +84,7 @@ export async function renderLessonMedia(root, entry, isCurrent = () => root.isCo
     if (!target && !entry.partFiles?.length) throw new Error('Chưa có tệp để mở.');
     const title = esc(entry.title);
     const externalPdf = entry.resource_type === 'pdf' && !entry.storage_provider &&
-      new URL(target).origin !== location.origin;
+      (isExternalAtlasAttachment(entry) || new URL(target).origin !== location.origin);
     const open = target ? '<a class="button ' + (externalPdf ? 'primary' : 'secondary') + '" href="' + esc(target) +
       '" target="_blank" rel="noopener noreferrer">' + (externalPdf ? 'Đọc PDF ở trang nguồn ↗' : 'Mở tệp ở tab mới ↗') + '</a>' : '';
     const credit = [entry.author, entry.license].filter(Boolean).map(esc).join(' · ');

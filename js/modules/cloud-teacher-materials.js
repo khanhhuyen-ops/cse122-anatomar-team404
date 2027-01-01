@@ -6,12 +6,12 @@ import { getSession } from '../services/auth-service.js';
 import { ApiError } from '../services/http-client.js';
 import { teachingPreview } from './teaching-preview.js';
 import { listResources } from '../services/resource-service.js';
-import { lessonMediaUrl, lessonResources, openLessonMedia } from './lesson-media.js';
+import { isExternalAtlasAttachment, lessonMediaUrl, lessonResources, openLessonMedia } from './lesson-media.js';
 import { bindReviewMedia, reviewVersion } from './admin-review-content.js';
 import { isModelResource } from './organ-model-media.js';
 import { isPublicSample } from '../services/visitor-cloud-service.js';
 import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
-import { atlasAttachmentEditorMarkup, bindAtlasAttachmentEditor, isExternalAtlasAttachment } from './atlas-attachment-editor.js';
+import { atlasAttachmentEditorMarkup, bindAtlasAttachmentEditor } from './atlas-attachment-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
 import { changeMaterial, copyOrganLesson, organCopyTargets, saveAtlasLesson, teacherMaterials, teachingViewPreset,
   saveTeachingView } from '../services/cloud-material-service.js';

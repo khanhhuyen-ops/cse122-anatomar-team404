@@ -21,7 +21,7 @@ declare
 begin
   if payload is null then
     -- A cached editor does not send the new field and must retain the stored attachments.
-    return coalesce((select jsonb_agg(entry order by position)
+    payload := coalesce((select jsonb_agg(entry order by position)
       from jsonb_array_elements(coalesce(previous, '[]'::jsonb)) with ordinality r(entry,position)
       where entry->>'id' ~ '^attachment[.][a-f0-9-]{36}$'), '[]'::jsonb);
   end if;
@@ -46,8 +46,10 @@ begin
       or length(btrim(item->>'altText')) not between 1 and 500
       or not coalesce(private.valid_atlas_https_url(file_url), false)
       or not coalesce(private.valid_atlas_https_url(source_url), false)
-      or (file_url ~* '^https://drive[.]google[.]com([/:?#]|$)' and position('1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE' in file_url) > 0)
-      or file_url ~* '^https://[a-z0-9.-]+[.]r2[.]cloudflarestorage[.]com[/:?#].*[?&]x-amz-signature=' then
+      or (item->>'kind' = 'animation' and file_url ~* '[.](glb|gltf)([?#]|$)')
+      or exists (select 1 from unnest(array[file_url, source_url]) candidate where
+        (candidate ~* '^https://drive[.]google[.]com([/:?#]|$)' and position('1SQkTwgZFvyQzFnbwnz5uEDTDw27NfeZE' in candidate) > 0)
+        or candidate ~* '^https://[a-z0-9.-]+[.]r2[.]cloudflarestorage[.]com[/:?#].*[?&]x-amz-signature=') then
       raise exception 'Điền tên, ghi công, mô tả và các URL HTTPS hợp lệ cho tài liệu đính kèm.' using errcode = 'PT422';
     end if;
     item_scope := private.validate_atlas_bundle_scope(item, null, teacher, lesson_scope, lesson_classes);
@@ -72,8 +74,99 @@ returns boolean language sql stable set search_path = '' as $$
   );
 $$;
 
+-- The visitor catalog needs the public parts of a lesson even when raw version RLS cannot redact its attachments.
+create function private.visitor_public_organ_lessons()
+returns table(lesson_id text, version_id text, organ_id text, lesson jsonb, version jsonb)
+language sql stable security definer set search_path = '' as $$
+  select l.id, v.id, l.organ_id, to_jsonb(l), to_jsonb(v) || jsonb_build_object('resources',
+    coalesce((select jsonb_agg(r.entry || jsonb_build_object('visibility','public') order by r.position)
+      from jsonb_array_elements(case when jsonb_typeof(v.resources) = 'array' then v.resources else '[]'::jsonb end)
+        with ordinality r(entry,position)
+      where r.entry->>'visibility' = 'public' or
+        (r.entry->>'visibility' is null and r.entry->>'id' ~ '^attachment[.][a-f0-9-]{36}$')), '[]'::jsonb))
+  from public.organ_lessons l
+  join public.content_versions v on v.id = l.published_version_id and v.content_id = l.id and v.content_type = 'organ'
+  join public.organs o on o.id = l.organ_id
+  where l.archived_at is null and v.state = 'published' and v.visibility = 'public'
+    and not private.is_managed_classroom_id(l.id) and not private.is_managed_classroom_id(v.id)
+    and exists (select 1 from public.public_settings p join public.body_systems s
+      on s.id = any(p.featured_system_ids) and (s.id = o.system_id or s.id = any(o.system_ids))
+      where p.id = 'default' and s.is_public and s.archived_at is null);
+$$;
+
+revoke all on function private.visitor_public_organ_lessons() from public, anon, authenticated;
+grant execute on function private.visitor_public_organ_lessons() to anon, authenticated;
+
+create or replace function public.get_visitor_catalog()
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  with settings as (
+    select * from public.public_settings where id = 'default'
+  ), systems as (
+    select s.* from public.body_systems s join settings p on s.id = any(p.featured_system_ids)
+    where s.is_public and s.archived_at is null
+  ), organs as (
+    select o.* from public.organs o
+    where exists (select 1 from systems s where s.id = o.system_id or s.id = any(o.system_ids))
+  ), lessons as (
+    select l.* from private.visitor_public_organ_lessons() l join organs o on o.id = l.organ_id
+  )
+  select jsonb_build_object(
+    'settings', (select to_jsonb(p) from settings p),
+    'systems', (select jsonb_agg(s order by s.display_order, s.id) from systems s),
+    'subdivisions', (select jsonb_agg(d order by d.id) from public.system_subdivisions d
+      join systems s on s.id = d.system_id where d.archived_at is null),
+    'organs', (select jsonb_agg(o order by o.id) from organs o),
+    'assets', (select jsonb_agg(a order by a.id) from public.organ_models a
+      join organs o on o.id = a.organ_id where a.status = 'ready' and a.public_use_allowed),
+    'lessons', (select jsonb_agg(l.lesson order by l.lesson_id) from lessons l),
+    'versions', (select jsonb_agg(l.version order by l.version_id) from lessons l)
+  )
+$$;
+
 revoke all on function private.valid_atlas_https_url(text),
   private.validate_atlas_external_attachments(jsonb,jsonb,text,text,text[]) from public, anon, authenticated;
+
+create or replace function public.cloud_admin_review_context(p_request text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  review public.moderation_requests%rowtype;
+  versions jsonb;
+  pinned jsonb;
+begin
+  if not private.is_admin() then
+    raise exception 'Chỉ quản trị viên được xem đối chiếu phiên bản.' using errcode = '42501';
+  end if;
+  select * into review from public.moderation_requests where id=p_request;
+  if not found then
+    raise exception 'Không tìm thấy yêu cầu duyệt.' using errcode = 'PT404';
+  end if;
+  select jsonb_agg(to_jsonb(v) || jsonb_build_object('system_name', s.name_vi, 'organ_name', o.name_vi,
+    'class_names', array(select coalesce(c.name, ref.id) from unnest(v.class_ids) with ordinality ref(id, pos)
+      left join public.classes c on c.id=ref.id order by ref.pos),
+    'resource_class_names', coalesce((select jsonb_object_agg(c.id,c.name)
+      from public.classes c where exists (select 1 from jsonb_array_elements(case
+        when jsonb_typeof(v.resources) = 'array' then v.resources else '[]'::jsonb end) r
+        where jsonb_typeof(r->'classIds') = 'array' and r->'classIds' ? c.id)), '{}'::jsonb)))
+    into versions
+    from public.content_versions v
+    left join public.body_systems s on s.id=v.system_id
+    left join public.organs o on o.id=v.organ_id
+    where v.id in (review.version_id,review.compared_version_id)
+      and v.content_type=review.content_type and v.content_id=review.content_id;
+  select jsonb_agg(jsonb_build_object('title', a.title, 'class_name', c.name) order by a.title,c.name,a.id)
+    into pinned
+    from public.assignments a join public.classes c on a.class_id=c.id
+    where a.status='assigned' and c.status='open' and exists (
+      select 1 from public.assignment_items i
+      join public.content_versions v on v.id=i.version_id
+      where i.assignment_id=a.id and v.id=review.compared_version_id
+        and v.content_type=review.content_type and v.content_id=review.content_id
+    );
+  return jsonb_build_object('review', jsonb_build_object('id',review.id,'version_id',review.version_id,
+    'compared_version_id',review.compared_version_id,'status',review.status,'review_reason',review.review_reason),
+    'versions',coalesce(versions,'[]'::jsonb),'pinned',coalesce(pinned,'[]'::jsonb));
+end;
+$$;
 
 create or replace function public.cloud_save_atlas_lesson(p_kind text, p_id text, p_previous timestamptz, p_fields jsonb, p_send boolean)
 returns text language plpgsql security definer set search_path = '' as $$
