@@ -138,7 +138,7 @@ export function bindBundleEditor(root, existing, title) {
     };
   }
 
-  async function save(scope) {
+  async function save(scope, sending) {
     if (checking) throw new ApiError('Chờ kiểm tra tệp GLB xong rồi lưu.', { status: 409 });
     if (!parts.size) {
       if (whole) throw new ApiError('Thêm GLB bộ phận cho mô hình nguyên vẹn hoặc chọn gỡ tệp.', { status: 422 });
@@ -151,6 +151,17 @@ export function bindBundleEditor(root, existing, title) {
     const pending = selectedParts();
     if (pending.some(({ meshes }) => meshes.some(({ name }) => !name))) {
       throw new ApiError('Nhập tên cho từng bộ phận trước khi lưu.', { status: 422 });
+    }
+    if (sending) {
+      const missing = pending.flatMap(({ meshes }) => meshes).find(({ modelLocation, modelFunction }) => !modelLocation || !modelFunction);
+      if (missing) {
+        panel.open = true;
+        const description = [...list.querySelectorAll('[name=meshLocation], [name=meshFunction]')]
+          .find((control) => !control.value.trim());
+        description?.closest('.model-part-file')?.setAttribute('open', '');
+        description?.focus();
+        throw new ApiError('Bổ sung vị trí và chức năng cho «' + missing.name + '».', { status: 422 });
+      }
     }
     async function upload(entry) {
       if (entry.id) return entry.id;

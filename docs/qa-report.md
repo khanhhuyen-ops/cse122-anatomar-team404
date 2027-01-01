@@ -565,3 +565,9 @@ Ca Atlas ban đầu dừng sau 5 giây khi danh mục vẫn đang tải. Lượt
 ### Đối chiếu tiếp theo · Mô tả mesh khi gửi duyệt
 
 Snapshot `0390037` yêu cầu vị trí và chức năng cho từng bộ phận khi gửi duyệt. Edge Chromium xác nhận bản Cloud của T05 trước sửa có thể đưa bản nháp thiếu cả hai mô tả vào hàng đợi duyệt. Bản ứng viên `fix/anatomar-atlas-model-authoring` đã qua ca staging 390 px. Bản nháp lưu và mở lại trong trạng thái đang soạn. Khi gửi, biểu mẫu chỉ rõ tên bộ phận cần bổ sung trước khi ghi. Bản có đủ hai mô tả vào hàng đợi duyệt. SQL kiểm tra thao tác gửi trực tiếp với trường trống. Bản này đang chờ phát hành riêng.
+
+### Website thực · Kiểm tra mô tả bộ phận khi gửi duyệt
+
+Sau hai lượt review Gemini, staging kiểm tra thêm focus khi bộ GLB và tệp con đều thu gọn, từ chối gửi thiếu nội dung giải phẫu hoặc lớp, và từ chối cấu trúc JSON sai kiểu ở PostgreSQL. Giữ được bản nháp đang soạn. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+Supabase áp dụng migration `20270101010051`. GitHub Pages phát hành `b66ccee` từ [PR 70](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/70), khớp cả hai tệp JavaScript thay đổi. Edge Chromium 390 px kiểm tra GLB thật ở R2, chặn ngay khi thiếu mô tả, và xác nhận gửi trực tiếp tới Supabase trả 422. Sau khi điền đủ, Supabase ghi trạng thái chờ duyệt với đúng tệp R2. Phiên đăng nhập thứ hai kiểm tra bài trong bộ lọc «Bài cơ quan». Lượt đầu dùng bộ lọc tất cả và bộ chọn khớp hai thẻ. Lượt chạy lại dùng đúng loại học liệu. [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53145222459).

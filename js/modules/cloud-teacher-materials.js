@@ -88,8 +88,15 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
     select('Trạng thái lưu', 'state', option('draft', 'Lưu nháp') + option('pending', 'Gửi duyệt')) + '</div>',
   async (form) => {
     const draft = readDraft(form);
-    const modelBundle = await bundle?.save(draft);
-    await saveAtlasLesson(kind, id, base.updated_at, { ...draft, modelBundle }, value(form, 'state') === 'pending');
+    const send = value(form, 'state') === 'pending';
+    if (send && isOrgan && draft.anatomy.length < 2) {
+      throw new ApiError('Nhập nội dung giải phẫu trước khi gửi duyệt.', { status: 422 });
+    }
+    if (draft.visibility === 'class' && !draft.classIds.length) {
+      throw new ApiError('Chọn các lớp đang mở do bạn phụ trách.', { status: 422 });
+    }
+    const modelBundle = await bundle?.save(draft, send);
+    await saveAtlasLesson(kind, id, base.updated_at, { ...draft, modelBundle }, send);
     return refresh;
   }, 'Lưu học liệu');
 
