@@ -591,3 +591,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bản demo, danh mục giải phẫu và các quyết định cấp quyền có sẵn là căn cứ đối chiếu.
 - **Cách kiểm chứng**. Chạy lại staging từ schema và seed. Kiểm tra biểu mẫu baseline, tình huống thiếu nguồn và sai quyền, lưu trên PostgreSQL, mở lại qua phiên mới, 72 lượt mở trang và 26 ca dịch vụ.
 - **Điều học được**. Trạng thái xác nhận metadata và xác nhận tệp đủ điều kiện phân phối có vòng đời riêng. Sửa nguồn hoặc mô tả cần giữ nguyên tệp mà Atlas đang dùng.
+
+## 2027-01-01 · Khôi phục cấu hình công khai A06
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright.
+- **Prompt chính**. Tiếp tục khôi phục chức năng quản trị của bản demo 31/12 và nghiệm thu trên website.
+- **Phần AI sinh**. Khôi phục chỉnh thứ tự hệ và cơ quan, tóm tắt lựa chọn, xem chi tiết mẫu, đặt lại và xác nhận lưu. Trang chủ và trang Khách lấy cùng thứ tự đã lưu.
+- **Phần nhóm**. Giao diện A06 và danh mục từ bản demo làm căn cứ đối chiếu.
+- **Cách kiểm chứng**. Mở hai phiên bản trong trình duyệt. Trên staging, đổi thứ tự, thử đặt lại và kiểm tra danh mục Khách qua phiên độc lập. Ca SQL xác thực quyền và cấu hình cũ, 72 lượt mở trang và 26 ca dịch vụ.
+- **Điều học được**. Thứ tự ở trang giới thiệu và điều kiện truy cập danh mục học là hai nhu cầu. Bỏ mục nổi bật trên trang Khách vẫn phải giữ học liệu đang dùng ở Atlas và trang soạn bài.

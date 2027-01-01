@@ -104,3 +104,13 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | Minh chứng môn học | Chưa có video OBS từng màn hình gắn người thực hiện, thẻ Trello và frame Figma được duyệt. AR trên thiết bị thật chờ ca thử có thiết bị. |
 
 [QA trên website](qa-report.md#website-thực--danh-mục-và-metadata-a04).
+
+## Bản phát hành cấu hình công khai A06
+
+| Hạng mục | Trạng thái hiện tại |
+| --- | --- |
+| A06 · Chọn thứ tự, tóm tắt, đặt lại, xác nhận và xem mẫu | PASS thao tác chỉnh trên staging. Đã xác nhận lưu cấu hình, đọc đúng thứ tự, hiển thị mobile và phân quyền trên website. |
+| S04, S06 · Quiz 3D và thi thử | PASS trên website cho mở viewer Tim, lưu đáp án, kết quả và khôi phục bài thi thử ở phiên mobile độc lập. |
+| A05 · Lịch sử theo hệ, loại và quyết định | DEGRADED qua đối chiếu trực tiếp. Cần khôi phục bộ lọc lịch sử và kiểm thử đối chiếu phiên bản. |
+
+[QA A06](qa-report.md#website-thực--cấu-hình-công-khai-a06) · [QA học tập](qa-report.md#website-thực--quiz-3d-và-thi-thử).

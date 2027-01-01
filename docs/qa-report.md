@@ -460,3 +460,23 @@ SQL kiểm tra quyền quản trị, từ chối sinh viên và giảng viên, U
 [PR 55](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/55) phát hành `0cd76e9`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53105884452) cung cấp 3/3 tệp JavaScript khớp Git. Migration Supabase `20270101010044_0044_library_metadata.sql` đã áp dụng. Đối chiếu snapshot trước và sau giữ nguyên ánh xạ Atlas, mã tệp R2, phiên bản, trạng thái và quyền công khai đang sử dụng.
 
 Quản trị viên sửa metadata trong mục danh mục và tệp đăng ký thử. Ca thiếu nguồn bị từ chối. Sau khi sửa, hai phiên quản trị cùng xem được kết quả xác nhận. Lưu trữ và khôi phục danh mục hoạt động. Sinh viên bị chặn tại A04 và RPC. Đã xác nhận phần đầu GLB của Atlas nam, Atlas nữ, mẫu Tim và van động mạch chủ thực sự đọc được từ R2. Luồng học mở Tim và Bài 20 tại trang PDF 214, chuyển đến 215. Đã dọn bản ghi và tài khoản thử.
+
+### A06 · Thứ tự và trạng thái cấu hình công khai
+
+Đối chiếu trên trình duyệt với snapshot `0390037`. Bản demo có thứ tự, tóm tắt, đặt lại và xem chi tiết mẫu. Bản Cloud trước đợt này hiển thị danh sách chọn và nút lưu.
+
+Staging đã xác minh thứ tự hai hệ mới trên trang chủ và trang Khách, trạng thái chưa lưu, đặt lại, xác nhận trước khi ghi và tài nguyên mẫu. Đã kiểm tra bỏ một hệ khỏi danh sách Khách trong khi danh mục học vẫn mở được hệ đó. SQL kiểm tra quyền quản trị, mục lưu trữ, phiên bản cũ, thứ tự lưu và dữ liệu công khai sau thay đổi. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Website thực · Cấu hình công khai A06
+
+[PR 57](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/57) phát hành `dcc7152`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53106767242) báo thành công và 6/6 tệp frontend khớp Git. Supabase đã áp dụng migration `20270101010045_0045_public_settings_order.sql`.
+
+Trên website, đã chọn thay đổi trong biểu mẫu mobile, hủy xác nhận, đặt lại và xem chi tiết tài nguyên. Gửi cấu hình đang dùng qua hộp thoại xác nhận đã cập nhật dấu thời gian Supabase. Danh sách hệ, cơ quan, tài nguyên và cờ hiển thị giữ nguyên giá trị trước thử nghiệm. Phiên Khách đọc đúng thứ tự sáu hệ đã lưu. Sinh viên vẫn mở được danh mục học đầy đủ và bị chặn khi vào A06. Tài khoản quản trị thử đã được dọn.
+
+### Website thực · Quiz 3D và thi thử
+
+Đã bắt đầu bộ Định vị cấu trúc Tim trên mô hình 3D bằng tài khoản sinh viên thử, xác nhận viewer kết xuất, lưu đáp án, tải lại trang và nộp đủ năm câu. Trang kết quả hiện từng câu và bản ghi Supabase có trạng thái đã nộp. Đã mở thi thử hệ tuần hoàn, chọn đáp án, đăng nhập phiên mobile độc lập, xem lại đáp án và đồng hồ, rồi nộp và mở kết quả. Đã dọn tài khoản và lượt làm thử.
+
+### Đối chiếu tiếp theo · Lịch sử duyệt A05
+
+Trình duyệt mở mục Lịch sử duyệt học liệu của snapshot `0390037`, gồm bộ lọc theo hệ, loại học liệu và quyết định. Trang Cloud hiện có bộ lọc trạng thái và chi tiết từng yêu cầu. Hai ảnh đối chiếu lưu ngoài Git. Luồng duyệt hoặc từ chối học liệu đã có bằng chứng ở các đợt trước. Cần khôi phục bộ lọc lịch sử và đối chiếu phiên bản ở A05.
