@@ -309,3 +309,18 @@ Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đ
 
 - Staging PostgreSQL/PostgREST kiểm tra gửi yêu cầu từ S03, mở lại ở S01, điền trước cơ quan từ SVG, người khác không đọc được yêu cầu, giảng viên phụ trách gửi phản hồi và sinh viên thấy phản hồi qua phiên mới. API từ chối hệ và cơ quan sai, chặn người khác vai trò và trả yêu cầu đang xử lý khi gửi trùng. Luồng đề xuất của khách vẫn chạy.
 - Sổ tay mở từ trình đọc PDF ở đúng mục. Ghi chú có cờ xuất hiện trong bộ lọc cần ôn và nhóm giáo trình. Bỏ cờ rồi mở phiên mới vẫn thấy ghi chú. Xóa có xác nhận, tải lại thấy bản ghi đã được xóa.
+
+
+### Website thực · Đề xuất và sổ tay
+
+[GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53067261882) đã phát hành `3bc6389` từ [PR 38](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/38). Xác minh 7/7 tệp JavaScript đúng bản phát hành. Migration hosted `20270101010036_0036_student_topic_suggestions.sql` đã áp dụng.
+
+| Phạm vi | Kết quả |
+| --- | --- |
+| Đề xuất Atlas · Edge Chromium | Tạo từ bài Tim. Bảng `topic_suggestions` có đúng dòng, đúng cơ quan và trạng thái chờ. Phiên sinh viên mới mở dashboard và thấy đề xuất. Đã dọn đề xuất và thông báo kiểm thử, còn 0 dòng theo ID thử. |
+| Sổ tay · Edge Chromium | Ghi chú từ PDF, lọc mục cần ôn, bỏ cờ, mở lại ở phiên khác và xóa. Truy vấn bằng phiên sinh viên xác nhận bản ghi thử đã được xóa. |
+| Firefox | Đăng nhập, chọn Tim trên SVG, tải ảnh Tim, điều khiển trang PDF 214–215 và mở sổ tay đạt. |
+| Hồi quy sau cập nhật · Staging | 72/72 lượt mở 36 tuyến ở desktop/mobile, 0 lỗi JavaScript. Hai kịch bản SQL RLS/giáo trình qua. Node 26/26. |
+| Nội dung sẵn trên hosted | 45 mục giáo trình, 11 hệ công khai, 13 GLB bộ phận Tim, 17 nhiệm vụ, 15 bộ thẻ và 41 quiz đã công bố tại thời điểm đối chiếu. |
+
+Bản phát hành được kiểm thử qua URL công khai sau từng lượt triển khai. QA này chưa xác nhận WebKit, thao tác AR vật lý, tài liệu minh chứng Figma/Trello hay OBS sinh viên tự giải thích và làm lại. Phạm vi T11 đã chạy gồm nhận đề xuất, trả lời và sinh viên đọc lại. Còn đối chiếu thao tác chuyển quản trị và theo dõi liên kết tới bản nháp theo baseline.
