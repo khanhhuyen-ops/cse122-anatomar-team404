@@ -53,7 +53,7 @@ export async function quizAnatomy() {
   })) };
 }
 
-export function mountQuestionMedia(root, question, anatomy, systemId, selected, correct) {
+export function mountQuestionMedia(root, question, anatomy, systemId, selected, correct, scope) {
   const interactive = correct === undefined;
   if (question.kind === "svg") {
     const choices = new Map(question.options.map((entry) => [entry.regionId, entry]));
@@ -72,7 +72,7 @@ export function mountQuestionMedia(root, question, anatomy, systemId, selected, 
       stage.hidden = true;
       stage.nextElementSibling.hidden = false;
     };
-    const model = getQuiz3DModel(anatomy, question);
+    const model = getQuiz3DModel(anatomy, question, scope);
     if (!model) { fallback(); return; }
     const selection = (value) => question.options.find((entry) => entry.id === value)?.structureId || "";
     import("./role-viewer.js").then(({ mountOrganModel }) => {
@@ -296,51 +296,135 @@ function newQuestion() {
   return { id: crypto.randomUUID(), kind: "choice", options: ["A", "B", "C", "D"].map((id) => ({ id, label: "" })) };
 }
 
+function editorScope(form) {
+  const classId = form.elements.classId.value;
+  return classId ? { visibility: "class", classIds: [classId] } : { visibility: "students" };
+}
+
+function readEditorQuestions(form) {
+  return [...form.querySelectorAll("[data-question]")].map((row) => {
+    const read = (name) => row.querySelector('[name="' + name + '"]').value.trim();
+    const template = row.templateQuestion;
+    const kind = read("kind");
+    const answer = read("correct");
+    const choices = template.options.map(({ id }, i) => ({
+      id, label: read("choice-" + i),
+      ...(kind === "svg" ? { regionId: read("region-" + i) } : {}),
+      ...(kind === "model3d" ? { structureId: read("structure-" + i) } : {}),
+    }));
+    return {
+      id: template.id, kind, promptVi: read("prompt"), explanationVi: read("explanation"),
+      options: choices, correctOptionId: answer,
+      ...(template.reference ? { reference: template.reference } : {}),
+      ...(kind === "model3d" ? {
+        organId: read("organ"), modelId: read("model3d"),
+        structureId: choices.find(({ id }) => id === answer)?.structureId,
+      } : template.organId ? { organId: template.organId } : {}),
+    };
+  });
+}
+
+function previewEditorQuestions(form, anatomy) {
+  const questions = readEditorQuestions(form);
+  const preview = dialog(form.elements.title.value.trim() || "Xem trước bộ câu hỏi", questions.map((question, index) =>
+    '<section class="preview-item"><h3>' + esc(question.promptVi || "Câu " + (index + 1)) + '</h3><ul>' +
+    question.options.map(({ id, label }) => '<li>' + esc(id + " · " + (label || "Chưa nhập")) +
+      (id === question.correctOptionId ? ' · ' + badge("Đáp án đúng", "good") : "") + '</li>').join("") +
+    '</ul>' + (question.explanationVi ? '<p>' + esc(question.explanationVi) + '</p>' : "") +
+    (question.kind === "choice" ? "" : button(question.kind === "svg" ? "Xem sơ đồ" : "Xem mô hình 3D",
+      'data-quiz-preview="' + index + '"') + '<div></div>') + '</section>').join(""));
+  for (const control of preview.querySelectorAll("[data-quiz-preview]")) {
+    control.onclick = () => {
+      const question = questions[Number(control.dataset.quizPreview)];
+      const slot = control.nextElementSibling;
+      slot.innerHTML = questionMedia(question);
+      mountQuestionMedia(slot, question, anatomy, form.elements.system.value, null, question.correctOptionId, editorScope(form));
+      control.disabled = true;
+    };
+  }
+}
+
+async function pickEditorStructure(model, fields, originalControl, fill) {
+  const remaining = fields.findIndex(({ value }) => !value);
+  const slotOptions = fields.map((_, index) => option(String(index), "Phương án " + String.fromCharCode(65 + index),
+    String(Math.max(0, remaining))));
+  const picker = dialog("Chọn cấu trúc 3D", select("Gán vào", "slot", slotOptions) + questionMedia({ kind: "model3d" }) +
+    select("Danh sách cấu trúc", "fallback", option("", "Chọn cấu trúc") + options(model.parts, "", "labelVi")) +
+    '<div class="actions">' + button("Gán cấu trúc", "data-assign-part") + '</div><p role="status" data-part-status></p>');
+  picker.addEventListener("close", () => originalControl.focus(), { once: true });
+  const stage = picker.querySelector("[data-cloud-quiz-viewer]");
+  const slot = picker.querySelector("[name=slot]");
+  const fallback = picker.querySelector("[name=fallback]");
+  const status = picker.querySelector("[data-part-status]");
+  let controller;
+  const assign = (partId) => {
+    const index = Number(slot.value);
+    const part = model.parts.find(({ id }) => id === partId);
+    if (!part) { status.textContent = "Chọn một cấu trúc."; return; }
+    if (fields.some((field, i) => i !== index && field.value === partId)) {
+      status.textContent = "Cấu trúc này đã được gán cho phương án khác.";
+      controller?.setSelected(fields[index].value);
+      return;
+    }
+    fill(index, part);
+    controller?.setSelected(partId);
+    status.textContent = slot.selectedOptions[0].textContent + " · " + part.labelVi;
+    const next = fields.findIndex(({ value }) => !value);
+    if (next >= 0) slot.value = String(next);
+  };
+  picker.querySelector("[data-assign-part]").onclick = () => assign(fallback.value);
+  const unavailable = () => {
+    if (!picker.open) return;
+    stage.setAttribute("aria-busy", "false");
+    stage.hidden = true;
+    stage.nextElementSibling.hidden = false;
+    stage.nextElementSibling.textContent = "Không mở được mô hình 3D. Chọn cấu trúc trong danh sách.";
+  };
+  try {
+    const { mountOrganModel } = await import("./role-viewer.js");
+    if (!picker.open) return;
+    await mountOrganModel(stage, model.modelEntry, {
+      isCurrent: () => picker.open, quizMode: true, hideLabels: true, initialSpread: 65,
+      allowedPartIds: model.parts.map(({ id }) => id), onPick: assign, onError: unavailable,
+      onReady(api) {
+        controller = api;
+        stage.setAttribute("aria-busy", "false");
+      },
+    });
+  } catch {
+    unavailable();
+  }
+}
+
 function editor(quiz, bank, anatomy, refresh) {
   const modal = dialog(quiz ? "Sửa bộ câu hỏi" : "Tạo bộ câu hỏi",
     field("Tên bộ câu hỏi", "title", quiz?.title || "", "text", 'required maxlength="160"') +
     select("Hệ cơ quan", "system", option("", "Chọn sau") + options(anatomy.systems, quiz?.systemId || "")) +
     select("Phạm vi", "classId", option("", "Sinh viên") + options(bank.classes, quiz?.classId || "", "name")) +
     '<div class="stack" data-question-list></div><div class="actions">' + button("Thêm câu hỏi", "data-add-question") +
-    button("Nhập hàng loạt (CSV / JSON)", "data-import-questions") + '</div>' +
+    button("Nhập hàng loạt (CSV / JSON)", "data-import-questions") + button("Xem trước", "data-preview-questions") + '</div>' +
     '<label><input type="checkbox" name="submit"> Gửi duyệt sau khi lưu</label>',
     async (form) => {
-      const questions = [...form.querySelectorAll("[data-question]")].map((row) => {
-        const read = (name) => row.querySelector('[name="' + name + '"]').value.trim();
-        const template = row.templateQuestion;
-        const kind = read("kind");
-        const answer = read("correct");
-        const choices = template.options.map((o, i) => ({
-          id: o.id, label: read("choice-" + i),
-          ...(kind === "svg" ? { regionId: read("region-" + i) } : {}),
-          ...(kind === "model3d" ? { structureId: read("structure-" + i) } : {}),
-        }));
-        const question = {
-          id: template.id, kind, promptVi: read("prompt"), explanationVi: read("explanation"),
-          options: choices, correctOptionId: answer,
-          ...(template.organId ? { organId: template.organId } : {}),
-          ...(template.reference ? { reference: template.reference } : {}),
-        };
-        if (kind === "svg" && choices.some(({ regionId }) => !svgRegionIds.has(regionId))) {
+      const questions = readEditorQuestions(form);
+      for (const question of questions) {
+        if (question.kind === "svg" && question.options.some(({ regionId }) => !svgRegionIds.has(regionId))) {
           throw new ApiError("Mỗi phương án cần mã cơ quan có vùng trên Atlas.", { status: 422 });
         }
-        if (kind === "model3d") {
-          question.organId = read("organ");
-          question.modelId = read("model3d");
-          question.structureId = choices.find(({ id }) => id === answer)?.structureId;
-          const classId = form.elements.classId.value;
-          const scope = classId ? { visibility: 'class', classIds: [classId] } : { visibility: 'students' };
-          if (!getQuiz3DModel(anatomy, question, scope)) {
-            throw new ApiError("Các mã cấu trúc phải thuộc cùng bộ GLB đang hỗ trợ.", { status: 422 });
+        if (question.kind === "model3d") {
+          const structures = question.options.map(({ structureId }) => structureId);
+          if (structures.some((part) => !part) || new Set(structures).size !== structures.length ||
+            !getQuiz3DModel(anatomy, question, editorScope(form))) {
+            throw new ApiError("Chọn các cấu trúc khác nhau từ cùng một mô hình GLB.", { status: 422 });
           }
         }
-        return question;
-      });
+      }
       await saveBankQuiz(quiz, { title: form.elements.title.value.trim(), system: form.elements.system.value,
         classId: form.elements.classId.value, questions, submit: form.elements.submit.checked });
       return refresh;
     }, "Lưu bộ câu hỏi");
   const rows = modal.querySelector("[data-question-list]");
+  const form = modal.querySelector("form");
+  modal.querySelector("[data-preview-questions]").onclick = () => previewEditorQuestions(form, anatomy);
   function add(question) {
     const row = document.createElement("fieldset");
     row.className = "panel stack";
@@ -352,7 +436,8 @@ function editor(quiz, bank, anatomy, refresh) {
       textarea("Nội dung", "prompt", question.promptVi || "", 'required maxlength="400"') +
       '<div data-model-fields class="grid two">' + select("Cơ quan 3D", "organ", option("", "Chọn cơ quan") +
         options(listSeparable3DOrgans(anatomy), question.organId || "")) +
-        select("Mô hình 3D", "model3d", option("", "Chọn mô hình")) + '</div>' +
+        select("Mô hình 3D", "model3d", option("", "Chọn mô hình")) +
+        button("Chọn trên mô hình 3D", "data-pick-structure") + '</div>' +
       question.options.map((entry, i) =>
         field("Lựa chọn " + entry.id, "choice-" + i, entry.label, "text", 'required maxlength="200"') +
         '<div data-svg-fields>' + select("Vùng SVG · " + entry.id, "region-" + i,
@@ -364,6 +449,7 @@ function editor(quiz, bank, anatomy, refresh) {
       button("Bỏ câu này", "data-remove-question", "danger-outline");
     const organ = row.querySelector('[name="organ"]');
     const modelChoice = row.querySelector('[name="model3d"]');
+    const pickerControl = row.querySelector("[data-pick-structure]");
     const partFields = question.options.map((_, index) => row.querySelector('[name="structure-' + index + '"]'));
     function refreshParts(models, picks = []) {
       const model = models.find((entry) => entry.id === modelChoice.value);
@@ -378,14 +464,23 @@ function editor(quiz, bank, anatomy, refresh) {
       }
     }
     function refreshModels(modelId, picks) {
-      const classId = modal.querySelector('[name=classId]').value;
-      const scope = classId ? { visibility: 'class', classIds: [classId] } : { visibility: 'students' };
-      const models = listOrgan3DModels(anatomy, organ.value, scope);
+      const models = listOrgan3DModels(anatomy, organ.value, editorScope(form));
       const selected = models.some(({ id }) => id === modelId) ? modelId : models[0]?.id;
       modelChoice.innerHTML = option("", "Chọn mô hình") + options(models, selected, "nameVi");
       modelChoice.onchange = () => refreshParts(models);
       refreshParts(models, picks);
     }
+    pickerControl.onclick = () => {
+      const model = listOrgan3DModels(anatomy, organ.value, editorScope(form)).find(({ id }) => id === modelChoice.value);
+      if (!model) return void run(pickerControl, () => { throw new ApiError("Chọn cơ quan và mô hình 3D trước.", { status: 422 }); });
+      void pickEditorStructure(model, partFields, pickerControl, (index, part) => {
+        const field = partFields[index];
+        const label = row.querySelector('[name="choice-' + index + '"]');
+        const previous = model.parts.find(({ id }) => id === field.value);
+        if (!label.value.trim() || label.value === previous?.labelVi) label.value = part.labelVi;
+        field.value = part.id;
+      });
+    };
     organ.onchange = () => refreshModels();
     modal.querySelector('[name=classId]').addEventListener('change', () =>
       refreshModels(modelChoice.value, partFields.map(({ value }) => value)));
