@@ -692,3 +692,20 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Review chéo**. Gemini phát hiện rủi ro mất FAQ lịch sử và khác biệt với RPC cũ, cùng các quyền khi sinh viên rời lớp. Codex sửa và chạy lại điều kiện tương ứng. Phạm vi chọn bài trong phản hồi theo quy tắc bản demo, gồm bài do giảng viên của lớp phụ trách. Người học chỉ thấy liên kết còn quyền mở.
 - **Cách kiểm chứng**. So sánh hai giao diện trong Chromium. Chạy câu hỏi từ nhiệm vụ, phản hồi gắn bài, kiểm tra người học cùng lớp, ghim, bỏ ghim và lưu phiên bản. SQL kiểm tra lớp khác, quyền đã đổi, câu hỏi danh mục và RPC cũ. Gemini kiểm tra mã nguồn trong hai lượt.
 - **Điều học được**. Quyền đọc FAQ ẩn danh dựa trên thành viên lớp. Quyền đọc bài được gắn cần kiểm tra riêng theo phạm vi hiện tại.
+
+## 2027-01-01 · Seed trình diễn Atlas và bảo toàn dữ liệu cũ
+
+- **Công cụ**. Codex, Gemini Neon Medium, Edge Chromium, PostgreSQL và Supabase CLI.
+- **Prompt chính**. Hoàn thiện bản demo bằng dữ liệu mẫu trên Supabase và giữ dữ liệu đã chỉnh sửa khi chạy lại seed.
+- **Phần nhóm**. Lớp và tài khoản giả lập, bài Tim, sơ đồ lồng ngực và quy tắc phân quyền lấy từ dự án.
+- **Prompt giao Gemini**.
+
+> Review the AnatomAR demonstration seed changes in migration 0053 and the seed generator. Check strict targeting of synthetic users and classes, candidate lesson rights, Supabase seed and migration order, repeated execution, and preservation of existing edits and study progress. Report any reproducible issue and its verification step in Vietnamese. Return a brief AI-usage record with the prompt, findings and limits. Read only. Do not access production, credentials or edit files.
+
+> Recheck the 0053 and generated seed amendments. Base rows now use ON CONFLICT DO NOTHING instead of overwriting existing records, and the final demo hook checks whether 0053 exists. The class is locked before checking its synthetic membership, and the new assignment has a 30-day deadline so it is active during the demo. Look for any remaining blocking issue in the actual checked-out changes and append a brief Vietnamese AI-usage update with review limits. Read only and do not access production, credentials or edit files.
+
+> Check the last seed review note about organ parent references. The generator now records only newly inserted organ IDs in a transaction-local temp table and updates parent or variant references only for those IDs. Existing rows, including deliberately cleared parent relations, stay as edited. The static verifier still counts 552 source rows. Confirm only this change and add one sentence to the review record in Vietnamese. Read only and do not use production or credentials.
+
+- **Phần AI sinh**. Bổ sung nhiệm vụ Atlas, ghi chú và FAQ cho lớp demo. Bộ sinh seed giữ các dòng đã tồn tại và chỉ thiết lập liên kết cha hoặc biến thể cho cơ quan vừa thêm.
+- **Review chéo và kiểm chứng**. Gemini chỉ ra việc seed cũ ghi đè dữ liệu, cách xử lý hạn mặc định và lượt cập nhật liên kết cơ quan. Codex sửa, dựng PostgreSQL từ schema rỗng và nạp lại seed sau khi đổi liên kết, tiến độ, nội dung ghi chú và tiêu đề. Các chỉnh sửa được giữ. Edge Chromium xác nhận lớp demo mở hai loại bài và học liệu cập nhật tiến độ. Gemini rà soát tĩnh và chạy bộ kiểm tra seed.
+- **Điều học được**. Tách trường hợp bổ sung dữ liệu mẫu khỏi việc cập nhật dữ liệu người dùng. Khóa bản ghi lớp và kiểm tra thành viên trước khi thêm nhiệm vụ mẫu.

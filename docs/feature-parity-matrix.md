@@ -121,3 +121,12 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | A05 · Lịch sử theo hệ, loại và quyết định | DEGRADED qua đối chiếu trực tiếp. Cần khôi phục bộ lọc lịch sử và kiểm thử đối chiếu phiên bản. |
 
 [QA A06](qa-report.md#website-thực--cấu-hình-công-khai-a06) · [QA học tập](qa-report.md#website-thực--quiz-3d-và-thi-thử).
+
+## Dữ liệu trình diễn Atlas
+
+| Hạng mục | Trạng thái hiện tại |
+| --- | --- |
+| S01/S03/T10 · Bài Tim, sơ đồ lồng ngực, FAQ và tiến độ | PASS trên staging và website. Hai đích mở đúng loại. Tiến độ còn sau tải lại. Ghi chú riêng chỉ mở được bằng tài khoản chủ. |
+| Chạy lại dữ liệu khởi tạo | PASS trên PostgreSQL khởi tạo mới và có dữ liệu. Chỉnh sửa, tiến độ và liên kết đã thay đổi được giữ khi chạy lại. |
+
+[QA website](qa-report.md#website-thực--dữ-liệu-trình-diễn-atlas).

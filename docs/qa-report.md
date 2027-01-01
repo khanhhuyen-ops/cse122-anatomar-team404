@@ -589,3 +589,15 @@ Hai tệp GLB thử của đợt T05 cũng đã được dọn qua signer sau kh
 ### Kiểm kê tiếp theo · Dữ liệu mẫu
 
 Truy vấn hosted trước phát hành F22 ghi nhận 12 lớp, 47 thành viên lớp, 17 nhiệm vụ, 41 bộ quiz và 210 cơ quan. Các mục nhiệm vụ đã lưu gồm đọc, quiz và thẻ. Chưa có dòng ghi chú và hỏi đáp tại thời điểm kiểm kê. Nhánh `fix/anatomar-demo-study-seed` thêm một nhiệm vụ dùng bài Tim và sơ đồ lồng ngực đã xuất bản, một ghi chú và một FAQ cho lớp demo. Kiểm thử PostgreSQL trên staging xác nhận mỗi mục xuất hiện đúng một lần và chạy lại không ghi đè chỉnh sửa trong tài khoản.
+
+### Dữ liệu trình diễn Atlas trong lớp mẫu
+
+Kiểm kê hosted trước khi bổ sung dữ liệu ghi nhận bốn thành viên giả lập trong `demo.class.d1`. Bản seed dùng bài Tim và sơ đồ lồng ngực đã xuất bản. Chỉ thêm nhiệm vụ, ghi chú riêng của tài khoản mẫu và FAQ có đánh dấu «Mẫu».
+
+PostgreSQL staging xác nhận hai mục nhiệm vụ, một ghi chú và một FAQ. Khi chạy lại, ghi chú và tiêu đề đã chỉnh sửa được giữ, số bản ghi không tăng. Ca kiểm thử có thành viên ngoài nhóm giả lập xác nhận seed bỏ qua lớp. Trình duyệt Edge Chromium với phiên học viên thử mở đúng hai đích, lưu tiến độ 1/2 qua tải lại và thấy ghi chú cùng FAQ. Đã phục hồi liên kết Auth của fixture và dọn lượt hoàn thành thử trên staging.
+
+Sau review Gemini, bộ sinh seed đổi sang chèn bổ sung và giữ nguyên dòng có xung đột. Thử trên PostgreSQL rỗng xác nhận tạo đủ hai mục nhiệm vụ, một ghi chú và một FAQ. Khi chạy lại toàn bộ seed, tiến độ đã hoàn thành, nội dung ghi chú đã sửa, bài cơ quan lưu trữ và liên kết cha đã bỏ đều giữ nguyên. Đã thử chạy seed ở schema chưa có hàm bổ sung. Bộ kiểm tra xác nhận 552 dòng dữ liệu nguồn và quy tắc giữ dòng hiện có. Nhiệm vụ mẫu dùng hạn 30 ngày kể từ lần tạo đầu.
+
+### Website thực · Dữ liệu trình diễn Atlas
+
+Supabase áp dụng migration `20270101010053`. Edge Chromium đăng nhập bằng tài khoản sinh viên thử trên vtkh.cloud, mở đúng bài Tim và sơ đồ lồng ngực từ nhiệm vụ của lớp mẫu, đọc FAQ ẩn danh và thấy tiến độ 1/2 sau khi tải lại. Thành viên thử không đọc được ghi chú riêng của tài khoản mẫu. Ca kiểm tra ghi chú của chính chủ đạt trên staging. Đã dọn tiến độ, thành viên và tài khoản thử. Nhiệm vụ, ghi chú và FAQ mẫu còn trên Supabase. [PR 74](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/74) · [Pages `2c09aeb`](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53148433374).
