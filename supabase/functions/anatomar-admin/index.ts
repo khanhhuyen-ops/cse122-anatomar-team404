@@ -52,9 +52,12 @@ Deno.serve(async (request) => {
     }
     if (createError) return respond(422, "Supabase chưa tạo được tài khoản. Kiểm tra email và mật khẩu.");
     if (!created.user) return respond(502, "Chưa xác nhận được tài khoản.");
-    const link = await admin.from("profiles").select("id").eq("auth_user_id", created.user.id).maybeSingle();
-    if (link.error || !link.data) {
-      await admin.auth.admin.deleteUser(created.user.id);
+    const link = await admin.from("profiles").select("role").eq("auth_user_id", created.user.id).maybeSingle();
+    if (link.error || link.data?.role !== role) {
+      const removed = await admin.auth.admin.deleteUser(created.user.id);
+      if (!removed.error) {
+        await admin.from("profiles").delete().eq("id", "auth." + created.user.id).is("auth_user_id", null);
+      }
       return respond(502, "Chưa liên kết được hồ sơ tài khoản.");
     }
     return respond(201, role === "teacher" ? "Đã tạo tài khoản giảng viên." : "Đã tạo tài khoản sinh viên.");
