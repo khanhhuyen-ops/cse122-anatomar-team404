@@ -404,6 +404,25 @@ Trên website, giảng viên gửi hai bài riêng và quản trị xử lý tr�
 ### Hồi quy ưu tiên sau phát hành 1e5a58c
 
 Đã chạy lại trên Edge Chromium với hai phiên Supabase thật. SVG Tim mở ảnh và mô hình R2 phân tách, trình đọc mở Bài 20 tại trang PDF 214. Giảng viên dùng luồng T07 mới tạo lớp rồi giao bài. Sinh viên tham gia, mở PDF và xác nhận đã đọc. Giảng viên và một phiên sinh viên mới đều thấy 1/1. Đã dọn lớp và nhiệm vụ kiểm thử, còn 0 bản ghi theo ID của lượt này.
+### A04 · Lưu trữ và khôi phục tài nguyên
+
+Bản demo `0390037` cho phép lưu trữ và khôi phục tài nguyên, đồng thời chặn lưu trữ khi tài nguyên còn được tham chiếu. Trên bản Cloud `1e5a58c`, thẻ quản trị gọi thao tác xóa và đưa tệp vào hàng đợi dọn R2.
+
+Staging đã kiểm tra hộp thoại xác nhận, thông báo khi học liệu còn tham chiếu, bộ lọc trạng thái và khôi phục từ URL của tài nguyên. Sinh viên bị từ chối ghi và mất quyền xem bản ghi lưu trữ. Ca SQL kiểm tra quyền giảng viên, liên kết qua mã Cloud hoặc mã danh mục, bộ mô hình, cấu hình công khai, phiên bản cũ và khôi phục đúng bản nháp hoặc trạng thái đã xuất bản. Thử hai thứ tự giao dịch đồng thời giữa tạo tham chiếu và lưu trữ đều giữ nguyên ràng buộc. Tệp vẫn ở trạng thái gắn với tài nguyên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase chạy thử xác nhận chỉ có migration 0042 chờ áp dụng.
+
+### Website thực · Lưu trữ và khôi phục tài nguyên
+
+[PR 49](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/49) đã đưa `fc49186` lên vtkh.cloud. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53073058127) báo triển khai thành công và 2/2 tệp JavaScript trên website khớp Git. Supabase hosted áp dụng migration `20270101010042_0042_resource_archive.sql`.
+
+Quản trị tải một ảnh QA qua giao diện, thử lưu trữ khi bài nháp đang tham chiếu và thấy lỗi. Sau khi gỡ bài thử, lưu trữ chuyển đúng trạng thái Supabase. Sinh viên bị chặn cấp URL ký, quản trị vẫn đọc được tệp R2. Phiên mobile độc lập thấy trạng thái lưu trữ và khôi phục được, sinh viên đọc lại được. SHA-256 của ảnh khớp tại cả ba lần đọc. Phiên bản cũ bị từ chối khi thử thay đổi. Ảnh QA và chứng cứ trình duyệt lưu ngoài Git.
+
+Hồi quy trực tiếp đạt Atlas Tim, ảnh 2D, GLB tách bộ phận, PDF Bài 20 mở ở trang 214 và chuyển trang. Giảng viên tạo lớp và giao Bài 20, sinh viên xác nhận đọc. Cả giảng viên và phiên sinh viên mới thấy 1/1. Đã dọn lớp và nhiệm vụ thử.
+
+### Đối chiếu tiếp theo · A03 và danh mục A04
+
+Playwright mở chi tiết Hệ tuần hoàn trên baseline `0390037`, xem mục Đề mục và chủ đề, cơ quan Tim cùng tài nguyên. Trong Sửa hệ, baseline cho thêm cơ quan. Bản Cloud hiện có danh sách hệ, đề mục và biểu mẫu sửa cơ quan. Không tìm thấy hộp thoại chi tiết hoặc chỗ thêm cơ quan vào hệ.
+
+Kiểm kê hosted cho thấy A04 còn 16 danh mục chưa xuất hiện qua bảng `resources`. Có 13 bộ phận Tim đã đưa lên R2, một SVG R2, một SVG cũ đã lưu trữ và một PDF TA2 liên kết nguồn với quyền theo lớp. Các đối tượng này vẫn thuộc danh mục Supabase. Cần bổ sung cách xem trong A04 mà vẫn giữ đúng quyền của từng mục.
 ### A03 · Chi tiết hệ, đề mục và cơ quan
 
 Trên baseline `0390037`, quản trị mở chi tiết hệ tuần hoàn để xem đề mục, các cơ quan và học liệu của Tim. Bản Cloud trước thay đổi chỉ có danh sách và một biểu mẫu sửa cơ quan.

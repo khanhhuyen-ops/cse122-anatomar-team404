@@ -80,6 +80,15 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 
 [QA và bằng chứng](qa-report.md#website-thực--bảng-điều-khiển-quản-trị).
 
+## Bản phát hành lưu trữ tài nguyên A04
+
+| Màn hình | Hành vi đối chiếu | Trạng thái |
+| --- | --- | --- |
+| A04 | Lưu trữ và khôi phục tài nguyên, chặn liên kết còn được sử dụng, giữ tệp, nạp lại qua phiên độc lập | PASS các thao tác đã xác minh trực tiếp trên website |
+| A04 | Xem metadata các mục còn lưu riêng trong danh mục cơ quan | MISSING trong danh sách A04. Kiểm kê hosted có 16 mục `organ_models` chưa có dòng tương ứng trong `resources`. |
+| A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | DEGRADED. Đã thao tác đối chiếu bản demo và staging, đang khôi phục. |
+
+[QA trên website](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên).
 ## Bản phát hành chi tiết hệ cơ quan A03
 
 A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn qua danh mục hoặc bài đã công bố. Đã thử trực tiếp tạo hệ, thêm đề mục, thêm và gỡ cơ quan, lưu trữ và khôi phục. Các mục còn tham chiếu bị chặn. Xem chi tiết trên desktop và mobile đạt. [QA trên website](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan).
