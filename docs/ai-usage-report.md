@@ -600,3 +600,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Giao diện A06 và danh mục từ bản demo làm căn cứ đối chiếu.
 - **Cách kiểm chứng**. Mở hai phiên bản trong trình duyệt. Trên staging, đổi thứ tự, thử đặt lại và kiểm tra danh mục Khách qua phiên độc lập. Ca SQL xác thực quyền và cấu hình cũ, 72 lượt mở trang và 26 ca dịch vụ.
 - **Điều học được**. Thứ tự ở trang giới thiệu và điều kiện truy cập danh mục học là hai nhu cầu. Bỏ mục nổi bật trên trang Khách vẫn phải giữ học liệu đang dùng ở Atlas và trang soạn bài.
+
+## 2027-01-01 · Khôi phục lịch sử duyệt A05
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI, GitHub CLI và Playwright.
+- **Prompt chính**. Tiếp tục khôi phục đầy đủ bản demo chiều 31/12, ưu tiên Atlas, trình đọc và nhiệm vụ đọc. Dùng bản PDF nhóm đã xác nhận có quyền sử dụng, kiểm thử trước khi hợp nhất và phát hành trên vtkh.cloud.
+- **Phần AI sinh**. Khôi phục bộ lọc lịch sử A05, đối chiếu hai phiên bản, hiển thị nhiệm vụ đang dùng bản trước và dùng lại trình xem câu hỏi định vị 3D. Truy vấn trả lịch sử theo quyền quản trị.
+- **Phần nhóm**. Snapshot của bài tập lớn và các luồng A01/A05 làm căn cứ so sánh. Nhóm xác nhận quyền sử dụng tệp PDF hiện có.
+- **Cách kiểm chứng**. Đối chiếu hai bản trên trình duyệt, kiểm tra SQL và thao tác duyệt trên staging từ nhiều vai trò. Kiểm tra màn hình hẹp và chạy lại 72 lượt mở trang cùng 26 ca dịch vụ.
+- **Điều học được**. Phiên bản đối chiếu thuộc hồ sơ của từng lần duyệt. Các lần phát hành tiếp theo vẫn dùng được hồ sơ cũ và nhiệm vụ đã giao tiếp tục mở bản đã ghim.
