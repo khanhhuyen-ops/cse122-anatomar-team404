@@ -513,3 +513,11 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Cách kiểm chứng**. Hai phiên sinh viên và một phiên giảng viên chạy trên staging. API kiểm tra quyền, bộ lọc và chống yêu cầu trùng. Trình duyệt kiểm tra ghi chú, gắn cờ, bỏ cờ và xóa. [Kết quả](qa-report.md#kiểm-thử-bổ-sung-đề-xuất-và-sổ-tay).
 - **Điều học được**. Cơ quan được chọn trong Atlas cần đi cùng yêu cầu và tài khoản người gửi. Trạng thái đánh dấu cần được đọc lại từ cùng bản ghi Supabase sau khi đổi phiên.
 - **Còn chờ nhóm**. Minh chứng OBS sinh viên tự làm lại và kiểm thử AR trên thiết bị vật lý.
+
+## 2027-01-01 · Khôi phục xử lý đề xuất của giảng viên
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright Edge Chromium.
+- **Prompt chính**. Kiểm tra phần còn lại của bản demo 31/12 sau khi đã xác minh Atlas, trình đọc và nhiệm vụ đọc trên website.
+- **Phần AI sinh**. Khôi phục chuyển đề xuất cho quản trị viên, gắn đề xuất với bản nháp hoặc bản đã công bố và mở đúng học liệu theo liên kết sau khi duyệt. Hiển thị nhãn trạng thái trong biểu mẫu phản hồi.
+- **Cách kiểm chứng**. Dùng sinh viên gửi, giảng viên tiếp nhận và chọn bản nháp, quản trị duyệt, sau đó kiểm tra trạng thái hoàn thành tự cập nhật và đường dẫn vào đúng bài. Dùng đề xuất riêng kiểm tra chuyển hàng đợi và phân quyền xử lý.
+- **Điều học được**. Chỉ hoàn tất yêu cầu khi bản đã duyệt phù hợp loại, hệ, cơ quan và phạm vi truy cập của sinh viên. Trạng thái duyệt học liệu và trạng thái yêu cầu được liên kết ở máy chủ.

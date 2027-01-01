@@ -323,4 +323,18 @@ Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đ
 | Hồi quy sau cập nhật · Staging | 72/72 lượt mở 36 tuyến ở desktop/mobile, 0 lỗi JavaScript. Hai kịch bản SQL RLS/giáo trình qua. Node 26/26. |
 | Nội dung sẵn trên hosted | 45 mục giáo trình, 11 hệ công khai, 13 GLB bộ phận Tim, 17 nhiệm vụ, 15 bộ thẻ và 41 quiz đã công bố tại thời điểm đối chiếu. |
 
-Bản phát hành được kiểm thử qua URL công khai sau từng lượt triển khai. QA này chưa xác nhận WebKit, thao tác AR vật lý, tài liệu minh chứng Figma/Trello hay OBS sinh viên tự giải thích và làm lại. Phạm vi T11 đã chạy gồm nhận đề xuất, trả lời và sinh viên đọc lại. Còn đối chiếu thao tác chuyển quản trị và theo dõi liên kết tới bản nháp theo baseline.
+Bản phát hành được kiểm thử qua URL công khai sau từng lượt triển khai. Thao tác AR vật lý, tài liệu minh chứng Figma/Trello và OBS sinh viên tự giải thích, làm lại cần kiểm chứng trực tiếp. Phạm vi T11 trong lượt này gồm nhận đề xuất, trả lời và sinh viên đọc lại.
+
+
+### Đề xuất học liệu · Liên kết và bàn giao
+
+Staging kiểm tra T11 và A05 trên PostgreSQL qua PostgREST. Giảng viên tiếp nhận, liên kết bản nháp, quản trị duyệt và sinh viên mở đúng bài từ yêu cầu đã hoàn thành. Kiểm tra sinh viên tự chuyển đề xuất bị từ chối, giảng viên không liên kết được học liệu người khác. Một đề xuất riêng được chuyển khỏi hàng đợi giảng viên và xuất hiện trong A05.
+
+
+### Website thực · Luồng T11 và A05
+
+Bản `c235578` từ [PR 39](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/39) đã phục vụ 5/5 tệp đối chiếu. Migration hosted `20270101010037_0037_suggestion_material_handoff.sql` đã áp dụng. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068125756).
+
+- Giảng viên dùng màn T11 tiếp nhận và liên kết bản nháp. Quản trị phê duyệt phiên bản. Sinh viên thấy hoàn thành và dùng liên kết mở đúng bài đã duyệt. Đề xuất khác được chuyển qua T11 và xuất hiện trong hàng đợi A05.
+- Dữ liệu kiểm thử đã dọn xong. Đối chiếu còn 0 đề xuất, 0 thông báo, 0 bài, 0 phiên bản và 0 tài khoản quản trị thử theo các ID của lượt này.
+- Firefox và WebKit trên bản phát hành đạt đăng nhập, SVG Tim, ảnh 2D, Bài 20 từ trang 214 sang 215 và lối mở sổ tay. Hồi quy staging của bản cuối đạt 72/72 lượt mở trang, 0 ngoại lệ JavaScript. Kiểm thử 3D và giao Bài 20 có bằng chứng Edge Chromium ở lượt khôi phục.

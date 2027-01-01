@@ -41,4 +41,9 @@ Bản khôi phục chính đã vào `dev` và phát hành từ [PR 36](https://g
 
 PR 38 đã phát hành `3bc6389` trên `vtkh.cloud`. Đối chiếu 7/7 tệp cập nhật với Git. Đề xuất tạo từ bài Tim xuất hiện trong bảng `topic_suggestions` và ở dashboard qua phiên đăng nhập độc lập. Ghi chú PDF đã qua thao tác lọc, bỏ cờ, mở lại bằng phiên độc lập và xóa trực tiếp trên website. Kiểm thử tăng cường Firefox đạt đăng nhập, SVG, ảnh 2D, trang PDF 214–215 và lối mở sổ tay. [Lượt phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53067261882).
 
-Scope được thực thi gồm 36 tuyến giao diện ở hai viewport, các luồng A–J được ghi trong QA và bộ test sau cập nhật. WebKit, AR trên thiết bị vật lý và minh chứng của sinh viên theo hồ sơ CSE122 chờ xác minh riêng. Phần chuyển đề xuất sang quản trị và nối đề xuất với bản nháp để tự đóng khi học liệu được duyệt vẫn cần đối chiếu luồng riêng của T11.
+Phạm vi kiểm thử gồm 36 tuyến giao diện ở hai viewport, các luồng A–J được ghi trong QA và bộ test sau cập nhật. Đã chạy lại các ca SVG, ảnh Tim, trình đọc và sổ tay trên Firefox và WebKit. AR trên thiết bị vật lý và minh chứng của sinh viên theo hồ sơ CSE122 chờ xác minh riêng.
+
+
+## Bản phát hành đề xuất và bàn giao
+
+[PR 39](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/39) phát hành `c235578` trên Pages, xác minh 5/5 tệp JavaScript khớp Git. T11 và A05 đã qua hai luồng trực tiếp trên website. Giảng viên tiếp nhận và nối bản nháp, quản trị duyệt, sinh viên mở đúng học liệu, sau đó giảng viên chuyển một yêu cầu khác vào hàng đợi quản trị. Cả ba vai trò dùng tài khoản Supabase thực. [Lượt triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068125756).
