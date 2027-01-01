@@ -383,3 +383,10 @@ Edge Chromium đã kiểm tra tạo và sửa mô tả lớp, mã tham gia, gỡ
 ### Đối chiếu tiếp theo · A01
 
 Mở bảng điều khiển quản trị trên snapshot `0390037` và staging Cloud. Đã xác nhận hai vùng “Hoạt động gần đây” và “Độ phủ học liệu theo hệ” có trên baseline và thiếu ở bản Cloud trước thay đổi. Ảnh kiểm chứng lưu trong [thư mục QA cục bộ](../qa-artifacts/parity-20270101/).
+
+
+### A01/A05 · Hoạt động quản trị, metadata và độ phủ
+
+Đối chiếu Playwright xác nhận baseline có hoạt động gần đây và độ phủ theo hệ, còn bản Cloud trước thay đổi thiếu hai vùng này. Bản ứng viên dùng dữ liệu PostgreSQL/PostgREST để hiện hàng đợi, hoạt động đã xử lý, metadata thiếu và học liệu theo hệ.
+
+Đã duyệt và từ chối hai bài ngay từ A01, mở lại phản hồi và vào độ phủ hệ tuần hoàn để mở phiên bản đã xuất bản. Đã kiểm tra mục metadata thiếu và API từ chối tài khoản sinh viên, giảng viên. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Bộ dịch vụ Node và ca SQL quyền đã qua.
