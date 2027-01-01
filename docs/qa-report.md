@@ -301,3 +301,9 @@ Staging kiểm tra giảng viên tạo lớp và gửi duyệt bài theo lớp, 
 Đã thao tác trực tiếp trên snapshot `0390037` và website `04c0114` trước thay đổi. Bản demo có bộ lọc lớp, sinh viên, hệ và nhiệm vụ, trang chi tiết, mục câu thường sai và CSV có cột xác nhận bài đọc. Ở bản Cloud trước thay đổi, trang chỉ còn tổng hợp theo lớp và CSV ngắn.
 
 Staging PostgreSQL/PostgREST xác nhận ba ca tích hợp. Giảng viên nhận cảnh báo khi quiz được 0 điểm hoặc nhiệm vụ tới hạn, gửi lời nhắc đúng người và lượt gửi trùng bị bỏ qua. Báo cáo và CSV áp dụng đúng bộ lọc, gồm trạng thái đã mở bài, đã xác nhận và kết quả quiz. Lớp lưu trữ giữ bản chốt. Bộ kiểm tra SQL xác nhận sinh viên và giảng viên ngoài lớp bị từ chối, đồng thời đánh dấu ghi nhớ thay đổi sau lưu trữ không làm đổi bản chốt. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Node 26/26.
+
+### T07 · Danh sách và năm tab chi tiết lớp
+
+Trên snapshot `0390037`, đã mở bộ lọc lớp và năm tab Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ. Trên website trước thay đổi, URL `?class=…&tab=materials` quay lại danh sách và thiếu các tab.
+
+Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/gỡ thành viên, theo dõi quyền ngoài lớp, mở bản xem trước học liệu được quản trị duyệt, hiển thị nhiệm vụ của đúng lớp, tải CSV và xem trạng thái lưu trữ ở phiên mobile độc lập. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. SQL xác nhận giảng viên ngoài lớp không đọc được metadata hoặc học liệu của lớp.
