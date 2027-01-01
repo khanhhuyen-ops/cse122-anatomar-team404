@@ -2,9 +2,9 @@ import { badge, button, dialog, empty, esc, feedback, field, formError, heading,
   run, select, textarea, value } from "./role-ui.js";
 import { teacherMaterials } from "../services/cloud-material-service.js";
 import {
-  answerCloudQuestion, answerCloudSuggestion, assignedCloudSuggestions, classLessonFaqs, cloudClass,
-  cloudNotes, deleteCloudNote, handleCloudSuggestion, ownLessonQuestions, saveCloudNote, saveTextbookNote, sendCloudQuestion,
-  cloudStudyClasses, teacherLessonQuestions, unflagCloudNote, updateCloudClass,
+  answerCloudQuestion, answerCloudSuggestion, assignedCloudSuggestions, atlasDiscussion, cloudClass,
+  cloudNotes, deleteCloudNote, handleCloudSuggestion, pinCloudQuestion, replyMaterials, saveCloudNote, saveTextbookNote,
+  sendCloudQuestion, teacherLessonQuestions, unflagCloudNote, updateCloudClass,
 } from "../services/cloud-study-service.js";
 
 const cloud = { source: "cloud" };
@@ -128,23 +128,30 @@ export function mountCloudNote(root, userId, targetId, kind = "organ") {
   });
 }
 
-function mountCloudDiscussion(root, userId, organ) {
+function relatedLesson(row) {
+  return row.related ? link("student-organ-model", row.related.title, {
+    organ: row.related.organ_id, system: row.related.system_id, lesson: row.related.id,
+  }) : "";
+}
+
+export function mountCloudDiscussion(root, organ, context) {
   return renderSection(root, async () => {
-    const [classes, questions, faqs] = await Promise.all([
-      cloudStudyClasses(), ownLessonQuestions(userId, organ), classLessonFaqs(organ),
-    ]);
+    const { available, classes, questions, faqs } = await atlasDiscussion(organ, context);
     if (!root.isConnected) return;
     root.innerHTML = '<h2>Hỏi đáp bài cơ quan</h2>' + (classes.length
       ? '<form class="stack">' + select("Lớp học", "classId", options(classes, "", "name"), "required") +
         textarea("Câu hỏi", "question", "", 'required minlength="5" maxlength="1000" rows="3"') +
         formError + '<button type="submit" class="primary">Gửi câu hỏi</button></form>'
-      : '<p>Tham gia một lớp đang mở để gửi câu hỏi cho giảng viên.</p>') +
+      : '<p>' + (available ? 'Tham gia lớp đang học bài này để gửi câu hỏi cho giảng viên.' :
+        'Hỏi đáp mở khi có bài cơ quan đã xuất bản dành cho bạn.') + '</p>') +
       '<h3>Câu hỏi của tôi</h3>' + (questions.length ? questions.map((row) =>
-        '<article><strong>' + esc(row.question_text) + '</strong><p>' + esc(row.answer || "Chờ giảng viên trả lời.") +
-        '</p></article>').join("") : empty("Chưa có câu hỏi.")) +
-      (faqs.length ? '<h3>FAQ của lớp</h3>' + faqs.map((row) => '<article><strong>' +
+        '<article id="' + esc(row.id) + '"><strong>' + esc(row.question_text) + '</strong><p>' +
+        esc(row.answer || "Chờ giảng viên trả lời.") + '</p>' + relatedLesson(row) + '</article>').join("") : empty("Chưa có câu hỏi.")) +
+      (faqs.length ? '<h3>Câu hỏi thường gặp của lớp</h3>' + faqs.map((row) => '<article><strong>' +
         esc(row.question_text) + '</strong><p>' + esc(row.answer) + '</p><small>' + esc(row.class_name) +
-        '</small></article>').join("") : "");
+        '</small> ' + relatedLesson(row) + '</article>').join("") : "");
+    const selectedQuestion = location.hash.slice(1);
+    if (selectedQuestion) document.getElementById(selectedQuestion)?.scrollIntoView();
     const form = root.querySelector("form");
     if (!form) return;
     let requestId = crypto.randomUUID();
@@ -153,31 +160,30 @@ function mountCloudDiscussion(root, userId, organ) {
       event.preventDefault();
       if (!form.reportValidity()) return;
       run(event.submitter, async () => {
-        await sendCloudQuestion(requestId, organ, value(form, "classId"), value(form, "question"));
-        await mountCloudDiscussion(root, userId, organ);
+        await sendCloudQuestion(requestId, organ, value(form, "classId"), value(form, "question"), context);
+        await mountCloudDiscussion(root, organ, context);
         feedback("Đã gửi câu hỏi cho giảng viên.");
       }, form.querySelector(".form-message"));
     };
   });
 }
 
-export function mountCloudOrganStudy(root, studentId, organ) {
+export function mountCloudOrganStudy(root, studentId, organ, context) {
   if (!root || !studentId || !organ) return;
   root.innerHTML = '<section class="panel stack" data-organ-note></section>' +
     '<section class="panel stack" data-organ-discussion></section>';
   void mountCloudNote(root.querySelector("[data-organ-note]"), studentId, organ);
-  void mountCloudDiscussion(root.querySelector("[data-organ-discussion]"), studentId, organ);
+  void mountCloudDiscussion(root.querySelector("[data-organ-discussion]"), organ, context);
 }
 
 const suggestionLabels = { pending: "Chờ xử lý", accepted: "Đã tiếp nhận", rejected: "Đã từ chối", fulfilled: "Đã bổ sung" };
 
-export function mountCloudTeacherTasks(root, profile, classes) {
+export function mountCloudTeacherTasks(root, profile) {
   return renderSection(root, async () => {
     const [suggestions, questions] = await Promise.all([
-      assignedCloudSuggestions(profile.id), teacherLessonQuestions(classes.map((entry) => entry.id)),
+      assignedCloudSuggestions(profile.id), teacherLessonQuestions(),
     ]);
     if (!root.isConnected) return;
-    const classNames = new Map(classes.map((entry) => [entry.id, entry.name]));
     const filters = new URLSearchParams(location.search);
     const status = filters.get("status");
     const selected = filters.get("proposal");
@@ -200,11 +206,16 @@ export function mountCloudTeacherTasks(root, profile, classes) {
         }) + button('Liên kết học liệu', 'data-link-suggestion="' + esc(row.id) + '"') : '') +
       '</div></article>').join("")
       : empty("Chưa có đề xuất được giao.")) +
-      '<h2>Câu hỏi của lớp</h2>' + (questions.length ? questions.map((row) =>
-        '<article class="panel stack"><small>' + esc(classNames.get(row.class_id) || "") + '</small><h3>' +
-        esc(row.question_text) + '</h3><p>' + esc(row.answer || "Chưa trả lời.") + '</p>' +
-        button(row.answer ? "Sửa câu trả lời" : "Trả lời", 'data-question="' + esc(row.id) + '"') +
-        '</article>').join("") : empty("Chưa có câu hỏi của lớp."));
+      '<h2>Câu hỏi của lớp</h2>' + (questions.length ? questions.map((row) => {
+        const reference = [row.class_name, row.lesson_title, row.version_number && "Phiên bản " + row.version_number]
+          .filter(Boolean).join(" · ");
+        return '<article class="panel stack" id="' + esc(row.id) + '"><small>' + esc(reference) + '</small><h3>' +
+          esc(row.question_text) + '</h3><p>' + esc(row.answer || "Chưa trả lời.") + '</p>' +
+          (row.is_faq ? badge("Đã ghim FAQ") : "") + (row.active ? '<div class="actions">' +
+            button(row.answer ? "Sửa câu trả lời" : "Trả lời", 'data-question="' + esc(row.id) + '"') +
+            (row.answer ? button(row.is_faq ? "Bỏ ghim FAQ" : "Ghim thành FAQ", 'data-pin-question="' + esc(row.id) + '"') : "") +
+            '</div>' : "") + '</article>';
+      }).join("") : empty("Chưa có câu hỏi của lớp."));
     root.querySelectorAll("[data-suggestion]").forEach((control) => {
       control.onclick = () => {
         const row = suggestions.find((entry) => entry.id === control.dataset.suggestion);
@@ -214,7 +225,7 @@ export function mountCloudTeacherTasks(root, profile, classes) {
         )) + textarea("Phản hồi", "response", row.response_vi || "", 'required minlength="2" maxlength="1200"'),
         async (form) => {
           await answerCloudSuggestion(row.id, value(form, "status"), value(form, "response"));
-          return () => mountCloudTeacherTasks(root, profile, classes);
+          return () => mountCloudTeacherTasks(root, profile);
         }, "Lưu phản hồi");
       };
     });
@@ -223,7 +234,7 @@ export function mountCloudTeacherTasks(root, profile, classes) {
         '<p>Đề xuất sẽ trở lại hàng đợi của quản trị viên.</p>' +
         textarea('Phản hồi cho sinh viên', 'response', '', 'maxlength="1200"'), async (form) => {
           await handleCloudSuggestion(control.dataset.transferSuggestion, 'transfer', null, value(form, 'response'));
-          return () => mountCloudTeacherTasks(root, profile, classes);
+          return () => mountCloudTeacherTasks(root, profile);
         }, 'Chuyển đề xuất');
     });
     root.querySelectorAll('[data-link-suggestion]').forEach((control) => {
@@ -241,22 +252,37 @@ export function mountCloudTeacherTasks(root, profile, classes) {
           options(matches.map(({ id, version }) => ({ id, title: version.title })), row.target_content_id, 'title'), 'required') +
           textarea('Phản hồi cho sinh viên', 'response', row.response_vi || '', 'maxlength="1200"'), async (form) => {
           await handleCloudSuggestion(row.id, 'link', value(form, 'target'), value(form, 'response'));
-          return () => mountCloudTeacherTasks(root, profile, classes);
+          return () => mountCloudTeacherTasks(root, profile);
         }, 'Lưu liên kết');
       });
     });
     root.querySelectorAll("[data-question]").forEach((control) => {
-      control.onclick = () => {
+      control.onclick = async () => {
         const row = questions.find((entry) => entry.id === control.dataset.question);
+        const choices = await run(control, () => replyMaterials(row.id));
+        if (!choices || !control.isConnected) return;
+        control.focus();
         dialog("Trả lời câu hỏi", '<p>' + esc(row.question_text) + '</p>' +
           textarea("Câu trả lời", "answer", row.answer || "", 'required minlength="2" maxlength="2000"') +
+          select("Học liệu đính kèm", "related", option("", "Không đính kèm") + options(choices, row.related_id, "title")) +
           '<label><input type="checkbox" name="faq"' + (row.is_faq ? ' checked' : '') + '> Ghim vào FAQ của lớp</label>',
         async (form) => {
-          await answerCloudQuestion(row.id, value(form, "answer"), form.elements.faq.checked);
-          return () => mountCloudTeacherTasks(root, profile, classes);
+          await answerCloudQuestion(row.id, value(form, "answer"), form.elements.faq.checked, value(form, "related"));
+          return () => mountCloudTeacherTasks(root, profile);
         }, "Lưu câu trả lời");
       };
     });
+    root.querySelectorAll("[data-pin-question]").forEach((control) => {
+      const row = questions.find((entry) => entry.id === control.dataset.pinQuestion);
+      control.onclick = () => run(control, async () => {
+        await pinCloudQuestion(row.id, !row.is_faq);
+        await mountCloudTeacherTasks(root, profile);
+        root.querySelector('[data-pin-question="' + CSS.escape(row.id) + '"]')?.focus();
+        feedback(row.is_faq ? "Đã bỏ ghim FAQ." : "Đã ghim câu hỏi thành FAQ của lớp.");
+      });
+    });
+    const selectedQuestion = location.hash.slice(1);
+    if (selectedQuestion) document.getElementById(selectedQuestion)?.scrollIntoView();
   });
 }
 

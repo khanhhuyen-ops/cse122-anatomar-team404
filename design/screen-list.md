@@ -59,7 +59,7 @@ Bản web hiện có X01–X10, P01–P03, S01–S06, T01–T11 và A01–A06. T
 | T08 | Soạn hoặc sửa thẻ, xem hai mặt và gửi duyệt | Soạn thẻ ghi nhớ · `teacher-flashcard-builder.html` (bổ sung) | C/R/U/D (lưu trữ) · Nhập thẻ bằng CSV hoặc JSON. Nháp, đang chờ, bị từ chối, đã xuất bản | F06, F09, F10 | SV2 |
 | T09 | Tìm, soạn, nhân bản, duyệt và giao học liệu của mình | Kho học liệu · `teacher-library.html` | C/R/U/D (lưu trữ) · Lọc theo tên, hệ, cơ quan, loại, trạng thái, phạm vi và ngày | F15, F16, F19 | SV2 |
 | T10 | Giao nhiệm vụ theo lớp và theo dõi thực hiện | Nhiệm vụ học tập · `teacher-assignments.html` | C/R/U/D (đóng/hủy) · Chọn bài đọc theo khoảng trang và quiz đi kèm. Sao chép sang bản nháp cho lớp mở. Nháp, đã giao, hoạt động, đóng, hủy | F16, F17, F21, F24 | SV2 |
-| T11 | Tiếp nhận, chuyển và liên kết đề xuất được giao | Đề xuất học liệu · `teacher-proposals.html` | R/U · Đề xuất theo trạng thái. Trả lời câu hỏi của lớp và gắn bài liên quan | F03, F13, F18, F22 | SV2 |
+| T11 | Tiếp nhận, chuyển và liên kết đề xuất được giao | Đề xuất học liệu · `teacher-proposals.html` | R/U · Đề xuất theo trạng thái. Trả lời theo lớp và phiên bản bài, gắn học liệu đã xuất bản, ghim hoặc bỏ ghim FAQ | F03, F13, F18, F22 | SV2 |
 
 ## Quản trị viên
 

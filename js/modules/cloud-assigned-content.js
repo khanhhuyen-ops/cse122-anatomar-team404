@@ -6,6 +6,7 @@ import { publicAnatomy } from "../services/cloud-atlas-service.js";
 import { bindOrganMediaCards, organMediaCards } from "./organ-learning.js";
 import { lessonResources, renderLessonMedia } from "./lesson-media.js";
 import { textbook } from "./textbook.js";
+import { mountCloudDiscussion } from "./cloud-study.js";
 
 export async function mountAssignedContent(root) {
   const reference = assignmentReference();
@@ -32,9 +33,12 @@ export async function mountAssignedContent(root) {
           organMediaCards(resources) + '</div></section>' : "") +
       (assigned.resourceId && assigned.type !== 'reading' && !pinned
         ? empty("Tài nguyên đã giao hiện không khả dụng.") :
-        !showMap && !notes && !resources.length ? empty("Học liệu này chưa có tệp hoặc nội dung để đọc.") : "");
+        !showMap && !notes && !resources.length ? empty("Học liệu này chưa có tệp hoặc nội dung để đọc.") : "") +
+      (assigned.type === "organ" && material?.organId ? '<section class="panel stack" data-assigned-discussion></section>' : "");
     bindAssignmentConfirmation(root, reference, render);
     bindOrganMediaCards(root, resources);
+    const discussion = root.querySelector("[data-assigned-discussion]");
+    if (discussion) void mountCloudDiscussion(discussion, material.organId, reference);
     if (pinned) void renderLessonMedia(root.querySelector('[data-assigned-media]'), pinned);
     if (showMap) {
       const anatomy = await publicAnatomy();
