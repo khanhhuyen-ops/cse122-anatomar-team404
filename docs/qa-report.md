@@ -338,3 +338,16 @@ Bản `c235578` từ [PR 39](https://github.com/khanhhuyen-ops/cse122-anatomar-t
 - Giảng viên dùng màn T11 tiếp nhận và liên kết bản nháp. Quản trị phê duyệt phiên bản. Sinh viên thấy hoàn thành và dùng liên kết mở đúng bài đã duyệt. Đề xuất khác được chuyển qua T11 và xuất hiện trong hàng đợi A05.
 - Dữ liệu kiểm thử đã dọn xong. Đối chiếu còn 0 đề xuất, 0 thông báo, 0 bài, 0 phiên bản và 0 tài khoản quản trị thử theo các ID của lượt này.
 - Firefox và WebKit trên bản phát hành đạt đăng nhập, SVG Tim, ảnh 2D, Bài 20 từ trang 214 sang 215 và lối mở sổ tay. Hồi quy staging của bản cuối đạt 72/72 lượt mở trang, 0 ngoại lệ JavaScript. Kiểm thử 3D và giao Bài 20 có bằng chứng Edge Chromium ở lượt khôi phục.
+
+
+### S01 · Học liệu của lớp
+
+Staging kiểm tra giảng viên tạo lớp và gửi duyệt bài theo lớp, quản trị công bố, sinh viên tham gia và mở kho của lớp. Bộ kiểm thử xác nhận bài được chọn mở đúng phiên bản, bảng nhiệm vụ lọc theo lớp, tài khoản ngoài lớp bị chặn ở cả API lẫn màn hình, lớp lưu trữ ẩn danh mục học liệu. Kho học liệu loại quiz được sinh từ bài giao để giữ bài làm của lớp trong mục nhiệm vụ.
+
+
+### Website thực · Học liệu cấp theo lớp
+
+Bản `04c0114` từ [PR 41](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/41) phục vụ 2/2 tệp JavaScript đã đối chiếu. Supabase hosted đã áp dụng migration `20270101010038_0038_student_class_library.sql`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068882186).
+
+- Trên website thực qua Edge Chromium, giảng viên tạo lớp và soạn bài với phạm vi lớp. Quản trị duyệt. Sinh viên tham gia, dùng “Học liệu của lớp” trên S01 và mở đúng bài Tim. Khi giảng viên gỡ thành viên, cả API danh mục theo lớp và danh mục bài cơ quan đều không cấp bài này. Lớp, học liệu và tài khoản quản trị thử đã được dọn.
+- Hồi quy staging 72/72 lượt với 36 tuyến ở hai viewport, không có ngoại lệ JavaScript. Bộ dịch vụ Node 26/26. Quyền thực tế và ca ngoài lớp được thử bằng phiên và bài riêng.

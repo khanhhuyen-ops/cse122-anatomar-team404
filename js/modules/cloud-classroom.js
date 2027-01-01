@@ -1,7 +1,7 @@
 import { heading, redirectToRoleLogin, progressLine, field, textarea, select, option, button, badge, link, dialog, empty, esc, formError, run, feedback, value } from "./role-ui.js";
 import {
   classroomSignOut,
-  classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, publishCloudQuiz,
+  classroomState, cloudMemoryProgress, createCloudClass, joinCloudClass, publishCloudQuiz, studentClassLibrary,
 } from "../services/classroom-service.js";
 import { ApiError } from "../services/http-client.js";
 import { mountRagChatbot, unmountRagChatbot } from "./rag-chatbot.js";
@@ -140,6 +140,41 @@ async function showStudyOverview(root) {
   } else retry(cards, "Chưa tải được danh sách thẻ.");
 }
 
+const classMaterialLabels = {
+  organ: "Bài cơ quan", visual: "Sơ đồ SVG", quiz: "Trắc nghiệm", flash: "Thẻ ghi nhớ",
+};
+const attachmentLabels = { svg: "Sơ đồ SVG", image: "Minh họa 2D", pdf: "Tài liệu PDF", model: "Mô hình 3D",
+  video: "Video", animation: "Hoạt ảnh" };
+
+function classMaterialLink(material) {
+  const scope = { system: material.systemId, organ: material.organId };
+  switch (material.kind) {
+    case "organ": return link("student-organ-model", "Mở bài cơ quan", { ...scope, lesson: material.id });
+    case "resource": return link("student-organ-model", "Mở tài nguyên", {
+      ...scope, lesson: material.id, resource: material.resourceId,
+    });
+    case "visual": return link("student-system-view", "Mở sơ đồ", { ...scope, view: "svg", diagram: material.id });
+    case "quiz": return link("student-memory-quiz", "Làm trắc nghiệm", { quiz: material.id });
+    case "flash": return link("student-flashcards", "Ôn thẻ", { group: material.id });
+    default: return "";
+  }
+}
+
+async function showStudentClassLibrary(root, classId) {
+  const [group, tasks] = await Promise.all([studentClassLibrary(classId), cloudStudentAssignments()]);
+  root.innerHTML = link("student-dashboard", "Về tổng quan") +
+    heading(group.name, group.teacher ? "Giảng viên · " + group.teacher : "",
+      badge(group.status === "open" ? "Đang mở" : "Đã lưu trữ", group.status === "open" ? "good" : "info")) +
+    '<section class="panel stack"><h2>Học liệu của lớp</h2>' +
+    (group.materials.map((material) => '<article class="record"><div><strong>' + esc(material.title) +
+      '</strong><small>' + esc(classMaterialLabels[material.kind] || attachmentLabels[material.resourceKind]) +
+      '</small></div>' + classMaterialLink(material) + '</article>').join("") ||
+      empty("Chưa có học liệu được cấp qua lớp này.")) + '</section>' +
+    '<section class="panel"><h2>Nhiệm vụ được giao</h2>' +
+    studentAssignmentRows(tasks.filter((task) => task.classId === classId)) + '</section>' +
+    link("student-system-view", "Khám phá học liệu công khai", { view: "svg" });
+}
+
 async function classMembers(group, onChange) {
   const members = await cloudClassMembers(group.id);
   const modal = dialog("Thành viên · " + group.name,
@@ -190,12 +225,18 @@ export async function mountCloudClassroom(page) {
             link("teacher-student-progress", "Tiến độ sinh viên", cloud) +
             link("teacher-proposals", "Đề xuất và hỏi đáp", cloud) : "";
       const actions = '<div class="actions">' + studyLinks + '</div>';
-      const selectedTask = page === "student-dashboard" && new URLSearchParams(location.search).get("assignment");
+      const query = new URLSearchParams(location.search);
+      const selectedTask = page === "student-dashboard" && query.get("assignment");
+      const selectedClass = page === "student-dashboard" && query.get("class");
       if (selectedTask && correctRole) {
         const tasks = await cloudStudentAssignments();
         const entry = tasks.find((item) => item.id === selectedTask);
         if (!entry) throw new Error("Không tìm thấy nhiệm vụ đã giao cho tài khoản này.");
         studentAssignmentDetail(root, entry);
+        return;
+      }
+      if (selectedClass && correctRole) {
+        await showStudentClassLibrary(root, selectedClass);
         return;
       }
       if (!correctRole) {
@@ -226,7 +267,7 @@ export async function mountCloudClassroom(page) {
                 ? ' · Mã <code>' + esc(entry.joinCode) + '</code> ' +
                   button("Chỉnh sửa lớp", 'data-class-edit="' + esc(entry.id) + '"') +
                   button("Lưu trữ lớp", 'data-class-archive="' + esc(entry.id) + '"')
-                : ' · Đã lưu trữ') : '') +
+                : ' · Đã lưu trữ') : ' ' + link('student-dashboard', 'Học liệu của lớp', { class: entry.id })) +
               '</li>').join("") + '</ul>' : empty("Chưa có lớp học.")) + '</section>' +
           (teacher && classes.some((entry) => entry.joinCode)
             ? '<section class="panel stack"><h2>Bài tập của lớp</h2><div class="actions">' +

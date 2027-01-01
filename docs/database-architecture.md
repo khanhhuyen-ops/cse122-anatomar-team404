@@ -23,7 +23,7 @@ Trước khi tích hợp backend, AnatomAR là ứng dụng web tĩnh (35 trang 
 | `localStorage` | `anatomar.dataConfig.v1` | Tùy chọn ghi đè cấu hình chế độ dữ liệu khi kiểm thử cục bộ (không lưu khóa bí mật). |
 | `sessionStorage` | `anatomar.session.v1` | Phiên đăng nhập mô phỏng riêng cho từng tab trình duyệt. |
 | `IndexedDB` | Trình duyệt cục bộ | Bộ tệp mô hình 3D `.glb` do giảng viên tải lên tại biên soạn (T05), tối đa 100 MB/tệp. |
-| Static assets | `assets/models/`, `assets/data/`, `assets/organ-svg/`, `assets/images/`, `assets/animations/`, `assets/icons/` | 56 mô hình GLB, 1 giáo trình PDF cục bộ (61.6 MB), SVG toàn thân, ảnh minh họa, hoạt ảnh và 36 icon SVG. |
+| Static assets | `assets/models/`, `assets/data/`, `assets/organ-svg/`, `assets/images/`, `assets/animations/`, `assets/icons/` | 56 mô hình GLB, SVG toàn thân, ảnh minh họa, hoạt ảnh và 36 icon SVG. Trình đọc dùng bản PDF 61,6 MB đã gắn với tài nguyên R2 riêng tư. |
 
 ### 1.2 Các nhóm trang sử dụng dữ liệu
 
@@ -55,7 +55,7 @@ Trước khi tích hợp backend, AnatomAR là ứng dụng web tĩnh (35 trang 
 2. **Bảo vệ danh tính sinh viên trong FAQ lớp:** Bạn cùng lớp không được thấy `student_id` của người đặt câu hỏi — giải pháp là tách view `public.class_lesson_faqs` ẩn cột `student_id`.
 3. **Tách biệt thi thử và điểm lớp học:** `mock_exams` phải tách bảng riêng khỏi `quiz_attempts` để không làm sai lệch báo cáo tiến độ T04/T10.
 4. **Rò rỉ khóa bí mật trên web tĩnh:** Mọi hosting tĩnh đều lộ mã nguồn JS cho trình duyệt — bắt buộc chỉ dùng `publishable`/`anon` key và chặn `service_role` trong `js/services/config.js`.
-5. **Tệp tài nguyên chưa rõ giấy phép:** Một số GLB bộ phận tim và giáo trình PDF cục bộ đang chờ nhóm xác nhận quyền phát hành (xem `README.md`) trước khi công khai trên môi trường thật.
+5. **Quyền phát hành học liệu.** Nhóm đã xác nhận bộ 13 GLB bộ phận Tim và quyền dùng bản PDF 516 trang trong AnatomAR. Bản PDF cần phiên đăng nhập để cấp URL R2. Nguồn và quyền được ghi ở README.
 
 ---
 

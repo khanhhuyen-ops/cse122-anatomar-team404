@@ -104,3 +104,18 @@ Các minh chứng nhóm cần cung cấp ở REQ-06, REQ-08, REQ-09, REQ-10 và 
 | S05, T08, A05 | Giảng viên tạo nháp, gửi duyệt, quản trị xuất bản. Sinh viên lật thẻ, lưu đánh giá và thấy lại kết quả sau tải trang. Hai lần đánh giá đồng thời giữ đủ dữ liệu. | Thẻ theo nhiệm vụ ghim phiên bản và nhập hàng loạt qua giao diện Cloud. |
 | A01–A06 | Thống kê, tạo tài khoản, đổi vai trò, chặn tài khoản đã vô hiệu hóa, tạo/lưu trữ hệ, đề mục, thư viện R2, duyệt và lưu cấu hình. | Tài khoản quản trị dùng ở buổi demo cần vai trò phù hợp. |
 | REL-01 | [PR 20](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/20) triển khai `e870fda`. [Lần chạy GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/52448756625) và [báo cáo QA](qa-report.md#atlas-ar-thẻ-và-quản-trị-cloud) đối chiếu thay đổi này. | PDF và artefact giáo trình giữ trên máy theo quyết định của nhóm. |
+
+
+## Cập nhật nghiệm thu ngày 01-01-2027
+
+Bản tham chiếu dùng snapshot `0390037` đã chạy trên trình duyệt và đối chiếu với checkout của nhóm. [Ma trận bản demo 31/12](feature-parity-matrix.md).
+
+| Yêu cầu | Minh chứng cập nhật | Còn mở |
+| --- | --- | --- |
+| S02, S03, T10 | SVG Tim mở ảnh và mô hình, đọc đúng trang 214 của Bài 20. Giảng viên giao bản đọc, sinh viên xác nhận và hai phiên thấy 1/1. | Trình diễn AR trên thiết bị thật. |
+| T11, A05 | Đề xuất đi từ sinh viên sang giảng viên, liên kết bài, quản trị duyệt và sinh viên mở đúng nội dung. Đề xuất khác chuyển được tới hàng đợi quản trị. | — |
+| X02–X05 | Email ngoài nhóm nhận xác minh và đặt lại mật khẩu qua Resend. Hai callback production đúng đích. Supabase tạo vai trò sinh viên và giới hạn thao tác sai quyền. | — |
+| REQ-11 | Nhóm đã xác nhận quyền dùng PDF trong AnatomAR. Tệp R2 đã đối chiếu byte và phục vụ qua phiên đã đăng nhập. Bộ 13 GLB minh họa Tim có xác nhận nguồn và SHA-256. | Kiểm tra riêng các nguồn khác chưa có quyết định phân phối trong bảng quyền. |
+| REQ-06, REQ-08–10, REQ-13 | Đã có nhánh, PR, sổ công việc và hồ sơ QA để nối minh chứng. | Nhóm cung cấp video OBS tự giải thích và làm lại, liên kết từng thẻ Trello và frame Figma được duyệt, cùng xác nhận lát cắt của từng thành viên. |
+
+[Kiểm thử thực tế](qa-report.md) · [Bảng công việc Cloud](cloud-migration-board.md) · [Website AnatomAR](https://vtkh.cloud/cse122-anatomar-team404/).
