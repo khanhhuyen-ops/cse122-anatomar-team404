@@ -106,6 +106,9 @@ export async function mountCloudResources(page) {
   const root = document.querySelector("#role-main");
   root.classList.add("cloud-resource-page");
   const query = new URLSearchParams(location.search);
+  const requested = query.get("resource");
+  const resourceId = page === "admin-model-library" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested || "")
+    ? requested : null;
   const reader = page === "student-organ-model";
   const goBack = reader
     ? link("student-system-view", "Về sơ đồ cơ quan", { view: "svg", organ: query.get("organ"), system: query.get("system") })
@@ -122,7 +125,7 @@ export async function mountCloudResources(page) {
         throw error;
       }
       const [entries, relations] = await Promise.all([
-        listResources({ organ: query.get("organ"), system: query.get("system"), published: reader }),
+        listResources({ organ: query.get("organ"), system: query.get("system"), published: reader, ids: resourceId ? [resourceId] : null }),
         reader ? null : resourceRelations(),
       ]);
       if (reader && !query.has("organ") && !query.has("system")) {
@@ -135,7 +138,7 @@ export async function mountCloudResources(page) {
         (reader ? '' : button("Thêm tài nguyên", "data-cloud-add", "primary") +
           button("Thử dọn tệp chờ", "data-cloud-cleanup")) + '</div>';
       const renderTitle = reader ? "Học liệu giải phẫu" : "Quản lý tài nguyên";
-      const clearScope = query.get("organ") || query.get("system")
+      const clearScope = resourceId || query.get("organ") || query.get("system")
         ? link(page, "Xem tất cả tài nguyên", { source: "cloud" }) : '';
       const memory = reader && query.get("organ")
         ? '<div class="actions"><button type="button" class="secondary" data-cloud-memory hidden></button></div>' : '';
@@ -192,7 +195,7 @@ export async function mountCloudResources(page) {
         if (!entry) return;
         if (control.dataset.cloudPreview) openLessonMedia(entry, control);
         if (control.dataset.cloudEdit) edit(entry, relations, query, refresh);
-        if (control.dataset.cloudDelete) dialog("Xóa tài nguyên", '<p>Xóa «' + esc(entry.title) + '» khỏi thư viện Cloud?</p>',
+        if (control.dataset.cloudDelete) dialog("Xóa tài nguyên", '<p>Xóa «' + esc(entry.title) + '» khỏi thư viện tài nguyên?</p>',
           async () => {
             const result = await deleteResource(entry);
             return () => refresh(result.cleanup.pending ? "Đã xóa bản ghi. Tệp R2 đang chờ dọn." : "Đã xóa tài nguyên.");
@@ -212,7 +215,7 @@ export async function mountCloudResources(page) {
         redirectToRoleLogin();
       } else if (error.status === 403) {
         root.innerHTML = heading("Bạn không có quyền quản lý tài nguyên", error.message,
-          '<div class="actions">' + goBack + button("Đổi tài khoản Cloud", "data-cloud-change-account") + '</div>');
+          '<div class="actions">' + goBack + button("Đổi tài khoản", "data-cloud-change-account") + '</div>');
         root.querySelector("[data-cloud-change-account]").onclick = async () => { await resourceSignOut(); await refresh(); };
       } else displayFailure(root, error, refresh);
     }

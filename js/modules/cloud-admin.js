@@ -1,8 +1,9 @@
-import { button, dialog, empty, esc, feedback, field, filterText, formError, heading, redirectToRoleLogin, link, option, run, select, textarea, value } from "./role-ui.js";
+import { badge, button, date, dialog, empty, esc, feedback, field, filterText, formError, heading, redirectToRoleLogin, link, option, run, select, textarea, value } from "./role-ui.js";
 import { classroomSignOut } from "../services/classroom-service.js";
 import { callAdmin, createCloudAccount, readAdminRows, saveAdminRow } from "../services/cloud-admin-service.js";
 import { ApiError } from "../services/http-client.js";
-import { openLessonMedia, prepareModelBundle } from "./lesson-media.js";
+import { lessonResources, openLessonMedia, prepareModelBundle } from "./lesson-media.js";
+import { table } from "./assignment-pages.js";
 
 const pages = {
   "admin-dashboard": "Tổng quan",
@@ -18,8 +19,12 @@ const choice = (name, selected) => select("Vai trò", name,
 const section = (title, body) => '<section class="panel stack"><h2>' + esc(title) + '</h2>' + body + '</section>';
 const row = (title, detail, control = "") => '<article class="panel cloud-resource-card"><h3>' + esc(title) +
   '</h3><p>' + esc(detail) + '</p>' + (control ? '<div class="actions">' + control + '</div>' : '') + '</article>';
-const nav = (active) => '<nav class="actions" aria-label="Quản trị Cloud">' + Object.entries(pages).map(([page, label]) =>
-  link(page, label, { source: "cloud" }, page === active ? "primary" : "secondary")).join("") + '</nav>';
+const reviewStatuses = { pending: "Đang chờ", accepted: "Đã tiếp nhận", published: "Đã xuất bản",
+  rejected: "Đã từ chối", withdrawn: "Đã rút", fulfilled: "Đã hoàn thành" };
+const coverageTypes = { organ: "Bài cơ quan", visual: "Sơ đồ", quiz: "Trắc nghiệm", flash: "Thẻ ghi nhớ", model: "Mô hình 3D" };
+const reviewSelect = "id,content_type,version_id,compared_version_id,status,decided_at,review_reason";
+const suggestionSelect = "id,requested_name,note,status,response_vi,decided_at";
+const versionSelect = "id,title,state,visibility,version_number,organ_id,location,function_text,anatomy,questions,cards,resources";
 
 function actionList(root, selector, records, edit) {
   root.querySelectorAll(selector).forEach((control) => {
@@ -32,16 +37,63 @@ async function saveRow(table, previous, body) {
   if (!rows?.length) throw new ApiError("Bản ghi vừa thay đổi. Hãy tải lại trang.", { status: 409 });
 }
 
-async function dashboard(root) {
-  const totals = await callAdmin("cloud_admin_overview");
-  root.innerHTML = '<div class="grid two">' + [
-    ["Tài khoản đang hoạt động", totals.accounts, "admin-user-management"],
-    ["Hệ cơ quan công khai", totals.systems, "admin-body-system-config"],
-    ["Tài nguyên đã công bố trên R2", totals.resources, "admin-model-library"],
-    ["Nội dung chờ duyệt", totals.reviews, "admin-review-queue"],
-    ["Đề xuất cần tiếp nhận", totals.suggestions, "admin-review-queue"],
-  ].map(([title, count, page]) => section(title, '<p>' + esc(count) + '</p>' +
-    link(page, "Xem danh sách", { source: "cloud" }))).join("") + '</div>';
+async function dashboard(root, refresh) {
+  const data = await callAdmin("cloud_admin_dashboard");
+  const records = (entries, describe, control) => entries.map((entry, i) =>
+    '<article class="record admin-dashboard-record"><div><strong>' + esc(entry.title) +
+    '</strong><small>' + esc(describe(entry)) + '</small></div>' + button("Xem chi tiết", control + '="' + i + '"') + '</article>'
+  ).join("");
+  const cards = [
+    ["Tài khoản", data.totalAccounts, "admin-user-management", data.accounts + " đang hoạt động"],
+    ["Hệ cơ quan", data.totalSystems, "admin-body-system-config", data.systems + " công khai"],
+    ["Tài nguyên thư viện", data.totalAssets, "admin-model-library", data.resources + " tài nguyên đã công bố trên R2"],
+    ["Cần duyệt", data.reviews + data.suggestions, "admin-review-queue"],
+    ["Metadata tài nguyên còn thiếu", data.missingCount, "admin-model-library"],
+  ].map(([title, count, page, detail]) =>
+    '<a class="panel statistic admin-statistic" href="' + page + '.html"><span>' + esc(title) +
+    '</span><strong>' + esc(count) + '</strong>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</a>'
+  ).join("");
+  const coverage = data.coverage.length
+    ? table(["Hệ", ...Object.values(coverageTypes)], data.coverage.map((item) => [
+      esc(item.name), ...Object.keys(coverageTypes).map((kind) => link("admin-review-queue",
+        item[kind] ? item[kind] + " học liệu" : "Chưa có", { system: item.id, type: kind })),
+    ])) : empty("Chưa có hệ cơ quan đang hoạt động.");
+  root.innerHTML = '<div class="grid admin-statistics">' + cards + '</div>' +
+    section("Tác vụ cần chú ý", records(data.queue, (entry) => [
+      entry.kind === "content" ? "Học liệu" : "Đề xuất", entry.sender, date(entry.created_at),
+    ].filter(Boolean).join(" · "), "data-open-task") || empty("Không có mục nào cần xử lý.")) +
+    section("Hoạt động gần đây", records(data.recent, (entry) => [
+      reviewStatuses[entry.status], date(entry.touched), entry.response,
+    ].filter(Boolean).join(" · "), "data-open-activity") || empty("Chưa có hoạt động xử lý gần đây.")) +
+    section("Metadata tài nguyên", records(data.metadata, (entry) => "Thiếu " + entry.missing.join(", "),
+      "data-open-asset") || empty("Thư viện không có tài nguyên thiếu metadata.")) +
+    section("Độ phủ học liệu theo hệ", coverage) +
+    '<div class="actions">' + link("admin-body-system-config", "Cấu hình hệ cơ quan", {}, "primary") +
+    link("admin-system-settings", "Cấu hình công khai") + '</div>';
+  for (const [attribute, entries] of [["data-open-task", data.queue], ["data-open-activity", data.recent]]) {
+    for (const control of root.querySelectorAll("[" + attribute + "]")) {
+      control.onclick = () => run(control, async () => {
+        const entry = entries[Number(control.getAttribute(attribute))];
+        const suggestion = entry.kind === "suggestion";
+        const [item] = await readAdminRows(suggestion ? "topic_suggestions" : "moderation_requests", {
+          id: "eq." + entry.id, select: suggestion ? suggestionSelect : reviewSelect,
+        });
+        if (!item) throw new ApiError("Không tìm thấy mục cần xem.", { status: 404 });
+        const record = reviewRecord(item, entry.kind, await loadReviewVersions([item]));
+        showReview(record, record.versions, refresh);
+      });
+    }
+  }
+  for (const control of root.querySelectorAll("[data-open-asset]")) {
+    control.onclick = () => {
+      const asset = data.metadata[Number(control.dataset.openAsset)];
+      const entries = [["Nguồn", asset.source], ["Tác giả", asset.author], ["Giấy phép", asset.license],
+        ["Mô tả", asset.description], ["Tệp", asset.available ? "Đã có vị trí lưu" : "Chưa có vị trí lưu"]];
+      dialog(asset.title, '<dl class="admin-detail-list">' + entries.map(([label, value]) =>
+        '<div><dt>' + esc(label) + '</dt><dd>' + esc(value || "Chưa có thông tin") + '</dd></div>'
+      ).join("") + '</dl>' + (asset.editable ? link("admin-model-library", "Mở tài nguyên", { resource: asset.id }) : ""));
+    };
+  }
 }
 
 async function accounts(root, refresh) {
@@ -205,55 +257,95 @@ function reviewVersion(version) {
   const cards = Array.isArray(version.cards) ? version.cards.map((card) =>
     '<li><strong>' + esc(card.front) + '</strong><p>' + esc(card.back) + '</p></li>').join("") : "";
   const questions = Array.isArray(version.questions) ? version.questions.map((question) =>
-    '<li>' + esc(question.prompt || question.promptVi || question.question) + '</li>').join("") : "";
-  const modelButtons = (version.resources || []).filter(({ partFiles }) => partFiles?.length).map((entry) =>
-    button('Xem mô hình 3D · ' + entry.title,
+    '<li><strong>' + esc(question.prompt || question.promptVi || question.question) + '</strong>' +
+    (Array.isArray(question.options) ? '<ul>' + question.options.map((choice, i) => {
+      const name = typeof choice === "string" ? choice : choice.label;
+      const correct = typeof choice === "string" ? question.correctIndex === i : choice.id === question.correctOptionId;
+      return '<li>' + esc(name) + (correct ? ' · ' + badge("Đáp án đúng", "good") : "") + '</li>';
+    }).join("") + '</ul>' : "") +
+    (question.explanationVi ? '<p>' + esc(question.explanationVi) + '</p>' : "") + '</li>').join("") : "";
+  const mediaButtons = (version.resources || []).filter(({ kind, partFiles }) =>
+    partFiles?.length || ['model', 'svg', 'image', 'pdf', 'video', 'animation'].includes(kind)).map((entry) =>
+    button((entry.partFiles?.length || entry.kind === 'model' ? 'Xem mô hình 3D · ' : 'Xem tài nguyên · ') + entry.title,
       'data-review-model="' + esc(entry.id) + '" data-review-version="' + esc(version.id) + '"')).join('');
   return '<section class="panel"><h3>' + esc(version.title) + '</h3><p>Phiên bản ' +
     esc(version.version_number) + '</p>' + fields + (cards || questions ? '<ol>' + cards + questions + '</ol>' : '') +
-    modelButtons + '</section>';
+    mediaButtons + '</section>';
+}
+
+async function loadReviewVersions(items) {
+  const ids = [...new Set(items.flatMap((item) => [item.version_id, item.compared_version_id]).filter(Boolean))];
+  const rows = await Promise.all(ids.map((id) => readAdminRows("content_versions", {
+    id: "eq." + id, select: versionSelect,
+  })));
+  return new Map(rows.flat().map((entry) => [entry.id, entry]));
+}
+
+function reviewRecord(item, kind, versions) {
+  return { ...item, kind, versions, title: kind === "content" ? versions.get(item.version_id)?.title : item.requested_name,
+    note: kind === "content" ? item.review_reason : item.note };
+}
+
+function showReview(item, versions, refresh) {
+  const details = '<p>' + esc(item.note || reviewStatuses[item.status] || item.status) + '</p>' +
+    (item.kind === "suggestion" && item.response_vi ? '<p>' + esc(item.response_vi) + '</p>' : "") +
+    reviewVersion(versions.get(item.version_id)) +
+    (item.compared_version_id ? '<details><summary>Phiên bản trước</summary>' +
+      reviewVersion(versions.get(item.compared_version_id)) + '</details>' : '');
+  const decide = async (form) => {
+    await callAdmin("cloud_admin_decide_review", {
+      p_kind: item.kind, p_id: item.id, p_approve: value(form, "decision") === "approve", p_note: value(form, "note"),
+    });
+    return refresh;
+  };
+  const modal = item.status !== "pending" ? dialog(item.title || "Học liệu", details) :
+    dialog(item.title || "Học liệu", details +
+      select("Quyết định", "decision", option("approve", item.kind === "content" ? "Xuất bản" : "Tiếp nhận") + option("reject", "Từ chối")) +
+      textarea("Phản hồi", "note", "", 'maxlength="1000"'), decide, "Lưu quyết định");
+  modal.querySelectorAll('[data-review-model]').forEach((control) => {
+    control.onclick = () => run(control, async () => {
+      const version = versions.get(control.dataset.reviewVersion);
+      const entry = version?.resources?.find(({ id }) => id === control.dataset.reviewModel);
+      if (!entry) return;
+      const [media] = entry.partFiles?.length ? [prepareModelBundle(entry, version.id)] :
+        await lessonResources(version.organ_id, [entry], true, { linkedOnly: true, versionId: version.id });
+      if (media) openLessonMedia(media, control);
+      else dialog('Xem tài nguyên', empty('Tài nguyên hiện chưa có bản xem trước.'));
+    });
+  });
 }
 
 async function reviews(root, refresh) {
-  const [content, suggestions] = await Promise.all([
-    readAdminRows("moderation_requests", { select: "id,content_type,version_id,compared_version_id,status,decided_at,review_reason", order: "created_at.desc", limit: "100" }),
-    readAdminRows("topic_suggestions", { assignee_id: "is.null", select: "id,requested_name,note,status,response_vi,decided_at", order: "created_at.desc", limit: "100" }),
-  ]);
-  const versionIds = [...new Set(content.flatMap((item) => [item.version_id, item.compared_version_id]).filter(Boolean))];
-  const values = await Promise.all(versionIds.map((id) => readAdminRows("content_versions", {
-    id: "eq." + id, select: "id,title,state,visibility,version_number,location,function_text,anatomy,questions,cards,resources",
-  })));
-  const versions = new Map(values.flat().map((entry) => [entry.id, entry]));
-  const items = [...content.map((entry) => ({
-    ...entry, kind: "content", title: versions.get(entry.version_id)?.title, note: entry.review_reason,
-  })),
-    ...suggestions.map((entry) => ({ ...entry, kind: "suggestion", title: entry.requested_name }))];
-  const statuses = { pending: "Đang chờ", accepted: "Đã tiếp nhận", published: "Đã xuất bản", rejected: "Đã từ chối", withdrawn: "Đã rút", fulfilled: "Đã hoàn thành" };
-  root.innerHTML = '<div class="stack">' + (items.map((item, index) => row(item.title || "Học liệu", statuses[item.status] || item.status,
-    button("Xem chi tiết", 'data-entry="' + index + '"'))).join("") || empty("Chưa có yêu cầu xét duyệt.")) + '</div>';
-  actionList(root, "[data-entry]", items, (item) => {
-    const decide = async (form) => {
-      await callAdmin("cloud_admin_decide_review", {
-        p_kind: item.kind, p_id: item.id, p_approve: value(form, "decision") === "approve", p_note: value(form, "note"),
-      });
-      return refresh;
-    };
-    const details = '<p>' + esc(item.note || item.response_vi || statuses[item.status] || item.status) + '</p>' +
-      reviewVersion(versions.get(item.version_id)) +
-      (item.compared_version_id ? '<details><summary>Phiên bản trước</summary>' +
-        reviewVersion(versions.get(item.compared_version_id)) + '</details>' : '');
-    const modal = item.status !== "pending" ? dialog(item.title || "Học liệu", details) :
-      dialog(item.title || "Học liệu", details +
-      select("Quyết định", "decision", option("approve", item.kind === "content" ? "Xuất bản" : "Tiếp nhận") + option("reject", "Từ chối")) +
-      textarea("Phản hồi", "note", "", 'maxlength="1000"'), decide, "Lưu quyết định");
-    modal.querySelectorAll('[data-review-model]').forEach((control) => {
-      control.onclick = () => {
-        const version = versions.get(control.dataset.reviewVersion);
-        const bundle = version?.resources?.find(({ id }) => id === control.dataset.reviewModel);
-        if (bundle) openLessonMedia(prepareModelBundle(bundle, version.id), control);
-      };
+  const filter = new URLSearchParams(location.search);
+  if (filter.has("system") && filter.has("type")) {
+    const published = await callAdmin("cloud_admin_published_coverage", {
+      p_system: filter.get("system"), p_kind: filter.get("type"),
     });
-  });
+    const items = published.map((version) => ({ id: version.id, version_id: version.id,
+      title: version.title, status: "published", kind: "content" }));
+    const versions = new Map(published.map((version) => [version.id, version]));
+    root.innerHTML = '<div class="actions">' + link("admin-dashboard", "Về độ phủ học liệu") +
+      link("admin-review-queue", "Mở hàng đợi duyệt") + '</div>' +
+      section("Học liệu đã xuất bản", items.map((item, index) => row(item.title, coverageTypes[filter.get("type")],
+        button("Xem chi tiết", 'data-entry="' + index + '"'))).join("") || empty("Hệ chưa có loại học liệu này."));
+    actionList(root, "[data-entry]", items, (item) => showReview(item, versions, refresh));
+    return;
+  }
+  const status = filter.get("status");
+  const constraints = status && Object.hasOwn(reviewStatuses, status) ? { status: "eq." + status } : {};
+  const [content, suggestions] = await Promise.all([
+    readAdminRows("moderation_requests", { select: reviewSelect, order: "created_at.desc", limit: "100", ...constraints }),
+    readAdminRows("topic_suggestions", { assignee_id: "is.null", select: suggestionSelect, order: "created_at.desc",
+      limit: "100", ...constraints }),
+  ]);
+  const versions = await loadReviewVersions(content);
+  const items = [...content.map((item) => reviewRecord(item, "content", versions)),
+    ...suggestions.map((item) => reviewRecord(item, "suggestion", versions))];
+  root.innerHTML = '<form method="get" class="filters">' + select("Trạng thái", "status", option("", "Tất cả") +
+    Object.entries(reviewStatuses).map(([key, label]) => option(key, label, status)).join("")) + '<button>Áp dụng</button></form>' +
+    '<div class="stack">' + (items.map((item, index) => row(item.title || "Học liệu", reviewStatuses[item.status] || item.status,
+      button("Xem chi tiết", 'data-entry="' + index + '"'))).join("") || empty("Chưa có yêu cầu xét duyệt.")) + '</div>';
+  actionList(root, "[data-entry]", items, (item) => showReview(item, versions, refresh));
 }
 
 const screens = {
@@ -266,7 +358,8 @@ export async function mountCloudAdmin(page) {
   async function refresh() {
     root.innerHTML = '<p role="status">Đang tải dữ liệu quản trị…</p>';
     try {
-      root.innerHTML = heading(pages[page]) + '<div class="stack" data-admin-body></div>';
+      root.innerHTML = (page === "admin-dashboard" ? heading("Bảng điều khiển quản trị",
+        "Theo dõi tài khoản, danh mục và nội dung đang chờ xử lý.") : heading(pages[page])) + '<div class="stack" data-admin-body></div>';
       await screens[page](root.querySelector("[data-admin-body]"), refresh);
     } catch (error) {
       if (error.status === 401) {
