@@ -119,3 +119,9 @@ Bản tham chiếu dùng snapshot `0390037` đã chạy trên trình duyệt và
 | REQ-06, REQ-08–10, REQ-13 | Đã có nhánh, PR, sổ công việc và hồ sơ QA để nối minh chứng. | Nhóm cung cấp video OBS tự giải thích và làm lại, liên kết từng thẻ Trello và frame Figma được duyệt, cùng xác nhận lát cắt của từng thành viên. |
 
 [Kiểm thử thực tế](qa-report.md) · [Bảng công việc Cloud](cloud-migration-board.md) · [Website AnatomAR](https://vtkh.cloud/cse122-anatomar-team404/).
+
+### Bổ sung minh chứng quản trị
+
+A03 đã kiểm thử chi tiết hệ, tạo hệ và đề mục, thêm hoặc gỡ cơ quan, chặn lưu trữ mục đang được sử dụng và khôi phục trên website. A04 đã kiểm thử lưu trữ và khôi phục tệp R2, phân quyền qua hai phiên và đối chiếu thư viện với 29 mục Supabase. [Báo cáo QA A03](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan) · [Báo cáo QA A04](qa-report.md#website-thực--danh-mục-và-metadata-a04).
+
+REQ-08 và REQ-09 tiếp tục chờ minh chứng do nhóm thực hiện. Rà repository và tìm theo tên dự án, mã môn và từ khóa OBS trên Google Drive đã kết nối chưa xác định được bộ video. Cần đối chiếu video từng màn hình với thẻ Trello và frame Figma được duyệt. Ca AR đặt mô hình bằng camera chờ thiết bị tương thích.
