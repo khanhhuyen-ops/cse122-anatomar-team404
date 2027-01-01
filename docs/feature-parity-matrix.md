@@ -76,14 +76,14 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 
 | Màn hình | Hành vi baseline | Kết quả kiểm tra | Trạng thái |
 | --- | --- | --- | --- |
-| A01 | Hoạt động gần đây và độ phủ học liệu theo hệ | Bản demo có hai vùng và bản Cloud trước thay đổi thiếu chúng. Kiểm tra bằng trình duyệt với vai trò quản trị, ảnh lưu ngoài Git. | DEGRADED trong bản đang nghiệm thu T07 |
+| A01 | Hoạt động gần đây và độ phủ học liệu theo hệ | Bản demo có hai vùng và bản Cloud trước thay đổi thiếu chúng. Kiểm tra bằng trình duyệt với vai trò quản trị, ảnh lưu ngoài Git. | PASS trên website sau khi khôi phục A01. [QA](qa-report.md#website-thực--bảng-điều-khiển-quản-trị) |
 
 ## Bản phát hành bảng điều khiển quản trị
 
 | Màn hình | Hành vi baseline và đối chiếu | Trạng thái |
 | --- | --- | --- |
 | A01/A05 | Tác vụ, hoạt động gần đây, metadata và độ phủ. Hai bài thử được duyệt/từ chối, danh mục theo hệ chỉ mở bản đã công bố. | PASS ca nghiệp vụ trên website |
-| A04 | Bản demo có thao tác lưu trữ, khôi phục và cảnh báo tham chiếu riêng. Cloud có trạng thái trong biểu mẫu sửa và nút Xóa trực tiếp. | DEGRADED ở thao tác trực tiếp. Chưa thực hiện thao tác ghi trong lượt đối chiếu |
+| A04 | Bản demo có thao tác lưu trữ, khôi phục và cảnh báo tham chiếu riêng. Cloud có trạng thái trong biểu mẫu sửa và nút Xóa trực tiếp. | PASS trên website cho lưu trữ, khôi phục và kiểm tra tham chiếu. [QA](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên) |
 
 [QA và bằng chứng](qa-report.md#website-thực--bảng-điều-khiển-quản-trị).
 
@@ -92,8 +92,8 @@ T07 đã khôi phục danh sách có tìm kiếm, trạng thái và liên kết 
 | Màn hình | Hành vi đối chiếu | Trạng thái |
 | --- | --- | --- |
 | A04 | Lưu trữ và khôi phục tài nguyên, chặn liên kết còn được sử dụng, giữ tệp, nạp lại qua phiên độc lập | PASS các thao tác đã xác minh trực tiếp trên website |
-| A04 | Xem metadata các mục còn lưu riêng trong danh mục cơ quan | MISSING trong danh sách A04. Kiểm kê hosted có 16 mục `organ_models` chưa có dòng tương ứng trong `resources`. |
-| A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | DEGRADED. Đã thao tác đối chiếu bản demo và staging, đang khôi phục. |
+| A04 | Xem metadata các mục còn lưu riêng trong danh mục cơ quan | PASS trên website. Sau khi hợp nhất danh mục, A04 hiển thị 16 mục còn lưu riêng. [QA](qa-report.md#website-thực--danh-mục-và-metadata-a04) |
+| A03 | Chi tiết hệ, đề mục và học liệu của từng cơ quan, thêm cơ quan trong hệ | PASS trên website cho chi tiết, đề mục, cơ quan, tài nguyên và lưu trữ. [QA](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan) |
 
 [QA trên website](qa-report.md#website-thực--lưu-trữ-và-khôi-phục-tài-nguyên).
 
@@ -118,7 +118,7 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | --- | --- |
 | A06 · Chọn thứ tự, tóm tắt, đặt lại, xác nhận và xem mẫu | PASS thao tác chỉnh trên staging. Đã xác nhận lưu cấu hình, đọc đúng thứ tự, hiển thị mobile và phân quyền trên website. |
 | S04, S06 · Quiz 3D và thi thử | PASS trên website cho mở viewer Tim, lưu đáp án, kết quả và khôi phục bài thi thử ở phiên mobile độc lập. |
-| A05 · Lịch sử theo hệ, loại và quyết định | DEGRADED qua đối chiếu trực tiếp. Cần khôi phục bộ lọc lịch sử và kiểm thử đối chiếu phiên bản. |
+| A05 · Lịch sử theo hệ, loại và quyết định | PASS trên website cho bộ lọc lịch sử, phiên bản đã duyệt và đối chiếu nhiệm vụ ghim. [QA](qa-report.md#website-thực--lịch-sử-duyệt-a05) |
 
 [QA A06](qa-report.md#website-thực--cấu-hình-công-khai-a06) · [QA học tập](qa-report.md#website-thực--quiz-3d-và-thi-thử).
 
