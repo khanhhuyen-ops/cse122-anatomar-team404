@@ -13,6 +13,7 @@ export const classroomSignIn = (email, password) => signInCloud(email, password,
 export const classroomSignOut = () => signOutCloud(config());
 
 export const classroomState = () => rpc("cloud_classroom_state");
+export const studentClassLibrary = (classId) => rpc("cloud_student_class_library", { p_class: classId });
 export const createCloudClass = (name) => rpc("cloud_create_class", { p_name: name });
 export const joinCloudClass = (code) => rpc("cloud_join_class", { p_code: code });
 export const publishCloudQuiz = (classId, title, dueAt, questions) =>
