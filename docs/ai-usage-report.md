@@ -556,3 +556,11 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Bản demo là tham chiếu cho bố cục và nghiệp vụ quản trị.
 - **Cách kiểm chứng**. Đối chiếu snapshot với trang Cloud trong trình duyệt. Trên staging duyệt một bài và từ chối một bài khác, mở lại hoạt động, kiểm tra metadata thiếu và học liệu đã công bố theo hệ. Kiểm thử quyền bởi sinh viên và giảng viên.
 - **Điều học được**. Số độ phủ cần đếm bản xuất bản hiện hành, kể cả nội dung cấp theo lớp. Mục còn thiếu nguồn hoặc giấy phép được xác định trực tiếp từ metadata Supabase.
+## 2027-01-01 · Khôi phục chi tiết hệ cơ quan
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Supabase CLI và Playwright Edge Chromium.
+- **Prompt chính**. Tiếp tục khôi phục các màn hình của bản demo 31/12, kiểm thử trước khi hợp nhất và phát hành.
+- **Phần AI sinh**. A03 hiển thị chi tiết hệ, đề mục, cơ quan và tài nguyên liên quan. Bổ sung thao tác thêm cơ quan, gắn hoặc gỡ khỏi hệ và lưu trữ có kiểm tra tham chiếu.
+- **Phần nhóm**. Bố cục, danh mục và quy trình của demo làm căn cứ đối chiếu.
+- **Cách kiểm chứng**. Mở Hệ tuần hoàn và mục Tim, sau đó tạo hệ, đề mục, cơ quan thử. Kiểm tra lỗi khi lưu trữ mục còn được dùng, gỡ liên kết và khôi phục. Chạy kiểm tra hồi quy PostgreSQL, 72 lượt mở trang và 26 ca dịch vụ.
+- **Điều học được**. Tài nguyên được bài cơ quan sử dụng có thể chỉ gắn qua bản học liệu đã công bố. Kết hợp quan hệ đó với dòng gắn trực tiếp để hiện đủ nội dung cho quản trị.

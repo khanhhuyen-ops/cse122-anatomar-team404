@@ -404,3 +404,8 @@ Trên website, giảng viên gửi hai bài riêng và quản trị xử lý tr�
 ### Hồi quy ưu tiên sau phát hành 1e5a58c
 
 Đã chạy lại trên Edge Chromium với hai phiên Supabase thật. SVG Tim mở ảnh và mô hình R2 phân tách, trình đọc mở Bài 20 tại trang PDF 214. Giảng viên dùng luồng T07 mới tạo lớp rồi giao bài. Sinh viên tham gia, mở PDF và xác nhận đã đọc. Giảng viên và một phiên sinh viên mới đều thấy 1/1. Đã dọn lớp và nhiệm vụ kiểm thử, còn 0 bản ghi theo ID của lượt này.
+### A03 · Chi tiết hệ, đề mục và cơ quan
+
+Trên baseline `0390037`, quản trị mở chi tiết hệ tuần hoàn để xem đề mục, các cơ quan và học liệu của Tim. Bản Cloud trước thay đổi chỉ có danh sách và một biểu mẫu sửa cơ quan.
+
+Staging khôi phục hộp thoại chi tiết với số liệu và bản xem tài nguyên. Ca tạo hệ riêng tư, thêm đề mục, thêm cơ quan, gắn đề mục, gỡ cơ quan khỏi hệ, lưu trữ và khôi phục đã đạt. Khi còn liên kết, hệ thống chặn lưu trữ cả hệ và đề mục. SQL xác minh không thể nối tài nguyên danh mục đang lưu trữ và lưu trữ một hệ sẽ ẩn hệ khỏi công khai. Đã chạy lại kiểm thử SQL A04 và phân quyền v1, 72/72 lượt mở trang và 26/26 ca dịch vụ.
