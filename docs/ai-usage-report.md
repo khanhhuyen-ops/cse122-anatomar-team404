@@ -627,3 +627,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Trình bày bản demo, danh mục mô hình và quy tắc giao học liệu theo lớp của AnatomAR làm căn cứ đối chiếu.
 - **Cách kiểm chứng**. Mở snapshot và bản Cloud trong trình duyệt. Kiểm tra trực tiếp chú thích, mô hình, focus, bản nháp, bộ lọc, giao ảnh theo phiên bản đã duyệt và sinh viên mở ảnh. Dùng SQL để đối chứng quyền giảng viên, sinh viên và lớp, rồi chạy hồi quy các tuyến.
 - **Điều học được**. Tệp trong bản đang sửa có thể xem trước, còn thao tác giao phải dựa vào phiên bản xuất bản và phạm vi mà nghiệp vụ nhiệm vụ cho phép.
+
+## 2027-01-01 · Xem trước quiz và thẻ giảng viên
+
+- **Công cụ**. Codex, Playwright, GitHub CLI, trình xem 3D và staging PostgreSQL/PostgREST.
+- **Prompt chính**. Tiếp tục khôi phục các thao tác của bản demo 31/12, kiểm thử giảng viên trước khi hợp nhất và phát hành.
+- **Phần AI sinh**. Khôi phục xem trước câu hỏi, đáp án, mô hình và hai mặt thẻ. Nối chọn cấu trúc trực tiếp trên 3D vào từng phương án và thêm lối làm việc qua danh sách khi WebGL không khả dụng.
+- **Phần nhóm**. Dùng dữ liệu, mô hình Tim đã được nhóm cho phép và trình soạn trong bản demo làm căn cứ đối chiếu.
+- **Cách kiểm chứng**. Chạy trình duyệt với WebGL và với WebGL tắt. Chọn cấu trúc trên canvas, gán từ danh sách, xem đáp án, kiểm tra hai mặt thẻ, sau đó lưu. Chạy lại các tuyến và ca dịch vụ.
+- **Điều học được**. Xem trước lấy dữ liệu đang nhập trên cùng biểu mẫu với thao tác lưu. Mô hình và danh sách cần ghi vào cùng phương án để người dùng có thể tiếp tục khi thiết bị không dựng được 3D.

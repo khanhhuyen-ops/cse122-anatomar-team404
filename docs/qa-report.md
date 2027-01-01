@@ -525,3 +525,9 @@ SQL xác nhận kho chỉ hiện bài của giảng viên đang đăng nhập v�
 Bản `6bc5652` phục vụ đúng bốn tệp JavaScript thay đổi. Trên Edge Chromium ở 390 px, giảng viên mở nhãn SVG chưa lưu, xem mô hình GLB từ tệp đang chọn và đọc tên mesh vừa sửa. Sau khi đóng xem trước, bàn phím quay về nút mở. Supabase xác nhận chưa có bản nháp từ các lượt xem này.
 
 T09 lọc được ảnh đính kèm và mở ảnh cụ thể. Tệp chỉ có trong bản nháp không hiện thao tác giao. Ảnh đã duyệt tự chọn lớp có quyền. Đổi sang lớp khác bỏ ảnh khỏi lựa chọn. Sau khi giao, PostgreSQL ghi đúng lớp, ID ảnh và ID bản xuất bản. Phiên sinh viên độc lập mở được ảnh từ nhiệm vụ. Đã dọn hai lớp, tài khoản và các bản ghi thử. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53110738325).
+
+### T03, T08 · Gán cấu trúc và xem trước quiz, thẻ
+
+Trình duyệt xác nhận hai trình soạn trong snapshot `0390037` có nút xem trước. T03 của bản demo cũng cho gán phương án trên mô hình. Bản Cloud trước thay đổi chỉ cho sửa biểu mẫu, chọn cấu trúc từ ô chọn và lưu hoặc gửi duyệt.
+
+Staging Edge Chromium đã chọn trực tiếp một cấu trúc Tim trên canvas, gán đủ bốn cấu trúc khác nhau, xem mô hình và đáp án B trong bản xem trước, sau đó mới lưu quiz. Khi tắt WebGL, danh sách cấu trúc vẫn gán được vào phương án A. T08 xem được nội dung đang nhập ở cả hai mặt thẻ và chỉ ghi khi bấm lưu. Mô hình Tim dùng tệp từ R2. Harness staging đặt header CORS cho origin loopback để kiểm thử kết xuất. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.

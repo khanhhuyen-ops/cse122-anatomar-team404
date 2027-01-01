@@ -107,25 +107,36 @@ function renderStudent(root, decks, refresh) {
   if (selected >= 0) root.querySelector('[data-study="' + selected + '"]')?.focus();
 }
 
+function readEditorCards(form) {
+  return [...form.querySelectorAll("[data-card-editor]")].map((item) => ({
+    id: item.dataset.cardId,
+    front: item.querySelector("[name=front]").value.trim(),
+    back: item.querySelector("[name=back]").value.trim(),
+    organId: item.querySelector("[name=organ]").value || null,
+  }));
+}
+
 function editDeck(deck, { systems, organs }, refresh) {
   const modal = dialog(deck ? "Sửa bộ thẻ" : "Tạo bộ thẻ",
     field("Tên bộ thẻ", "title", deck?.title, "text", 'required minlength="2" maxlength="160"') +
     select("Hệ cơ quan", "system", option("", "Tổng hợp") + options(systems, deck?.systemId)) +
     '<div class="stack" data-card-editors></div><div class="actions">' + button("Thêm thẻ", "data-add-card") +
-    button("Nhập hàng loạt (CSV / JSON)", "data-import-cards") + '</div>' +
+    button("Nhập hàng loạt (CSV / JSON)", "data-import-cards") + button("Xem trước", "data-preview-cards") + '</div>' +
     select("Trạng thái lưu", "state", option("draft", "Lưu bản nháp") + option("pending", "Gửi duyệt")),
   async (form) => {
-    const cards = [...form.querySelectorAll("[data-card-editor]")].map((item) => ({
-      id: item.dataset.cardId,
-      front: item.querySelector("[name=front]").value.trim(),
-      back: item.querySelector("[name=back]").value.trim(),
-      organId: item.querySelector("[name=organ]").value || null,
-    }));
-    await saveCloudFlashcards(deck, value(form, "title"), value(form, "system"), cards, value(form, "state") === "pending");
+    await saveCloudFlashcards(deck, value(form, "title"), value(form, "system"), readEditorCards(form),
+      value(form, "state") === "pending");
     return refresh;
   }, "Lưu bộ thẻ");
   const list = modal.querySelector("[data-card-editors]");
   const add = modal.querySelector("[data-add-card]");
+  modal.querySelector("[data-preview-cards]").onclick = () => {
+    const form = modal.querySelector("form");
+    dialog(value(form, "title") || "Xem trước bộ thẻ", readEditorCards(form).map(({ front, back }, index) =>
+      '<section class="preview-item"><h3>Thẻ ' + (index + 1) + '</h3><dl class="facts">' +
+      '<dt>Mặt trước</dt><dd class="body-copy">' + esc(front || "Chưa nhập") + '</dd><dt>Mặt sau</dt>' +
+      '<dd class="body-copy">' + esc(back || "Chưa nhập") + '</dd></dl></section>').join(""));
+  };
   function reindex() {
     [...list.children].forEach((item, index) => {
       item.querySelector("legend").textContent = "Thẻ " + (index + 1);
