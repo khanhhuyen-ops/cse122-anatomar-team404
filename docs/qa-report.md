@@ -485,3 +485,13 @@ Trình duyệt mở mục Lịch sử duyệt học liệu của snapshot `03900
 Trên snapshot `0390037`, lịch sử duyệt có bộ lọc hệ, loại học liệu và quyết định. Bản Cloud trước thay đổi chỉ có lọc trạng thái. A05 lấy lịch sử, người xử lý, ngày quyết định, phản hồi và phiên bản đối chiếu từ Supabase. A01 dùng cùng dữ liệu khi mở một yêu cầu. Học liệu đang phát hành có mục xem riêng theo bộ lọc.
 
 Staging đã kiểm tra bản bị từ chối đối chiếu bản 1 trong khi bản 3 đang xuất bản, nhiệm vụ còn mở dùng bản 1, loại trừ nhiệm vụ đã đóng, bản đã rút và lưu quyết định từ A01. Phiên quản trị trên điện thoại mở được lịch sử. Giảng viên và sinh viên bị chặn ở trang A05. Trình xem câu hỏi định vị 3D đã tải mô hình thật và hiển thị đáp án. SQL kiểm tra quyền của khách, sinh viên và giảng viên, bộ lọc loại học liệu, bản phát hành đầu tiên và thao tác xuất bản. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Website thực · Lịch sử duyệt A05
+
+Supabase hosted đã áp dụng migration 0046 sau bước chạy thử và sao lưu riêng định nghĩa RPC. Cả ba tệp JavaScript đã khớp commit triển khai `d7af948`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53108069797).
+
+Trên vtkh.cloud, quản trị viên mở lịch sử đã lọc, xem chênh lệch bản 1 và 2, thấy đúng một nhiệm vụ đang dùng bản đầu, xuất bản một bản thử từ A01 và mở lại được từ A05 trong phiên riêng. Đã kiểm tra màn hình hẹp, giảng viên và sinh viên bị chuyển sang trang 403, câu hỏi định vị 3D tải canvas và giữ đáp án đúng. Dữ liệu kiểm thử được dọn, truy vấn xác nhận không còn tài khoản, lớp, phiên bản hoặc yêu cầu thuộc fixture. Atlas Tim mở giáo trình R2 ở trang 214, tài liệu trả về định dạng PDF và chuyển được sang trang 215.
+
+### Đối chiếu tiếp theo · Quản lý tài khoản A02
+
+Đã mở snapshot `0390037` và bản Cloud bằng Playwright. Bản demo có bộ lọc vai trò và trạng thái, chi tiết tài khoản kèm lớp phụ trách và biểu mẫu tạo giảng viên. Bản Cloud có tìm kiếm và tạo sinh viên. Ảnh đối chiếu đã lưu trong thư mục QA cục bộ. Phần khôi phục tiếp tục tại nhánh `fix/anatomar-account-parity`.
