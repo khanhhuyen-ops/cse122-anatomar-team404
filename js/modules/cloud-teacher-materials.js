@@ -1,4 +1,4 @@
-import { button, badge, date, dialog, empty, esc, field, filterText, heading, link, option, options, select,
+import { button, badge, date, dialog, empty, esc, field, filterText, heading, href, link, option, options, select,
   statusColor, textarea, value, run } from './role-ui.js';
 import { belongs, contentLabels, stateLabels } from './role-content.js';
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
@@ -12,7 +12,8 @@ import { isModelResource } from './organ-model-media.js';
 import { isPublicSample } from '../services/visitor-cloud-service.js';
 import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
-import { changeMaterial, saveAtlasLesson, teacherMaterials, teachingViewPreset, saveTeachingView } from '../services/cloud-material-service.js';
+import { changeMaterial, copyOrganLesson, organCopyTargets, saveAtlasLesson, teacherMaterials, teachingViewPreset,
+  saveTeachingView } from '../services/cloud-material-service.js';
 
 const atlasPage = 'teacher-visual-builder';
 const libraryPage = 'teacher-library';
@@ -43,8 +44,12 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   const initialSystem = base.system_id ?? query.get('system') ?? requestedOrgan?.systemId ?? anatomy.systems[0]?.id;
   const selectedResources = new Set((base.resources || []).map(({ id, assetId }) =>
     resources.find((entry) => assetId && entry.legacy_model_id === assetId)?.id || id));
-  const existingReferences = (base.resources || []).filter(({ assetId }) =>
-    assetId && !resources.some(({ legacy_model_id }) => legacy_model_id === assetId));
+  const existingReferences = (base.resources || []).filter(({ id, assetId, partFiles }) => {
+    if (partFiles?.length) return false;
+    const record = resources.find((row) => row.id === id || (assetId && row.legacy_model_id === assetId));
+    if (!record) return Boolean(assetId);
+    return isOrgan && Boolean(base.metadata?.copyOfVersion) && Boolean(record.organ_id) && record.organ_id !== base.organ_id;
+  });
   let bundle;
   function readDraft(form) {
     const fields = new FormData(form);
@@ -114,6 +119,7 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
   function reflectResources() {
     const system = form.elements.system.value;
     const organId = form.elements.organ?.value;
+    bundle?.setStructures(anatomy.organs.filter(({ id, parentId }) => id === organId || parentId === organId));
     const visible = resources.filter((entry) => (!entry.system_id || entry.system_id === system) &&
       (!isOrgan || !entry.organ_id || entry.organ_id === organId));
     resourceGroup.innerHTML = visible.map((entry) => '<label class="check"><input type="checkbox" name="resourceId" value="' +
@@ -156,6 +162,22 @@ function editLesson(entry, kind, anatomy, classes, resources, query, refresh) {
     addAnnotation.onclick = () => appendAnnotation().querySelector('select').focus();
   }
   return modal;
+}
+
+function openOrganCopy(entry, targets) {
+  const title = '<p>' + esc(entry.version.title) + '</p>';
+  if (!targets.length) {
+    dialog('Nhân bản', title + '<p>Không có cơ quan khác cùng hệ chưa có bài học.</p>');
+    return;
+  }
+  const copies = new Map();
+  dialog('Nhân bản', title + select('Cơ quan cho bản sao', 'organ',
+    option('', 'Chọn cơ quan cùng hệ chưa có bài') + options(targets), 'required'), async (form) => {
+    const target = value(form, 'organ');
+    if (!copies.has(target)) copies.set(target, 'material.' + crypto.randomUUID());
+    const id = await copyOrganLesson(entry, target, copies.get(target));
+    return () => location.assign(href(atlasPage, { edit: id }));
+  }, 'Nhân bản');
 }
 
 export async function mountCloudTeacherMaterials(page) {
@@ -274,7 +296,7 @@ export async function mountCloudTeacherMaterials(page) {
       }).join('') || empty('Không có học liệu phù hợp.');
     }
     filters.oninput = renderList;
-    list.onclick = (event) => {
+    list.onclick = async (event) => {
       const control = event.target.closest('[data-material]');
       if (!control) return;
       const entry = entries.find(({ id, kind }) => id === control.dataset.material && kind === control.dataset.kind);
@@ -293,6 +315,14 @@ export async function mountCloudTeacherMaterials(page) {
       }
       if (action === 'present') { void run(control, () => present(entry, anatomy, resources)); return; }
       if (action === 'edit') { open(entry, entry.kind); return; }
+      if (action === 'copy' && entry.kind === 'organ') {
+        const targets = await run(control, () => organCopyTargets(entry));
+        if (targets && control.isConnected) {
+          control.focus();
+          openOrganCopy(entry, targets);
+        }
+        return;
+      }
       const title = { withdraw: 'Hủy gửi duyệt', archive: 'Lưu trữ', copy: 'Nhân bản' }[action];
       const copy = action === 'copy' ? 'material.' + crypto.randomUUID() : null;
       dialog(title, '<p>' + esc(entry.version.title) + '</p>', async () => {
