@@ -325,3 +325,9 @@ Staging đã kiểm tra hộp thoại xác nhận, thông báo khi học liệu 
 Trên baseline `0390037`, quản trị mở chi tiết hệ tuần hoàn để xem đề mục, các cơ quan và học liệu của Tim. Bản Cloud trước thay đổi chỉ có danh sách và một biểu mẫu sửa cơ quan.
 
 Staging khôi phục hộp thoại chi tiết với số liệu và bản xem tài nguyên. Ca tạo hệ riêng tư, thêm đề mục, thêm cơ quan, gắn đề mục, gỡ cơ quan khỏi hệ, lưu trữ và khôi phục đã đạt. Khi còn liên kết, hệ thống chặn lưu trữ cả hệ và đề mục. SQL xác minh không thể nối tài nguyên danh mục đang lưu trữ và lưu trữ một hệ sẽ ẩn hệ khỏi công khai. Đã chạy lại kiểm thử SQL A04 và phân quyền v1, 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### A04 · Danh mục mô hình và metadata
+
+A04 ghép các dòng tài nguyên và danh mục từ Supabase theo mã liên kết. Kiểm kê trước thay đổi có 16 mục danh mục chưa xuất hiện trong thư viện. Tệp R2 tiếp tục mở qua signer, SVG đã lưu trữ vẫn hiện metadata, PDF TA2 hiện liên kết đến nguồn gốc và thông tin quyền. Bộ lọc quyền và liên kết trực tiếp từ A01 giữ đúng mục đang xem.
+
+Staging kiểm tra GLB van động mạch chủ đã kết xuất từ R2, metadata tác giả và liên kết nguồn TA2, mã SVG đã lưu trữ, bộ lọc quyền và đường dẫn mở thư viện theo mã. Đã chạy lại luồng lưu trữ, từ chối khi còn tham chiếu và khôi phục tài nguyên đã đăng ký. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ. Các mục chỉ có mã danh mục hiện có chế độ xem. Các thao tác ghi tiếp tục áp dụng cho tài nguyên đã đăng ký riêng trong bảng `resources`.
