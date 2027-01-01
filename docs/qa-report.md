@@ -291,3 +291,7 @@ Lượt phát hành `e22f1f1` đã phục vụ đúng 8/8 tệp so với Git. Đ
 ### Đề xuất học liệu · Liên kết và bàn giao
 
 Staging kiểm tra T11 và A05 trên PostgreSQL qua PostgREST. Giảng viên tiếp nhận, liên kết bản nháp, quản trị duyệt và sinh viên mở đúng bài từ yêu cầu đã hoàn thành. Kiểm tra sinh viên tự chuyển đề xuất bị từ chối, giảng viên không liên kết được học liệu người khác. Một đề xuất riêng được chuyển khỏi hàng đợi giảng viên và xuất hiện trong A05.
+
+### S01 · Học liệu của lớp
+
+Staging kiểm tra giảng viên tạo lớp và gửi duyệt bài theo lớp, quản trị công bố, sinh viên tham gia và mở kho của lớp. Bộ kiểm thử xác nhận bài được chọn mở đúng phiên bản, bảng nhiệm vụ lọc theo lớp, tài khoản ngoài lớp bị chặn ở cả API lẫn màn hình, lớp lưu trữ ẩn danh mục học liệu. Kho học liệu loại quiz được sinh từ bài giao để giữ bài làm của lớp trong mục nhiệm vụ.
