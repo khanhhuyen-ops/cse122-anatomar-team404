@@ -609,3 +609,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm**. Snapshot của bài tập lớn và các luồng A01/A05 làm căn cứ so sánh. Nhóm xác nhận quyền sử dụng tệp PDF hiện có.
 - **Cách kiểm chứng**. Đối chiếu hai bản trên trình duyệt, kiểm tra SQL và thao tác duyệt trên staging từ nhiều vai trò. Kiểm tra màn hình hẹp và chạy lại 72 lượt mở trang cùng 26 ca dịch vụ.
 - **Điều học được**. Phiên bản đối chiếu thuộc hồ sơ của từng lần duyệt. Các lần phát hành tiếp theo vẫn dùng được hồ sơ cũ và nhiệm vụ đã giao tiếp tục mở bản đã ghim.
+
+## 2027-01-01 · Khôi phục quản lý tài khoản A02
+
+- **Công cụ**. Codex, Playwright, PostgreSQL, PostgREST, Deno, Supabase CLI và GitHub CLI.
+- **Prompt chính**. Tiếp tục khôi phục chức năng của bản demo 31/12, kiểm thử các vai trò và dữ liệu thật trước khi hợp nhất và phát hành.
+- **Phần AI sinh**. Khôi phục lọc và xem chi tiết tài khoản, lớp đang phụ trách, vô hiệu hóa và kích hoạt lại. Edge Function đã có quyền quản trị được mở rộng để tạo tài khoản giảng viên cùng hồ sơ trong Supabase Auth.
+- **Phần nhóm**. Giao diện bản demo, quy tắc quản trị của nhóm và các tài khoản lớp mẫu làm căn cứ đối chiếu.
+- **Cách kiểm chứng**. SQL kiểm tra vai trò ban đầu. Trình duyệt chạy Edge Function thật với Auth thử trên staging, kiểm tra đăng nhập sau khi tạo, vô hiệu hóa và mở lại, xử lý lớp đang phụ trách và lỗi trùng email.
+- **Điều học được**. Quyền của tài khoản đăng ký công khai và tài khoản được quản trị viên tạo cần nguồn dữ liệu cấp quyền riêng. Hồ sơ dùng chung tiếp tục là nguồn phân quyền sau khi tài khoản đổi vai trò.

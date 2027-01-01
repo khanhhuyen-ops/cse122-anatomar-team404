@@ -495,3 +495,9 @@ Trên vtkh.cloud, quản trị viên mở lịch sử đã lọc, xem chênh l�
 ### Đối chiếu tiếp theo · Quản lý tài khoản A02
 
 Đã mở snapshot `0390037` và bản Cloud bằng Playwright. Bản demo có bộ lọc vai trò và trạng thái, chi tiết tài khoản kèm lớp phụ trách và biểu mẫu tạo giảng viên. Bản Cloud có tìm kiếm và tạo sinh viên. Ảnh đối chiếu đã lưu trong thư mục QA cục bộ. Phần khôi phục tiếp tục tại nhánh `fix/anatomar-account-parity`.
+
+### A02 · Chi tiết và thao tác với tài khoản
+
+So sánh snapshot `0390037` và bản Cloud trong trình duyệt. Khôi phục bộ lọc, hộp thoại chi tiết, danh sách lớp đang phụ trách, vô hiệu hóa, kích hoạt lại và tạo giảng viên. Quyền của tài khoản được đọc từ hồ sơ Supabase. Biểu mẫu đăng ký công khai tiếp tục cấp vai trò sinh viên qua trigger Auth.
+
+Trên staging, trình duyệt sử dụng Edge Function chạy bằng Deno với dữ liệu Auth thử và PostgreSQL. Đã tạo giảng viên, đăng nhập vào không gian giảng viên, kiểm tra lớp phụ trách, từ chối khóa giảng viên đang quản lý lớp mở, từ chối đăng nhập sau khi vô hiệu hóa, mở lại và đăng nhập lần nữa. Đã kiểm tra bộ lọc, chi tiết trên điện thoại, chặn sinh viên gọi API quản trị, từ chối tạo quản trị viên và email trùng. SQL kiểm tra trigger tạo hồ sơ cùng giao dịch, quyền từ metadata do người dùng gửi và việc tách hồ sơ mẫu khỏi tài khoản tự đăng ký. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
