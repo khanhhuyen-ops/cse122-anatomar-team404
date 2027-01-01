@@ -80,4 +80,4 @@ Tìm kiếm, bộ lọc, dialog xác nhận, drawer chi tiết và toàn màn h�
 
 - X02–X04 dùng Supabase Auth và Resend. X05–X07 đọc và ghi theo hồ sơ đã liên kết với tài khoản.
 - X01 và S02 dùng cùng trình xem Atlas. S03 mở tài nguyên được cấp quyền, ghi chú và hỏi đáp. S04 lưu tiến độ và thi thử theo hệ. S05 ôn thẻ theo phiên bản, gồm bộ thẻ đã giao.
-- T05 và T09 mở trình biên soạn, chọn học liệu và trình chiếu. T07 quản lý thành viên lớp. T10 giao phiên bản bài đọc Atlas, quiz và thẻ. A01–A06 sử dụng quyền quản trị Supabase.
+- T05 và T09 mở trình biên soạn, chọn học liệu và trình chiếu. T07 quản lý thành viên lớp. T10 giao chương giáo trình, bài Atlas, mô hình, ảnh, PDF, quiz và thẻ theo phiên bản. A01–A06 sử dụng quyền quản trị Supabase.

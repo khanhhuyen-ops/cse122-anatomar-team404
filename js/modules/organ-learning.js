@@ -30,8 +30,13 @@ export function organFacts(organ, lesson) {
 export async function loadOrganLearning(organ, signedIn) {
   const published = await publishedAtlasLessons('organ', null, organ.id);
   const lesson = published.lessons[0];
-  return { lesson, unavailable: published.unavailable,
-    media: await lessonResources(organ.id, lesson?.resources || [], signedIn, { versionId: lesson?.versionId }) };
+  try {
+    const media = await lessonResources(organ.id, lesson?.resources || [], signedIn, { versionId: lesson?.versionId });
+    return { lesson, media, unavailable: published.unavailable };
+  } catch (error) {
+    if (error.status === 401) throw error;
+    return { lesson, media: [], unavailable: true };
+  }
 }
 
 export function organMediaCards(media) {

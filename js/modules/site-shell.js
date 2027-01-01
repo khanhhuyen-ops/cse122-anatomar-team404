@@ -147,7 +147,7 @@ async function refreshHeader() {
       getPreferences(user.id),
       listCloudNotifications(user.id),
     ]);
-    if (settings.status === "fulfilled") {
+    if (settings.status === "fulfilled" && !document.documentElement.hasAttribute("data-theme")) {
       const saved = settings.value;
       applyUserPreferences({ ...saved, reduced_motion: saved?.reduced_motion ?? user.reducedMotion });
     }
