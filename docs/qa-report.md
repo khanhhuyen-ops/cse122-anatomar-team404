@@ -349,3 +349,9 @@ Staging đã xác minh thứ tự hai hệ mới trên trang chủ và trang Kh�
 Trên snapshot `0390037`, lịch sử duyệt có bộ lọc hệ, loại học liệu và quyết định. Bản Cloud trước thay đổi chỉ có lọc trạng thái. A05 lấy lịch sử, người xử lý, ngày quyết định, phản hồi và phiên bản đối chiếu từ Supabase. A01 dùng cùng dữ liệu khi mở một yêu cầu. Học liệu đang phát hành có mục xem riêng theo bộ lọc.
 
 Staging đã kiểm tra bản bị từ chối đối chiếu bản 1 trong khi bản 3 đang xuất bản, nhiệm vụ còn mở dùng bản 1, loại trừ nhiệm vụ đã đóng, bản đã rút và lưu quyết định từ A01. Phiên quản trị trên điện thoại mở được lịch sử. Giảng viên và sinh viên bị chặn ở trang A05. Trình xem câu hỏi định vị 3D đã tải mô hình thật và hiển thị đáp án. SQL kiểm tra quyền của khách, sinh viên và giảng viên, bộ lọc loại học liệu, bản phát hành đầu tiên và thao tác xuất bản. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### A02 · Chi tiết và thao tác với tài khoản
+
+So sánh snapshot `0390037` và bản Cloud trong trình duyệt. Khôi phục bộ lọc, hộp thoại chi tiết, danh sách lớp đang phụ trách, vô hiệu hóa, kích hoạt lại và tạo giảng viên. Quyền của tài khoản được đọc từ hồ sơ Supabase. Biểu mẫu đăng ký công khai tiếp tục cấp vai trò sinh viên qua trigger Auth.
+
+Trên staging, trình duyệt sử dụng Edge Function chạy bằng Deno với dữ liệu Auth thử và PostgreSQL. Đã tạo giảng viên, đăng nhập vào không gian giảng viên, kiểm tra lớp phụ trách, từ chối khóa giảng viên đang quản lý lớp mở, từ chối đăng nhập sau khi vô hiệu hóa, mở lại và đăng nhập lần nữa. Đã kiểm tra bộ lọc, chi tiết trên điện thoại, chặn sinh viên gọi API quản trị, từ chối tạo quản trị viên và email trùng. SQL kiểm tra trigger tạo hồ sơ cùng giao dịch, quyền từ metadata do người dùng gửi và việc tách hồ sơ mẫu khỏi tài khoản tự đăng ký. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
