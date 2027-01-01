@@ -446,3 +446,5 @@ Staging kiểm tra GLB van động mạch chủ đã kết xuất từ R2, metad
 [PR 53](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/53) phát hành `6b313c7`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53074765206) báo thành công. Đã đối chiếu 3/3 tệp JavaScript triển khai với Git.
 
 A04 hiển thị 29 mục đúng theo phép kiểm kê hai bảng Supabase. Đã thao tác xem TA2 và thông tin quyền, lọc SVG lưu trữ, mở đúng mục qua mã danh mục, kết xuất mô hình van động mạch chủ từ R2 và ngăn tài khoản sinh viên mở A04. Tài khoản thử đã được dọn.
+
+Trên cùng bản triển khai đã thử lại khám phá Tim từ Atlas, ảnh 2D, mô hình phân tách, PDF Bài 20 mở ở trang 214 và chuyển trang. Sau khi giao bài và xác nhận đọc, giảng viên và phiên sinh viên mới đều thấy 1/1. Đã xóa lớp và nhiệm vụ thử.
