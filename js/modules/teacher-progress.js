@@ -41,6 +41,10 @@ function metrics(rows, tasks) {
   };
 }
 
+export function teacherClassMetrics(report) {
+  return metrics(report.rows, report.tasks);
+}
+
 function memoryBars(systems, rows) {
   return systems.map((entry) => {
     const counts = rows.flatMap((row) => row.bySystem.find(({ id }) => id === entry.id) || []);

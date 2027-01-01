@@ -366,3 +366,10 @@ Bản `d189e27` từ [PR 43](https://github.com/khanhhuyen-ops/cse122-anatomar-t
 Trên website, giảng viên và sinh viên kiểm thử đã tạo và tham gia lớp, giao bài, nộp quiz với một câu sai, mở Bài 20 và xác nhận đã đọc. T01 hiển thị tiến độ lớp và cảnh báo. T04 hiển thị câu sai, cho xuất CSV theo hệ, nhiệm vụ và sinh viên, gửi lời nhắc trong ứng dụng và bỏ qua lần gửi lặp trong ngày. Sau lưu trữ, báo cáo của lớp giữ xác nhận 1/1 và có mốc chốt. Phiên sinh viên bị từ chối xem API báo cáo giảng viên. Đã xác nhận 0 lớp, bài giao, quiz, bản quiz, thông báo và báo cáo tạm của lượt kiểm thử.
 
 Bản chốt được lưu từ thời điểm tính năng triển khai. Các lớp lưu trữ từ trước hiển thị dữ liệu còn trong hệ thống và có nhãn tương ứng. Ảnh đối chiếu ở [thư mục QA cục bộ](../qa-artifacts/parity-20270101/).
+
+
+### T07 · Danh sách và năm tab chi tiết lớp
+
+Trên snapshot `0390037`, đã mở bộ lọc lớp và năm tab Tổng quan, Thành viên, Nhiệm vụ, Học liệu, Tiến độ. Trên website trước thay đổi, URL `?class=…&tab=materials` quay lại danh sách và thiếu các tab.
+
+Bản ứng viên trên staging đã tạo và sửa mô tả lớp, thêm/tìm/gỡ thành viên, theo dõi quyền ngoài lớp, mở bản xem trước học liệu được quản trị duyệt, hiển thị nhiệm vụ của đúng lớp, tải CSV và xem trạng thái lưu trữ ở phiên mobile độc lập. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. SQL xác nhận giảng viên ngoài lớp không đọc được metadata hoặc học liệu của lớp.

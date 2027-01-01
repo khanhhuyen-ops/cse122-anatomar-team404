@@ -11,7 +11,7 @@ const query = new URLSearchParams(location.search);
 const resources = new Set(["teacher-visual-builder", "teacher-library", "admin-model-library", "student-organ-model"]);
 const quiz = new Set(["student-memory-quiz", "student-quiz-result", "teacher-quiz-builder"]);
 const flashcards = new Set(["student-flashcards", "teacher-flashcard-builder"]);
-const classrooms = new Set(["teacher-class-management", "teacher-dashboard",
+const classrooms = new Set(["teacher-dashboard",
   "teacher-student-progress", "teacher-proposals", "student-dashboard"]);
 
 async function mountPage(profile) {
@@ -58,6 +58,10 @@ async function mountPage(profile) {
   if (quiz.has(page)) {
     const { mountCloudQuiz } = await import("./cloud-quiz.js");
     return mountCloudQuiz(page);
+  }
+  if (page === "teacher-class-management") {
+    const { mountTeacherClasses } = await import("./teacher-classes.js");
+    return mountTeacherClasses(main);
   }
   if (classrooms.has(page)) {
     const { mountCloudClassroom } = await import("./cloud-classroom.js");

@@ -66,6 +66,14 @@ begin
     raise exception 'Teacher outside the class could read its learning report';
   exception when sqlstate 'PT404' then null;
   end;
+  if exists (select 1 from public.cloud_teacher_classes() c where c->>'id' = 'classroom.v1-qa-permissions') then
+    raise exception 'Teacher outside the class could list its metadata';
+  end if;
+  begin
+    perform public.cloud_teacher_class_materials('classroom.v1-qa-permissions');
+    raise exception 'Teacher outside the class could read its library';
+  exception when sqlstate 'PT404' then null;
+  end;
 end
 $$;
 
