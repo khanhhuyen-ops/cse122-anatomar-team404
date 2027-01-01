@@ -529,3 +529,12 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Khôi phục trang học liệu của lớp ở S01, nối đúng bài cơ quan, sơ đồ, quiz, thẻ và tệp được cấp qua lớp. Lọc nhiệm vụ theo lớp và kiểm tra thành viên trước khi trả danh mục.
 - **Cách kiểm chứng**. Tạo lớp và cho sinh viên tham gia. Giảng viên soạn bài giới hạn theo lớp, quản trị duyệt. Sinh viên thấy học liệu cùng nhiệm vụ và mở đúng bài. Sinh viên ngoài lớp bị từ chối, lớp lưu trữ ẩn phần học liệu.
 - **Điều học được**. Học liệu cấp theo quyền lớp khác với bài giao theo phiên bản. Trang lớp cần dùng hai truy vấn có quyền và điều hướng từng loại qua module hiện có.
+
+## 2027-01-01 · Khôi phục tổng quan giảng dạy và báo cáo tiến độ
+
+- **Công cụ**. Codex, Git worktree, PostgreSQL, PostgREST, Playwright Edge Chromium và Supabase CLI.
+- **Prompt chính**. Tiếp tục khôi phục đủ chức năng bản demo 31/12, kiểm thử trực tiếp và triển khai bản đã nghiệm thu lên vtkh.cloud.
+- **Phần AI sinh**. Khôi phục bộ lọc, chi tiết sinh viên, bảng câu sai, CSV, tổng quan lớp và cảnh báo giảng viên. RPC giới hạn báo cáo theo lớp, kiểm tra lại người nhận lời nhắc và chốt báo cáo khi lưu trữ.
+- **Phần nhóm**. Bản demo và tài khoản được cấp dùng làm đối chiếu. Hồ sơ minh chứng trên thiết bị thật thuộc phần nhóm kiểm tra.
+- **Cách kiểm chứng**. Chạy cùng thao tác trên snapshot và website trước sửa. Trên staging đã tạo lớp, giao bài đọc và quiz, kiểm tra CSV theo bộ lọc, lời nhắc chống trùng, tiến độ đọc và quyền phiên.
+- **Điều học được**. Kết quả lịch sử có thể chỉ lưu số câu đúng và tổng câu. Báo cáo cần đọc được cả dữ liệu đó và kết quả mới có chi tiết theo câu.

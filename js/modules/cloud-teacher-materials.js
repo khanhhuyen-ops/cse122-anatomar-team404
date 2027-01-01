@@ -178,7 +178,7 @@ export async function mountCloudTeacherMaterials(page) {
     select('Hệ cơ quan', 'systemFilter', option('', 'Tất cả các hệ') + options(anatomy.systems, query.get('system'))) +
     select('Cơ quan', 'organFilter', option('', 'Tất cả cơ quan') + options(anatomy.organs, query.get('organ'))) +
     select('Trạng thái', 'stateFilter', option('', 'Tất cả trạng thái') + labels({ draft: stateLabels.draft,
-      pending: stateLabels.pending, published: stateLabels.published, rejected: stateLabels.rejected, archived: stateLabels.archived })) +
+      pending: stateLabels.pending, published: stateLabels.published, rejected: stateLabels.rejected, archived: stateLabels.archived }, query.get('status'))) +
     select('Phạm vi', 'scopeFilter', option('', 'Tất cả phạm vi') + labels(visibility)) +
     field('Cập nhật từ ngày', 'updated', '', 'date') + '</div><div class="stack" data-material-list></div>';
     const filters = root.querySelector('.filters');

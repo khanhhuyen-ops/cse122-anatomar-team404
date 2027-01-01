@@ -52,3 +52,13 @@ Phạm vi kiểm thử gồm 36 tuyến giao diện ở hai viewport, các luồ
 ## Bản phát hành học liệu theo lớp
 
 S01 khôi phục đường dẫn từ danh sách lớp vào học liệu được cấp và nhiệm vụ của lớp. Trên `vtkh.cloud`, giảng viên tạo lớp, quản trị duyệt bài dành riêng cho lớp, sinh viên mở đúng bài. Khi gỡ thành viên, quyền đọc bài và danh mục của lớp bị thu hồi. Staging cũng chạy trường hợp lớp lưu trữ và lọc nhiệm vụ cùng lớp. [Lượt phát hành 04c0114](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53068882186).
+
+## Bản phát hành báo cáo giảng viên
+
+| Màn hình | Hành vi đối chiếu | Trạng thái |
+| --- | --- | --- |
+| T01 | Tổng quan lớp, sáu thẻ nghiệp vụ, tiến độ theo lớp, cảnh báo và công việc cần xử lý | PASS luồng tổng quan và cảnh báo trên website |
+| T04 | Lọc lớp, sinh viên, hệ, nhiệm vụ, lịch sử quiz và thẻ, câu sai, bài củng cố, CSV và nhắc theo dữ liệu đang xem | PASS ca lọc, chi tiết, câu sai, CSV, nhắn và chống trùng trên website |
+| T04/T07 | Xuất theo lớp và bản chốt sau lưu trữ | PASS CSV toàn lớp trên staging, PASS bản chốt sau lưu trữ trên website. Lớp lưu trữ trước thời điểm triển khai có thể xem dữ liệu còn lưu. |
+
+[QA và lượt phát hành](qa-report.md#website-thực--báo-cáo-giảng-viên).

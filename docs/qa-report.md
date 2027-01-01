@@ -351,3 +351,18 @@ Bản `04c0114` từ [PR 41](https://github.com/khanhhuyen-ops/cse122-anatomar-t
 
 - Trên website thực qua Edge Chromium, giảng viên tạo lớp và soạn bài với phạm vi lớp. Quản trị duyệt. Sinh viên tham gia, dùng “Học liệu của lớp” trên S01 và mở đúng bài Tim. Khi giảng viên gỡ thành viên, cả API danh mục theo lớp và danh mục bài cơ quan đều không cấp bài này. Lớp, học liệu và tài khoản quản trị thử đã được dọn.
 - Hồi quy staging 72/72 lượt với 36 tuyến ở hai viewport, không có ngoại lệ JavaScript. Bộ dịch vụ Node 26/26. Quyền thực tế và ca ngoài lớp được thử bằng phiên và bài riêng.
+
+
+### T01, T04, T07 · Tổng quan, cảnh báo và báo cáo tiến độ
+
+Đã thao tác trực tiếp trên snapshot `0390037` và website `04c0114` trước thay đổi. Bản demo có bộ lọc lớp, sinh viên, hệ và nhiệm vụ, trang chi tiết, mục câu thường sai và CSV có cột xác nhận bài đọc. Ở bản Cloud trước thay đổi, trang chỉ còn tổng hợp theo lớp và CSV ngắn.
+
+Staging PostgreSQL/PostgREST xác nhận ba ca tích hợp. Giảng viên nhận cảnh báo khi quiz được 0 điểm hoặc nhiệm vụ tới hạn, gửi lời nhắc đúng người và lượt gửi trùng bị bỏ qua. Báo cáo và CSV áp dụng đúng bộ lọc, gồm trạng thái đã mở bài, đã xác nhận và kết quả quiz. Lớp lưu trữ giữ bản chốt. Bộ kiểm tra SQL xác nhận sinh viên và giảng viên ngoài lớp bị từ chối, đồng thời đánh dấu ghi nhớ thay đổi sau lưu trữ không làm đổi bản chốt. Hồi quy 72/72 lượt mở trang, 0 lỗi JavaScript. Node 26/26.
+
+### Website thực · Báo cáo giảng viên
+
+Bản `d189e27` từ [PR 43](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/43) phục vụ 5/5 tệp đối chiếu. Supabase đã áp dụng migration `20270101010039_0039_teacher_learning_report.sql`. [GitHub Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53070404751).
+
+Trên website, giảng viên và sinh viên kiểm thử đã tạo và tham gia lớp, giao bài, nộp quiz với một câu sai, mở Bài 20 và xác nhận đã đọc. T01 hiển thị tiến độ lớp và cảnh báo. T04 hiển thị câu sai, cho xuất CSV theo hệ, nhiệm vụ và sinh viên, gửi lời nhắc trong ứng dụng và bỏ qua lần gửi lặp trong ngày. Sau lưu trữ, báo cáo của lớp giữ xác nhận 1/1 và có mốc chốt. Phiên sinh viên bị từ chối xem API báo cáo giảng viên. Đã xác nhận 0 lớp, bài giao, quiz, bản quiz, thông báo và báo cáo tạm của lượt kiểm thử.
+
+Bản chốt được lưu từ thời điểm tính năng triển khai. Các lớp lưu trữ từ trước hiển thị dữ liệu còn trong hệ thống và có nhãn tương ứng. Ảnh đối chiếu ở [thư mục QA cục bộ](../qa-artifacts/parity-20270101/).
