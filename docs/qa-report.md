@@ -611,3 +611,15 @@ PostgreSQL kiểm tra URL sai kiểu, thiếu HTTPS, có thông tin đăng nhậ
 ### Website thực · Nguồn mô hình Atlas theo phiên bản
 
 Supabase áp dụng migration `20270101010054`. Bản Pages `8f2c1be` khớp ba tệp JavaScript thay đổi. Edge Chromium dùng ba tài khoản thử để tạo bài, tải GLB qua R2, duyệt hai phiên bản và mở Atlas từ vai trò sinh viên. Tệp GLB giữ đúng URL nguồn khi tải. Điều chỉnh URL của bản mới giữ nguyên tệp và nguồn của phiên bản đã ghim. Atlas mở nguồn mới, nhiệm vụ cũ mở nguồn cũ. Phiên giảng viên mở lại xác nhận hai trường nguồn được lưu riêng. Lần tạo tài khoản thử đầu gặp kết nối Supabase Auth bị ngắt. Lượt chạy lại qua cơ chế kiểm tra tài khoản đã tạo trước khi gửi lại. [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53150001180).
+
+### T05 · Phạm vi xem mô hình Atlas theo lớp
+
+Edge Chromium xác nhận baseline `0390037` có trường phạm vi theo lớp riêng cho bộ GLB. Bản Cloud trước thay đổi chỉ có phạm vi toàn bài. Trên staging, giảng viên chọn lớp cho mô hình và mở lại trong phiên mới. Quản trị viên xem đúng phạm vi trước khi duyệt. Sinh viên ngoài lớp vẫn đọc được lý thuyết. Sau khi thêm và gỡ sinh viên khỏi lớp, trình xem phản ánh đúng quyền ở mỗi lần mở.
+
+PostgreSQL kiểm tra quyền trên danh mục, học liệu của lớp, bảng phiên bản, tài nguyên tệp và URL ký R2. Sinh viên tham gia cả hai lớp chỉ mở được mô hình khi dùng liên kết nhiệm vụ của lớp được cấp quyền. Sinh viên và giảng viên khác không mở được tệp trực tiếp của mô hình theo lớp. Chủ bài và quản trị viên xem được. RPC từ giao diện cũ giữ phạm vi đã lưu. Bản sao giữ phạm vi. Kiểm tra lại nguồn riêng của bản xuất bản và bản ghim đều đạt.
+
+### Website thực · Phạm vi mô hình Atlas theo lớp
+
+Hồi quy sau review đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Supabase áp dụng migration `20270101010055`. Bản Pages `fb4ab38` khớp hai tệp JavaScript thay đổi. Edge Chromium trên vtkh.cloud dùng bốn tài khoản thử để tải GLB, giới hạn mô hình cho lớp A, duyệt và đọc dưới vai trò sinh viên. Sinh viên chỉ thuộc lớp B vẫn đọc được lý thuyết. Sinh viên thuộc cả hai lớp tải được tệp GLB thật khi mở trực tiếp Atlas và khi dùng nhiệm vụ của lớp A. Nhiệm vụ lớp B và đường đọc tệp không kèm phiên bản trả 404. Sau khi rời lớp A, sinh viên mất quyền lấy URL mới. Đã dọn lớp, nhiệm vụ và bản ghi tệp thử. [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53151277953).
+
+Kiểm tra hồi quy của đợt nguồn mô hình T05 mở Atlas Tim và chuyển giáo trình từ trang 214 sang 215. Yêu cầu Range trả HTTP 206 và dữ liệu PDF thật từ R2. Giảng viên giao Bài 20, sinh viên mở đúng trang 214. Hai vai trò thấy tiến độ 1/1. Lượt xác nhận đầu mất hơn 5 giây để mở trang. Lượt chạy lại dùng thời gian chờ 28 giây và đạt. Đã dọn dữ liệu thử. Tệp GLB của đợt kiểm tra nguồn mô hình và dấu vết hàng đợi đã được dọn sau khi vé tải lên hết hạn.

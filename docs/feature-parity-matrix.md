@@ -136,6 +136,7 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | Hạng mục | Trạng thái hiện tại |
 | --- | --- |
 | URL nguồn mô hình riêng và ghi công theo phiên bản | PASS trên staging và website. URL mô hình và lý thuyết lưu riêng, hiện đúng nguồn trong Atlas và trong nhiệm vụ ghim phiên bản cũ. |
-| Phạm vi xem riêng của bộ mô hình | MISSING trong giao diện đang phát hành. Edge Chromium xác nhận baseline có lựa chọn theo lớp riêng cho bộ GLB. Đang kiểm thử phạm vi lưu, danh mục, nhiệm vụ và trình ký URL R2. |
+| Phạm vi xem riêng của bộ mô hình | PASS trên staging và website. Sinh viên ngoài lớp vẫn đọc lý thuyết. Tệp GLB, danh mục và nhiệm vụ được kiểm soát theo lớp và phiên bản. |
+| Đính kèm tài liệu qua HTTPS | MISSING trong bản đang phát hành. Đối chiếu trực tiếp xác nhận baseline cho nhập URL, ghi công và mô tả tài liệu riêng ngay trong T05. |
 
 [QA website](qa-report.md#website-thực--nguồn-mô-hình-atlas-theo-phiên-bản).
