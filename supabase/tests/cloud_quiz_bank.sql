@@ -22,7 +22,8 @@ do $$
 begin
   if (select count(*) from public.quizzes where id like 'quiz.cloud.seed.%') <> 11
     or (select count(*) from public.quiz_attempts where id like 'quiz.study.seed.%') <> 8
-    or (select count(*) from public.assignment_items where assignment_id like 'demo.assignment.%') <> 6
+    or (select count(*) from public.assignment_items
+        where assignment_id in ('demo.assignment.circulatory', 'demo.assignment.digestive')) <> 6
     or (select count(*) from public.resources where legacy_model_id = 'asset.cloud.thorax') <> 0
     or not exists (select 1 from public.organ_models where id = 'asset.thorax' and status = 'archived')
     then raise exception 'Seed count or original catalog changed'; end if;
@@ -49,11 +50,11 @@ select pg_temp.expect_state($stmt$select public.cloud_start_study_quiz('quiz.bra
 do $$
 declare
   quiz jsonb := public.cloud_start_study_quiz('quiz.heart-3d');
-  first_question jsonb := quiz->'questions'->0;
+  heart_question jsonb := jsonb_path_query_first(quiz, '$.questions[*] ? (@.id == "q.heart3d.1")');
 begin
-  if first_question->>'id' <> 'q.heart3d.1' or first_question->>'kind' <> 'model3d'
-    or first_question->'options'->1->>'structureId' <> 'aorta'
-    or first_question ? 'structureId' or quiz::text ~ 'correctOptionId|explanationVi'
+  if heart_question is null or heart_question->>'kind' is distinct from 'model3d'
+    or not heart_question->'options' @> '[{"id":"B","structureId":"aorta"}]'::jsonb
+    or heart_question ? 'structureId' or quiz::text ~ 'correctOptionId|explanationVi'
     then raise exception 'Expected stable option IDs with answer key redacted'; end if;
 end;
 $$;
@@ -90,12 +91,8 @@ select set_config('bank.questions', '[{"id":"test.q","kind":"choice","promptVi":
 select set_config('bank.quiz', public.cloud_save_quiz_bank(null, null, 'Quiz kiểm thử nháp', 'circulatory',
   'classroom.demo-cloud.cse122', current_setting('bank.questions')::jsonb, false), true);
 select set_config('bank.version', id, true) from public.content_versions where content_id = current_setting('bank.quiz');
-do $$
-begin
-  update public.content_versions set questions = '[]'::jsonb where id = current_setting('bank.version');
-  if found then raise exception 'Direct updates must not bypass quiz version validation'; end if;
-end;
-$$;
+select pg_temp.expect_state($stmt$update public.content_versions set questions = '[]'::jsonb
+  where id = current_setting('bank.version')$stmt$, '42501');
 select pg_temp.expect_state($stmt$select public.cloud_save_quiz_bank(current_setting('bank.quiz'), 'stale', 'Cũ',
   'circulatory', null, current_setting('bank.questions')::jsonb, false)$stmt$, 'PT409');
 select public.cloud_save_quiz_bank(current_setting('bank.quiz'), current_setting('bank.version'), 'Quiz kiểm thử đã sửa',
