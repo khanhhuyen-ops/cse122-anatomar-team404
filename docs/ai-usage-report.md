@@ -898,3 +898,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm phát hiện lỗi hiển thị dính chữ/lệch chiều rộng và yêu cầu chỉnh giao diện.
 - **Cách kiểm chứng**. Chạy `git diff --check`, phát hành qua `dev` lên `vtkh.cloud` và đồng bộ vào `main`.
 - **Điều học được / Còn chờ nhóm**. Dùng lớp riêng cho nút dạng thẻ thay vì kế thừa trực tiếp `.button` (inline-flex) và gắn tham số phiên bản CSS giúp tránh xung đột bố cục khi trình duyệt giữ cache cũ.
+
+
+## 02/01/2027 · Tách lớp hiển thị Atlas 3D theo đủ 11 hệ cơ quan
+
+- **Công cụ**. Antigravity (Gemini), Node.js và Git/GitHub CLI.
+- **Prompt chính**. Tách lớp hiển thị của Atlas 3D từ 7 lớp gộp (có «Nội tạng») thành đủ 11 hệ cơ quan đồng nhất với sơ đồ toàn thân SVG (Hệ da, Hệ xương, Hệ cơ, Hệ thần kinh, Hệ nội tiết, Hệ tuần hoàn, Hệ bạch huyết và miễn dịch, Hệ hô hấp, Hệ tiêu hóa, Hệ tiết niệu, Hệ sinh dục).
+- **Phần AI sinh**. Cập nhật `atlasLayers`, thêm ánh xạ `atlasPartLayer(part)` phủ đủ 147/147 cấu trúc trong `assets/data/open-anatomy-catalog.json` và hàm tương thích ngược `normalizeAtlasLayers()` trong `js/modules/role-viewer.js` để giữ tương thích với `sessionStorage` và góc nhìn trình chiếu đã lưu cũ.
+- **Phần nhóm tự sửa**. Nhóm phát hiện sự lệch giữa danh sách hệ hiển thị của SVG và Atlas 3D và yêu cầu tách đủ 11 hệ.
+- **Cách kiểm chứng**. Kiểm tra cú pháp `node --check js/modules/role-viewer.js`, `git diff --check`, đối chiếu toàn bộ 147 cấu trúc danh mục Atlas 3D khớp 11 hệ không bỏ sót mục nào, hợp nhất qua `dev` (GitHub Pages) và `main`.
+- **Điều học được / Còn chờ nhóm**. Ánh xạ trực tiếp theo `part.system` và `part.category` cho phép tách đủ 11 hệ trên cùng hai tệp GLB toàn thân mà không cần đổi tài nguyên R2.

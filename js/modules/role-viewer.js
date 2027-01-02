@@ -275,9 +275,55 @@ function cameraActions(container, viewer, extra = '') {
 }
 
 const atlasLayers = {
-  skin: 'Da', muscles: 'Cơ vân và gân', skeleton: 'Xương và sụn', joints: 'Khớp',
-  organs: 'Nội tạng', vessels: 'Mạch máu', nerves: 'Cấu trúc thần kinh'
+  integumentary: 'Hệ da',
+  skeletal: 'Hệ xương',
+  muscular: 'Hệ cơ',
+  nervous: 'Hệ thần kinh',
+  endocrine: 'Hệ nội tiết',
+  circulatory: 'Hệ tuần hoàn',
+  lymphatic: 'Hệ bạch huyết và miễn dịch',
+  respiratory: 'Hệ hô hấp',
+  digestive: 'Hệ tiêu hóa',
+  urinary: 'Hệ tiết niệu',
+  reproductive: 'Hệ sinh dục'
 };
+const legacyAtlasLayers = {
+  skin: ['integumentary'],
+  skeleton: ['skeletal'],
+  joints: ['skeletal'],
+  muscles: ['muscular'],
+  nerves: ['nervous'],
+  vessels: ['circulatory'],
+  organs: ['circulatory', 'respiratory', 'digestive', 'urinary', 'endocrine', 'lymphatic', 'reproductive', 'nervous']
+};
+function normalizeAtlasLayers(layers) {
+  const expanded = new Set();
+  for (const id of layers) {
+    if (Object.hasOwn(atlasLayers, id)) expanded.add(id);
+    else if (Object.hasOwn(legacyAtlasLayers, id)) legacyAtlasLayers[id].forEach((mapped) => expanded.add(mapped));
+  }
+  return Object.keys(atlasLayers).filter((layer) => expanded.has(layer));
+}
+function atlasPartLayer(part) {
+  if (!part) return '';
+  if (part.system === 'skin') return 'integumentary';
+  if (part.system === 'skeleton' || part.system === 'joints') return 'skeletal';
+  if (part.system === 'muscles') return 'muscular';
+  if (part.system === 'nerves') return 'nervous';
+  if (part.system === 'vessels') return 'circulatory';
+  return ({
+    Cardiovascular: 'circulatory',
+    Respiratory: 'respiratory',
+    Digestive: 'digestive',
+    'Oral / ENT': 'digestive',
+    Endocrine: 'endocrine',
+    'Renal / Urinary': 'urinary',
+    Neurological: 'nervous',
+    'Eye / Sensory': 'nervous',
+    'Immune / Lymphatic': 'lymphatic',
+    Reproductive: 'reproductive'
+  })[part.category] || 'digestive';
+}
 const atlasCategories = {
   Cardiovascular: 'Tuần hoàn', Respiratory: 'Hô hấp', Digestive: 'Tiêu hóa',
   Endocrine: 'Nội tiết', 'Renal / Urinary': 'Tiết niệu', Musculoskeletal: 'Cơ xương khớp',
@@ -310,8 +356,8 @@ function atlasSettings() {
   return {
     sex: saved?.sex === 'female' ? 'female' : 'male',
     layers: Array.isArray(saved?.layers)
-      ? Object.keys(atlasLayers).filter((layer) => saved.layers.includes(layer))
-      : ['skeleton', 'organs'],
+      ? normalizeAtlasLayers(saved.layers)
+      : ['skeletal', 'circulatory', 'respiratory', 'digestive'],
     cameras: saved?.cameras || {}
   };
 }
@@ -438,10 +484,11 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     const highlight = hovered || selected;
     for (const mesh of surfaces) {
       const { part, color } = mesh.userData;
-      mesh.visible = settings.layers.includes(part.system);
+      const layer = atlasPartLayer(part);
+      mesh.visible = settings.layers.includes(layer);
       if (!mesh.visible) continue;
       const active = part.key === highlight?.key;
-      const isTransparent = part.system === 'skin' && settings.layers.length > 1;
+      const isTransparent = layer === 'integumentary' && settings.layers.length > 1;
       mesh.material.color.set(active ? highlightColor : color);
       if (mesh.material.transparent !== isTransparent) {
         mesh.material.transparent = isTransparent;
@@ -455,14 +502,15 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
 
   function selectPart(part) {
     selected = part;
+    const layer = atlasPartLayer(part);
     if (selection) {
-      if (part) selection.textContent = part.labelVi + ' · ' + (atlasCategories[part.category] || atlasLayers[part.system]);
+      if (part) selection.textContent = part.labelVi + ' · ' + (atlasLayers[layer] || atlasCategories[part.category]);
       else selection.textContent = settings.layers.length ? 'Chọn một bộ phận trên mô hình.' : 'Bật một lớp để xem mô hình.';
     }
     if (clear) clear.hidden = !part;
     const info = part?.overview;
     if (overview) overview.hidden = !info;
-    if (hiddenLayer) hiddenLayer.hidden = !part || settings.layers.includes(part.system);
+    if (hiddenLayer) hiddenLayer.hidden = !part || settings.layers.includes(layer);
     if (position) position.textContent = info?.position || '';
     if (role) role.textContent = info?.role || '';
     if (overviewSource) {
@@ -471,7 +519,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
       else overviewSource.removeAttribute('href');
     }
     appearance();
-    options.onSelect?.(part, Boolean(part && settings.layers.includes(part.system)));
+    options.onSelect?.(part, Boolean(part && settings.layers.includes(layer)));
   }
 
   if (clear) {
@@ -509,7 +557,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
   if (showLayer) {
     showLayer.onclick = () => {
       if (!selected) return;
-      setLayers([...settings.layers, selected.system]);
+      setLayers(normalizeAtlasLayers([...settings.layers, atlasPartLayer(selected)]));
       viewer?.canvas.focus();
     };
   }
@@ -563,7 +611,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
             const color = organColors[part.key] || (part.system === 'organs' ? part.color : layerColors[part.system]);
             mesh.userData.part = part;
             mesh.userData.color = color;
-            mesh.visible = settings.layers.includes(part.system);
+            mesh.visible = settings.layers.includes(atlasPartLayer(part));
             mesh.material = new T.MeshStandardMaterial({ color, roughness: .7 });
             loadedSurfaces.push(mesh);
           }
@@ -745,8 +793,7 @@ export function mountAtlas(root, errorMessage = 'Không tải được Atlas 3D.
     applyState(state) {
       if (!state || typeof state !== 'object') return false;
       if (Array.isArray(state.layers)) {
-        const validLayers = Object.keys(atlasLayers).filter((layer) => state.layers.includes(layer));
-        setLayers(validLayers);
+        setLayers(normalizeAtlasLayers(state.layers));
       }
       const nextCamera = cloneCameraState(state.camera);
       const targetSex = state.sex === 'female' ? 'female' : 'male';
