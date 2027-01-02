@@ -736,3 +736,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex khôi phục phạm vi riêng cho bộ GLB và kiểm tra quyền trên truy vấn nội dung, tài nguyên trực tiếp, lớp học và nhiệm vụ ghim phiên bản.
 - **Review chéo và kiểm chứng**. Gemini xác định các đường đọc cần kiểm tra và chỉ ra lỗi nhãn trong kho giảng viên, trạng thái trả về của liên kết nhiệm vụ và trường hợp thay đổi phạm vi toàn bài. Codex sửa các điểm này. PostgreSQL kiểm tra hai lớp, sinh viên tham gia cả hai lớp, giảng viên sở hữu bài, giảng viên khác và quản trị viên. Edge Chromium xác nhận giao diện, duyệt bài và đọc lại qua hai phiên.
 - **Điều học được**. Khi mô hình có phạm vi riêng, cả nội dung bài lẫn quyền ký tệp cần kiểm tra đúng lớp và phiên bản. Kiểm tra trực tiếp quyền theo lớp của nhiệm vụ khi một sinh viên tham gia nhiều lớp.
+
+## 01/01/2027 · T05 · Tài liệu đính kèm qua HTTPS
+
+- **Công cụ**. Codex, Gemini trong Antigravity, Edge Chromium và PostgreSQL.
+- **Yêu cầu tính năng**. Khôi phục chức năng đính kèm học liệu trong Biên soạn Atlas của bản demo, dùng Supabase lưu phiên bản và kiểm thử trực tiếp quyền xem.
+
+> Audit the T05 HTTPS attachment restoration against the stable AnatomAR teacher editor. The new entry is a URL with credit, source, alt text and an optional class scope stored in the organ lesson version. Review compat with catalog, class library, assignments pinned to an older version, copy and moderation, and the URL validation/rendering of PDF/image/video. The reader's private textbook must still use its existing signed R2 route. The product should never fetch a teacher-supplied URL on the server. Review the current workspace read-only. Do not change files, use production or read credentials.
+
+> Review the actual revised 0056 attachment feature before release. The visitor catalog now keeps the public lesson using a constrained public-version helper and filters the restricted attachment even for direct requests. Changed classes appear in moderation, cached saves revalidate scope, and authored PDFs open as links even on the same origin. PostgreSQL tests include mixed public and class-only content as anon, permission denial from direct version reads and immutable assignment links. Identify only reproducible release-blocking issues. Please review read-only, without touching production or credentials.
+
+- **Phần AI sinh**. Codex thêm trình đính kèm, đồng bộ dữ liệu Supabase, nối danh mục, lớp, màn duyệt và nhiệm vụ ghim.
+- **Review chéo và kiểm chứng**. Gemini phát hiện việc lọc cả dòng phiên bản làm mất bài công khai khi có tài liệu theo lớp, kiểm tra thiếu lớp ở màn đối chiếu và phạm vi còn lưu khi dùng giao diện cũ. Codex sửa đường đọc công khai và bổ sung ca thử khách, giữ lớp trong đối chiếu, kiểm tra lại quyền khi lưu. Kiểm thử PostgreSQL đối chiếu cả quyền đọc trực tiếp. Edge Chromium kiểm tra thêm, xem trước, lưu, mở lại, xem PDF ngoài và quyền đọc theo lớp.
+- **Điều học được**. Danh mục công khai cần lọc từng tài nguyên trước khi trả dữ liệu. Đánh giá quyền xem của bài và từng tài liệu theo đúng phiên bản.
