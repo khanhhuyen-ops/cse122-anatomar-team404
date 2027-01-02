@@ -136,3 +136,9 @@ Bản tham chiếu dùng snapshot `0390037` đã chạy trên trình duyệt và
 A03 đã kiểm thử chi tiết hệ, tạo hệ và đề mục, thêm hoặc gỡ cơ quan, chặn lưu trữ mục đang được sử dụng và khôi phục trên website. A04 đã kiểm thử lưu trữ và khôi phục tệp R2, phân quyền qua hai phiên và đối chiếu thư viện với 29 mục Supabase. [Báo cáo QA A03](qa-report.md#website-thực--chi-tiết-hệ-cơ-quan) · [Báo cáo QA A04](qa-report.md#website-thực--danh-mục-và-metadata-a04).
 
 REQ-08 và REQ-09 tiếp tục chờ minh chứng do nhóm thực hiện. Rà repository và tìm theo tên dự án, mã môn và từ khóa OBS trên Google Drive đã kết nối chưa xác định được bộ video. Cần đối chiếu video từng màn hình với thẻ Trello và frame Figma được duyệt. Ca AR đặt mô hình bằng camera chờ thiết bị tương thích.
+
+### Đối chiếu ngày 02-01-2027
+
+Đã xác minh T05, tài liệu HTTPS theo lớp và đường chi tiết của 11 hệ công khai trên vtkh.cloud. Bản PDF giáo trình vẫn đọc được từ R2. [Kiểm thử website](qa-report.md#website-thực--trình-soạn-cạnh-sơ-đồ-atlas).
+
+Tìm lại video theo tên AnatomAR, CSE122 và OBS trên Google Drive đã kết nối chưa thấy kết quả phù hợp. Máy kiểm thử không nhận điện thoại AR qua USB. Ca AR đặt mô hình bằng camera và video giải thích của từng sinh viên vẫn chờ minh chứng của nhóm.
