@@ -8,7 +8,7 @@ const markAllButton = document.querySelector("[data-mark-all-read]");
 const retry = document.querySelector("[data-retry-notifications]");
 let currentUser;
 let notifications = [];
-let markingAll = false;
+let marking = false;
 
 function showStatus(message, kind = "info") {
   status.textContent = message;
@@ -27,14 +27,31 @@ function formatDate(value) {
 
 function updateUnread() {
   const count = notifications.filter((notification) => !notification.isRead).length;
-  markAllButton.disabled = markingAll || count === 0;
+  markAllButton.disabled = marking || count === 0;
+  for (const button of list.querySelectorAll("[data-mark-notification-read]")) {
+    button.disabled = marking;
+  }
   updateUnreadNotificationCount(count);
+}
+
+function startMarking(control) {
+  if (marking) return false;
+  marking = true;
+  showStatus("Đang cập nhật thông báo…");
+  if (document.activeElement === control) status.focus();
+  updateUnread();
+  return true;
+}
+
+function finishMarking(focusTarget) {
+  marking = false;
+  updateUnread();
+  if (document.activeElement === status && focusTarget?.isConnected && !focusTarget.disabled) focusTarget.focus();
 }
 
 function renderNotifications() {
   list.replaceChildren();
   empty.hidden = notifications.length > 0;
-  updateUnread();
 
   for (const notification of notifications) {
     const item = document.createElement("article");
@@ -68,24 +85,23 @@ function renderNotifications() {
       const button = document.createElement("button");
       button.className = "text-button";
       button.type = "button";
+      button.dataset.markNotificationRead = "";
       button.textContent = "Đánh dấu đã đọc";
       button.addEventListener("click", async () => {
-        showStatus("Đang cập nhật thông báo…");
-        if (document.activeElement === button) status.focus();
-        button.disabled = true;
+        if (!startMarking(button)) return;
+        let focusTarget = button;
         try {
           await markCloudNotificationsRead(currentUser.id, notification.id);
           notification.isRead = true;
           showStatus("Đã đánh dấu thông báo là đã đọc.", "success");
           item.classList.remove("notification-card--unread");
           state.textContent = "Đã đọc";
-          if (document.activeElement === status) link.focus();
+          focusTarget = link;
           button.remove();
-          updateUnread();
         } catch (error) {
-          button.disabled = false;
           showStatus(error.message, "error");
-          if (document.activeElement === status) button.focus();
+        } finally {
+          finishMarking(focusTarget);
         }
       });
       actions.append(button);
@@ -94,13 +110,12 @@ function renderNotifications() {
     item.append(copy, actions);
     list.append(item);
   }
+  updateUnread();
 }
 
 markAllButton.addEventListener("click", async () => {
-  markingAll = true;
-  showStatus("Đang cập nhật thông báo…");
-  if (document.activeElement === markAllButton) status.focus();
-  markAllButton.disabled = true;
+  if (!startMarking(markAllButton)) return;
+  let focusTarget = markAllButton;
   try {
     await markCloudNotificationsRead(currentUser.id);
     notifications.forEach((notification) => {
@@ -108,13 +123,11 @@ markAllButton.addEventListener("click", async () => {
     });
     showStatus("Đã đánh dấu tất cả thông báo là đã đọc.", "success");
     renderNotifications();
-    if (document.activeElement === status) list.querySelector("a")?.focus();
+    focusTarget = list.querySelector("a");
   } catch (error) {
     showStatus(error.message, "error");
   } finally {
-    markingAll = false;
-    updateUnread();
-    if (!markAllButton.disabled && document.activeElement === status) markAllButton.focus();
+    finishMarking(focusTarget);
   }
 });
 
