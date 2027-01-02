@@ -18,10 +18,6 @@ const labels = {
 };
 const previewModelRequests = new WeakMap();
 
-function localAsset(path) {
-  return /^assets\/(?:[\w-]+\/)*[\w.-]+$/i.test(path || "") ? `../${path}` : path;
-}
-
 function systemName(systems, id) {
   return systems.find((entry) => entry.id === id)?.nameVi || "Hệ cơ quan";
 }
@@ -196,7 +192,7 @@ function mountSystemDetail(root, detail) {
   </section>`;
 }
 
-async function mountPreview(root, catalog) {
+function mountPreview(root, catalog) {
   const modelRequest = Symbol("visitor-model-request");
   previewModelRequests.set(root, modelRequest);
   const params = new URLSearchParams(location.search);
@@ -225,8 +221,6 @@ async function mountPreview(root, catalog) {
   const primarySystemId = system?.id ?? (organ.systemIds || [organ.systemId])
     .find((id) => catalog.systems.some((entry) => entry.id === id));
   const { version, asset, model, image } = previewMedia(organ, catalog);
-  const modelUrl = model && (isPublicSample(model.id)
-    ? await publicSampleUrl(model.id) : localAsset(model.path));
   const imageUrl = safeUrl(image?.path || image?.url, true);
   const creditAsset = model || (imageUrl ? image : asset);
   const mediaCredit = creditAsset ? [
@@ -236,14 +230,11 @@ async function mountPreview(root, catalog) {
       ? `<a href="${esc(safeUrl(creditAsset.sourceUrl))}" target="_blank" rel="noopener noreferrer">Nguồn</a>` : "",
   ].filter(Boolean) : [];
   const lessonSource = safeUrl(version?.sourceUrl);
-  const videos = await Promise.all(publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo)
-    .map(async (video) => isPublicSample(video.id)
-      ? { ...video, url: await publicSampleUrl(video.id) } : video));
+  const videos = publicOrganVideos(catalog.assets, organ.id).filter(isLessonVideo);
   const choices = organs.filter((entry) => belongsToSystem(entry, primarySystemId)).map((entry) =>
     `<a class="visitor-sample-link${entry.id === organ.id ? " is-active" : ""}"${entry.id === organ.id ? ' aria-current="page"' : ""} href="${previewHref(primarySystemId, entry.id)}">
       ${esc(entry.nameVi)} <span aria-hidden="true">→</span></a>`).join("");
 
-  if (previewModelRequests.get(root) !== modelRequest) return;
   root.innerHTML = `<div class="visitor-preview-top">
     <a href="visitor-systems-overview.html">← Tất cả hệ cơ quan</a>
     <a href="visitor-topic-suggestion.html?system=${encodeURIComponent(primarySystemId)}&organ=${encodeURIComponent(organ.id)}">Đề xuất học liệu</a>
@@ -280,11 +271,13 @@ async function mountPreview(root, catalog) {
   </div>
   ${videos.length ? `<section class="visitor-panel" id="organ-animations" aria-labelledby="organ-animations-heading">
     <h2 id="organ-animations-heading">Hoạt ảnh minh họa</h2>
-    ${videos.map((video) => `<article><h3>${esc(video.title)}</h3>${lessonVideo(video)}${resourceCredit(video)}</article>`).join("")}
+    ${videos.map((video) => `<article data-visitor-animation><h3>${esc(video.title)}</h3>${lessonVideo(video, { deferred: true })}${resourceCredit(video)}</article>`).join("")}
   </section>` : ""}`;
-  bindLessonVideos(root);
+  root.querySelectorAll("[data-visitor-animation]").forEach((article, index) =>
+    bindLessonVideos(article, () => publicSampleUrl(videos[index].id)));
   if (model) {
-    mountOrganModel(root, { url: modelUrl, assetId: model.id, meshName: model.meshName }, {
+    void mountOrganModel(root, { assetId: model.id, meshName: model.meshName }, {
+      resolveUrl: () => publicSampleUrl(model.id),
       isCurrent: () => previewModelRequests.get(root) === modelRequest,
     });
   }
@@ -496,7 +489,7 @@ async function mount() {
     catalog.featuredAssets = cloudAssets(catalog.featuredAssets);
     if (detailId) mountSystemDetail(root, await getPublicSystemCatalog(detailId, { catalog }));
     else if (page === "visitor-systems-overview") mountSystems(root, catalog);
-    else if (page === "visitor-organ-preview") await mountPreview(root, catalog);
+    else if (page === "visitor-organ-preview") mountPreview(root, catalog);
     else mountSuggestion(root, catalog);
   } catch (error) {
     const list = root.querySelector("[data-system-results]");

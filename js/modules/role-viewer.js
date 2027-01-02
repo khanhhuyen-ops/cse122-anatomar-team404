@@ -840,6 +840,8 @@ export async function mountOrganModel(root, entry, options = {}) {
   clearOrganPartControls(controls);
   let viewer;
   try {
+    const url = options.resolveUrl ? await options.resolveUrl() : entry.url;
+    if (!root.isConnected || !isCurrent()) return;
     const hasWhole = Boolean(entry.file || entry.upload?.id || entry.loadUrl);
     const uploadedParts = entry.partFiles?.length ? {
       name: entry.title || 'Cơ quan', label: 'Bộ phận',
@@ -848,7 +850,7 @@ export async function mountOrganModel(root, entry, options = {}) {
         [file.id + ':' + mesh.nodeIndex, mesh.name || mesh.sourceName, null, mesh.modelLocation, mesh.modelFunction, entry.sourceUrl, mesh.structureId])),
       load: (T, loadModel) => loadUploadedParts(T, loadModel, entry.partFiles)
     } : undefined;
-    const bundled = !hasWhole && !uploadedParts && entry.url ? resolveOrganModel(entry.url, entry.assetId) : null;
+    const bundled = !hasWhole && !uploadedParts && url ? resolveOrganModel(url, entry.assetId) : null;
     const modelParts = uploadedParts || (entry.meshName ? undefined : bundled?.parts);
     const load = hasWhole ? (_T, loadModel) => loadUploadedFile(entry, loadModel) : uploadedParts?.load || bundled?.url;
     if (!load) throw new Error('Thiếu đường dẫn mô hình.');
@@ -870,7 +872,7 @@ export async function mountOrganModel(root, entry, options = {}) {
       if (!dimensions.every(Number.isFinite) || maximum <= 0) throw new Error('Invalid model bounds');
       return { target, distance: maximum * 2.7 };
     }, (T, model) => {
-      if (!entry.url?.startsWith(source)) return;
+      if (!url?.startsWith(source)) return;
       model.traverse((mesh) => {
         if (mesh.isMesh && organColors[mesh.name]) {
           mesh.material = new T.MeshStandardMaterial({ color: organColors[mesh.name], roughness: .7 });
