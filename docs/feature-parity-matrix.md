@@ -137,6 +137,7 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | --- | --- |
 | URL nguồn mô hình riêng và ghi công theo phiên bản | PASS trên staging và website. URL mô hình và lý thuyết lưu riêng, hiện đúng nguồn trong Atlas và trong nhiệm vụ ghim phiên bản cũ. |
 | Phạm vi xem riêng của bộ mô hình | PASS trên staging và website. Sinh viên ngoài lớp vẫn đọc lý thuyết. Tệp GLB, danh mục và nhiệm vụ được kiểm soát theo lớp và phiên bản. |
-| Đính kèm tài liệu qua HTTPS | MISSING trong bản đang phát hành. Đối chiếu trực tiếp xác nhận baseline cho nhập URL, ghi công và mô tả tài liệu riêng ngay trong T05. |
+| Đính kèm tài liệu qua HTTPS | PASS trên staging và website. Tài liệu theo lớp giữ URL đã ghim. Khách đọc được bài công khai và không nhận tài liệu riêng. |
+| Bố cục T05 và danh mục tìm cơ quan | DEGRADED trên website. Snapshot `0390037` mở biểu mẫu ngay cạnh SVG, chọn được qua danh mục tìm theo hệ. Bản Cloud mở biểu mẫu trong hộp thoại khi chọn Tim. |
 
 [QA website](qa-report.md#website-thực--nguồn-mô-hình-atlas-theo-phiên-bản).

@@ -633,3 +633,9 @@ Staging kiểm tra từ chối URL HTTP, đưa focus về trường URL, xem tr�
 PostgreSQL kiểm tra URL sai, mục trùng, nguồn ký R2 tạm và đường dẫn Drive cũ của giáo trình. Giao diện cũ bỏ trường mới vẫn giữ tài liệu. Bản sao, bản duyệt và nhiệm vụ ghim phiên bản đều giữ đúng URL. Khi gỡ tài liệu khỏi bản nháp mới, phiên bản đã công bố vẫn giữ tài liệu. Kiểm tra SQL quyền v1, trình đọc, nguồn bộ GLB và phạm vi mô hình đều đạt. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
 
 Sau review Gemini, ca SQL khách ẩn tài liệu theo lớp và vẫn trả về bài công khai cùng tài liệu được phép xem. Danh mục khách lọc tài nguyên trước khi trả kết quả. Bản thay đổi phạm vi qua giao diện cũ vẫn kiểm tra lớp của tài liệu. So sánh duyệt hiển thị các lớp nhận tài liệu. PDF do giảng viên đính kèm mở qua liên kết, kể cả khi cùng tên miền với website.
+
+### Website thực · Tài liệu HTTPS trong Atlas
+
+Supabase áp dụng migration `20270101010056`. Đã lưu định nghĩa của bốn hàm production trước khi sửa. GitHub Pages phát hành `59dfbc3` và đối chiếu năm tệp JavaScript với commit đã qua review. Edge Chromium dùng bốn tài khoản thử. Giảng viên đính kèm SVG với nguồn và lớp, mở lại qua phiên khác rồi đổi URL. Quản trị duyệt hai phiên bản. Khách vẫn thấy bài công khai. Sinh viên ngoài lớp bị chặn mở tài liệu. Sinh viên trong lớp tải được cả SVG mới trong Atlas và SVG cũ trong nhiệm vụ đã ghim. Trình duyệt giải mã được cả hai ảnh. Đã dọn lớp, nhiệm vụ, bài và tài khoản thử. [PR 80](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/80) · [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53225998981).
+
+Tệp GLB của đợt kiểm tra phạm vi theo lớp cũng đã được dọn khỏi R2. Truy vấn hậu kiểm xác nhận bản ghi hàng đợi đã được xóa.
