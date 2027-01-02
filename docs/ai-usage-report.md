@@ -817,3 +817,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex hiển thị phần lý thuyết trước, tách tải mô hình và video, xin liên kết R2 mới khi thử lại.
 - **Review chéo và kiểm chứng**. Gemini chỉ ra việc mất focus khi bảng điều khiển hoặc video đổi trạng thái và yêu cầu cũ có thể ghi đè lượt mới. Codex giữ focus qua phần đang tải, chặn kết quả cũ và chạy một lượt cấp URL video tại một thời điểm. Gemini kiểm tra lại bản sửa. Edge mô phỏng lỗi riêng từng tệp và xác nhận mô tả, nguồn, phân tách mô hình, phát và tua video.
 - **Điều học được**. Phần mô tả, danh mục và từng tệp có thể được hiển thị độc lập. Ca thử thử lại cần kiểm tra URL mới và focus bằng bàn phím.
+
+## 02/01/2027 · X06 và X07 · Tải lại dữ liệu tài khoản
+
+- **Công cụ**. Codex, Gemini trong Antigravity, Edge Chromium, PostgreSQL và PostgREST.
+- **Yêu cầu tính năng**. Thử lại tại chỗ khi lần tải cài đặt hoặc thông báo thất bại. Giữ đúng quyền, trạng thái lưu và điều hướng bàn phím.
+
+> Review qa-artifacts/account-request-recovery.patch in this AnatomAR IDE workspace. In Cloud, settings and notifications become unusable after a failed read and have no retry. Check the new local retry, account data loading, and keyboard focus after marking notifications read or saving settings. Check existing Supabase permissions, repeated clicks, and stale/failed responses. Report only reproducible regressions in the patch. Source review only, no tracked file changes, credentials, or production requests.
+
+> Recheck the updated cumulative account-request-recovery.patch in qa-artifacts in this IDE workspace. Individual and all-notification updates now share one pending state and disable both kinds of action until completion. Re-evaluate the prior overlap, focus after repeated success/failure, and the unchanged settings read/write controls. Report remaining reproducible issues only. Source review, no tracked file edits, credentials, or production calls.
+
+- **Phần AI sinh**. Codex thêm trạng thái tải và điều khiển thử lại, giữ nội dung biểu mẫu khi lưu thất bại và điều hướng focus sau cập nhật.
+- **Review chéo và kiểm chứng**. Gemini tìm thấy khả năng thao tác đánh dấu một thông báo và đánh dấu tất cả chạy chồng nhau. Codex đồng bộ hai thao tác theo một trạng thái đang lưu. Gemini kiểm tra lại mã. Edge tái hiện lỗi tải, phục hồi bằng bàn phím, thử lỗi lưu và mở liên kết đúng bài Tim. PostgreSQL xác nhận thời điểm đã đọc.
+- **Điều học được**. Khi cùng sửa trạng thái của danh sách, cần cập nhật nhất quán cả nút từng dòng, nút toàn bộ và phần phản hồi.
