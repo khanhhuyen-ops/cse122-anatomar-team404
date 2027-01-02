@@ -843,3 +843,15 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 
 - **Ghi chú Gemini**. Gemini soạn bản nháp trích đúng hai prompt rà soát, ghi lỗi cập nhật thông báo chồng nhau và xác nhận bản sửa qua mã nguồn. Codex chạy Edge và đối chiếu Supabase trên website.
 - **Phần nhóm**. Video OBS của từng thành viên và kiểm chứng AR bằng camera cần minh chứng thực tế.
+
+## 02/01/2027 · Kiểm tra nhanh bản demo
+
+- **Công cụ**. Gemini trong Antigravity, Codex và Playwright với Edge, Firefox, WebKit.
+- **Trích prompt kỹ thuật**.
+
+> Mở website và chạy ca kiểm tra nhanh theo hành trình demo. Với sinh viên, bấm Tim trên SVG, mở mô hình 3D và ảnh 2D, đọc Bài 20 trang 214 rồi 215, mở bài đọc từ nhiệm vụ và kiểm tra tiến độ. Với giảng viên và quản trị, kiểm chứng luồng giao/duyệt bài và phạm vi quyền qua các ca sẵn có. Kiểm tra máy tính và khung mobile. Dùng bằng chứng hiện có cho luồng đã đạt trên cùng bản. Chạy lại khi có thay đổi liên quan hoặc kết quả cũ chưa bao phủ yêu cầu.
+
+- **Phần AI thực hiện**. Antigravity kiểm sáu tuyến trên hai kích thước và ghi kết quả từ trình duyệt. Codex kiểm log, xác minh lại yêu cầu P01 bị hủy, mở X10, và chạy ca SVG, ảnh 2D, trình đọc trên ba trình duyệt.
+- **Kiểm chứng**. Hành trình đọc nhận byte PDF qua HTTP 206 và giữ trang sau tải lại. Các ca giao bài và lưu tiến độ dùng bằng chứng đã có trên cùng cây mã. [Báo cáo QA](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027).
+- **Điều học được**. Chờ danh mục ổn định trước khi đổi tuyến để phân biệt lỗi tải với yêu cầu bị trình duyệt hủy. Dùng cùng phiên bản phát hành khi nối các bằng chứng.
+- **Phần nhóm**. Xác nhận nguồn SVG toàn thân, video OBS và lát cắt do từng thành viên thực hiện theo hồ sơ học phần.
