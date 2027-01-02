@@ -1,6 +1,6 @@
 import { bodyAtlasMarkup, mountBodyAtlas } from './body-atlas.js';
 import { isModelResource, modelOverview, modelViewer } from './organ-model-media.js';
-import { safeUrl } from './role-content.js';
+import { belongs, safeUrl } from './role-content.js';
 import { button, dialog, esc, href, option, select } from './role-ui.js';
 
 const mapped = { heart: 'organ.heart', lung_l: 'organ.lung-left', lung_r: 'organ.lung-right', liver: 'organ.liver',
@@ -122,6 +122,17 @@ export function teachingPreview(version, data, { presentation = true, structureL
   const statusEl = modal.querySelector('[data-teach-status]');
   const quizPanel = modal.querySelector('[data-teach-quiz-panel]');
 
+  lessonLink?.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const destination = new URL(lessonLink.href);
+    const workspace = document.querySelector('[data-workspace-organ]');
+    if (!workspace || destination.pathname !== location.pathname ||
+        workspace.dataset.workspaceOrgan !== destination.searchParams.get('organ')) return;
+    event.preventDefault();
+    modal.addEventListener('close', () => workspace.querySelector('[data-workspace-editor-heading]')?.focus(), { once: true });
+    modal.close();
+  });
+
   let activeQuiz = null;
   let lastQuizKey = '';
   let lastOrganPartSummary = null;
@@ -147,6 +158,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
       modal.classList.toggle('teaching-hide-names', hideNames);
       namesBtn.setAttribute('aria-pressed', String(hideNames));
       namesBtn.textContent = (hideNames ? 'Hiện ' : 'Ẩn ') + 'tên cấu trúc';
+      if (lessonLink) lessonLink.hidden = hideNames || !lessonLink.hasAttribute('href');
       updateSvgTitles();
     }
     if (typeof hideDescriptions === 'boolean' && descriptionsBtn) {
@@ -195,9 +207,17 @@ export function teachingPreview(version, data, { presentation = true, structureL
     if (revealBtn) revealBtn.hidden = true;
   };
 
+  const visibleSystemForOrgan = (organ, fallbackSystem) => {
+    const systems = data.systems || [];
+    const primary = organ?.memberships?.find((entry) => entry.role === 'primary')?.systemId || organ?.systemId;
+    return [primary, fallbackSystem].find((systemId) =>
+      systems.some(({ id }) => id === systemId) && belongs(organ, systemId)) ||
+      systems.find(({ id }) => belongs(organ, id))?.id;
+  };
+
   const resolveSvgOrganAnswer = (organId, fallbackSystem) => {
     const organ = data.organs?.find((row) => row.id === organId);
-    const systemId = organ?.memberships?.find((entry) => entry.role === 'primary')?.systemId || fallbackSystem || version.systemId;
+    const systemId = visibleSystemForOrgan(organ, fallbackSystem || version.systemId);
     const systemName = data.systems?.find((row) => row.id === systemId)?.nameVi || '';
     let location = '';
     let role = '';
@@ -217,8 +237,8 @@ export function teachingPreview(version, data, { presentation = true, structureL
       name: organ?.nameVi || organId,
       latin: organ?.ta2?.latin || '',
       systemName,
-      location,
-      role
+      location: location || organ?.location || '',
+      role: role || organ?.function || '',
     };
   };
 
@@ -261,11 +281,15 @@ export function teachingPreview(version, data, { presentation = true, structureL
   const pick = (id, fallbackSystem) => {
     if (!lessonLink) return;
     const organ = data.organs?.find((row) => row.id === id);
-    const system = organ?.memberships.find((entry) => entry.role === 'primary')?.systemId || fallbackSystem;
-    lessonLink.hidden = !organ || !system;
-    if (lessonLink.hidden) return;
+    const system = visibleSystemForOrgan(organ, fallbackSystem);
+    if (!system) {
+      lessonLink.hidden = true;
+      lessonLink.removeAttribute('href');
+      return;
+    }
     lessonLink.textContent = 'Mở bài ' + organ.nameVi;
-    lessonLink.href = href('teacher-visual-builder', { system, organ: id });
+    lessonLink.href = href('teacher-visual-builder', { system, organ: id }) + '#atlas-organ-document';
+    lessonLink.hidden = modal.classList.contains('teaching-hide-names');
   };
 
   const applySvgLayers = (panel, layerIds) => {
@@ -282,7 +306,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
 
   async function render(presetToApply = null) {
     const selected = display.value;
-    if (lessonLink) lessonLink.hidden = true;
+    pick();
     resetQuiz();
     lastOrganPartSummary = null;
     atlasController = null;
@@ -309,9 +333,12 @@ export function teachingPreview(version, data, { presentation = true, structureL
           } });
       if (!panel.isConnected) return;
       panel.querySelector('fieldset')?.addEventListener('change', () => {
-        const selected = [...panel.querySelectorAll('a[data-organ-id][aria-current="true"]')]
-          .find((region) => !region.closest('g[hidden]'));
-        if (!selected) syncActiveQuizTarget('svg', '');
+        const selection = [...panel.querySelectorAll('a[data-organ-id][aria-current="true"]')];
+        if (!selection.some((region) => !region.closest('g[hidden]'))) {
+          selection.forEach((region) => region.removeAttribute('aria-current'));
+          pick();
+          syncActiveQuizTarget('svg', '');
+        }
       });
       if (presetToApply?.viewerType === 'svg') {
         applySvgLayers(panel, presetToApply.layers);
@@ -332,7 +359,7 @@ export function teachingPreview(version, data, { presentation = true, structureL
           ...atlasOptions,
           initialCamera: presetToApply?.viewerType === 'atlas3d' ? presetToApply.camera : null,
           onSelect: (part, visible) => {
-            pick(mapped[part?.key], version.systemId);
+            pick(visible ? mapped[part.key] : undefined, version.systemId);
             syncActiveQuizTarget(
               'atlas3d',
               visible ? part.key : '',
@@ -650,16 +677,8 @@ export function teachingPreview(version, data, { presentation = true, structureL
     setStatus('Đã khôi phục góc nhìn trình chiếu: ' + summary + '.');
   }
 
-  function toggle(control, key, noun) {
-    control.onclick = () => {
-      const hidden = modal.classList.toggle(key);
-      control.setAttribute('aria-pressed', String(hidden));
-      control.textContent = (hidden ? 'Hiện ' : 'Ẩn ') + noun;
-      if (key === 'teaching-hide-names') updateSvgTitles();
-    };
-  }
-  toggle(namesBtn, 'teaching-hide-names', 'tên cấu trúc');
-  toggle(descriptionsBtn, 'teaching-hide-descriptions', 'mô tả');
+  namesBtn.onclick = () => setHideState(!modal.classList.contains('teaching-hide-names'));
+  descriptionsBtn.onclick = () => setHideState(undefined, !modal.classList.contains('teaching-hide-descriptions'));
 
   if (quizBtn) quizBtn.onclick = startQuickQuiz;
   if (revealBtn) revealBtn.onclick = revealQuickQuiz;
