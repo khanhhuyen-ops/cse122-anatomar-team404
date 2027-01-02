@@ -657,3 +657,11 @@ Kiểm tra tiếp trên vtkh.cloud mở một cơ quan trong mỗi hệ công kh
 Supabase áp dụng migration `20270102000158`. Nhiệm vụ **Mẫu · Mô hình 3D và ảnh Tim** thuộc lớp demo và có thời hạn 30 ngày từ lúc tạo, theo cách đặt hạn của bộ seed trước đó. Hai mục ghim đúng phiên bản bài Tim và tài nguyên đã xuất bản. Lần migration hosted chỉ bổ sung nhiệm vụ mới. Seed từ cơ sở dữ liệu trống vẫn nạp đủ dữ liệu trình diễn.
 
 Kiểm thử PostgreSQL tạo mới và chạy lại xác nhận giữ chỉnh sửa, tiến độ và thời hạn, đồng thời bỏ qua lớp mẫu đã có thành viên thường. Ngân hàng quiz đạt ba lượt với thứ tự câu và đáp án được xáo. Edge mở mô hình GLB có điều khiển và giải mã ảnh trên staging. Trên vtkh.cloud, sinh viên mở mô hình, xác nhận xem, đăng nhập trong phiên độc lập thấy 1/2, mở ảnh rồi xác nhận và tải lại thấy 2/2. Đã dọn dữ liệu thử và giữ nhiệm vụ mẫu. [PR 84](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/84) · [Lượt triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53229681279).
+
+### Website thực · So sánh cơ quan theo bài giải phẫu
+
+Edge đối chiếu bản `0390037` và bản Cloud trước sửa. Bản demo đánh dấu Tim đã xuất bản và hiển thị cấu tạo từ bài học. Bản Cloud trước sửa hiện dữ liệu danh mục dù phiên sinh viên đọc được bài Supabase. Bản hiện tại chọn bài theo cùng thứ tự với màn S03 và theo quyền của phiên đang mở.
+
+Edge staging kiểm tra khách, sinh viên có quyền lớp, mở từ cả SVG và Atlas 3D, đổi vị trí, chuyển đúng bài Tim, khôi phục sau lỗi 503, báo lỗi 403 bằng tiếng Việt, quay về đăng nhập khi hết phiên và xử lý hai lượt bấm trong cùng yêu cầu. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript. Gemini review hai vòng.
+
+Pages `30ff284` phục vụ đúng tệp đã review. Edge trên vtkh.cloud so nội dung cấu tạo Tim trực tiếp với phiên bản Supabase, xác nhận bộ lọc danh mục, đổi hai cơ quan và mở S03 trên mobile. Khi khách chọn S03, hệ thống đưa tới đăng nhập và giữ đúng đường dẫn bài Tim. Lượt kiểm tra đọc Bài 20 mở PDF ở trang 214 và cả hai vai trò thấy 1/1. Lượt dọn tự động gặp lỗi DNS tạm thời. Lượt thử lại xác nhận lớp, nhiệm vụ và tài khoản thử đã được dọn. [PR 86](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/86) · [Lượt triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53229944433).
