@@ -114,7 +114,7 @@ export function dialog(title, body, onSubmit, action, danger = false) {
   const previous = document.activeElement;
   const modal = document.createElement('dialog');
   const titleId = "dialog-" + crypto.randomUUID();
-  modal.innerHTML = '<form><h2 id="' + titleId + '">'  + esc(title) + '</h2>' + body + formError +
+  modal.innerHTML = '<form><h2 id="' + titleId + '">' + esc(title) + '</h2>' + body + formError +
     '<div class="actions"><button type="button" autofocus data-close>' + iconLabel(onSubmit ? 'Hủy' : 'Đóng', 'x') + '</button>' +
     (onSubmit ? '<button type="submit" class="' + (danger ? 'danger' : 'primary') + '">' + esc(action) + '</button>' : '') + '</div></form>';
   modal.setAttribute('aria-labelledby', titleId);
@@ -151,14 +151,16 @@ export function mountRoleShell(user, page) {
   const root = document.querySelector('#role-shell');
   const teacher = user.role === 'teacher';
   const admin = user.role === 'admin';
-  const selected = { 'student-organ-model': 'student-system-view', 'student-quiz-result': 'student-memory-quiz',
+  const selected = {
+    'student-organ-model': 'student-system-view', 'student-quiz-result': 'student-memory-quiz',
     'teacher-organ-editor': 'teacher-visual-builder', 'teacher-anatomy-manage': 'teacher-visual-builder',
-    'teacher-quiz-builder': 'teacher-library', 'teacher-flashcard-builder': 'teacher-library' }[page] || page;
+    'teacher-quiz-builder': 'teacher-library', 'teacher-flashcard-builder': 'teacher-library'
+  }[page] || page;
   const label = { student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' }[user.role];
   const links = (list) => list.map(([route, name, symbol]) =>
     '<a href="' + href(route) + '" title="' + esc(name) + '"' + (selected === route ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + esc(name) + '</span></a>').join('');
-  const nav = teacher ? ['Giảng dạy', 'Học liệu'].map((name, index) =>
-    '<div class="sidebar-nav-group"><span>' + name + '</span>' + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
+  const nav = teacher ? ['', 'Học liệu'].map((name, index) =>
+    '<div class="sidebar-nav-group">' + (name ? '<span>' + name + '</span>' : '') + links(index ? routes.teacher.slice(4) : routes.teacher.slice(0, 4)) +
     '</div>').join('') : links(routes[user.role]);
   root.hidden = false;
   root.classList.remove('menu-open');
