@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f3f8fa">
     <title>Đăng nhập · AnatomAR</title>
     <link rel="icon" href="../favicon.ico">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2">
     <link rel="stylesheet" href="../css/responsive.css">
     <script type="module" src="../js/modules/site-shell.js"></script>
     <script type="module" src="../js/modules/auth.js"></script>
@@ -58,13 +58,19 @@
             <p class="field-hint">Chọn vai trò để điền nhanh email và mật khẩu mẫu, sau đó bấm Đăng nhập.</p>
           </div>
           <div class="demo-accounts__actions">
-            <button class="button button-secondary demo-account-btn" type="button" data-demo-fill="teacher">
-              <span>Giảng viên mẫu</span>
-              <small>teacher@anatomar.test</small>
+            <button class="demo-account-btn" type="button" data-demo-fill="teacher">
+              <span class="demo-account-btn__meta">
+                <strong>Giảng viên mẫu</strong>
+                <small>teacher@anatomar.test</small>
+              </span>
+              <span class="demo-account-btn__tag" aria-hidden="true">Điền nhanh</span>
             </button>
-            <button class="button button-secondary demo-account-btn" type="button" data-demo-fill="student">
-              <span>Sinh viên mẫu</span>
-              <small>cloud.student@anatomar.test</small>
+            <button class="demo-account-btn" type="button" data-demo-fill="student">
+              <span class="demo-account-btn__meta">
+                <strong>Sinh viên mẫu</strong>
+                <small>cloud.student@anatomar.test</small>
+              </span>
+              <span class="demo-account-btn__tag" aria-hidden="true">Điền nhanh</span>
             </button>
           </div>
         </section>
