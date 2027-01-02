@@ -528,7 +528,7 @@ function renderBank(root, bank, anatomy, teacher, back, refresh, initialEdit) {
     (selected ? link(quizPage, "Xem tất cả bộ câu hỏi") : "") + "</div>";
   root.innerHTML = heading(teacher ? "Soạn trắc nghiệm" : "Ngân hàng trắc nghiệm", "", actions) +
     (!teacher && requestedQuiz && !selected ? '<p role="status">Bộ câu hỏi đã chọn hiện không khả dụng.</p>' : '') +
-    '<div class="stack">' + (collection.map((entry) => '<article class="panel cloud-resource-card"><h2>' +
+    '<div class="grid three" data-quiz-cards>' + (collection.map((entry) => '<article class="panel cloud-resource-card"><h2>' +
       esc(entry.title) + '</h2><div class="actions">' + (teacher
         ? badge(stateLabel[entry.state] || entry.state) +
           button("Sửa", 'data-edit="' + esc(entry.id) + '"' + (entry.state === "pending" ? " disabled" : "")) +
