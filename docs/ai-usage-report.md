@@ -802,3 +802,24 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex nối cơ quan đang chọn vào Biên soạn Atlas, kiểm tra hệ mà cơ quan thuộc về, trả focus về đúng bài, và giữ bản nháp khi mở lại chính cơ quan hiện tại. Mở cơ quan khác dùng xác nhận điều hướng đã có. Câu đố SVG đọc vị trí và chức năng từ bài Supabase đã xuất bản theo quyền của giảng viên.
 - **Review chéo và kiểm chứng**. Gemini chỉ ra sai khác khi ẩn tên, đổi lớp hiển thị, mở bài cùng cơ quan và công bố đáp án ngoài hệ mặc định. Codex sửa trạng thái nút, đường dẫn và dữ liệu khi đố theo SVG. Edge kiểm thử thao tác qua bàn phím, nhiều hệ, tiết lộ đáp án, đổi SVG và 3D, hai kích thước màn hình và bảo vệ nháp.
 - **Điều học được**. Nút điều hướng trong trình chiếu phụ thuộc vào trạng thái đang chọn, lớp đang hiển thị, và chế độ ẩn tên. Dữ liệu hệ của cơ quan cần lấy từ cùng danh mục với trình soạn.
+
+## 02/01/2027 · P02 · Giữ học liệu khi mô hình hoặc video lỗi tải
+
+- **Công cụ**. Codex, Gemini trong Antigravity, Edge Chromium và PostgREST.
+- **Yêu cầu tính năng**. Đối chiếu mẫu công khai với bản demo và giữ phần đọc, nguồn cùng điều khiển khi một tệp bị lỗi.
+
+> In the current AnatomAR IDE worktree, inspect the shared repository commit 1083f8f using git show. It contains the P02 patch for this review.
+> Review the uncommitted AnatomAR P02 visitor media recovery patch in js/modules/visitor-entry.js, role-viewer.js and lesson-video.js. On the deployed baseline, a signer failure erases all public anatomy in the visitor sample. Verify the change keeps public text/source visible, keeps working video and model independent, retries with a fresh signed link, retains animation and split controls for public models, and preserves existing non-deferred video and role-viewer callers. Report reproducible defects, with emphasis on expired links, focus and stale asynchronous results. Read only, no production requests, credentials or file edits.
+
+> Recheck the exact updated cumulative P02 patch in qa-artifacts/p02-visitor-media-review.patch inside this IDE workspace. The patch adds a per-stage request guard for organ viewers, moves keyboard focus via the loading status to the new retry or first camera control, moves focus from the failed video to its retry control, and serializes video URL renewal. Check for remaining reproducible issues in the changes only. Read-only, no production requests, secrets, Git commands or file edits.
+
+- **Phần AI sinh**. Codex hiển thị phần lý thuyết trước, tách tải mô hình và video, xin liên kết R2 mới khi thử lại.
+- **Review chéo và kiểm chứng**. Gemini chỉ ra việc mất focus khi bảng điều khiển hoặc video đổi trạng thái và yêu cầu cũ có thể ghi đè lượt mới. Codex giữ focus qua phần đang tải, chặn kết quả cũ và chạy một lượt cấp URL video tại một thời điểm. Gemini kiểm tra lại bản sửa. Edge mô phỏng lỗi riêng từng tệp và xác nhận mô tả, nguồn, phân tách mô hình, phát và tua video.
+- **Điều học được**. Phần mô tả, danh mục và từng tệp có thể được hiển thị độc lập. Ca thử thử lại cần kiểm tra URL mới và focus bằng bàn phím.
+
+- **Prompt tổng hợp của Gemini**.
+
+> Draft a short Vietnamese AI usage note for the P02 review just completed. Quote both engineering prompts from this conversation exactly, then summarize your own findings and the changes verified on the second review. Label checks you performed as source review. Put the draft only in qa-artifacts/p02-gemini-ai-note.md in this IDE workspace so Codex can verify and integrate it into the release report. Do not edit product files or Git-tracked files. No production calls or credentials.
+
+- **Ghi chú Gemini**. Gemini soạn bản nháp, trích đúng hai prompt kỹ thuật và ghi bốn phát hiện về focus, yêu cầu 3D chồng nhau và lượt xin URL video. Lượt hai xác nhận các thay đổi trong mã. Codex kiểm thử trình duyệt trên staging và website.
+- **Phần nhóm**. Còn chờ video OBS của từng thành viên và kiểm chứng AR trên thiết bị tương thích.
