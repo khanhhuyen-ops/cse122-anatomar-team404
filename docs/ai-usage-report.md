@@ -878,3 +878,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm chụp ảnh trực tiếp các khu vực cần lược bỏ, chọn cách điền sẵn mật khẩu cho hai tài khoản trải nghiệm, duyệt từng màn hình trên trình duyệt cục bộ `http://127.0.0.1:8000` trước khi yêu cầu commit và triển khai.
 - **Cách kiểm chứng**. Chạy `node --check` trên toàn bộ tệp JavaScript đã sửa, `git diff --check`, xác nhận đăng nhập `HTTP 200` qua Supabase Auth cho ba tài khoản (giảng viên, sinh viên, quản trị), mở trực tiếp các trang S02, S03, giáo trình Bài 20, thẻ ôn tập, trang đăng nhập và sidebar giảng viên trên Microsoft Edge để nhóm nghiệm thu trước khi phát hành.
 - **Điều học được / Còn chờ nhóm**. Lược bỏ các lối dẫn trùng đích và đưa thẻ ôn tập sang lưới 3 cột giúp hành trình demo rõ ràng hơn. Video OBS cá nhân của từng thành viên và kiểm chứng AR bằng camera trên thiết bị thật tiếp tục chờ nhóm hoàn tất.
+
+
+## 02/01/2027 · Tự động phát hoạt ảnh 3D ở mức phân tách 0% và bỏ nút Phát/Dừng hoạt ảnh
+
+- **Công cụ**. Antigravity (Gemini), Node.js và Git/GitHub CLI.
+- **Prompt chính**. Bỏ nút dừng/phát hoạt ảnh trên các mô hình 3D; giữ nguyên tắc đồng nhất khi tách (mức phân tách > 0%) thì dừng hoạt ảnh, khi mức phân tách = 0% thì tự động phát hoạt ảnh.
+- **Phần AI sinh**. Bỏ nút `Phát hoạt ảnh`/`Dừng hoạt ảnh` (`[data-teach-play]` trong `js/modules/organ-parts-viewer.js` và `[data-play]` trong `js/modules/role-viewer.js`). Với mô hình có tách bộ phận, `playback()` tự chạy ở mức `0%` và tự dừng khi kéo tách `> 0%` trên cả chế độ học lẫn trình chiếu. Với mô hình đơn có hoạt ảnh, `syncPlayback()` tự phát khi tab đang mở và không bật giảm chuyển động.
+- **Phần nhóm tự sửa**. Nhóm chốt quy tắc đồng nhất cho mọi mô hình 3D và yêu cầu loại bỏ nút bật/tắt thủ công.
+- **Cách kiểm chứng**. Chạy `node --check` trên `js/modules/organ-parts-viewer.js` và `js/modules/role-viewer.js`, `git diff --check`, đối chiếu không còn tham chiếu `data-teach-play` / `data-play` và xác nhận bản phát hành trên `vtkh.cloud`.
+- **Điều học được / Còn chờ nhóm**. Gắn trạng thái hoạt ảnh trực tiếp vào mức phân tách giúp trải nghiệm nhất quán giữa P02, S03 và T05 trình chiếu mà không thừa nút điều khiển.
