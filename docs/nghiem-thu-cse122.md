@@ -146,3 +146,14 @@ Tìm lại video theo tên AnatomAR, CSE122 và OBS trên Google Drive đã kế
 ### Kiểm thử trình chiếu và đường dẫn cũ
 
 T02 và T06 đã qua kiểm thử trên vtkh.cloud. Cả hai đường dẫn giữ hệ tuần hoàn, cơ quan Tim và vị trí trình soạn. Tài khoản sinh viên vào hai đường dẫn nhận trang 403. T05 mở được trình soạn từ SVG và Atlas 3D. Hai nhiệm vụ đọc mẫu mở đúng trang PDF 214 và 248. [QA trên website](qa-report.md#website-thực--mở-bài-cơ-quan-từ-trình-chiếu).
+
+### Chốt hồ sơ demo ngày 02-01-2027
+
+| Hạng mục | Bằng chứng hiện tại | Việc còn mở |
+| --- | --- | --- |
+| Phát hành demo | Bản Pages `27ff1697` đã qua sáu tuyến công khai và kiểm tra quyền vào S01 trên hai kích thước. Edge, Firefox và WebKit mở đúng SVG Tim, ảnh 2D và PDF R2. Các ca giao, đọc và lưu tiến độ có bằng chứng trong báo cáo QA. | Đạt phạm vi đã thử. |
+| REQ-08, REQ-09, REQ-13 · Minh chứng cá nhân | LMS có thẻ công việc, kho mã, demo và thiết kế. Lần đối chiếu trước ghi nhận 27/27 thẻ và hai thành viên chưa khai báo video cá nhân. | SV1 và SV2 khai báo video OBS thật. Gắn từng video với mã màn hình đã duyệt, thẻ, PR và frame Figma. Kiểm tra lại trạng thái nộp và hạn trên LMS. |
+| REQ-06, REQ-10 · Phân công và thiết kế | Danh sách màn hình phân công cho SV1 và SV2. Figma có khung desktop và mobile. | Nhóm xác nhận quy mô với giảng viên và nối bằng chứng lát cắt do từng người thực hiện với khung đã duyệt. |
+| REQ-11 · Quyền tài nguyên | Nhóm đã xác nhận quyền dùng PDF trong AnatomAR. PDF giữ riêng trên R2 và mở qua URL ký. Commit `2770930` đưa `body_atlas.svg` vào Git. Tệp SVG không khai báo tác giả hoặc giấy phép trong metadata. | Thành viên cung cấp SVG xác nhận nguồn, tác giả và điều kiện phân phối. |
+
+[Kiểm tra website](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027) · [LMS](https://vietcodedi.id.vn/student/projects/44) · [Bảng màn hình](../design/screen-list.md).

@@ -695,3 +695,11 @@ Edge staging tái hiện hai trang X06 và X07 bị khóa sau lỗi đọc Supab
 PostgreSQL staging xác nhận người nhận đọc được thông báo. Một tài khoản khác không đọc hoặc cập nhật được dòng đó. Supabase hosted xác nhận quyền ghi trực tiếp của tài khoản xác thực giới hạn ở is_read và read_at. Đánh dấu từ trình duyệt staging ghi được read_at. Gemini review hai lượt. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ.
 
 Pages `27ff169` phục vụ đúng bốn tệp được kiểm thử. Trên vtkh.cloud, giảng viên tạo lớp rồi giao Bài 20 và Bài 23. Sinh viên nhận hai thông báo, đánh dấu một mục rồi đánh dấu tất cả và mở đúng nhiệm vụ. Tài khoản ngoài lớp thấy danh sách trống. Sau đăng xuất, đường dẫn thông báo yêu cầu đăng nhập và giữ đích quay lại. Phiên mới đọc lại tên hồ sơ, giao diện Tối, giảm chuyển động và hai trạng thái đã đọc. Đã đối chiếu các giá trị và read_at trong Supabase. Đã dọn lớp, tài khoản, hồ sơ, thông báo và tùy chọn thử. [PR 92](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/92) · [Bản Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53263045590).
+
+### Website thực · Kiểm tra nhanh bản demo ngày 02-01-2027
+
+Bản Pages `27ff1697` trên vtkh.cloud. Antigravity dùng Playwright và Edge 159 ở 1440 × 900 và 390 × 844. Mỗi kích thước đạt sáu tuyến X01, P01, P02, P03, X02 và chuyển hướng S01 khi chưa đăng nhập. Tim có canvas WebGL, thanh phân tách và ba mục tổng quan. Biểu mẫu đề xuất sẵn sàng. Trang sinh viên giữ đích quay lại ở URL đăng nhập. Cả hai kích thước không tràn ngang hay phát sinh lỗi JavaScript. Lượt này chỉ đọc.
+
+Log Antigravity ghi ba yêu cầu P01 bị hủy trên desktop. Codex kiểm tra riêng khi chờ tải ổn định. Cả hai kích thước hiện đủ sáu thẻ và không còn yêu cầu thất bại. X10 hiển thị mục tiêu và cách học, không tràn ngang trên cả hai kích thước.
+
+Edge 159, Firefox 162 và WebKit 27.2 ở 390 × 844 đều chọn Tim trên SVG bằng phím Enter, giải mã ảnh 2D, nhận byte PDF từ R2 qua HTTP 206, chuyển Bài 20 từ trang 214 sang 215 và giữ trang sau khi tải lại. Dùng tài khoản sinh viên mẫu. Kiểm thử lưu tiến độ qua phiên, giao bài và quyền tiếp tục theo bằng chứng riêng của các lượt trước. [Bản Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53263045590) · [Kiểm thử tài khoản](#website-thực--thử-lại-cài-đặt-và-thông-báo).

@@ -148,3 +148,13 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | Điều hướng qua 11 hệ công khai | PASS trên website cho một cơ quan mỗi hệ. 10 hệ chọn trực tiếp trên SVG. Hệ sinh sản chọn qua danh mục. Bài chi tiết nhận đúng ID cơ quan và hệ. |
 
 [QA website](qa-report.md#website-thực--nguồn-mô-hình-atlas-theo-phiên-bản).
+
+## Kiểm tra nhanh bản Pages 27ff1697
+
+| Phạm vi | Kết quả trên website |
+| --- | --- |
+| X01, P01–P03, X02, S01 khách | PASS hai kích thước cho mở tuyến, danh mục, mô hình Tim, biểu mẫu và chuyển hướng đăng nhập. |
+| X10 | PASS nội dung giới thiệu, cách học và bố cục trên Edge desktop và mobile. |
+| S02, S03 và trình đọc Bài 20 | PASS trên Edge, Firefox và WebKit. SVG Tim thao tác bằng phím Enter, ảnh 2D giải mã được, tệp PDF R2 trả HTTP 206. Trang 215 giữ sau tải lại. |
+
+[Kiểm tra website và phạm vi](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027).
