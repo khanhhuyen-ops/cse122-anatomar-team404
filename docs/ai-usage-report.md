@@ -749,3 +749,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex thêm trình đính kèm, đồng bộ dữ liệu Supabase, nối danh mục, lớp, màn duyệt và nhiệm vụ ghim.
 - **Review chéo và kiểm chứng**. Gemini phát hiện việc lọc cả dòng phiên bản làm mất bài công khai khi có tài liệu theo lớp, kiểm tra thiếu lớp ở màn đối chiếu và phạm vi còn lưu khi dùng giao diện cũ. Codex sửa đường đọc công khai và bổ sung ca thử khách, giữ lớp trong đối chiếu, kiểm tra lại quyền khi lưu. Kiểm thử PostgreSQL đối chiếu cả quyền đọc trực tiếp. Edge Chromium kiểm tra thêm, xem trước, lưu, mở lại, xem PDF ngoài và quyền đọc theo lớp.
 - **Điều học được**. Danh mục công khai cần lọc từng tài nguyên trước khi trả dữ liệu. Đánh giá quyền xem của bài và từng tài liệu theo đúng phiên bản.
+
+## 02/01/2027 · T05 · Soạn bài cạnh sơ đồ Atlas
+
+- **Công cụ**. Codex, Gemini trong Antigravity, Edge Chromium và PostgreSQL.
+- **Yêu cầu tính năng**. Khôi phục bố cục Biên soạn Atlas của bản demo 31/12. Giữ các luồng dữ liệu Supabase và kiểm thử trước khi phát hành.
+
+> Review the T05 editor workspace parity for AnatomAR. Browser comparison showed baseline 0390037 selecting the heart opens the organ form alongside SVG with system, organ search and organ selector, while the hosted Cloud version opens a modal. Review the existing cloud teacher editor and role-ui form handling for a minimal embedded restore that shares the same save and preview, keeps assignment/library deep links, and handles pending/owned/occupied organs. Identify concrete compatibility cases for desktop, mobile and keyboard. Review only, with no file edits, production requests or secrets.
+
+> Recheck the actual T05 workspace after fixes. User-initiated SVG and selector navigation and saved organ edit links use the embedded form. Explicit new, preview, and teaching routes retain their actions. The workspace now shows pending/rejected/occupied state, withdrawal, assignment and presentation controls with the current permission checks. The form retains unsaved data if navigation is cancelled and restores focus after save; mobile and no-results search have dedicated checks. Report only reproducible regressions in workspace/deep links or authorization. Read only, with no files changed, production requests, or secrets.
+
+- **Phần AI sinh**. Codex đưa lại sơ đồ và danh mục tìm cơ quan theo hệ bên cạnh trình soạn. Dùng chung logic lưu, xem trước và tải học liệu. Khôi phục đường dẫn sửa, báo trạng thái chờ duyệt và bài do người khác phụ trách.
+- **Review chéo và kiểm chứng**. Gemini chỉ ra việc giữ focus sau lưu, giữ dữ liệu khi hủy điều hướng, các thao tác của bài đã lưu và đường dẫn vào kho tài nguyên. Codex xử lý các điểm đó, giữ ngữ cảnh hệ/cơ quan và kiểm tra trang lưu trữ chỉ còn xem trước. Kiểm thử bằng SQL và Edge Chromium trên desktop, mobile, bàn phím và phiên đăng nhập độc lập.
+- **Điều học được**. Trình soạn mở trong trang và trình mở từ kho có thể dùng chung luồng lưu. Khi đổi cách trình bày, cần kiểm tra lại điều hướng của liên kết cũ và focus sau thao tác.
