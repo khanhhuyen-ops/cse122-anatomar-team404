@@ -13,7 +13,7 @@ import { isPublicSample } from '../services/visitor-cloud-service.js';
 import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
 import { atlasAttachmentEditorMarkup, bindAtlasAttachmentEditor } from './atlas-attachment-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
-import { changeMaterial, copyOrganLesson, organCopyTargets, saveAtlasLesson, teacherMaterials, teachingViewPreset,
+import { changeMaterial, copyOrganLesson, organCopyTargets, publishedAtlasLessons, saveAtlasLesson, teacherMaterials, teachingViewPreset,
   saveTeachingView } from '../services/cloud-material-service.js';
 
 const atlasPage = 'teacher-visual-builder';
@@ -256,7 +256,13 @@ export async function mountCloudTeacherMaterials(page) {
     const version = entry?.version || {};
     const key = entry?.id || 'atlas.default';
     const teacher = presentation ? await getSession('teacher') : null;
-    const initialPreset = teacher ? await teachingViewPreset(teacher.id, key) : undefined;
+    const [initialPreset, published] = await Promise.all([
+      teacher ? teachingViewPreset(teacher.id, key) : undefined,
+      presentation ? publishedAtlasLessons('organ', null) : null,
+    ]);
+    const presentationData = published ? { ...anatomy, entries: published.lessons.map((lesson) => ({
+      organId: lesson.organId, published: lesson,
+    })) } : anatomy;
     const linked = entry ? await lessonResources(version.organ_id, version.resources || [], true,
       { linkedOnly: true, versionId: version.id }) : [];
     const assetsForPresentation = (entry ? linked : assets.filter((asset) => isPublicSample(asset.legacy_model_id)))
@@ -267,8 +273,9 @@ export async function mountCloudTeacherMaterials(page) {
       organId: version.organ_id, location: version.location, function: version.function_text,
       anatomy: version.anatomy, annotations: version.annotations, sourceUrl: version.source_url,
       resources: media,
-    }, anatomy, {
-      presentation, initialPreset, atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
+    }, presentationData, {
+      presentation, structureLink: presentation, initialPreset,
+      atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
       savePreset: teacher ? (preset) => saveTeachingView(teacher.id, key, preset) : undefined,
     });
   }
@@ -306,7 +313,8 @@ export async function mountCloudTeacherMaterials(page) {
       select('Hệ cơ quan trên sơ đồ', 'workspaceSystem', options(anatomy.systems, system)) +
       field('Tìm cơ quan trong hệ', 'workspaceSearch', '', 'search') +
       select('Chọn cơ quan', 'workspaceOrgan', organChoices(organsInSystem, selected?.id)) +
-      '<p role="status" data-workspace-search-status hidden></p></div></section><section class="svg-workspace-document" id="atlas-organ-document" data-organ-editor aria-label="Tài liệu cơ quan">' +
+      '<p role="status" data-workspace-search-status hidden></p></div></section><section class="svg-workspace-document" id="atlas-organ-document" data-organ-editor' +
+      ' data-workspace-organ="' + esc(selected?.id || '') + '" aria-label="Tài liệu cơ quan">' +
       '<div class="panel"><h2 tabindex="-1" data-workspace-editor-heading>Tài liệu cơ quan</h2>' +
       empty(includesWorkspaceEditor && query.has('organ') && !selected ? 'Không tìm thấy cơ quan trong hệ đã chọn.' :
         'Chọn một cơ quan trên hình hoặc trong danh mục để bắt đầu.') + '</div></section></div>' +

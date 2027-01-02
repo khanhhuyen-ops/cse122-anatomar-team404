@@ -142,3 +142,7 @@ REQ-08 và REQ-09 tiếp tục chờ minh chứng do nhóm thực hiện. Rà re
 Đã xác minh T05, tài liệu HTTPS theo lớp và đường chi tiết của 11 hệ công khai trên vtkh.cloud. Bản PDF giáo trình vẫn đọc được từ R2. [Kiểm thử website](qa-report.md#website-thực--trình-soạn-cạnh-sơ-đồ-atlas).
 
 Tìm lại video theo tên AnatomAR, CSE122 và OBS trên Google Drive đã kết nối chưa thấy kết quả phù hợp. Máy kiểm thử không nhận điện thoại AR qua USB. Ca AR đặt mô hình bằng camera và video giải thích của từng sinh viên vẫn chờ minh chứng của nhóm.
+
+### Kiểm thử trình chiếu và đường dẫn cũ
+
+T02 và T06 đã qua kiểm thử trên vtkh.cloud. Cả hai đường dẫn giữ hệ tuần hoàn, cơ quan Tim và vị trí trình soạn. Tài khoản sinh viên vào hai đường dẫn nhận trang 403. T05 mở được trình soạn từ SVG và Atlas 3D. Hai nhiệm vụ đọc mẫu mở đúng trang PDF 214 và 248. [QA trên website](qa-report.md#website-thực--mở-bài-cơ-quan-từ-trình-chiếu).
