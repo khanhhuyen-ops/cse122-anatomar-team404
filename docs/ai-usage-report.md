@@ -908,3 +908,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm phát hiện sự lệch giữa danh sách hệ hiển thị của SVG và Atlas 3D và yêu cầu tách đủ 11 hệ.
 - **Cách kiểm chứng**. Kiểm tra cú pháp `node --check js/modules/role-viewer.js`, `git diff --check`, đối chiếu toàn bộ 147 cấu trúc danh mục Atlas 3D khớp 11 hệ không bỏ sót mục nào, hợp nhất qua `dev` (GitHub Pages) và `main`.
 - **Điều học được / Còn chờ nhóm**. Ánh xạ trực tiếp theo `part.system` và `part.category` cho phép tách đủ 11 hệ trên cùng hai tệp GLB toàn thân mà không cần đổi tài nguyên R2.
+
+
+## 02/01/2027 · Chuyển danh sách trắc nghiệm sang lưới 1 hàng 3 bài
+
+- **Công cụ**. Antigravity (Gemini), Node.js và Git/GitHub CLI.
+- **Prompt chính**. Chuyển danh sách thẻ trắc nghiệm sang dạng lưới 1 hàng 3 bài giống như trang thẻ ghi nhớ.
+- **Phần AI sinh**. Đổi khung danh sách bộ trắc nghiệm trong `js/modules/cloud-quiz.js` sang `.grid.three` (`data-quiz-cards`) và mở rộng quy tắc căn đều chiều cao thẻ cùng nút hành động ở đáy thẻ trong `css/role-pages.css` dùng chung với `[data-decks]`.
+- **Phần nhóm tự sửa**. Nhóm yêu cầu đồng bộ bố cục lưới 3 cột giữa thẻ ghi nhớ và ngân hàng trắc nghiệm.
+- **Cách kiểm chứng**. Chạy `node --check js/modules/cloud-quiz.js`, `git diff --check`, phát hành qua `dev` lên `vtkh.cloud` và đồng bộ vào `main`.
+- **Điều học được / Còn chờ nhóm**. Dùng chung selector `:is([data-decks], [data-quiz-cards])` giúp hai màn hình ôn tập giữ cùng nhịp lưới trên desktop và tự gộp 1 cột trên mobile.
