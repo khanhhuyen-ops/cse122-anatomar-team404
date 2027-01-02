@@ -761,3 +761,14 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex đưa lại sơ đồ và danh mục tìm cơ quan theo hệ bên cạnh trình soạn. Dùng chung logic lưu, xem trước và tải học liệu. Khôi phục đường dẫn sửa, báo trạng thái chờ duyệt và bài do người khác phụ trách.
 - **Review chéo và kiểm chứng**. Gemini chỉ ra việc giữ focus sau lưu, giữ dữ liệu khi hủy điều hướng, các thao tác của bài đã lưu và đường dẫn vào kho tài nguyên. Codex xử lý các điểm đó, giữ ngữ cảnh hệ/cơ quan và kiểm tra trang lưu trữ chỉ còn xem trước. Kiểm thử bằng SQL và Edge Chromium trên desktop, mobile, bàn phím và phiên đăng nhập độc lập.
 - **Điều học được**. Trình soạn mở trong trang và trình mở từ kho có thể dùng chung luồng lưu. Khi đổi cách trình bày, cần kiểm tra lại điều hướng của liên kết cũ và focus sau thao tác.
+
+## 02/01/2027 · Nhiệm vụ mẫu mô hình 3D và ảnh Tim
+
+- **Công cụ**. Codex, Gemini trong Antigravity, PostgreSQL và Edge Chromium.
+- **Yêu cầu tính năng**. Hoàn thiện dữ liệu trình diễn Atlas bằng nhiệm vụ mở trực tiếp mô hình 3D và ảnh 2D.
+
+> Review migration 0058 for the AnatomAR demo classroom. It extends the existing guarded seed so demo.class.d1 has a separate task for the published Heart GLB and 2D image, using canonical assignment choices and pinned versions. Inspect synthetic-class targeting and locking, preserving existing progress and edits during repeated seed, offline/bootstrap behavior, and the standard student resource routes. Return only reproducible issues and targeted tests, read-only, with no production calls, secrets or file edits.
+
+- **Phần AI sinh**. Codex thêm một nhiệm vụ riêng của lớp mẫu, dùng phiên bản và ID tài nguyên đang công bố. Lần chạy migration trên hạ tầng hiện tại chỉ thêm nhiệm vụ mới. Lần chạy seed từ đầu vẫn khởi tạo trọn bộ dữ liệu mẫu.
+- **Review chéo và kiểm chứng**. Gemini chỉ ra một ca kiểm thử đếm gộp nhiệm vụ mới với hai nhiệm vụ cũ. Codex sửa ca đếm, kiểm thử theo ID câu hỏi và lựa chọn khi đề xáo vị trí, đồng thời xác nhận PostgreSQL từ chối sửa thẳng phiên bản bằng quyền giảng viên. Sau khi chạy lại, tác vụ mẫu đã sửa và tiến độ được giữ. Edge mở mô hình, giải mã ảnh và đọc tiến độ 1/2 ở phiên mới.
+- **Điều học được**. Chọn phiên bản và tài nguyên qua cùng bộ lọc với T10 giúp dữ liệu mẫu kiểm tra được đường dẫn thật mà sinh viên sẽ dùng.
