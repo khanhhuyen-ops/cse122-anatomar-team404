@@ -645,3 +645,9 @@ Tệp GLB của đợt kiểm tra phạm vi theo lớp cũng đã được dọn
 Edge Chromium đối chiếu snapshot `0390037` và website trước thay đổi. Baseline mở biểu mẫu Tim ngay cạnh SVG và có ô tìm cơ quan theo hệ. Website trước thay đổi mở hộp thoại. Staging khôi phục hai vùng trên desktop và xếp dọc trên mobile. Đã kiểm thử tìm không dấu, xem trước và trả focus, giữ thay đổi khi hủy điều hướng, lưu rồi đọc qua phiên giảng viên thứ hai, mở đường dẫn sửa cũ, trạng thái chờ duyệt và hủy gửi duyệt. Bản lưu trữ mở được xem trước. Đường dẫn kho tài nguyên giữ đúng hệ và cơ quan.
 
 PostgreSQL xác nhận chủ bài thấy nội dung đã lưu, giảng viên khác chỉ thấy cơ quan đã có người phụ trách và sinh viên bị từ chối RPC soạn. Gỡ trạng thái hoạt động bằng lưu trữ trả lại khả năng chọn cơ quan. Hai vòng Gemini được ghi trong báo cáo AI. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
+
+### Website thực · Trình soạn cạnh sơ đồ Atlas
+
+Supabase áp dụng migration `20270102000157`. Đã lưu định nghĩa RPC cũ trước khi triển khai. Bản Pages `b7e0519` khớp JavaScript và CSS đã kiểm thử. Edge Chromium dùng hai tài khoản giảng viên. Mở Tim từ SVG bằng bàn phím, tìm tâm nhĩ qua danh mục, xem trước và lưu bản nháp ngay trong trang. Phiên mobile độc lập mở lại bằng liên kết sửa và đọc đúng dữ liệu. Giảng viên khác thấy trạng thái đã có người phụ trách. Chủ bài gửi duyệt, thấy trạng thái chỉ xem, rồi hủy gửi duyệt và tiếp tục soạn. Đã dọn tài khoản và bài thử. [PR 82](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/82) · [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53227465546).
+
+Kiểm tra tiếp trên vtkh.cloud mở một cơ quan trong mỗi hệ công khai và đối chiếu ID trên trang chi tiết. 11/11 hệ đạt. 10 hệ mở qua SVG, hệ sinh sản mở qua danh mục. Bài Tim vẫn dẫn tới PDF giáo trình từ R2 ở trang 214 và chuyển được sang 215.
