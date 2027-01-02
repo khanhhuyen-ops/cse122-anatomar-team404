@@ -142,7 +142,7 @@ Mở Giáo trình trong Atlas để đọc PDF từ R2 sau khi đăng nhập. M�
 - Các bản Não, Phổi, Thận và Dạ dày dùng hoạt ảnh minh họa có sẵn cùng 35 GLB bộ phận. Metadata mô tả các phần rời là vùng cắt gần đúng. Tụy dùng GLB nguyên vẹn. Mẫu công khai có đường vào riêng với phạm vi của bài học.
 - `assets/icons/` (36 SVG từ Health Icons CC0 1.0 & Lucide ISC/MIT) và `assets/animations/` (3 tệp MP4/WebP) đã được ghi nhận đầy đủ giấy phép trong [docs/icon-animation-sources.md](docs/icon-animation-sources.md).
 - `assets/images/heart-openstax.jpg` và `assets/organ-svg/thorax.svg`: tài liệu tham chiếu giải phẫu nguồn [OpenStax Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body) (CC BY 4.0; giữ yêu cầu ghi công nguồn).
-- `assets/organ-svg/body_atlas.svg` là sơ đồ toàn thân do người dùng cung cấp. Commit `2770930` đưa tệp vào kho. Nhóm đang xác nhận tác giả và điều kiện phân phối.
+- `assets/organ-svg/body_atlas.svg` là sơ đồ minh họa toàn thân do nhóm tạo bằng ChatGPT. Nhóm xác nhận tệp được tạo trực tiếp, không dùng nguồn tham khảo bên ngoài. Commit `2770930` đưa tệp vào kho.
 - `assets/data/open-anatomy-catalog.json`: danh mục tham chiếu thuật ngữ/cấu trúc giải phẫu nguồn Open Anatomy Project / Terminologia Anatomica 2 (xem thêm [docs/anatomy-audit.md](docs/anatomy-audit.md)).
 - Giáo trình Giải phẫu người, Trường Đại học Y Hà Nội, NXB Y học 2006 có 516 trang PDF. Nhóm xác nhận quyền sử dụng trong AnatomAR. Trình đọc dùng tệp đã lưu trên R2 và cấp URL ký cho người dùng đăng nhập. Mục lục và ghi chú theo tài khoản lưu trong Supabase.
 
