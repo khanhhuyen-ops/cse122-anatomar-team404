@@ -1,8 +1,10 @@
-import { button, empty, esc, field, filterText, heading, href, link, options, run, select } from "./role-ui.js";
+import { button, empty, esc, feedback, field, filterText, heading, href, link, options, redirectToRoleLogin,
+  run, select } from "./role-ui.js";
 import { bodySystemIcon } from "./icons.js";
 import { bodyAtlasMarkup, mountBodyAtlas } from "./body-atlas.js";
 import { loadAtlasCatalog, loadAtlasModelUrl, loadCuratedMediaUrl, publicAnatomy } from "../services/cloud-atlas-service.js";
 import { publishedAtlasLessons } from "../services/cloud-material-service.js";
+import { ApiError } from "../services/http-client.js";
 import { bindOrganMediaCards, loadOrganLearning, organFacts, organMediaCards } from "./organ-learning.js";
 import { mountAtlas } from "./role-viewer.js";
 import { textbookLink } from "./textbook-pages.js";
@@ -45,20 +47,51 @@ export async function mountCloudAtlas(profile) {
     link(page, "Atlas 3D", { source: "cloud", view: "atlas" }, svg ? "secondary" : "primary") +
     link(page, "Sơ đồ SVG", { source: "cloud", view: "svg", system: params.get("system") }, svg ? "primary" : "secondary") +
     link(page, "Giáo trình", { view: "textbook" }, "secondary") + '</nav>';
+  let comparisonLoading = false;
   async function compare(data) {
-    const { openOrganCompareDialog } = await import("./student-study-tools.js");
-    const lessons = data.organs.map((organ) => ({
-      id: "fallback.lesson." + organ.id, organId: organ.id, systemId: organ.systemId,
-      title: organ.nameVi, location: organ.location, function: organ.function, descriptionVi: organ.descriptionVi,
-    }));
-    openOrganCompareDialog({ ...data, lessons }, params.get("organ"), { source: "cloud" });
+    if (comparisonLoading) return;
+    comparisonLoading = true;
+    feedback("");
+    try {
+      const [anatomy, published, { openOrganCompareDialog }] = await Promise.all([
+        data ?? publicAnatomy(), publishedAtlasLessons("organ", null), import("./student-study-tools.js"),
+      ]);
+      if (published.unavailable) {
+        throw new ApiError("Chưa tải được học liệu để so sánh. Vui lòng thử lại.", { status: 503 });
+      }
+      const byOrgan = new Map();
+      for (const lesson of published.lessons) {
+        if (!byOrgan.has(lesson.organId)) byOrgan.set(lesson.organId, lesson);
+      }
+      const lessons = anatomy.organs.map((organ) => {
+        const lesson = byOrgan.get(organ.id);
+        return {
+          id: "fallback.lesson." + organ.id, organId: organ.id, systemId: organ.systemId,
+          title: organ.nameVi, descriptionVi: organ.descriptionVi, ...lesson,
+          location: lesson?.location || organ.location,
+          function: lesson?.function || organ.function,
+        };
+      });
+      openOrganCompareDialog({ ...anatomy, lessons }, params.get("organ"), { source: "cloud" });
+    } catch (error) {
+      if (error.status === 401 && profile) {
+        redirectToRoleLogin();
+        return;
+      }
+      if (error.status === 401 || error.status === 403) {
+        throw new ApiError("Chưa thể mở học liệu để so sánh. Vui lòng thử lại.", { status: error.status });
+      }
+      throw error;
+    } finally {
+      comparisonLoading = false;
+    }
   }
   const compareControl = button("So sánh 2 cơ quan", "data-cloud-compare");
   if (!svg) {
     root.innerHTML = heading("Atlas 3D toàn thân", "Chọn mẫu cơ thể, lớp hiển thị và cấu trúc cần quan sát.", links + compareControl) +
       '<div class="atlas" data-cloud-atlas></div>';
     root.querySelector("[data-cloud-compare]").onclick = (event) =>
-      run(event.currentTarget, async () => compare(await publicAnatomy()));
+      run(event.currentTarget, () => compare());
     mountAtlas(root.querySelector("[data-cloud-atlas]"), "Chưa tải được mô hình. Hãy thử lại hoặc mở Sơ đồ SVG.", {
       loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl,
     });

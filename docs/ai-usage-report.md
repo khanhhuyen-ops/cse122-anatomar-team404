@@ -772,3 +772,16 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex thêm một nhiệm vụ riêng của lớp mẫu, dùng phiên bản và ID tài nguyên đang công bố. Lần chạy migration trên hạ tầng hiện tại chỉ thêm nhiệm vụ mới. Lần chạy seed từ đầu vẫn khởi tạo trọn bộ dữ liệu mẫu.
 - **Review chéo và kiểm chứng**. Gemini chỉ ra một ca kiểm thử đếm gộp nhiệm vụ mới với hai nhiệm vụ cũ. Codex sửa ca đếm, kiểm thử theo ID câu hỏi và lựa chọn khi đề xáo vị trí, đồng thời xác nhận PostgreSQL từ chối sửa thẳng phiên bản bằng quyền giảng viên. Sau khi chạy lại, tác vụ mẫu đã sửa và tiến độ được giữ. Edge mở mô hình, giải mã ảnh và đọc tiến độ 1/2 ở phiên mới.
 - **Điều học được**. Chọn phiên bản và tài nguyên qua cùng bộ lọc với T10 giúp dữ liệu mẫu kiểm tra được đường dẫn thật mà sinh viên sẽ dùng.
+
+## 02/01/2027 · S02 · So sánh bằng bài giải phẫu đã xuất bản
+
+- **Công cụ**. Codex, Gemini trong Antigravity, PostgreSQL và Edge Chromium.
+- **Yêu cầu tính năng**. Đối chiếu S02 với bản demo và hiển thị bài cơ quan người xem có quyền đọc.
+
+> Review the current AnatomAR edit in js/modules/cloud-atlas.js. Browser proof for baseline 0390037 versus vtkh.cloud showed the comparison dialog discarded the readable published Heart theory and showed only catalog facts. The proposed fix uses the existing scoped Cloud RPC, matches published versions to catalog organs, preserves catalog-only choices and S03 navigation, and shows a retryable error if the RPC is unavailable. Verify class visibility, ordering against the S03 lesson lookup, concurrent comparison buttons, and error handling. Reply with reproducible issues or explicit no findings and targeted test cases. Review read-only, no production requests, credentials or edits.
+
+> Recheck the current comparison patch after both findings. It clears the previous feedback on retry, uses the existing role login redirect on signed-in 401, and shows a Vietnamese message on guest 401 or 403. Review the exact current changes and report only reproducible issues that remain. Keep this read-only, with no production requests or credentials.
+
+- **Phần AI sinh**. Codex nối bài đối chiếu với cùng RPC Supabase mà S03 dùng, giữ nội dung danh mục cho cơ quan chưa có bài khả dụng.
+- **Review chéo và kiểm chứng**. Gemini kiểm tra thứ tự phiên bản, phân quyền lớp, thao tác đồng thời và báo lỗi. Codex sửa thông báo cũ còn hiện sau khi thử lại, chuyển đăng nhập khi phiên hết hạn và Việt hóa lỗi quyền đọc. Lượt review lại không còn lỗi tái hiện. Edge kiểm thử hai lối vào từ SVG và Atlas 3D, đổi cột, liên kết S03, quyền khách và quyền lớp.
+- **Điều học được**. S02 và S03 cùng chọn phiên bản đầu theo thứ tự RPC để nội dung người học nhìn thấy nhất quán.
