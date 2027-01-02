@@ -18,7 +18,7 @@ Mỗi người hoàn thành ít nhất một luồng từ thiết kế qua HTML,
 
 ## Liên kết minh chứng cá nhân
 
-LMS ngày 02/01/2027 hiển thị nhóm hai thành viên đã được giảng viên duyệt và khóa thành viên, đề tài. Hai màn hình dưới đây thuộc phần việc đã phân công. Các liên kết giúp mỗi thành viên chọn trang khai báo cá nhân và đối chiếu phần mình sẽ tự dựng lại. [Bảng công việc LMS](https://vietcodedi.id.vn/student/projects/44#bang-cong-viec).
+LMS ngày 02/01/2027 hiển thị nhóm hai thành viên đã được giảng viên duyệt và khóa thành viên, đề tài. Hai màn hình dưới đây thuộc phần việc đã phân công. Figma cấp quyền xem cho người có liên kết. Các liên kết giúp mỗi thành viên chọn trang khai báo cá nhân và đối chiếu phần mình sẽ tự dựng lại. [Bảng công việc LMS](https://vietcodedi.id.vn/student/projects/44#bang-cong-viec).
 
 | Thành viên · Màn hình | Thẻ công việc | Figma | Lịch sử phát triển | Demo và kiểm thử | Video cá nhân |
 | --- | --- | --- | --- | --- | --- |

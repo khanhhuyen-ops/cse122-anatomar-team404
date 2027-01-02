@@ -70,7 +70,7 @@ Các mẫu và wireframe desktop/mobile nằm trong [bố cục](../.agents/skil
 - Dùng HTML ngữ nghĩa, CSS custom properties và JavaScript dạng module theo nhiệm vụ. SVG và Three.js dùng ID ổn định để nối hình minh họa với dữ liệu học. Giữ điều khiển là phần tử HTML.
 - Dữ liệu xuất phát từ `db.json`. Khi triển khai, để một module dữ liệu đọc JSON và áp dụng các thao tác ghi mô phỏng. Dùng tài khoản, mật khẩu và thông tin giả lập. [Mô hình dữ liệu](../.agents/skills/anatomar-design/references/mock-data.md).
 - Thiết kế mô hình, chú thích và điều khiển theo [đặc tả trình xem](../.agents/skills/anatomar-design/references/viewer-3d.md). Ghi nguồn và giấy phép riêng của mỗi tài nguyên khi chọn dữ liệu cho sản phẩm.
-- S02 dùng [body_atlas.svg](../assets/organ-svg/body_atlas.svg) do người dùng cung cấp. Tác giả và giấy phép của tệp đang chờ nhóm xác nhận.
+- S02 dùng [body_atlas.svg](../assets/organ-svg/body_atlas.svg) do nhóm tạo bằng ChatGPT. Nhóm xác nhận tệp được tạo trực tiếp, không dùng nguồn tham khảo bên ngoài.
 - Dùng WCAG 2.2 AA làm mục tiêu thiết kế. Kiểm tra bàn phím, trình đọc màn hình, zoom, giảm chuyển động và khả năng đọc chi tiết khi WebGL lỗi. [Đặc tả tiếp cận](../.agents/skills/anatomar-design/references/accessibility.md).
 
 ## Duyệt và bàn giao

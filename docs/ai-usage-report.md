@@ -862,3 +862,9 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Công việc**. Đối chiếu trang do mỗi thành viên phụ trách với thẻ, phiên bản mã và frame thiết kế. Dùng kết quả kiểm thử của bản đã phát hành.
 - **Kiểm chứng**. Mở hồ sơ nhóm trên LMS và bốn frame P02/A02 ở desktop, mobile. Đối chiếu nhánh, commit hoặc PR với thẻ công việc. [Liên kết minh chứng cá nhân](team-assignment.md#liên-kết-minh-chứng-cá-nhân).
 - **Phần nhóm**. Thành viên tự giải thích, dựng lại trang và quay video. Nhóm bổ sung liên kết video và commit thay đổi trực tiếp sau khi thực hiện.
+
+## 02/01/2027 · Xác nhận nguồn sơ đồ toàn thân
+
+- **Công cụ và phần AI sinh**. Nhóm xác nhận đã dùng ChatGPT để tạo trực tiếp tệp `assets/organ-svg/body_atlas.svg`, không dùng nguồn tham khảo bên ngoài.
+- **Phần của nhóm**. Tích hợp sơ đồ vào Atlas và đối chiếu nguồn với người cung cấp tài nguyên.
+- **Kiểm chứng**. Đối chiếu tệp hiện tại với commit `2770930`. Luồng chọn Tim từ sơ đồ đã qua kiểm thử trên ba trình duyệt. [Nguồn tài nguyên](../README.md#mô-hình-cơ-quan-và-nguồn-tài-nguyên) · [Kiểm thử](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027).
