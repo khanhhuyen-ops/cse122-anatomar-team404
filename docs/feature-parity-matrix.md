@@ -127,6 +127,7 @@ A03 khôi phục chi tiết hệ, đề mục, cơ quan và học liệu gắn q
 | Hạng mục | Trạng thái hiện tại |
 | --- | --- |
 | S01/S03/T10 · Bài Tim, sơ đồ lồng ngực, FAQ và tiến độ | PASS trên staging và website. Hai đích mở đúng loại. Tiến độ còn sau tải lại. Ghi chú riêng chỉ mở được bằng tài khoản chủ. |
+| S01/S03/T10 · Nhiệm vụ mẫu mô hình 3D và ảnh Tim | PASS trên staging và website. Mỗi mục ghim đúng phiên bản và tài nguyên. Sinh viên mở GLB, dùng nút điều khiển, mở ảnh 2D và xác nhận từng mục. Tiến độ 1/2 qua phiên mới rồi 2/2 sau tải lại. [QA](qa-report.md#website-thực--nhiệm-vụ-mẫu-mô-hình-và-ảnh-tim) |
 | Chạy lại dữ liệu khởi tạo | PASS trên PostgreSQL khởi tạo mới và có dữ liệu. Chỉnh sửa, tiến độ và liên kết đã thay đổi được giữ khi chạy lại. |
 
 [QA website](qa-report.md#website-thực--dữ-liệu-trình-diễn-atlas).
