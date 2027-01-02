@@ -888,3 +888,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm chốt quy tắc đồng nhất cho mọi mô hình 3D và yêu cầu loại bỏ nút bật/tắt thủ công.
 - **Cách kiểm chứng**. Chạy `node --check` trên `js/modules/organ-parts-viewer.js` và `js/modules/role-viewer.js`, `git diff --check`, đối chiếu không còn tham chiếu `data-teach-play` / `data-play` và xác nhận bản phát hành trên `vtkh.cloud`.
 - **Điều học được / Còn chờ nhóm**. Gắn trạng thái hoạt ảnh trực tiếp vào mức phân tách giúp trải nghiệm nhất quán giữa P02, S03 và T05 trình chiếu mà không thừa nút điều khiển.
+
+
+## 02/01/2027 · Thiết kế lại thẻ nút tài khoản trải nghiệm trên trang đăng nhập
+
+- **Công cụ**. Antigravity (Gemini) và Git/GitHub CLI.
+- **Prompt chính**. Thiết kế lại khối nút tài khoản trải nghiệm trên `pages/login.html` cho gọn, không dính chữ và đều chiều rộng.
+- **Phần AI sinh**. Chuyển hai nút điền nhanh sang dạng thẻ ngang toàn chiều rộng (`.demo-account-btn`) tách riêng nhãn vai trò + email ở bên trái và nhãn «Điền nhanh» dạng pill bên phải, thêm `?v=2` cho `style.css` ở `pages/login.html` để tránh cache CSS cũ trên trình duyệt.
+- **Phần nhóm tự sửa**. Nhóm phát hiện lỗi hiển thị dính chữ/lệch chiều rộng và yêu cầu chỉnh giao diện.
+- **Cách kiểm chứng**. Chạy `git diff --check`, phát hành qua `dev` lên `vtkh.cloud` và đồng bộ vào `main`.
+- **Điều học được / Còn chờ nhóm**. Dùng lớp riêng cho nút dạng thẻ thay vì kế thừa trực tiếp `.button` (inline-flex) và gắn tham số phiên bản CSS giúp tránh xung đột bố cục khi trình duyệt giữ cache cũ.
