@@ -22,10 +22,11 @@ export function bindCloudAr(root, entry) {
     if (!trigger.isConnected) return;
     const modal = dialog("Xem trong AR", '<model-viewer class="atlas-ar-viewer" src="' + esc(url) +
       '" alt="' + esc(entry.title) + '" ar ar-modes="webxr quick-look" camera-controls>' +
-      '<button slot="ar-button" class="primary">Đặt mô hình vào không gian</button></model-viewer>' +
-      '<p class="muted" data-ar-help>Dùng thiết bị có hỗ trợ AR và cho phép truy cập camera.</p>');
-    modal.querySelector("h2").id = "cloud-ar-dialog-title";
-    modal.setAttribute("aria-labelledby", "cloud-ar-dialog-title");
+      button("Đặt mô hình vào không gian", 'slot="ar-button"', "primary") + '</model-viewer>' +
+      '<p class="muted" role="status" data-ar-help>Dùng thiết bị có hỗ trợ AR và cho phép truy cập camera.</p>');
+    modal.addEventListener("close", () => {
+      if (trigger.isConnected) trigger.focus();
+    }, { once: true });
     const viewer = modal.querySelector("model-viewer");
     const help = modal.querySelector("[data-ar-help]");
     viewer.addEventListener("load", () => {
