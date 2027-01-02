@@ -786,3 +786,20 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần AI sinh**. Codex nối bài đối chiếu với cùng RPC Supabase mà S03 dùng, giữ nội dung danh mục cho cơ quan chưa có bài khả dụng.
 - **Review chéo và kiểm chứng**. Gemini kiểm tra thứ tự phiên bản, phân quyền lớp, thao tác đồng thời và báo lỗi. Codex sửa thông báo cũ còn hiện sau khi thử lại, chuyển đăng nhập khi phiên hết hạn và Việt hóa lỗi quyền đọc. Lượt review lại không còn lỗi tái hiện. Edge kiểm thử hai lối vào từ SVG và Atlas 3D, đổi cột, liên kết S03, quyền khách và quyền lớp.
 - **Điều học được**. S02 và S03 cùng chọn phiên bản đầu theo thứ tự RPC để nội dung người học nhìn thấy nhất quán.
+
+## 02/01/2027 · T05 · Mở bài cơ quan từ trình chiếu Atlas
+
+- **Công cụ**. Codex, Gemini trong Antigravity, PostgreSQL và Edge Chromium.
+- **Yêu cầu tính năng**. Khôi phục liên kết từ cơ quan đang chọn trong trình chiếu tới đúng trình soạn như bản demo. Đối chiếu trải nghiệm trên SVG, 3D và mobile.
+
+> Review the AnatomAR T05 presentation navigation patch in js/modules/cloud-teacher-materials.js and js/modules/teaching-preview.js. Edge reproduced a 31/12 demo feature missing on vtkh.cloud: selecting the Heart hotspot inside the SVG teaching modal used to expose a link to the teacher organ workspace. Review the restored link for SVG and whole-body 3D, the Cloud schema containing systemId rather than legacy memberships, quick-quiz and hide-name handling, layer or mode changes, and draft safety. Report concrete reproducible issues and targeted tests. Read-only, no production requests, secrets, or edits.
+
+> Review the current T05 patch again after fixes. One state handler drives name visibility for manual toggles and quiz. Hidden SVG selections are cleared. The destination uses the existing belongs predicate and the list of visible systems. SVG answers use the Cloud primary system and catalog facts when the version has none. Opening the same organ closes the modal and focuses the current editor; a different organ retains the existing beforeunload protection and opens the editor fragment. Report only reproducible remaining defects in this patch. Read-only, without changing files, accessing production or using credentials.
+
+> Recheck commit 94e1b99 for your remaining secondary-system finding. Both the presentation link and SVG quiz answer now call visibleSystemForOrgan. The targeted staging scenario gives Heart a hidden primary system and a visible secondary circulatory membership, then verifies that both the link and the revealed answer use the visible system. Report any reproducible issue in this change. Review read-only with no file edits, secrets, or production calls.
+
+> The Edge parity test reproduced one more gap during teacher whole-body presentation: the published Heart theory exists but the SVG quiz omitted both location and function because Cloud presentation passed no entries. Review the current present() change passing the already scoped publishedAtlasLessons('organ', null) response to teachingPreview(), noting that saved lesson fields still take precedence and source rows follow RPC order. Confirm role/class filtering and whether launch still handles an unavailable lesson list. Read-only, no production requests, file edits, or credentials.
+
+- **Phần AI sinh**. Codex nối cơ quan đang chọn vào Biên soạn Atlas, kiểm tra hệ mà cơ quan thuộc về, trả focus về đúng bài, và giữ bản nháp khi mở lại chính cơ quan hiện tại. Mở cơ quan khác dùng xác nhận điều hướng đã có. Câu đố SVG đọc vị trí và chức năng từ bài Supabase đã xuất bản theo quyền của giảng viên.
+- **Review chéo và kiểm chứng**. Gemini chỉ ra sai khác khi ẩn tên, đổi lớp hiển thị, mở bài cùng cơ quan và công bố đáp án ngoài hệ mặc định. Codex sửa trạng thái nút, đường dẫn và dữ liệu khi đố theo SVG. Edge kiểm thử thao tác qua bàn phím, nhiều hệ, tiết lộ đáp án, đổi SVG và 3D, hai kích thước màn hình và bảo vệ nháp.
+- **Điều học được**. Nút điều hướng trong trình chiếu phụ thuộc vào trạng thái đang chọn, lớp đang hiển thị, và chế độ ẩn tên. Dữ liệu hệ của cơ quan cần lấy từ cùng danh mục với trình soạn.
