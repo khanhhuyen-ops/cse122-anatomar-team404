@@ -72,9 +72,9 @@ function studyDeck(group, cards, refresh) {
 }
 
 function renderStudent(root, decks, refresh) {
-  root.innerHTML = field("Tìm bộ thẻ", "search", "", "search") +
+  root.innerHTML = '<div class="filters">' + field("Tìm bộ thẻ", "search", "", "search") +
     select("Chế độ ôn", "mode", option("all", "Tất cả thẻ") + option("due", "Chỉ thẻ đến hạn")) +
-    '<div class="stack" data-decks></div>';
+    '</div><div class="grid three" data-decks></div>';
   const search = root.querySelector("[name=search]");
   const mode = root.querySelector("[name=mode]");
   const query = new URLSearchParams(location.search);
