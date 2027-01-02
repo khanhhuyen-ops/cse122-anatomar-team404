@@ -639,3 +639,9 @@ Sau review Gemini, ca SQL khách ẩn tài liệu theo lớp và vẫn trả v�
 Supabase áp dụng migration `20270101010056`. Đã lưu định nghĩa của bốn hàm production trước khi sửa. GitHub Pages phát hành `59dfbc3` và đối chiếu năm tệp JavaScript với commit đã qua review. Edge Chromium dùng bốn tài khoản thử. Giảng viên đính kèm SVG với nguồn và lớp, mở lại qua phiên khác rồi đổi URL. Quản trị duyệt hai phiên bản. Khách vẫn thấy bài công khai. Sinh viên ngoài lớp bị chặn mở tài liệu. Sinh viên trong lớp tải được cả SVG mới trong Atlas và SVG cũ trong nhiệm vụ đã ghim. Trình duyệt giải mã được cả hai ảnh. Đã dọn lớp, nhiệm vụ, bài và tài khoản thử. [PR 80](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/80) · [Bản phát hành](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53225998981).
 
 Tệp GLB của đợt kiểm tra phạm vi theo lớp cũng đã được dọn khỏi R2. Truy vấn hậu kiểm xác nhận bản ghi hàng đợi đã được xóa.
+
+### T05 · Trình soạn cạnh sơ đồ Atlas
+
+Edge Chromium đối chiếu snapshot `0390037` và website trước thay đổi. Baseline mở biểu mẫu Tim ngay cạnh SVG và có ô tìm cơ quan theo hệ. Website trước thay đổi mở hộp thoại. Staging khôi phục hai vùng trên desktop và xếp dọc trên mobile. Đã kiểm thử tìm không dấu, xem trước và trả focus, giữ thay đổi khi hủy điều hướng, lưu rồi đọc qua phiên giảng viên thứ hai, mở đường dẫn sửa cũ, trạng thái chờ duyệt và hủy gửi duyệt. Bản lưu trữ mở được xem trước. Đường dẫn kho tài nguyên giữ đúng hệ và cơ quan.
+
+PostgreSQL xác nhận chủ bài thấy nội dung đã lưu, giảng viên khác chỉ thấy cơ quan đã có người phụ trách và sinh viên bị từ chối RPC soạn. Gỡ trạng thái hoạt động bằng lưu trữ trả lại khả năng chọn cơ quan. Hai vòng Gemini được ghi trong báo cáo AI. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
