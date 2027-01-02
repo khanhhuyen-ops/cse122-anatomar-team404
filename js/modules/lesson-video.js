@@ -14,7 +14,7 @@ export function lessonVideo(entry, { deferred = false } = {}) {
     <video class="lesson-video" data-lesson-video controls playsinline preload="none"${source}${poster} aria-label="${esc(entry.title || entry.altText)}">
       Trình duyệt không hỗ trợ phát video.
     </video>
-    ${deferred ? '<p data-video-loading role="status">Đang tải liên kết video…</p>' : ''}
+    ${deferred ? '<p data-video-loading role="status" tabindex="-1">Đang tải liên kết video…</p>' : ''}
     <p data-video-error role="status" hidden>Không tải được video. Bạn vẫn có thể đọc mô tả và mở nguồn.</p>
     ${deferred ? button('Thử tải lại video', 'data-retry-lesson-video hidden') : ''}
     ${entry.altText ? `<figcaption>${esc(entry.altText)}</figcaption>` : ''}
@@ -69,32 +69,41 @@ export function bindLessonVideos(root, resolveUrl) {
     const error = figure.querySelector('[data-video-error]');
     const loading = figure.querySelector('[data-video-loading]');
     const retry = figure.querySelector('[data-retry-lesson-video]');
+    let resolving = false;
     const showError = () => {
+      const focusRetry = document.activeElement === video || document.activeElement === loading;
       video.hidden = true;
       error.hidden = false;
-      if (retry) retry.hidden = false;
+      if (retry) {
+        retry.hidden = false;
+        if (focusRetry) retry.focus();
+      }
     };
-    video.addEventListener('error', showError);
+    video.addEventListener('error', () => { if (!resolving && video.error) showError(); });
     video.addEventListener('loadedmetadata', () => restoreLocalSeeking(video), { once: true });
     if (video.error) showError();
     if (!resolveUrl || !retry || !loading) return;
 
     async function load() {
-      const restoreFocus = document.activeElement === retry;
+      if (resolving) return;
+      resolving = true;
+      loading.hidden = false;
+      if (document.activeElement === retry) loading.focus();
       retry.hidden = true;
       error.hidden = true;
-      loading.hidden = false;
+      video.removeAttribute('src');
+      video.load();
       try {
         const url = await resolveUrl();
         if (!video.isConnected) return;
         video.src = url;
         video.hidden = false;
-        if (restoreFocus && document.activeElement === document.body) video.focus();
+        if (document.activeElement === loading) video.focus();
       } catch {
         if (!video.isConnected) return;
         showError();
-        if (restoreFocus && document.activeElement === document.body) retry.focus();
       } finally {
+        resolving = false;
         loading.hidden = true;
       }
     }

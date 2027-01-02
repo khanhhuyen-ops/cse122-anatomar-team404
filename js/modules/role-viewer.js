@@ -11,6 +11,7 @@ const atlasCredit = 'BodyParts3D © DBCLS · Nội tạng nữ: HuBMAP Human Ref
 const layerColors = { skin: '#6796a8', skeleton: '#e5d7be', muscles: '#b5463d', organs: '#c96f5d', vessels: '#b74952', nerves: '#eec671', joints: '#ff9a3c' };
 const organColors = { heart: '#aa413b', lung_l: '#bd8176', lung_r: '#bd8176', brain: '#cc8f81',
   liver: '#884038', kidney_l: '#a35649', kidney_r: '#a35649', stomach: '#bc8a6d' };
+const organRequests = new WeakMap();
 
 function validVec(value, length) {
   return Array.isArray(value) && value.length === length &&
@@ -831,17 +832,24 @@ function clearOrganPartControls(controls) {
 }
 
 export async function mountOrganModel(root, entry, options = {}) {
-  const isCurrent = () => typeof options.isCurrent !== 'function' || options.isCurrent();
-  if (!root || !entry || !isCurrent()) return;
+  const shouldMount = () => typeof options.isCurrent !== 'function' || options.isCurrent();
+  if (!root || !entry || !shouldMount()) return;
   const stage = root.querySelector('[data-organ-stage]');
   const controls = root.querySelector('[data-organ-controls]');
   if (!stage || !controls) return;
-  stage.innerHTML = '<p role="status">Đang tải mô hình 3D…</p>';
+  const request = Symbol();
+  organRequests.set(stage, request);
+  const isCurrent = () => stage.isConnected && organRequests.get(stage) === request && shouldMount();
+  const active = document.activeElement;
+  const restoreFocus = stage.contains(active) && active.matches('[data-retry-organ], [data-load-organ-status]');
+  stage.innerHTML = '<p role="status" tabindex="-1" data-load-organ-status>Đang tải mô hình 3D…</p>';
+  const loading = stage.firstElementChild;
+  if (restoreFocus) loading.focus();
   clearOrganPartControls(controls);
   let viewer;
   try {
     const url = options.resolveUrl ? await options.resolveUrl() : entry.url;
-    if (!root.isConnected || !isCurrent()) return;
+    if (!isCurrent()) return;
     const hasWhole = Boolean(entry.file || entry.upload?.id || entry.loadUrl);
     const uploadedParts = entry.partFiles?.length ? {
       name: entry.title || 'Cơ quan', label: 'Bộ phận',
@@ -884,12 +892,14 @@ export async function mountOrganModel(root, entry, options = {}) {
       viewer.dispose();
       return;
     }
-    stage.querySelector('[role="status"]')?.remove();
+    const focusControls = document.activeElement === loading;
+    loading.remove();
     if (bundled?.staticPreview) viewer.gltf.animations = [];
     const clips = Array.isArray(viewer.gltf.animations)
       ? viewer.gltf.animations.filter((clip) => clip && Array.isArray(clip.tracks)) : [];
     viewer.gltf.animations = clips;
     cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"', 'secondary', 'play') : '');
+    if (focusControls) controls.querySelector('button')?.focus();
     if (modelParts) {
       return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
     }
@@ -917,12 +927,15 @@ export async function mountOrganModel(root, entry, options = {}) {
     };
   } catch (error) {
     viewer?.dispose();
-    if (!root.isConnected || !isCurrent()) return;
+    if (!isCurrent()) return;
+    const focusRetry = document.activeElement === loading;
     clearOrganPartControls(controls);
     const message = error.status ? error.message : 'Không tải được mô hình 3D. Bạn vẫn có thể đọc phần mô tả hoặc lý thuyết.';
     stage.innerHTML = '<div><p role="status">' + esc(message) + '</p>' +
       button('Thử tải lại', 'data-retry-organ') + '</div>';
-    stage.querySelector('[data-retry-organ]').onclick = () => mountOrganModel(root, entry, options);
+    const retry = stage.querySelector('[data-retry-organ]');
+    retry.onclick = () => mountOrganModel(root, entry, options);
+    if (focusRetry) retry.focus();
     options.onError?.(error);
   }
 }
