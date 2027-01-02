@@ -7,7 +7,7 @@ import { ApiError, restGet } from '../services/http-client.js';
 import { resourceUrl } from '../services/resource-service.js';
 import { assignedHref, assignmentBanner, assignmentReference, bindAssignmentConfirmation } from './assignment-pages.js';
 import { mountCloudNote } from './cloud-study.js';
-import { badge, button, empty, esc, feedback, field, filterText, heading, link, option, options, run, select } from './role-ui.js';
+import { badge, empty, esc, feedback, field, filterText, heading, link, option, options, select } from './role-ui.js';
 import { textbook, textbookPages, textbookPracticeQuiz, textbookSectionForOrgan, textbookSections } from './textbook.js';
 
 const page = 'student-system-view';
@@ -53,11 +53,6 @@ function bindViewer(root, section, assignment) {
   const frame = viewer.querySelector('iframe');
   const file = viewer.querySelector('[type=file]');
   const status = viewer.querySelector('[role=status]');
-  const address = viewer.querySelector('[data-textbook-open]');
-  const toolbar = viewer.querySelector('[data-textbook-pages]');
-  const pageInput = toolbar.elements.pdfPage;
-  const previous = toolbar.querySelector('[data-textbook-prev]');
-  const next = toolbar.querySelector('[data-textbook-next]');
   const first = section?.pdfFrom ?? 1;
   const last = section?.pdfTo ?? textbook.pages;
   const params = new URLSearchParams(location.search);
@@ -72,6 +67,11 @@ function bindViewer(root, section, assignment) {
   const confirm = root.querySelector('[data-confirm-assignment]');
   if (confirm && recordOpening) confirm.disabled = true;
 
+  function setStatus(message = '') {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
   async function markOpened() {
     if (!recordOpening) return;
     try {
@@ -79,13 +79,11 @@ function bindViewer(root, section, assignment) {
       recordOpening = false;
       if (confirm) confirm.disabled = false;
     } catch {
-      if (viewer.isConnected) feedback('Chưa ghi nhận lần mở bài. Hãy tải lại PDF trước khi xác nhận.', true);
+      if (viewer.isConnected) feedback('Chưa ghi nhận lần mở bài. Hãy tải lại trang trước khi xác nhận.', true);
     }
   }
 
-  pageInput.min = first;
-  pageInput.max = last;
-  function show(target, remember = false) {
+  function show(target) {
     const valid = Number.isInteger(target) && target >= first && target <= last;
     if (!valid || !activeUrl) return;
     current = target;
@@ -93,17 +91,6 @@ function bindViewer(root, section, assignment) {
     url.hash = 'page=' + current;
     frame.src = url.href;
     frame.hidden = false;
-    address.href = url.href;
-    address.hidden = false;
-    toolbar.hidden = false;
-    pageInput.value = String(current);
-    previous.disabled = current <= first;
-    next.disabled = current >= last;
-    if (remember) {
-      const locationUrl = new URL(location.href);
-      locationUrl.searchParams.set('pdfPage', String(current));
-      history.replaceState(null, '', locationUrl);
-    }
   }
 
   function closePersonalFile() {
@@ -113,7 +100,7 @@ function bindViewer(root, section, assignment) {
 
   async function loadHosted() {
     const id = ++generation;
-    status.textContent = 'Đang mở bản PDF của giáo trình…';
+    setStatus('Đang mở bản PDF của giáo trình…');
     try {
       const url = await resourceUrl({ id: textbook.resourceId, storage_provider: 'r2' }, 'file', { inline: true });
       if (!viewer.isConnected || id !== generation) return;
@@ -124,24 +111,16 @@ function bindViewer(root, section, assignment) {
       file.value = '';
       activeUrl = url;
       show(current);
-      status.textContent = 'Bản giáo trình của học phần';
+      setStatus('');
       await markOpened();
     } catch (error) {
       if (!viewer.isConnected || id !== generation) return;
-      status.textContent = error.status === 401 || error.status === 403
+      setStatus(error.status === 401 || error.status === 403
         ? 'Phiên hiện tại không có quyền mở bản PDF. Hãy đăng nhập lại.'
-        : 'Chưa mở được bản PDF. Bạn có thể tải lại hoặc dùng tệp PDF cá nhân.';
+        : 'Chưa mở được bản PDF. Bạn có thể dùng tệp PDF cá nhân.');
     }
   }
 
-  const refresh = viewer.querySelector('[data-textbook-refresh]');
-  refresh.onclick = () => run(refresh, loadHosted);
-  toolbar.onsubmit = (event) => {
-    event.preventDefault();
-    if (toolbar.reportValidity()) show(pageInput.valueAsNumber, true);
-  };
-  previous.onclick = () => show(current - 1, true);
-  next.onclick = () => show(current + 1, true);
   file.onchange = async () => {
     const candidate = file.files[0];
     if (!candidate) return;
@@ -150,22 +129,22 @@ function bindViewer(root, section, assignment) {
       const magic = await candidate.slice(0, 5).text();
       if (id !== generation || !viewer.isConnected) return;
       if (magic !== '%PDF-') {
-        status.textContent = 'Chọn một tệp PDF hợp lệ.';
+        setStatus('Chọn một tệp PDF hợp lệ.');
         return;
       }
       closePersonalFile();
       personalUrl = URL.createObjectURL(candidate);
       activeUrl = personalUrl;
       show(current);
-      status.textContent = 'Tệp PDF cá nhân · ' + candidate.name;
+      setStatus('');
       await markOpened();
     } catch {
-      if (id === generation) status.textContent = 'Chưa mở được tệp PDF cá nhân.';
+      if (id === generation) setStatus('Chưa mở được tệp PDF cá nhân.');
     }
   };
   window.addEventListener('pagehide', closePersonalFile, { once: true });
   root.addEventListener('anatomar:close-textbook', closePersonalFile, { once: true });
-  return run(refresh, loadHosted);
+  return loadHosted();
 }
 
 export async function renderCloudTextbook(root, { assignment, profile, repaint } = {}) {
@@ -189,24 +168,20 @@ export async function renderCloudTextbook(root, { assignment, profile, repaint }
   const scopedRoute = { ...bookRoute, bookSystem: filter.system, q: filter.query };
   const back = assignment ? '' : section ? link(page, 'Về mục lục giáo trình', scopedRoute)
     : link(page, 'Về Atlas', { view: 'atlas' });
+  const firstPage = section?.pdfFrom ?? 1;
+  const lastPage = section?.pdfTo ?? textbook.pages;
   root.dispatchEvent(new Event('anatomar:close-textbook'));
   root.innerHTML = back + heading(section?.title || 'Giáo trình · ' + textbook.title,
     section ? textbookPages(section) : textbook.pages + ' trang PDF') +
     (assignment ? assignmentBanner(assignment) : '') +
     (catalog ? contents(sections, catalog.systems, notes, filter.system, filter.query) : '') +
     '<section class="panel stack textbook-reader" data-textbook-reader aria-label="Trình đọc giáo trình">' +
-    '<p class="media-credit">' + esc(textbook.credit) + '</p><div class="actions">' +
-    '<a class="button primary" data-textbook-open target="_blank" rel="noopener noreferrer" hidden>Mở PDF ở tab mới ↗</a>' +
-    button('Tải lại PDF', 'data-textbook-refresh', 'secondary') +
-    '<span data-textbook-practice>' + (practice
+    '<p class="media-credit">' + esc(textbook.credit) + '</p>' +
+    '<p class="muted">(trang ' + firstPage + ' đến ' + lastPage + ')</p>' +
+    '<div class="actions" data-textbook-practice' + (practice ? '' : ' hidden') + '>' + (practice
       ? '<a class="button secondary" href="' + esc(assignedHref(practice, assignment.assignment.id)) + '">Làm trắc nghiệm Bài 20</a>'
-      : '') + '</span>' +
-    (profile?.role === 'student' ? '<a class="button secondary" href="student-dashboard.html#exam-notebook">Sổ tay ôn thi</a>' : '') + '</div>' +
-    '<p role="status"></p><form class="actions" data-textbook-pages hidden>' +
-    button('Trang trước', 'data-textbook-prev', 'secondary') +
-    field('Trang PDF', 'pdfPage', '', 'number', 'step="1" required') +
-    '<button type="submit" class="secondary">Đến trang</button>' +
-    button('Trang sau', 'data-textbook-next', 'secondary') + '</form>' +
+      : '') + '</div>' +
+    '<p role="status" hidden></p>' +
     '<iframe title="' + esc(section?.title || textbook.title) + '" referrerpolicy="no-referrer" hidden></iframe>' +
     '<details><summary>Mở PDF cá nhân</summary><label class="field">Tệp PDF<input type="file" accept=".pdf,application/pdf"></label></details>' +
     '</section>' +
@@ -218,6 +193,7 @@ export async function renderCloudTextbook(root, { assignment, profile, repaint }
       void getQuizBank().then(({ available }) => {
         if (shortcut.isConnected && available.some(({ id }) => id === textbookPracticeQuiz)) {
           shortcut.innerHTML = link('student-memory-quiz', 'Làm trắc nghiệm Bài 20', { quiz: textbookPracticeQuiz }, 'secondary');
+          shortcut.hidden = false;
         }
       }).catch(() => {});
     }

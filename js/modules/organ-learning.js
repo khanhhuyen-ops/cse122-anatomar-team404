@@ -7,7 +7,7 @@ import { lessonResources, openLessonMedia, renderLessonMedia } from './lesson-me
 import { button, empty, esc, heading, href, link, run } from './role-ui.js';
 import { safeUrl } from './role-content.js';
 import { textbookLink } from './textbook-pages.js';
-import { mountStudentSuggestions, studentSuggestionDialog } from './student-suggestions.js';
+import { mountStudentSuggestions } from './student-suggestions.js';
 
 const page = 'student-organ-model';
 const tabs = {
@@ -77,9 +77,6 @@ export async function mountOrganLearning(root, profile) {
   const image = media.find(({ tab }) => tab === 'image');
   const book = textbookLink(system?.id, organ, data.organs);
   const selection = { systemId: system?.id, organId: organ.id };
-  const propose = student
-    ? (active === 'requests' ? '' : button('Gửi đề xuất học liệu', 'data-organ-suggestion'))
-    : link('visitor-topic-suggestion', 'Gửi đề xuất học liệu', { system: system?.id, organ: organ.id });
   let content;
   if (lessonId && !lesson) {
     content = '<section class="panel">' + empty('Học liệu liên kết hiện không khả dụng.') +
@@ -101,22 +98,21 @@ export async function mountOrganLearning(root, profile) {
   } else if (active === 'questions') {
     content = '';
   } else {
-    content = '<section class="panel stack"><h2>' + esc(tabs[active]) + '</h2>' + (active === 'pdf' ? book : '') +
+    content = '<section class="panel stack"><h2>' + esc(tabs[active]) + '</h2>' +
       (current ? '<div data-selected-media></div>' : entries.length ? '<div class="grid two">' +
-        organMediaCards(entries) + '</div>' :
-        empty('Chưa có học liệu loại này.') + link(page, 'Đọc lý thuyết', route)) +
+        organMediaCards(entries) + '</div>' : empty('Chưa có học liệu loại này.')) +
+      (active === 'pdf' ? '<div class="actions">' + book + '</div>' : '') +
       (active === 'model' && organ.id === 'organ.heart' ? button('Xem van động mạch chủ', 'data-uploaded-heart') : '') +
       '</section>';
   }
   root.innerHTML = link('student-system-view', goBack === 'atlas' ? 'Về Atlas 3D' : 'Về hệ cơ quan', route) +
-    heading(lesson?.title || organ.nameVi, [system?.nameVi, organ.ta2?.latin || organ.nameEn].filter(Boolean).join(' · ')) +
+    heading(lesson?.title || organ.nameVi, [system?.nameVi, organ.ta2?.latin || organ.nameEn].filter(Boolean).join(' · '),
+      student ? '<button type="button" class="secondary" data-cloud-memory hidden></button>' : '') +
     '<nav class="segmented" aria-label="Loại học liệu">' + Object.entries(availableTabs).map(([id, label]) =>
       '<a class="button ' + (id === active ? 'selected' : 'secondary') + '" href="' +
       esc(href(page, { ...route, lesson: lesson?.id && lessonId, tab: id })) + '"' + (id === active ? ' aria-current="page"' : '') +
       '>' + esc(label) + '</a>').join('') + '</nav>' +
     (unavailable ? '<p role="status">Chưa tải được bài học đã xuất bản.</p>' : '') + content +
-    '<div class="actions">' + (active !== 'pdf' ? book : '') + propose +
-      '<button type="button" class="secondary" data-cloud-memory hidden></button></div>' +
     '<div class="stack" data-organ-study></div>';
   bindOrganMediaCards(root, entries);
   if (current) void renderLessonMedia(root.querySelector('[data-selected-media]'), current);
@@ -128,7 +124,6 @@ export async function mountOrganLearning(root, profile) {
     }, control));
   });
   if (student) {
-    root.querySelector('[data-organ-suggestion]')?.addEventListener('click', () => studentSuggestionDialog(data, selection));
     void mountStudentSuggestions(root.querySelector('[data-student-suggestions]'), profile.id, data, selection);
     void mountMemory(root.querySelector('[data-cloud-memory]'), organ.id);
     mountCloudOrganStudy(root.querySelector('[data-organ-study]'), profile.id, organ.id, { lessonId: lessonId || lesson?.id });
