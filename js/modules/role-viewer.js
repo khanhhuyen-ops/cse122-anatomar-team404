@@ -898,7 +898,7 @@ export async function mountOrganModel(root, entry, options = {}) {
     const clips = Array.isArray(viewer.gltf.animations)
       ? viewer.gltf.animations.filter((clip) => clip && Array.isArray(clip.tracks)) : [];
     viewer.gltf.animations = clips;
-    cameraActions(controls, viewer, !modelParts && clips.length ? button('Phát hoạt ảnh', 'data-play aria-pressed="false"', 'secondary', 'play') : '');
+    cameraActions(controls, viewer);
     if (focusControls) controls.querySelector('button')?.focus();
     if (modelParts) {
       return mountOrganParts(viewer, stage, controls, modelParts, placeTooltip, options);
@@ -907,16 +907,19 @@ export async function mountOrganModel(root, entry, options = {}) {
       viewer.setCameraState(options.initialCamera);
     }
     if (clips.length) {
+      const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
       let stop;
-      const play = controls.querySelector('[data-play]');
-      play.onclick = () => {
-        if (stop) {
+      const syncPlayback = () => {
+        const active = !preference.matches && !document.body.classList.contains('reduce-motion') && !document.hidden;
+        if (active && !stop) stop = viewer.animate(clips[0]);
+        if (!active && stop) {
           stop();
           stop = undefined;
-        } else stop = viewer.animate(clips[0]);
-        play.setAttribute('aria-pressed', String(Boolean(stop)));
-        play.innerHTML = stop ? 'Dừng hoạt ảnh' : icon('play') + 'Phát hoạt ảnh';
+        }
       };
+      document.addEventListener('visibilitychange', syncPlayback, { signal: viewer.signal });
+      preference.addEventListener('change', syncPlayback, { signal: viewer.signal });
+      syncPlayback();
     }
     return {
       getState: () => ({ spread: 0, camera: viewer.getCameraState() }),
