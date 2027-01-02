@@ -10,10 +10,11 @@ Nhánh `fix/anatomar-full-feature-parity` bắt đầu tại `24bd7d8`. Producti
 
 | Màn hình | Hành vi baseline | Regression hoặc kiểm tra hiện tại | Mức | Trạng thái |
 | --- | --- | --- | --- | --- |
-| X01, X02, X06, X08 | Trang giới thiệu, chuyển hướng, lỗi quyền và không tìm thấy | Smoke test desktop và mobile các tuyến giới thiệu, Auth và lỗi. | P2 | PASS cho các tuyến đã mở |
-| X03–X05 | Đăng nhập, đăng ký, xác nhận email, khôi phục mật khẩu | Đăng ký và đặt lại mật khẩu dùng hộp Gmail kiểm thử qua Resend. Đăng nhập trước xác minh bị từ chối, callback đúng trang, mật khẩu mới hoạt động và mật khẩu cũ bị từ chối. Tài khoản thử đã được dọn. | P1 | PASS trên website thực |
-| X07 | Thông báo và đọc lại | Trang danh sách mở được trên desktop và mobile. Điều hướng từ nhiệm vụ được kiểm chứng trong luồng giao bài. | P2 | PASS smoke |
-| X09, X10 | Hồ sơ, tùy chọn giao diện | Các trang hồ sơ và cài đặt mở được. Tùy chọn Tối lưu Supabase, đọc được sau đăng nhập phiên mới, chuyển lại Sáng. | P1 | PASS staging |
+| X01, X08, X09, X10 | Trang chủ, giới thiệu, thiếu quyền và không tìm thấy | Smoke test desktop và mobile các tuyến giới thiệu, Auth và lỗi. | P2 | PASS cho các tuyến đã mở |
+| X02–X04 | Đăng nhập, đăng ký, xác nhận email, khôi phục mật khẩu | Đăng ký và đặt lại mật khẩu dùng hộp Gmail kiểm thử qua Resend. Đăng nhập trước xác minh bị từ chối, callback đúng trang, mật khẩu mới hoạt động và mật khẩu cũ bị từ chối. Tài khoản thử đã được dọn. | P1 | PASS trên website thực |
+| X07 | Nhận thông báo, đánh dấu từng mục hoặc tất cả, mở đúng nội dung | Giảng viên giao hai bài đọc, sinh viên mở đúng nhiệm vụ từ thông báo. Đã đọc và read_at giữ qua đăng nhập lại. Tài khoản ngoài lớp không thấy thông báo. | P1 | PASS staging và vtkh.cloud |
+| X05 | Đổi tên hồ sơ và giữ đúng vai trò | Tên mới giữ trong Supabase và xuất hiện ở phiên đăng nhập độc lập. | P1 | PASS trên vtkh.cloud |
+| X06 | Đổi giao diện, giảm chuyển động và tải lại khi lỗi | Staging qua lỗi đọc và lỗi lưu. Trên vtkh.cloud, tùy chọn Tối và giảm chuyển động lưu và đọc lại ở phiên đăng nhập mới. | P1 | PASS staging và vtkh.cloud |
 | P01 | Lọc hệ, tìm không dấu, giữ bộ lọc và trạng thái rỗng | Khách lọc từ danh mục, mở đúng mẫu Tim rồi quay lại. Xóa bộ lọc khôi phục số mục theo cấu hình Supabase. | P1 | PASS trên vtkh.cloud |
 | P02 | Mở mẫu 3D, hoạt ảnh, nguồn và trạng thái lỗi | Đã kiểm sáu mô hình và ba video trên website. Staging mô phỏng lỗi ký hoặc hết hạn từng tệp, giữ phần chữ, giữ focus và thử lại. | P1 | PASS trên staging và vtkh.cloud. [QA](qa-report.md#website-thực--khôi-phục-tải-mô-hình-và-video-công-khai-p02) |
 | P03/A05 | Khách gửi, quản trị xử lý, khách tra cứu phản hồi | Đã thử cả tiếp nhận và từ chối. Khách xem lại đúng phản hồi bằng mã trong phiên mới. | P1 | PASS trên vtkh.cloud. [QA](qa-report.md#website-thực--danh-mục-khách-và-phản-hồi-đề-xuất) |

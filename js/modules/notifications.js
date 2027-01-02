@@ -5,8 +5,10 @@ const list = document.querySelector("[data-notification-list]");
 const status = document.querySelector("[data-notification-status]");
 const empty = document.querySelector("[data-notification-empty]");
 const markAllButton = document.querySelector("[data-mark-all-read]");
+const retry = document.querySelector("[data-retry-notifications]");
 let currentUser;
 let notifications = [];
+let marking = false;
 
 function showStatus(message, kind = "info") {
   status.textContent = message;
@@ -23,13 +25,33 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
+function updateUnread() {
+  const count = notifications.filter((notification) => !notification.isRead).length;
+  markAllButton.disabled = marking || count === 0;
+  for (const button of list.querySelectorAll("[data-mark-notification-read]")) {
+    button.disabled = marking;
+  }
+  updateUnreadNotificationCount(count);
+}
+
+function startMarking(control) {
+  if (marking) return false;
+  marking = true;
+  showStatus("Đang cập nhật thông báo…");
+  if (document.activeElement === control) status.focus();
+  updateUnread();
+  return true;
+}
+
+function finishMarking(focusTarget) {
+  marking = false;
+  updateUnread();
+  if (document.activeElement === status && focusTarget?.isConnected && !focusTarget.disabled) focusTarget.focus();
+}
+
 function renderNotifications() {
   list.replaceChildren();
   empty.hidden = notifications.length > 0;
-  markAllButton.disabled = !notifications.some((item) => !item.isRead);
-  updateUnreadNotificationCount(
-    notifications.filter((notification) => !notification.isRead).length,
-  );
 
   for (const notification of notifications) {
     const item = document.createElement("article");
@@ -63,17 +85,23 @@ function renderNotifications() {
       const button = document.createElement("button");
       button.className = "text-button";
       button.type = "button";
+      button.dataset.markNotificationRead = "";
       button.textContent = "Đánh dấu đã đọc";
       button.addEventListener("click", async () => {
-        button.disabled = true;
+        if (!startMarking(button)) return;
+        let focusTarget = button;
         try {
           await markCloudNotificationsRead(currentUser.id, notification.id);
           notification.isRead = true;
           showStatus("Đã đánh dấu thông báo là đã đọc.", "success");
-          renderNotifications();
+          item.classList.remove("notification-card--unread");
+          state.textContent = "Đã đọc";
+          focusTarget = link;
+          button.remove();
         } catch (error) {
-          button.disabled = false;
           showStatus(error.message, "error");
+        } finally {
+          finishMarking(focusTarget);
         }
       });
       actions.append(button);
@@ -82,10 +110,12 @@ function renderNotifications() {
     item.append(copy, actions);
     list.append(item);
   }
+  updateUnread();
 }
 
 markAllButton.addEventListener("click", async () => {
-  markAllButton.disabled = true;
+  if (!startMarking(markAllButton)) return;
+  let focusTarget = markAllButton;
   try {
     await markCloudNotificationsRead(currentUser.id);
     notifications.forEach((notification) => {
@@ -93,18 +123,38 @@ markAllButton.addEventListener("click", async () => {
     });
     showStatus("Đã đánh dấu tất cả thông báo là đã đọc.", "success");
     renderNotifications();
+    focusTarget = list.querySelector("a");
   } catch (error) {
-    markAllButton.disabled = false;
     showStatus(error.message, "error");
+  } finally {
+    finishMarking(focusTarget);
   }
 });
 
-currentUser = await requireUser();
-if (currentUser) {
+async function loadNotifications() {
+  if (retry.disabled) return;
+  showStatus("Đang tải thông báo…");
+  if (document.activeElement === retry) status.focus();
+  retry.disabled = true;
   try {
     notifications = await listCloudNotifications(currentUser.id);
     renderNotifications();
+    if (document.activeElement === status) {
+      (list.querySelector("a") || empty.querySelector("a"))?.focus();
+    }
+    showStatus("");
+    retry.hidden = true;
   } catch (error) {
     showStatus(error.message, "error");
+    retry.hidden = false;
+  } finally {
+    retry.disabled = false;
+    if (!retry.hidden && document.activeElement === status) retry.focus();
   }
+}
+
+currentUser = await requireUser();
+if (currentUser) {
+  retry.addEventListener("click", loadNotifications);
+  void loadNotifications();
 }

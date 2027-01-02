@@ -687,3 +687,11 @@ Pages `a3504d1` phục vụ đúng ba tệp đã review. Trên vtkh.cloud, Edge 
 P01 tìm không dấu, lọc hệ, mở đúng Tim, giữ bộ lọc khi dùng Back và khôi phục danh mục sau trạng thái rỗng. Số hệ kiểm theo cấu hình công khai hiện hành.
 
 P03 gửi hai đề xuất thử với loại cơ quan. A05 tiếp nhận một mục, từ chối mục kia và lưu phản hồi. Khách tra cứu bằng mã trong phiên mới thấy đúng cả trạng thái lẫn phản hồi. Đối chiếu Supabase xác nhận hai quyết định. Hai đề xuất và tài khoản quản trị thử đã được dọn.
+
+### Website thực · Thử lại Cài đặt và Thông báo
+
+Edge staging tái hiện hai trang X06 và X07 bị khóa sau lỗi đọc Supabase. Bản sửa cho tải lại tại chỗ. Cài đặt giữ lựa chọn khi lưu thất bại. Thông báo lưu trạng thái đã đọc và chuyển focus về liên kết nội dung. Khi một lượt đánh dấu đang chờ, nút đánh dấu từng mục và nút toàn bộ đều tạm khóa. Trình duyệt đã thử lượt lưu thất bại rồi thực hiện lại bằng bàn phím.
+
+PostgreSQL staging xác nhận người nhận đọc được thông báo. Một tài khoản khác không đọc hoặc cập nhật được dòng đó. Supabase hosted xác nhận quyền ghi trực tiếp của tài khoản xác thực giới hạn ở is_read và read_at. Đánh dấu từ trình duyệt staging ghi được read_at. Gemini review hai lượt. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ.
+
+Pages `27ff169` phục vụ đúng bốn tệp được kiểm thử. Trên vtkh.cloud, giảng viên tạo lớp rồi giao Bài 20 và Bài 23. Sinh viên nhận hai thông báo, đánh dấu một mục rồi đánh dấu tất cả và mở đúng nhiệm vụ. Tài khoản ngoài lớp thấy danh sách trống. Sau đăng xuất, đường dẫn thông báo yêu cầu đăng nhập và giữ đích quay lại. Phiên mới đọc lại tên hồ sơ, giao diện Tối, giảm chuyển động và hai trạng thái đã đọc. Đã đối chiếu các giá trị và read_at trong Supabase. Đã dọn lớp, tài khoản, hồ sơ, thông báo và tùy chọn thử. [PR 92](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/92) · [Bản Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53263045590).
