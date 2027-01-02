@@ -157,3 +157,9 @@ T02 và T06 đã qua kiểm thử trên vtkh.cloud. Cả hai đường dẫn gi�
 | REQ-11 · Quyền tài nguyên | Nhóm đã xác nhận quyền dùng PDF trong AnatomAR. PDF giữ riêng trên R2 và mở qua URL ký. Commit `2770930` đưa `body_atlas.svg` vào Git. Tệp SVG không khai báo tác giả hoặc giấy phép trong metadata. | Thành viên cung cấp SVG xác nhận nguồn, tác giả và điều kiện phân phối. |
 
 [Kiểm tra website](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027) · [LMS](https://vietcodedi.id.vn/student/projects/44) · [Bảng màn hình](../design/screen-list.md).
+
+### Đối chiếu hồ sơ LMS và Figma
+
+Ngày 02/01/2027, LMS hiển thị «Đã duyệt · 2 / 3 thành viên» và xác nhận giảng viên đã khóa thành viên, đề tài. Phần xác nhận quy mô tại REQ-06 đã có bằng chứng chính thức. Board có 27/27 thẻ hoàn thành, gồm 18 thẻ và 9 thẻ theo hai thành viên. Kho mã, thiết kế và demo đã có URL trong hồ sơ. [Nhóm và đề tài](https://vietcodedi.id.vn/student/projects/44) · [Bảng công việc](https://vietcodedi.id.vn/student/projects/44#bang-cong-viec).
+
+Đã mở bốn frame P02 và A02 trên Figma, đối chiếu thẻ, nhánh, PR và URL demo cho hai màn hình cá nhân. Còn chờ mỗi sinh viên nộp video tự thực hiện và minh chứng sửa trực tiếp. Hai mục khai báo cá nhân và báo cáo Mốc 4 vẫn chưa nộp tại lần kiểm tra. Hạn LMS hiển thị 23:59 ngày 03/01/2027. [Liên kết từng màn hình](team-assignment.md#liên-kết-minh-chứng-cá-nhân) · [Khai báo cá nhân](https://vietcodedi.id.vn/student/projects/44#khai-bao) · [Mốc tiến độ](https://vietcodedi.id.vn/student/projects/44#moc-tien-do).

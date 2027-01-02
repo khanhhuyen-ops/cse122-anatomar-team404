@@ -855,3 +855,10 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Kiểm chứng**. Hành trình đọc nhận byte PDF qua HTTP 206 và giữ trang sau tải lại. Các ca giao bài và lưu tiến độ dùng bằng chứng đã có trên cùng cây mã. [Báo cáo QA](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027).
 - **Điều học được**. Chờ danh mục ổn định trước khi đổi tuyến để phân biệt lỗi tải với yêu cầu bị trình duyệt hủy. Dùng cùng phiên bản phát hành khi nối các bằng chứng.
 - **Phần nhóm**. Xác nhận nguồn SVG toàn thân, video OBS và lát cắt do từng thành viên thực hiện theo hồ sơ học phần.
+
+## 02/01/2027 · Đối chiếu liên kết minh chứng cá nhân
+
+- **Công cụ**. Codex, Edge, Git và GitHub CLI.
+- **Công việc**. Đối chiếu trang do mỗi thành viên phụ trách với thẻ, phiên bản mã và frame thiết kế. Dùng kết quả kiểm thử của bản đã phát hành.
+- **Kiểm chứng**. Mở hồ sơ nhóm trên LMS và bốn frame P02/A02 ở desktop, mobile. Đối chiếu nhánh, commit hoặc PR với thẻ công việc. [Liên kết minh chứng cá nhân](team-assignment.md#liên-kết-minh-chứng-cá-nhân).
+- **Phần nhóm**. Thành viên tự giải thích, dựng lại trang và quay video. Nhóm bổ sung liên kết video và commit thay đổi trực tiếp sau khi thực hiện.
