@@ -13,7 +13,7 @@ import { isPublicSample } from '../services/visitor-cloud-service.js';
 import { bindBundleEditor, bundleEditorMarkup } from './model-bundle-editor.js';
 import { atlasAttachmentEditorMarkup, bindAtlasAttachmentEditor } from './atlas-attachment-editor.js';
 import { loadAtlasCatalog, loadAtlasModelUrl, publicAnatomy } from '../services/cloud-atlas-service.js';
-import { changeMaterial, copyOrganLesson, organCopyTargets, saveAtlasLesson, teacherMaterials, teachingViewPreset,
+import { changeMaterial, copyOrganLesson, organCopyTargets, publishedAtlasLessons, saveAtlasLesson, teacherMaterials, teachingViewPreset,
   saveTeachingView } from '../services/cloud-material-service.js';
 
 const atlasPage = 'teacher-visual-builder';
@@ -256,7 +256,13 @@ export async function mountCloudTeacherMaterials(page) {
     const version = entry?.version || {};
     const key = entry?.id || 'atlas.default';
     const teacher = presentation ? await getSession('teacher') : null;
-    const initialPreset = teacher ? await teachingViewPreset(teacher.id, key) : undefined;
+    const [initialPreset, published] = await Promise.all([
+      teacher ? teachingViewPreset(teacher.id, key) : undefined,
+      presentation ? publishedAtlasLessons('organ', null) : null,
+    ]);
+    const presentationData = published ? { ...anatomy, entries: published.lessons.map((lesson) => ({
+      organId: lesson.organId, published: lesson,
+    })) } : anatomy;
     const linked = entry ? await lessonResources(version.organ_id, version.resources || [], true,
       { linkedOnly: true, versionId: version.id }) : [];
     const assetsForPresentation = (entry ? linked : assets.filter((asset) => isPublicSample(asset.legacy_model_id)))
@@ -267,7 +273,7 @@ export async function mountCloudTeacherMaterials(page) {
       organId: version.organ_id, location: version.location, function: version.function_text,
       anatomy: version.anatomy, annotations: version.annotations, sourceUrl: version.source_url,
       resources: media,
-    }, anatomy, {
+    }, presentationData, {
       presentation, structureLink: presentation, initialPreset,
       atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
       savePreset: teacher ? (preset) => saveTeachingView(teacher.id, key, preset) : undefined,
