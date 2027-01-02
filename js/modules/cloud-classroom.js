@@ -164,11 +164,30 @@ export async function mountCloudClassroom(page) {
         else void mountCloudTeacherTasks(content, profile);
       } else {
         root.innerHTML = heading("Bảng điều khiển", profile.name, actions) +
-          '<section class="panel stack" id="my-classes"><h2>Lớp của tôi</h2>' +
-            '<div class="actions">' + button("Tham gia lớp", "data-class", "primary") + '</div>' +
-            (classes.length ? '<ul>' + classes.map((entry) => '<li><strong>' + esc(entry.name) + '</strong> ' +
-              link("student-dashboard", "Học liệu của lớp", { class: entry.id }) + '</li>').join("") + '</ul>' :
-              empty("Chưa có lớp học.")) + '</section>' +
+          '<section class="panel stack" id="my-classes">' +
+            '<div class="section-heading student-classes-header">' +
+              '<div><h2>Lớp của tôi</h2><small>' +
+                (classes.length ? esc(classes.length) + ' lớp đang tham gia' : 'Nhập mã do giảng viên cung cấp để tham gia lớp') +
+              '</small></div>' +
+              button("Tham gia lớp", "data-class", "primary") +
+            '</div>' +
+            (classes.length
+              ? '<div class="student-class-grid">' + classes.map((entry) =>
+                  '<article class="student-class-card">' +
+                    '<div class="student-class-card-head">' +
+                      '<span class="badge good">Đang học</span>' +
+                      (Number.isFinite(Number(entry.studentCount))
+                        ? '<span class="student-class-card-meta">' + esc(entry.studentCount) + ' sinh viên</span>'
+                        : '') +
+                    '</div>' +
+                    '<h3 class="student-class-card-title">' + esc(entry.name) + '</h3>' +
+                    '<div class="student-class-card-footer">' +
+                      link("student-dashboard", "Học liệu của lớp", { class: entry.id }) +
+                    '</div>' +
+                  '</article>'
+                ).join("") + '</div>'
+              : '<div class="student-class-empty">' + empty("Chưa có lớp học nào. Nhấn «Tham gia lớp» để nhập mã lớp.") + '</div>') +
+          '</section>' +
           '<section class="panel"><h2>Nhiệm vụ được giao</h2><div data-student-tasks><p role="status">Đang tải…</p></div></section>' +
           '<div class="dashboard-grid"><section class="panel" data-memory-progress>' +
           '<p role="status">Đang tải tiến độ ghi nhớ…</p></section>' +
