@@ -918,3 +918,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Phần nhóm tự sửa**. Nhóm yêu cầu đồng bộ bố cục lưới 3 cột giữa thẻ ghi nhớ và ngân hàng trắc nghiệm.
 - **Cách kiểm chứng**. Chạy `node --check js/modules/cloud-quiz.js`, `git diff --check`, phát hành qua `dev` lên `vtkh.cloud` và đồng bộ vào `main`.
 - **Điều học được / Còn chờ nhóm**. Dùng chung selector `:is([data-decks], [data-quiz-cards])` giúp hai màn hình ôn tập giữ cùng nhịp lưới trên desktop và tự gộp 1 cột trên mobile.
+
+
+## 02/01/2027 · Đồng bộ lớp Cloud của sinh viên và thiết kế lại khối «Lớp của tôi»
+
+- **Công cụ**. Antigravity (Gemini), Supabase MCP, Node.js và Git/GitHub CLI.
+- **Prompt chính**. Kiểm tra lý do tài khoản sinh viên Nguyễn Gia An hiện «Chưa có lớp học» dù vẫn có nhiệm vụ được giao; đồng bộ lại lớp Cloud hợp lệ và thiết kế lại giao diện khối «Lớp của tôi» trên `student-dashboard.html`.
+- **Phần AI sinh**. Đối chiếu RPC `public.cloud_classroom_state()` phát hiện bộ lọc `private.is_managed_classroom_id` chỉ nhận mã lớp bắt đầu bằng `classroom.`, nên đã cập nhật `public.class_members` của `cloud.student@anatomar.test` sang 2 lớp Cloud hợp lệ (`classroom.demo-cloud.abdomen`, `classroom.demo-cloud.head-neck`) khớp với danh sách nhiệm vụ. Đồng thời thiết kế lại mục `#my-classes` trong `js/modules/cloud-classroom.js` và `css/role-pages.css` từ danh sách gạch đầu dòng sang đầu mục gọn có số lớp + nút «Tham gia lớp» cùng lưới thẻ lớp (`.student-class-grid`, `.student-class-card`) hiển thị trạng thái «Đang học», sĩ số và nút «Học liệu của lớp» căn đều.
+- **Phần nhóm tự sửa**. Nhóm phát hiện sự bất nhất giữa danh sách lớp và nhiệm vụ, đồng thời yêu cầu thiết kế lại khối «Lớp của tôi» cho dễ nhìn.
+- **Cách kiểm chứng**. Truy vấn kiểm chứng trên Supabase xác nhận 2 lớp của sinh viên đều có `visible_in_dashboard = true` và khớp nhiệm vụ; chạy `node --check js/modules/cloud-classroom.js`, `git diff --check`, phát hành qua `dev` lên `vtkh.cloud` và hợp nhất vào `main`.
+- **Điều học được / Còn chờ nhóm**. Khi cập nhật dữ liệu mẫu `class_members` cần tuân thủ tiền tố `classroom.` của `is_managed_classroom_id` để các RPC bảng điều khiển và nhiệm vụ trả về đồng nhất. Video OBS cá nhân và kiểm chứng AR bằng camera tiếp tục chờ nhóm hoàn tất.

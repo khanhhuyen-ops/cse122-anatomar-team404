@@ -1389,6 +1389,74 @@ body.role-pages {
 .role-pages :is([data-decks], [data-quiz-cards]) > .cloud-resource-card > :is(button, .actions) { margin-top: auto; }
 .role-pages :is([data-decks], [data-quiz-cards]) > .empty { grid-column: 1 / -1; }
 
+.role-pages .student-classes-header {
+  align-items: center;
+  margin-bottom: 0;
+}
+.role-pages .student-classes-header small {
+  margin-top: .2rem;
+}
+.role-pages .student-class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: .9rem;
+}
+.role-pages .student-class-card {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.role-pages .student-class-card:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 6px 18px #102a2e12;
+}
+.role-pages .student-class-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.role-pages .student-class-card-meta {
+  color: var(--ink-muted);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.role-pages .student-class-card-title {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.role-pages .student-class-card-footer {
+  margin-top: auto;
+  padding-top: .35rem;
+  display: flex;
+  align-items: center;
+}
+.role-pages .student-class-card-footer .button {
+  width: 100%;
+  justify-content: center;
+  background: var(--surface);
+  border-color: var(--control-border);
+  color: var(--primary);
+}
+.role-pages .student-class-card-footer .button:hover {
+  background: var(--selected);
+  border-color: var(--primary);
+}
+.role-pages .student-class-empty {
+  padding: .9rem 1rem;
+  border: 1px dashed var(--control-border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
 .atlas-ar-viewer {
   display: block;
   width: 100%;
