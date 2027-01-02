@@ -673,3 +673,17 @@ Edge đối chiếu bản demo `0390037` và Cloud trước sửa. Khi chọn Ti
 Staging kiểm tra ẩn và hiện tên, tắt rồi bật lớp, chuyển trình xem, công bố đáp án ở hệ khác, mở lại bài hiện tại và hủy điều hướng khi có nháp. Một ca mô phỏng hệ chính không công khai xác nhận cả liên kết và đáp án dùng cùng hệ phụ được xuất bản. Lượt đầu môi trường staging thiếu danh mục Atlas 3D. Sau khi nạp bản danh mục công khai, Edge tải mô hình thật, thao tác trên hai kích thước màn hình và đạt. Hồi quy đạt 72/72 lượt mở trang và 26/26 ca dịch vụ.
 
 Bản Pages `1bd057b` khớp hai tệp JavaScript đã kiểm thử. Trên vtkh.cloud, giảng viên chọn Tim bằng bàn phím trên SVG, xem Atlas 3D, làm đố nhanh, mở đúng trình soạn và thử lại ở kích thước mobile. Đáp án Tim hiện vị trí và chức năng từ bài Supabase đã xuất bản. T02 và T06 giữ hệ, cơ quan, điểm focus và trả 403 với sinh viên. Kiểm tra cả hai nhiệm vụ đọc mẫu xác nhận PDF thật từ R2 trả HTTP 206 ở trang 214 và 248. Đã dọn tài khoản và dữ liệu thử của ca đọc. [PR 88](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/88) · [Lượt triển khai](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53259576359).
+
+### Website thực · Khôi phục tải mô hình và video công khai P02
+
+Ở bản Cloud trước sửa, Edge staging mô phỏng dịch vụ ký tệp trả 503. Trang mẫu Tim mất toàn bộ phần tổng quan, nguồn và khung mô hình. Sau khi sửa, phần chữ và nguồn xuất hiện trong lúc từng tệp tải. Khi một tệp lỗi, người xem thử lại riêng ở phần đó và nhận URL ký mới.
+
+Kiểm thử staging cho lỗi ký, lỗi tải tệp 403 và lỗi độc lập ở hai chiều. Video Phổi vẫn phát và tua được khi mô hình không tải được. Mô hình vẫn xoay và phóng to được khi lỗi ký video. Lượt thử lại bằng bàn phím giữ focus ở nút thử lại hoặc nút điều khiển khi hồi phục. Một yêu cầu mô hình cũ bị chậm không thay được mô hình đang hiển thị. Sáu mẫu Tim, Phổi, Dạ dày, Não bộ, Thận, Tụy đều kết xuất được GLB. Video Phổi, Dạ dày và Não bộ phát và tua sau khi có khoảng tua. Hồi quy đạt 72/72 lượt mở trang, 0 lỗi JavaScript và 26/26 ca dịch vụ. Gemini review hai lượt.
+
+Pages `a3504d1` phục vụ đúng ba tệp đã review. Trên vtkh.cloud, Edge mở sáu mẫu thật với thiết lập bảo mật trình duyệt mặc định. Ba video Phổi, Dạ dày và Não bộ phát, tua và mở được nguồn. Tim chọn được Van ba lá khi phân tách. Trình đọc từ Atlas vẫn mở tệp PDF R2 tại trang 214, chuyển được sang 215 và trả HTTP 206 khi đọc theo khoảng byte. [PR 90](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/pull/90) · [Bản Pages](https://github.com/khanhhuyen-ops/cse122-anatomar-team404/actions/runs/53261701850).
+
+### Website thực · Danh mục khách và phản hồi đề xuất
+
+P01 tìm không dấu, lọc hệ, mở đúng Tim, giữ bộ lọc khi dùng Back và khôi phục danh mục sau trạng thái rỗng. Số hệ kiểm theo cấu hình công khai hiện hành.
+
+P03 gửi hai đề xuất thử với loại cơ quan. A05 tiếp nhận một mục, từ chối mục kia và lưu phản hồi. Khách tra cứu bằng mã trong phiên mới thấy đúng cả trạng thái lẫn phản hồi. Đối chiếu Supabase xác nhận hai quyết định. Hai đề xuất và tài khoản quản trị thử đã được dọn.

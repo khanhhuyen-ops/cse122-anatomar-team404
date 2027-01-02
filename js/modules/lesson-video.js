@@ -1,5 +1,5 @@
 import { safeUrl } from './role-content.js';
-import { esc } from './role-ui.js';
+import { button, esc } from './role-ui.js';
 
 const bundledVideos = new URL('../../assets/animations/', import.meta.url);
 
@@ -7,13 +7,16 @@ export function isLessonVideo(entry) {
   return ['video', 'animation'].includes(entry?.kind) && /\.(mp4|webm|og[gv])(?:[?#]|$)/i.test(entry.url);
 }
 
-export function lessonVideo(entry) {
+export function lessonVideo(entry, { deferred = false } = {}) {
   const poster = entry.poster ? ` poster="${esc(entry.poster)}"` : '';
+  const source = deferred ? ' hidden' : ` src="${esc(entry.url)}"`;
   return `<figure class="lesson-motion">
-    <video class="lesson-video" data-lesson-video controls playsinline preload="none" src="${esc(entry.url)}"${poster} aria-label="${esc(entry.title || entry.altText)}">
+    <video class="lesson-video" data-lesson-video controls playsinline preload="none"${source}${poster} aria-label="${esc(entry.title || entry.altText)}">
       Trình duyệt không hỗ trợ phát video.
     </video>
+    ${deferred ? '<p data-video-loading role="status" tabindex="-1">Đang tải liên kết video…</p>' : ''}
     <p data-video-error role="status" hidden>Không tải được video. Bạn vẫn có thể đọc mô tả và mở nguồn.</p>
+    ${deferred ? button('Thử tải lại video', 'data-retry-lesson-video hidden') : ''}
     ${entry.altText ? `<figcaption>${esc(entry.altText)}</figcaption>` : ''}
   </figure>`;
 }
@@ -60,15 +63,52 @@ async function restoreLocalSeeking(video) {
   }
 }
 
-export function bindLessonVideos(root) {
+export function bindLessonVideos(root, resolveUrl) {
   root.querySelectorAll('[data-lesson-video]').forEach((video) => {
+    const figure = video.parentElement;
+    const error = figure.querySelector('[data-video-error]');
+    const loading = figure.querySelector('[data-video-loading]');
+    const retry = figure.querySelector('[data-retry-lesson-video]');
+    let resolving = false;
     const showError = () => {
+      const focusRetry = document.activeElement === video || document.activeElement === loading;
       video.hidden = true;
-      video.parentElement.querySelector('[data-video-error]').hidden = false;
+      error.hidden = false;
+      if (retry) {
+        retry.hidden = false;
+        if (focusRetry) retry.focus();
+      }
     };
-    video.addEventListener('error', showError, { once: true });
+    video.addEventListener('error', () => { if (!resolving && video.error) showError(); });
     video.addEventListener('loadedmetadata', () => restoreLocalSeeking(video), { once: true });
     if (video.error) showError();
+    if (!resolveUrl || !retry || !loading) return;
+
+    async function load() {
+      if (resolving) return;
+      resolving = true;
+      loading.hidden = false;
+      if (document.activeElement === retry) loading.focus();
+      retry.hidden = true;
+      error.hidden = true;
+      video.removeAttribute('src');
+      video.load();
+      try {
+        const url = await resolveUrl();
+        if (!video.isConnected) return;
+        video.src = url;
+        video.hidden = false;
+        if (document.activeElement === loading) video.focus();
+      } catch {
+        if (!video.isConnected) return;
+        showError();
+      } finally {
+        resolving = false;
+        loading.hidden = true;
+      }
+    }
+    retry.onclick = () => void load();
+    void load();
   });
 }
 
