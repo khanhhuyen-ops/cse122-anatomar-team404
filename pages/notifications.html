@@ -24,7 +24,8 @@
         <button class="button button-secondary" type="button" data-mark-all-read disabled>Đánh dấu tất cả đã đọc</button>
       </div>
       <div class="form-status" data-shell-status role="status" aria-live="polite" hidden></div>
-      <div class="form-status" data-notification-status role="status" aria-live="polite" hidden></div>
+      <div class="form-status" data-notification-status role="status" aria-live="polite" tabindex="-1" hidden></div>
+      <button class="button button-secondary" type="button" data-retry-notifications hidden>Thử lại</button>
       <section class="notification-list" data-notification-list aria-label="Danh sách thông báo"></section>
       <section class="empty-state" data-notification-empty aria-labelledby="empty-heading" hidden>
         <span class="empty-state__mark" aria-hidden="true">✓</span>
