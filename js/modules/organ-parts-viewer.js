@@ -1,4 +1,4 @@
-import { button, esc } from './role-ui.js';
+import { esc } from './role-ui.js';
 import { safeUrl } from './role-content.js';
 
 async function loadParts(viewer, modelParts) {
@@ -107,7 +107,6 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
         `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select>
     </label>
     <p role="status" class="organ-parts-status" hidden></p>
-    ${!interactiveMode && options.presentation && gltf.animations.length ? button('Phát hoạt ảnh', 'data-teach-play aria-pressed="false"') : ''}
     ${!interactiveMode && note ? `<p class="organ-parts-status">${esc(note)}</p>` : ''}`;
   controls.after(tools);
   const details = document.createElement('div');
@@ -163,29 +162,17 @@ export function mountOrganParts(viewer, stage, controls, modelParts, placeToolti
   const origin = new T.Vector3();
   const corner = new T.Vector3();
   const inverse = new T.Quaternion();
-  const play = tools.querySelector('[data-teach-play]');
-  let playRequested = !play;
 
   function playback() {
-    const active = !interactiveMode && slider.valueAsNumber === 0 && (play ? playRequested : !preference.matches && !document.body.classList.contains('reduce-motion')) &&
+    const active = !interactiveMode && slider.valueAsNumber === 0 &&
+      !preference.matches && !document.body.classList.contains('reduce-motion') &&
       !document.hidden && !contextLost;
     if (active && !stopAnimation && gltf.animations.length) stopAnimation = viewer.animate(gltf.animations[0]);
     if (!active && stopAnimation) {
       stopAnimation();
       stopAnimation = undefined;
     }
-    if (play) {
-      play.textContent = active ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh';
-      play.setAttribute('aria-pressed', String(active));
-    }
   }
-  if (play) play.onclick = () => {
-    playRequested = !stopAnimation;
-    if (playRequested && slider.valueAsNumber) {
-      slider.value = '0';
-      update();
-    } else playback();
-  };
 
   function say(message = '') {
     status.textContent = message;
