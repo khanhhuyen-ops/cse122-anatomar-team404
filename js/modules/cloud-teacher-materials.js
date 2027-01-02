@@ -268,7 +268,8 @@ export async function mountCloudTeacherMaterials(page) {
       anatomy: version.anatomy, annotations: version.annotations, sourceUrl: version.source_url,
       resources: media,
     }, anatomy, {
-      presentation, initialPreset, atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
+      presentation, structureLink: presentation, initialPreset,
+      atlasOptions: { loadCatalog: loadAtlasCatalog, loadModelUrl: loadAtlasModelUrl },
       savePreset: teacher ? (preset) => saveTeachingView(teacher.id, key, preset) : undefined,
     });
   }
@@ -306,7 +307,8 @@ export async function mountCloudTeacherMaterials(page) {
       select('Hệ cơ quan trên sơ đồ', 'workspaceSystem', options(anatomy.systems, system)) +
       field('Tìm cơ quan trong hệ', 'workspaceSearch', '', 'search') +
       select('Chọn cơ quan', 'workspaceOrgan', organChoices(organsInSystem, selected?.id)) +
-      '<p role="status" data-workspace-search-status hidden></p></div></section><section class="svg-workspace-document" id="atlas-organ-document" data-organ-editor aria-label="Tài liệu cơ quan">' +
+      '<p role="status" data-workspace-search-status hidden></p></div></section><section class="svg-workspace-document" id="atlas-organ-document" data-organ-editor' +
+      ' data-workspace-organ="' + esc(selected?.id || '') + '" aria-label="Tài liệu cơ quan">' +
       '<div class="panel"><h2 tabindex="-1" data-workspace-editor-heading>Tài liệu cơ quan</h2>' +
       empty(includesWorkspaceEditor && query.has('organ') && !selected ? 'Không tìm thấy cơ quan trong hệ đã chọn.' :
         'Chọn một cơ quan trên hình hoặc trong danh mục để bắt đầu.') + '</div></section></div>' +
