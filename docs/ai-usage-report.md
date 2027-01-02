@@ -868,3 +868,13 @@ Mỗi prompt làm việc trên AnatomAR có một mục riêng theo thứ tự t
 - **Công cụ và phần AI sinh**. Nhóm xác nhận đã dùng ChatGPT để tạo trực tiếp tệp `assets/organ-svg/body_atlas.svg`, không dùng nguồn tham khảo bên ngoài.
 - **Phần của nhóm**. Tích hợp sơ đồ vào Atlas và đối chiếu nguồn với người cung cấp tài nguyên.
 - **Kiểm chứng**. Đối chiếu tệp hiện tại với commit `2770930`. Luồng chọn Tim từ sơ đồ đã qua kiểm thử trên ba trình duyệt. [Nguồn tài nguyên](../README.md#mô-hình-cơ-quan-và-nguồn-tài-nguyên) · [Kiểm thử](qa-report.md#website-thực--kiểm-tra-nhanh-bản-demo-ngày-02-01-2027).
+
+
+## 02/01/2027 · Tinh gọn giao diện đọc giáo trình, học liệu, thẻ ôn tập và đăng nhập trải nghiệm
+
+- **Công cụ**. Antigravity (Gemini), Microsoft Edge, Node.js, Python HTTP server cục bộ, Supabase MCP và Git.
+- **Prompt chính**. Xóa khối «Tim trong lồng ngực» và «Sơ đồ lồng ngực» ở S02; tinh gọn phần đọc giáo trình chỉ giữ dòng `(trang ... đến ...)` dưới ghi công giáo trình và vẫn mở từ trang bắt đầu; xóa nút lặp workflow (như «Đọc lý thuyết», thanh nút lặp dưới các tab S03, «Xem mô hình 3D» và «So sánh cơ quan này» ở S02); chuyển danh sách bộ thẻ ôn tập sang lưới 1 hàng 3 ô; thêm phần «Tài khoản trải nghiệm» điền nhanh 1 giảng viên và 1 sinh viên nhiều tài nguyên nhất trên trang đăng nhập; bỏ nhãn «Giảng dạy» thừa ở sidebar giảng viên.
+- **Phần AI sinh**. Cập nhật `js/modules/cloud-atlas.js`, `js/modules/textbook-pages.js`, `js/modules/organ-learning.js`, `js/modules/cloud-flashcards.js`, `js/modules/role-ui.js`, `js/modules/auth.js`, `pages/login.html`, `css/role-pages.css` và `css/style.css` trên worktree sạch `fix/anatomar-reader-atlas-cleanup` tách từ `origin/main` (`af51ae2`). Kiểm tra thống kê tài nguyên trên Supabase và đặt lại mật khẩu cho hai tài khoản trải nghiệm (`teacher@anatomar.test`, `cloud.student@anatomar.test`) cùng tài khoản quản trị riêng (không đưa vào mã nguồn).
+- **Phần nhóm tự sửa**. Nhóm chụp ảnh trực tiếp các khu vực cần lược bỏ, chọn cách điền sẵn mật khẩu cho hai tài khoản trải nghiệm, duyệt từng màn hình trên trình duyệt cục bộ `http://127.0.0.1:8000` trước khi yêu cầu commit và triển khai.
+- **Cách kiểm chứng**. Chạy `node --check` trên toàn bộ tệp JavaScript đã sửa, `git diff --check`, xác nhận đăng nhập `HTTP 200` qua Supabase Auth cho ba tài khoản (giảng viên, sinh viên, quản trị), mở trực tiếp các trang S02, S03, giáo trình Bài 20, thẻ ôn tập, trang đăng nhập và sidebar giảng viên trên Microsoft Edge để nhóm nghiệm thu trước khi phát hành.
+- **Điều học được / Còn chờ nhóm**. Lược bỏ các lối dẫn trùng đích và đưa thẻ ôn tập sang lưới 3 cột giúp hành trình demo rõ ràng hơn. Video OBS cá nhân của từng thành viên và kiểm chứng AR bằng camera trên thiết bị thật tiếp tục chờ nhóm hoàn tất.

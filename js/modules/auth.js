@@ -8,6 +8,10 @@ const roleLabels = {
   teacher: "Giảng viên",
   admin: "Quản trị viên",
 };
+const demoAccounts = {
+  teacher: { email: "teacher@anatomar.test", password: "TeacherDemo@2027" },
+  student: { email: "cloud.student@anatomar.test", password: "StudentDemo@2027" },
+};
 
 const formStatus = document.querySelector("[data-form-status]");
 const setStatus = (message, kind = "info") => {
@@ -65,7 +69,9 @@ function initializePasswordToggles() {
 function showSignedIn(user) {
   const form = document.querySelector("[data-login-form]");
   const success = document.querySelector("[data-login-success]");
+  const demo = document.querySelector("[data-demo-accounts]");
   form.hidden = true;
+  if (demo) demo.hidden = true;
   success.querySelector("[data-user-name]").textContent = user.name;
   success.querySelector("[data-user-role]").textContent = roleLabels[user.role] || "Người dùng";
 
@@ -94,6 +100,21 @@ async function initializeLogin() {
   const form = document.querySelector("[data-login-form]");
   const submitButton = form.querySelector("[type=submit]");
   const emailInput = form.elements.email;
+  const passwordInput = form.elements.namedItem("password");
+  const demoSection = document.querySelector("[data-demo-accounts]");
+  if (demoSection) {
+    demoSection.querySelectorAll("[data-demo-fill]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const account = demoAccounts[button.dataset.demoFill];
+        if (!account) return;
+        clearFieldErrors(form);
+        emailInput.value = account.email;
+        passwordInput.value = account.password;
+        setStatus("Đã điền tài khoản trải nghiệm. Bấm Đăng nhập để tiếp tục.", "info");
+        submitButton.focus();
+      });
+    });
+  }
   const callback = readAuthReturn();
   if (!classroomConfigured()) {
     setStatus("Chưa cấu hình kết nối Supabase.", "error");
